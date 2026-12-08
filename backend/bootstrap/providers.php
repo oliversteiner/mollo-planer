@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Accounts\AccountsServiceProvider;
+use App\Core\Agents\AgentsServiceProvider;
 use App\Core\Identity\IdentityServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
@@ -10,4 +11,5 @@ return [
     FortifyServiceProvider::class,
     IdentityServiceProvider::class,
     AccountsServiceProvider::class,
+    AgentsServiceProvider::class,
 ];

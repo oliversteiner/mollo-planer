@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Core\Agents\ShippedAgentTemplates;
 use App\Enums\ProjectRole;
 use App\Enums\UserRole;
 use App\Models\Milestone;
@@ -42,6 +43,8 @@ class E2eSeeder extends Seeder
         }
 
         TemplateSync::sync();
+
+        ShippedAgentTemplates::sync();
 
         $people = [];
 

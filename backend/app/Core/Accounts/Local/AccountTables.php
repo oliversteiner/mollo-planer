@@ -20,6 +20,8 @@ final class AccountTables
 
     /** Not part of an account: content, settings of the app, framework tables, or credentials of one session. */
     public const NOT_ACCOUNT = [
+        'agent_profiles' => 'content (persona of an agent, Auftrag 76)',
+        'agent_templates' => 'content (templates of agents)',
         'app_settings' => 'settings of the app',
         'billing_settings' => 'settings of the billing (sender)',
         'cache' => 'framework',

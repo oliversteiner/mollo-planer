@@ -50,7 +50,7 @@ class AuthenticateMcp
         // The account must still be one that may work: confirmed address, approved, a person (an agent has its own token).
         $user = User::query()->find($holder->getKey());
 
-        if (! $user instanceof User || ! $user->hasVerifiedEmail() || ! $user->isApproved() || $user->isAgent()) {
+        if (! $user instanceof User || ! $user->hasVerifiedEmail() || ! $user->isApproved() || $user->isAgent() || $user->isDeactivated()) {
             return $this->unauthenticated();
         }
 

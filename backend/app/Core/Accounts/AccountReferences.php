@@ -54,6 +54,9 @@ final class AccountReferences
      * @var array<string, array<string, string>>
      */
     private const REFERENCES = [
+        'agent_profiles' => [
+            'user_id' => self::FOREIGN,
+        ],
         'comments' => [
             'deleted_by' => self::FOREIGN,
             'user_id' => self::FOREIGN,

@@ -34,6 +34,16 @@ abstract class Tool
         return Schema::input();
     }
 
+    /**
+     * Is the tool offered to this person at all (MCP tools/list)? Most tools are offered to everybody and refuse what the
+     * person may not do; a tool only for a few (agent_launch_config) is hidden from the others, which keeps their list
+     * short. The handler still checks the right.
+     */
+    public function offeredTo(?User $user): bool
+    {
+        return true;
+    }
+
     /** Reads only: the AI client may call it without asking. */
     public function readOnly(): bool
     {

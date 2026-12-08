@@ -45,5 +45,6 @@ return [
     'settings.manage' => 'Change app settings',
     'system.view' => 'See the status page',
     'database.view' => 'See the database documentation',
+    'agents.manage' => 'Manage agents, their templates and shared rules',
     'billing.manage' => 'Billing: customers, prices and invoices',
 ];

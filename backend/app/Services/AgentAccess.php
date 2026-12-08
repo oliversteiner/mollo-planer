@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use App\Enums\Right;
+use App\Core\Accounts\AgentAccounts;
+use App\Core\Agents\AgentRefusal;
 use App\Models\User;
 use App\Notifications\AgentAccessChange;
 use App\Support\McpTokens;
-use App\Support\Rights;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +27,11 @@ class AgentAccess
     public function create(User $admin, User $agent, string $name): NewAccessToken
     {
         $this->ensureAgent($agent);
+
+        // A deactivated agent gets no new access until it is reactivated (Auftrag 76).
+        if ($agent->isDeactivated()) {
+            throw new AgentRefusal(AgentRefusal::AGENT_DEACTIVATED, (string) $agent->name);
+        }
 
         $token = DB::transaction(function () use ($admin, $agent, $name): NewAccessToken {
             $token = McpTokens::createForAgent($agent, trim($name));
@@ -77,8 +82,9 @@ class AgentAccess
         ]);
 
         $admins = User::query()
-            ->whereIn('role_id', Rights::roleIdsWith(Right::USERS_MANAGE))
+            ->whereIn('role_id', AgentAccounts::recipientRoleIds())
             ->whereNotNull('approved_at')
+            ->where('is_agent', false)
             ->get();
 
         foreach ($admins as $recipient) {

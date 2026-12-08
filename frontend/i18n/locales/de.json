@@ -1215,6 +1215,10 @@
           "label": "Freigegeben am",
           "description": "Zeitpunkt, an dem ein Admin das Konto freigegeben hat. Leer bei Konten, die sich selbst registriert haben und noch warten."
         },
+        "deactivated_at": {
+          "label": "Deaktiviert am",
+          "description": "Zeitpunkt, an dem das Konto deaktiviert wurde (heute nur Agenten): Zugänge widerrufen, kein Zugriff, bis es reaktiviert wird. Leer bei aktiven Konten."
+        },
         "is_agent": {
           "label": "Agent-Konto",
           "description": "1 bei einem Agent-Konto (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors."
@@ -1956,7 +1960,8 @@
       "SETTINGS_MANAGE": "App-Einstellungen ändern",
       "SYSTEM_VIEW": "Status-Seite sehen",
       "DATABASE_VIEW": "Datenbank-Doku sehen",
-      "BILLING_MANAGE": "Abrechnung: Kunden, Preise und Rechnungen"
+      "BILLING_MANAGE": "Abrechnung: Kunden, Preise und Rechnungen",
+      "AGENTS_MANAGE": "Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten"
     }
   },
   "roleSettings": {
