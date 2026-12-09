@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
  * that exists, changed or not, stays as it is.
  */
 #[Signature('agents:sync-templates')]
-#[Description('Create the missing built-in agent templates (planner, coder, ux, docs); changes nothing that exists')]
+#[Description('Create the missing built-in agent templates (coordinator, coder, ux, docs); changes nothing that exists')]
 class SyncAgentTemplates extends Command
 {
     public function handle(): int

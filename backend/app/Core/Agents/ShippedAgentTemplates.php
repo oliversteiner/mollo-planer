@@ -5,7 +5,7 @@ namespace App\Core\Agents;
 use App\Enums\Locale;
 
 /**
- * The built-in templates of agents (Auftrag 76 A): planner, coder, ux, docs (config/agents.php). Their shipped text is in
+ * The built-in templates of agents (Auftrag 76 A): coordinator, coder, ux, docs (config/agents.php). Their shipped text is in
  * lang/{de,en}/agents.php, not in the table, so a changed template can be told apart (isModified) and reset. sync() runs at
  * every installation and deployment (agents:sync-templates, DatabaseSeeder): it creates what is missing, by key, in the
  * standard language of the installation, and never overwrites a template that exists.

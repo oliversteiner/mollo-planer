@@ -15,7 +15,7 @@ return [
      * (agents.templates.shipped.<key>); written into the database by agents:sync-templates in the standard language.
      */
     'templates' => [
-        'planner' => ['default_model' => 'opus'],
+        'coordinator' => ['default_model' => 'opus'],
         'coder' => ['default_model' => 'sonnet'],
         'ux' => ['default_model' => 'opus'],
         'docs' => ['default_model' => 'sonnet'],

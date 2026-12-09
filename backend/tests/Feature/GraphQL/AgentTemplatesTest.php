@@ -19,7 +19,7 @@ class AgentTemplatesTest extends GraphQLTestCase
 
     public function test_the_sync_creates_the_four_built_in_templates_once_and_overwrites_nothing(): void
     {
-        $this->artisan('agents:sync-templates')->expectsOutputToContain('planner, coder, ux, docs')->assertSuccessful();
+        $this->artisan('agents:sync-templates')->expectsOutputToContain('coordinator, coder, ux, docs')->assertSuccessful();
 
         $coder = AgentTemplate::query()->where('key', 'coder')->firstOrFail();
         $coder->update(['description' => 'Eigene Beschreibung']);
@@ -30,7 +30,7 @@ class AgentTemplatesTest extends GraphQLTestCase
 
         $this->assertSame(4, AgentTemplate::query()->where('is_builtin', true)->count());
         $this->assertSame('Eigene Beschreibung', $coder->fresh()->description);
-        $this->assertSame(['planner', 'coder', 'ux', 'docs'], AgentTemplate::query()->where('is_builtin', true)->orderBy('sort')->pluck('key')->all());
+        $this->assertSame(['coordinator', 'coder', 'ux', 'docs'], AgentTemplate::query()->where('is_builtin', true)->orderBy('sort')->pluck('key')->all());
     }
 
     public function test_the_list_marks_changed_built_in_templates_and_counts_their_agents(): void
@@ -81,11 +81,11 @@ class AgentTemplatesTest extends GraphQLTestCase
     public function test_built_in_templates_are_not_deleted_and_the_input_is_checked(): void
     {
         ShippedAgentTemplates::sync();
-        $planner = AgentTemplate::query()->where('key', 'planner')->firstOrFail();
+        $coordinator = AgentTemplate::query()->where('key', 'coordinator')->firstOrFail();
 
-        $this->as('admin')->gql('mutation ($id: ID!) { deleteAgentTemplate(id: $id) { id } }', ['id' => $planner->id])
+        $this->as('admin')->gql('mutation ($id: ID!) { deleteAgentTemplate(id: $id) { id } }', ['id' => $coordinator->id])
             ->assertJsonPath('errors.0.extensions.code', 'TEMPLATE_BUILTIN');
-        $this->assertNotNull($planner->fresh());
+        $this->assertNotNull($coordinator->fresh());
 
         $this->as('admin')->gql(self::UPSERT, ['input' => ['name' => 'X1', 'description' => str_repeat('x', 301), 'defaultModel' => 'gpt']])
             ->assertGraphQLValidationKeys(['input.description', 'input.defaultModel']);

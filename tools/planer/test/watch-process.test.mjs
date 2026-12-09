@@ -59,10 +59,21 @@ test('pull --watch läuft über mehrere Intervalle weiter, holt Änderungen und 
   const exited = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
 
   try {
-    // Nach gut zwei Intervallen läuft es noch und hat die Datei mehrmals aktualisiert.
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    // Es läuft weiter und hat die Datei mehrmals aktualisiert. Abfragen mit Frist statt fester Wartezeit; eine
+    // Datei, die gerade geschrieben wird, ist kurz leer oder halb: dann beim nächsten Versuch erneut lesen.
+    const readRevision = () => {
+      try {
+        return JSON.parse(readFileSync(file, 'utf8')).revision;
+      } catch {
+        return 0;
+      }
+    };
+    const deadline = Date.now() + 10000;
+    while (readRevision() < 3 && child.exitCode === null && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     assert.equal(child.exitCode, null, `beendet zu früh: ${stderr}`);
-    assert.ok(JSON.parse(readFileSync(file, 'utf8')).revision >= 3, 'mindestens drei Durchläufe');
+    assert.ok(readRevision() >= 3, 'mindestens drei Durchläufe');
 
     child.kill('SIGINT');
     const { code } = await Promise.race([exited, new Promise((resolve) => setTimeout(() => resolve({ code: 'Zeitüberschreitung' }), 3000))]);

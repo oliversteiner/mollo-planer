@@ -4,7 +4,7 @@ namespace App\Core\Agents;
 
 use App\Models\AppSetting;
 use App\Models\User;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * The shared rules of all agents of the installation (Auftrag 76 A, docs/ux-agenten.md 9): instructions every agent gets
@@ -17,7 +17,7 @@ final class AgentSharedRules
     private const KEY = 'agent_shared_rules';
 
     /**
-     * @return array{instructions: array<string, mixed>|null, startPrompt: string, updatedAt: Carbon|null, updatedBy: User|null}
+     * @return array{instructions: array<string, mixed>|null, startPrompt: string, updatedAt: CarbonInterface|null, updatedBy: User|null}
      */
     public static function current(): array
     {
@@ -41,7 +41,7 @@ final class AgentSharedRules
             'instructions' => is_array($value['instructions'] ?? null) ? $value['instructions'] : null,
             'startPrompt' => $startPrompt === '' ? self::shippedStartPrompt() : $startPrompt,
             'updatedAt' => $row->updated_at,
-            'updatedBy' => isset($value['updatedBy']) ? User::query()->find($value['updatedBy']) : null,
+            'updatedBy' => is_int($value['updatedBy'] ?? null) ? User::query()->find($value['updatedBy']) : null,
         ];
     }
 

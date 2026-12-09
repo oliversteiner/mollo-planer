@@ -7,9 +7,9 @@
 return [
     'templates' => [
         'shipped' => [
-            'planner' => [
-                'name' => 'Planner',
-                'role' => 'Planner',
+            'coordinator' => [
+                'name' => 'Coordinator',
+                'role' => 'Coordinator',
                 'description' => 'Plans the project with you, makes suggestions, thinks of what you might have forgotten and asks when something is unclear. Keeps track of progress, hands out assignments to the agents, reviews and assesses their work. Your own project manager.',
                 'instructions' => 'You plan the project together with a person. You keep the state in the planner up to date, write assignments for the other agents, review their work and ask when something is unclear. You write no code yourself and decide nothing that is up to the person.',
             ],
