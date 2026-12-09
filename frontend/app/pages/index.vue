@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useQuery } from '@vue/apollo-composable'
+import { agentCountQuery } from '~/graphql/agents'
 import { dashboardQuery } from '~/graphql/dashboard'
 import { filterByProject } from '~/utils/project-filter'
 
 const { t } = useI18n()
-const { viewer } = useViewer()
+const { viewer, can } = useViewer()
 
 useHead({ title: () => t('dashboard.title') })
 
@@ -13,6 +14,14 @@ const UPCOMING_SHOWN = 8
 const { result, loading } = useQuery(dashboardQuery, { limit: 50 }, { fetchPolicy: 'cache-and-network' })
 
 const dashboard = computed(() => result.value?.dashboard)
+
+/**
+ * The hint «Mit Agenten arbeiten» (docs/ux-agenten.md 6.6): only with agents.manage, only while there is no agent, and
+ * only until this browser dismissed it (localStorage). It is not shown in the calm view.
+ */
+const { result: agentsResult } = useQuery(agentCountQuery, null, () => ({ enabled: can('AGENTS_MANAGE'), fetchPolicy: 'cache-and-network' }))
+const hintDismissed = useStoredSwitch('mollo.hint.agents')
+const showAgentHint = computed(() => can('AGENTS_MANAGE') && agentsResult.value !== undefined && agentsResult.value.agents.length === 0 && !hintDismissed.value)
 
 /** Only the items of this project; null shows all. */
 const project = ref<string | null>(null)
@@ -42,6 +51,32 @@ const greeting = computed(() => {
         :projects="dashboard?.projects ?? []"
       />
     </template>
+
+    <AppCallout
+      v-if="showAgentHint"
+      variant="brand"
+      :description="t('agents.hint.dashboard')"
+      class="dashboard-hint"
+      data-zen="hide"
+    >
+      <div class="wa-cluster wa-gap-s dashboard-hint-actions">
+        <wa-button
+          size="s"
+          variant="brand"
+          @click="navigateTo('/admin/agents')"
+        >
+          {{ t('agents.hint.open') }}
+        </wa-button>
+        <wa-button
+          size="s"
+          variant="neutral"
+          appearance="plain"
+          @click="hintDismissed = true"
+        >
+          {{ t('agents.hint.dismiss') }}
+        </wa-button>
+      </div>
+    </AppCallout>
 
     <div class="dashboard-columns">
       <wa-card>
@@ -204,6 +239,14 @@ const greeting = computed(() => {
 </template>
 
 <style scoped>
+.dashboard-hint {
+  margin-block-end: var(--wa-space-m);
+}
+
+.dashboard-hint-actions {
+  margin-block-start: var(--wa-space-xs);
+}
+
 .dashboard-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));

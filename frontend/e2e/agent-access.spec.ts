@@ -6,11 +6,11 @@ import type { Page } from '@playwright/test'
 import { enterCode, expectAtMostOneDialog, expirePasswordConfirmation, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Agents and their accesses (Auftrag 55, rule R11: no dialog on top of another one). Oliver's flow: create an agent
- * (the dialog closes and opens nothing), «Zugang einrichten» in its row, the name of the access is suggested, the token
- * stays visible until «Abgelegt» (Auftrag 58, it was «Fertig»). The password is asked for in a field of the dialog that needs it, never in a dialog of
- * its own. The questions of revoking and removing are in the row. After every step at most one dialog is open.
- * Agents are made here with unique names: the tests share one database.
+ * Agents and their accesses on the page «Agenten» (Auftrag 78; before: Auftrag 55, rule R11: no dialog on top of another
+ * one). Flow: create an agent in the dialog (it closes and opens nothing), open its page, the name of the access is
+ * suggested, the token stays visible until «Abgelegt». The password is asked for in a field of the place that needs it,
+ * never in a dialog of its own. The questions of revoking are in the row. Agents are made here with unique names: the
+ * tests share one database.
  */
 
 /** Screenshots for the pull request (rule R1), never into the repository. */
@@ -30,56 +30,51 @@ async function signIn(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/$/)
 }
 
-/** The dialog as a whole (visible or not): its own content sits in the shadow root, so it is found by role. */
-function accessDialog(page: Page, agent: string) {
-  return page.getByRole('dialog', { name: `Zugang für ${agent}` })
-}
-
-/** The content of the dialog: slotted into the element, so it is reached through the element, not through the role. */
-function accessContent(page: Page, agent: string) {
-  return page.locator(`wa-dialog[label="Zugang für ${agent}"]`)
+/** The section «Zugänge» on the page of the agent. */
+function accessContent(page: Page) {
+  return page.locator('#zugaenge')
 }
 
 function uniqueAgent(): string {
   return `Agent ${Date.now().toString(36)}`
 }
 
-/** What the dialog suggests as the name of an access for this agent. */
+/** What the section suggests as the name of an access for this agent. */
 function suggestedName(agent: string, counter = ''): string {
   return `MOLLOPLANER_${agent.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_TOKEN${counter}`
 }
 
-/** Step 1 of Oliver's flow: the agent is made in one dialog, which closes and opens nothing else. */
+/** Step 1: the agent is made in one dialog, which closes and opens nothing else; the row is marked. */
 async function createAgent(page: Page, name: string): Promise<void> {
-  await page.goto('/admin/users')
+  await page.goto('/admin/agents')
   await page.getByRole('button', { name: 'Agent anlegen' }).first().click()
-  await page.locator('#agent-form wa-input').nth(0).locator('input').fill(name)
+  await page.locator('#agent-create-form wa-input').first().locator('input').fill(name)
   await page.getByRole('button', { name: 'Anlegen', exact: true }).click()
   await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
 }
 
-/** Step 2: «Zugang einrichten» in the row of the agent opens the dialog of its access. */
-async function openAccessDialog(page: Page, agent: string): Promise<void> {
-  await page.locator('.users-row', { hasText: agent }).locator('[data-agent-access]').click()
-  await expect(accessDialog(page, agent)).toBeVisible()
+/** Step 2: the name in the row opens the page of the agent. */
+async function openAgentPage(page: Page, agent: string): Promise<void> {
+  await page.locator('.agent-row', { hasText: agent }).getByRole('link', { name: agent }).click()
+  await expect(page.getByRole('heading', { level: 1, name: agent })).toBeVisible()
   await expectAtMostOneDialog(page)
 }
 
-function nameInput(page: Page, agent: string) {
-  return accessContent(page, agent).locator('.access-form wa-input input')
+function nameInput(page: Page) {
+  return accessContent(page).locator('.access-form wa-input input')
 }
 
-async function makeAccess(page: Page, agent: string): Promise<void> {
-  await accessContent(page, agent).locator('.access-form').getByRole('button', { name: 'Zugang erzeugen' }).click()
+async function makeAccess(page: Page): Promise<void> {
+  await accessContent(page).locator('.access-form').getByRole('button', { name: 'Zugang erzeugen' }).click()
 }
 
-/** The password field in the dialog (never a dialog of its own). */
-function passwordField(page: Page, agent: string) {
-  return accessContent(page, agent).locator('.password-confirm')
+/** The password field in the section (never a dialog of its own). */
+function passwordField(page: Page) {
+  return accessContent(page).locator('.password-confirm')
 }
 
-async function answerPassword(page: Page, agent: string): Promise<void> {
-  const field = passwordField(page, agent)
+async function answerPassword(page: Page): Promise<void> {
+  const field = passwordField(page)
 
   await expect(field).toBeVisible()
   await expectAtMostOneDialog(page)
@@ -92,27 +87,25 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   })
 
-  test('Olivers Ablauf: Agent anlegen, Dialog zu, Zugang einrichten, Name vorbelegt, Token sichtbar, kopieren, Fertig', async ({ page }) => {
+  test('Ablauf: Agent anlegen, Dialog zu, Seite des Agenten, Name vorbelegt, Token sichtbar, kopieren, Abgelegt', async ({ page }) => {
     test.setTimeout(120_000)
     const agent = uniqueAgent()
 
     await signIn(page)
     await createAgent(page, agent)
 
-    // Step 1 is done: no second dialog, the row is marked and «Zugang einrichten» has the focus.
-    const row = page.locator('.users-row', { hasText: agent })
+    // Step 1 is done: no second dialog, the row is marked and shows «Zugang einrichten».
+    const row = page.locator('.agent-row', { hasText: agent })
     await expect(row).toHaveAttribute('data-new', '')
-    await expect(row.locator('[data-agent-access]')).toHaveText('Zugang einrichten')
-    await expect(row.locator('[data-agent-access]')).toBeFocused()
+    await expect(row.locator('[data-agent-access]')).toHaveAttribute('aria-label', 'Zugang einrichten')
     await screenshot(page, '1-agent-created-row')
 
-    await openAccessDialog(page, agent)
-    await expect(nameInput(page, agent)).toHaveValue(suggestedName(agent))
-    await makeAccess(page, agent)
+    await openAgentPage(page, agent)
+    await expect(nameInput(page)).toHaveValue(suggestedName(agent))
+    await makeAccess(page)
 
-    const content = accessContent(page, agent)
+    const content = accessContent(page)
     await expect(content.getByText('Wird nicht mehr angezeigt.')).toBeVisible()
-    // The dialog stays: give a late event of its own showing and hiding the time to arrive.
     await page.waitForTimeout(1000)
     await expect(content.getByText('Wird nicht mehr angezeigt.')).toBeVisible()
     await expectAtMostOneDialog(page)
@@ -127,16 +120,11 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await content.locator('wa-button[aria-label="Zugang kopieren"]').click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token)
 
-    await content.locator('.wa-stack').getByRole('button', { name: 'Abgelegt', exact: true }).click()
+    await content.getByRole('button', { name: 'Abgelegt', exact: true }).click()
     await expect(content.getByText('Wird nicht mehr angezeigt.')).toBeHidden()
     await expect(content.locator('.access-name', { hasText: suggestedName(agent) })).toBeVisible()
     // The next access already has its suggestion: the name is taken.
-    await expect(nameInput(page, agent)).toHaveValue(suggestedName(agent, '_02'))
-
-    await page.keyboard.press('Escape')
-    await expect(accessDialog(page, agent)).toBeHidden()
-    await expect(page.locator('.users-row', { hasText: agent }).getByRole('button', { name: 'Zugang aktiv' })).toBeVisible()
-    await screenshot(page, '4-list')
+    await expect(nameInput(page)).toHaveValue(suggestedName(agent, '_02'))
   })
 
   test('Name des Zugangs: Vorbelegung ändern, leer gibt einen Fehler am Feld und sendet nichts', async ({ page }) => {
@@ -145,7 +133,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
+    await openAgentPage(page, agent)
 
     let sent = 0
     await page.route(url => new URL(url).pathname === '/api', async (route) => {
@@ -155,63 +143,62 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
       await route.continue()
     })
 
-    await nameInput(page, agent).fill('')
-    await makeAccess(page, agent)
-    await expect(accessContent(page, agent).getByText('Name fehlt.')).toBeVisible()
+    await nameInput(page).fill('')
+    await makeAccess(page)
+    await expect(accessContent(page).getByText('Name fehlt.')).toBeVisible()
     expect(sent).toBe(0)
 
-    await nameInput(page, agent).fill('Mein Laptop')
-    await expect(accessContent(page, agent).getByText('Name fehlt.')).toBeHidden()
-    await makeAccess(page, agent)
-    await expect(accessContent(page, agent).getByText('Wird nicht mehr angezeigt.')).toBeVisible()
-    await expect(accessContent(page, agent).locator('.access-name', { hasText: 'Mein Laptop' })).toBeVisible()
+    await nameInput(page).fill('Mein Laptop')
+    await expect(accessContent(page).getByText('Name fehlt.')).toBeHidden()
+    await makeAccess(page)
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeVisible()
+    await expect(accessContent(page).locator('.access-name', { hasText: 'Mein Laptop' })).toBeVisible()
     expect(sent).toBe(1)
     await screenshot(page, '5-name-missing')
   })
 
-  test('Passwort nötig: das Feld erscheint im selben Dialog, danach läuft die Aktion ohne zweiten Klick', async ({ page }) => {
+  test('Passwort nötig: das Feld erscheint im Abschnitt, danach läuft die Aktion ohne zweiten Klick', async ({ page }) => {
     test.setTimeout(120_000)
     const agent = uniqueAgent()
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
+    await openAgentPage(page, agent)
 
     expirePasswordConfirmation()
-    await makeAccess(page, agent)
+    await makeAccess(page)
 
-    await expect(passwordField(page, agent)).toBeVisible()
+    await expect(passwordField(page)).toBeVisible()
     await expectAtMostOneDialog(page)
-    await expect(accessContent(page, agent).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
     await screenshot(page, '6-password-field')
 
-    await answerPassword(page, agent)
+    await answerPassword(page)
 
-    await expect(accessContent(page, agent).getByText('Wird nicht mehr angezeigt.')).toBeVisible()
-    await expect(passwordField(page, agent)).toBeHidden()
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeVisible()
+    await expect(passwordField(page)).toBeHidden()
     await expectAtMostOneDialog(page)
-    expect(await accessContent(page, agent).locator('.access-token input').inputValue()).toMatch(/^\d+\|/)
+    expect(await accessContent(page).locator('.access-token input').inputValue()).toMatch(/^\d+\|/)
   })
 
-  test('abgebrochenes Passwortfeld: nichts erzeugt, der Dialog bleibt, das Eingegebene auch', async ({ page }) => {
+  test('abgebrochenes Passwortfeld: nichts erzeugt, die Seite bleibt, das Eingegebene auch', async ({ page }) => {
     test.setTimeout(120_000)
     const agent = uniqueAgent()
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
+    await openAgentPage(page, agent)
 
     expirePasswordConfirmation()
-    await nameInput(page, agent).fill('Mein Server')
-    await makeAccess(page, agent)
-    await expect(passwordField(page, agent)).toBeVisible()
-    await passwordField(page, agent).getByRole('button', { name: 'Abbrechen' }).click()
+    await nameInput(page).fill('Mein Server')
+    await makeAccess(page)
+    await expect(passwordField(page)).toBeVisible()
+    await passwordField(page).getByRole('button', { name: 'Abbrechen' }).click()
 
-    await expect(passwordField(page, agent)).toBeHidden()
-    await expect(accessDialog(page, agent)).toBeVisible()
-    await expect(nameInput(page, agent)).toHaveValue('Mein Server')
-    await expect(accessContent(page, agent).getByText('Noch kein Zugang.')).toBeVisible()
-    await expect(accessContent(page, agent).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
+    await expect(passwordField(page)).toBeHidden()
+    await expect(nameInput(page)).toHaveValue('Mein Server')
+    await expect(accessContent(page).getByText('Noch kein Zugang.')).toBeVisible()
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
     await expectAtMostOneDialog(page)
   })
 
@@ -221,11 +208,11 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
+    await openAgentPage(page, agent)
 
     expirePasswordConfirmation()
-    await makeAccess(page, agent)
-    const field = passwordField(page, agent)
+    await makeAccess(page)
+    const field = passwordField(page)
 
     await field.locator('wa-input input').fill('falsches-passwort-1')
     await field.getByRole('button', { name: 'Bestätigen' }).click()
@@ -233,7 +220,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await expect(field).toBeVisible()
     await expect(field.getByText('Das Passwort ist falsch.')).toBeVisible()
     await expect(field.locator('wa-input')).toHaveAttribute('data-invalid', '')
-    await expect(accessContent(page, agent).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeHidden()
   })
 
   test('Zugang widerrufen: die Rückfrage steht in der Zeile, abbrechen und bestätigen, auch mit Passwortfeld', async ({ page }) => {
@@ -242,11 +229,11 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
-    await makeAccess(page, agent)
-    await accessContent(page, agent).locator('.wa-stack').getByRole('button', { name: 'Abgelegt', exact: true }).click()
+    await openAgentPage(page, agent)
+    await makeAccess(page)
+    await accessContent(page).getByRole('button', { name: 'Abgelegt', exact: true }).click()
 
-    const content = accessContent(page, agent)
+    const content = accessContent(page)
     const row = content.locator('.access-row', { hasText: suggestedName(agent) })
 
     // Cancel: the question goes, nothing is revoked.
@@ -258,7 +245,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await expect(content.locator('.access-question')).toBeHidden()
     await expect(row).toBeVisible()
 
-    // Confirm with an old password confirmation: the field is in the row, one dialog all the time.
+    // Confirm with an old password confirmation: the field is in the row, no dialog at all.
     expirePasswordConfirmation()
     await row.locator('wa-button[aria-label^="Zugang"]').click()
     await content.locator('.access-question').getByRole('button', { name: 'Widerrufen' }).click()
@@ -274,13 +261,13 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await expectAtMostOneDialog(page)
   })
 
-  test('langsame Antwort: Doppelklick macht einen Zugang, Escape während der Erzeugung verliert ihn nicht', async ({ page }) => {
+  test('langsame Antwort: Doppelklick macht einen Zugang, das Token bleibt sichtbar', async ({ page }) => {
     test.setTimeout(120_000)
     const agent = uniqueAgent()
 
     await signIn(page)
     await createAgent(page, agent)
-    await openAccessDialog(page, agent)
+    await openAgentPage(page, agent)
 
     // The server takes its time to make the access. The GraphQL endpoint of the app is /api (plugins/api.ts).
     let made = 0
@@ -292,15 +279,11 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
       await route.continue()
     })
 
-    const content = accessContent(page, agent)
+    const content = accessContent(page)
     const create = content.locator('.access-form').getByRole('button', { name: 'Zugang erzeugen' })
     await create.dblclick()
-    await page.waitForTimeout(300)
-    await page.keyboard.press('Escape')
 
-    // The dialog stays and shows the token once the answer is there.
     await expect(content.getByText('Wird nicht mehr angezeigt.')).toBeVisible({ timeout: 15_000 })
-    await expect(accessDialog(page, agent)).toBeVisible()
     expect(await content.locator('.access-token input').inputValue()).toMatch(/^\d+\|/)
     expect(made).toBe(1)
     await expect(content.locator('.access-name')).toHaveCount(1)

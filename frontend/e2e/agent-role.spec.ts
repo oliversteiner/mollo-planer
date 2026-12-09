@@ -33,18 +33,14 @@ function slug(name: string): string {
 }
 
 async function createAgent(page: Page, name: string): Promise<void> {
-  await page.goto('/admin/users')
+  await page.goto('/admin/agents')
   await page.getByRole('button', { name: 'Agent anlegen' }).first().click()
-  // No field for an address any more: only the name.
-  await expect(page.locator('#agent-form wa-input')).toHaveCount(1)
-  await page.locator('#agent-form wa-input').locator('input').fill(name)
+  // No field for an address and no preview of the identifier: the name, the projects and the model.
+  await expect(page.locator('#agent-create-form')).not.toContainText('agent.invalid')
+  await page.locator('#agent-create-form wa-input').first().locator('input').fill(name)
   await screenshot(page, 'de-agent-anlegen-ohne-email')
   await page.getByRole('button', { name: 'Anlegen', exact: true }).click()
   await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
-}
-
-function content(page: Page, agent: string) {
-  return page.locator(`wa-dialog[label="Zugang für ${agent}"]`)
 }
 
 test.describe('Agenten: Rolle fest, Kennung statt E-Mail (Auftrag 58)', () => {
@@ -52,44 +48,33 @@ test.describe('Agenten: Rolle fest, Kennung statt E-Mail (Auftrag 58)', () => {
     await signIn(page)
   })
 
-  test('Agent anlegen ohne E-Mail, Kennung in der Liste und im Dialog, Projekt zuweisen ohne Verlust bei Fertig', async ({ page }) => {
+  test('Agent anlegen ohne E-Mail, Kennung nur in der ID-Pille, Projekt ankreuzen und speichern', async ({ page }) => {
     const agent = `Robo ${Date.now().toString(36)}`
     const identifier = `${slug(agent)}@agent.invalid`
 
     await createAgent(page, agent)
-    const row = page.locator('.users-row', { hasText: agent })
-    await expect(row).toContainText(`Kennung: ${identifier}`)
-    await expect(row.locator(`wa-button[aria-label="Kennung von ${agent} kopieren"]`)).toBeVisible()
+    const row = page.locator('.agent-row', { hasText: agent })
+    // The list says «ID»; the identifier is in the label of the pill.
+    await expect(row.locator('.agent-id')).toHaveText('ID')
+    await expect(row.locator('.agent-id')).toHaveAttribute('aria-label', `Kennung: ${identifier}`)
     await screenshot(page, 'de-liste-kennung')
 
-    await row.locator('[data-agent-access]').click()
-    const dialog = content(page, agent)
-    await expect(dialog.getByText('Kennung', { exact: true }).first()).toBeVisible()
-    await expect(dialog.locator('wa-input').first()).toHaveJSProperty('value', identifier)
+    await row.getByRole('link', { name: agent }).click()
+    await expect(page.getByText(`Kennung: ${identifier}`)).toBeVisible()
 
-    // A token: under it «Abgelegt», and only one «Fertig» in the whole dialog.
-    await dialog.locator('.access-form').getByRole('button', { name: 'Zugang erzeugen' }).click()
-    await expect(dialog.getByRole('button', { name: 'Abgelegt', exact: true })).toBeVisible()
-    await expect(dialog.getByRole('button', { name: 'Fertig', exact: true })).toHaveCount(1)
-    await screenshot(page, 'de-zugang-abgelegt')
-    await dialog.getByRole('button', { name: 'Abgelegt', exact: true }).click()
-
-    // No role to choose, no «Zuweisen»: choosing the project assigns it.
-    await expect(dialog.getByRole('button', { name: 'Zuweisen', exact: true })).toHaveCount(0)
-    await expect(dialog.locator('wa-select[label="Projektrolle"]')).toHaveCount(0)
-    await dialog.getByLabel('Projekt zuweisen (Rolle Agent)').first().click()
-    const first = page.getByRole('option').first()
+    // A project is ticked and saved with «Projekte speichern»; nothing happens before.
+    const list = page.locator('.agent-projects')
+    const first = list.locator('wa-checkbox').first()
     const projectName = (await first.textContent())!.trim()
     await first.click()
-    await expect(dialog.locator('.access-row', { hasText: projectName })).toContainText('Agent')
-    await screenshot(page, 'de-zugang-projekt-zugewiesen')
+    await expect(page.locator('.projects-summary')).toContainText(`Hinzu: ${projectName}.`)
+    await screenshot(page, 'de-projekte-angekreuzt')
+    await page.getByRole('button', { name: 'Projekte speichern' }).click()
+    await expect(page.locator('.projects-summary')).toBeEmpty()
 
-    // «Fertig» right after: the project stays (H1, nothing lost without a word).
-    await dialog.getByRole('button', { name: 'Fertig', exact: true }).click()
-    await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
+    // After a reload the project is still ticked (H1: nothing is lost without a word).
     await page.reload()
-    await page.locator('.users-row', { hasText: agent }).locator('[data-agent-access]').click()
-    await expect(content(page, agent).locator('.access-row', { hasText: projectName })).toContainText('Agent')
+    await expect(page.locator('.agent-projects wa-checkbox', { hasText: projectName })).toHaveJSProperty('checked', true)
     await expectAtMostOneDialog(page)
   })
 
