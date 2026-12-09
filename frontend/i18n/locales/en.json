@@ -1869,6 +1869,34 @@
           "label": "Status",
           "description": "open, adopted or discarded."
         },
+        "addressed_to_user_id": {
+          "label": "Proposed to",
+          "description": "The person a proposal goes to (Auftrag 83); empty for a private idea."
+        },
+        "kind": {
+          "label": "Kind",
+          "description": "For a proposal: project (new project) or plan (addition to the idea's project), otherwise empty."
+        },
+        "adopted_project_id": {
+          "label": "Adopted into",
+          "description": "The project the proposal went into."
+        },
+        "adopted_by_user_id": {
+          "label": "Adopted by",
+          "description": "The person who adopted the proposal."
+        },
+        "discard_reason": {
+          "label": "Reason",
+          "description": "Reason given when a proposal was discarded (at most 500 characters), or empty."
+        },
+        "discarded_at": {
+          "label": "Discarded at",
+          "description": "When the proposal was discarded."
+        },
+        "discarded_by_user_id": {
+          "label": "Discarded by",
+          "description": "The person who discarded the proposal."
+        },
         "adopted_at": {
           "label": "Adopted at",
           "description": "When the idea was put into a plan."

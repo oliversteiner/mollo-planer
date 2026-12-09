@@ -51,7 +51,7 @@ class DraftPlan
 
         $idea = isset($args['ideaId']) ? Idea::query()->find($args['ideaId']) : null;
 
-        if (isset($args['ideaId']) && ($idea === null || ! Gate::forUser($viewer)->allows('update', $idea))) {
+        if (isset($args['ideaId']) && ($idea === null || ! (Gate::forUser($viewer)->allows('update', $idea) || Gate::forUser($viewer)->allows('adopt', $idea)))) {
             throw ValidationException::withMessages(['ideaId' => __('assistant.idea_unknown')]);
         }
 

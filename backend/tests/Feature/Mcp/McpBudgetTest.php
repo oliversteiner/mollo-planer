@@ -24,8 +24,10 @@ class McpBudgetTest extends McpTestCase
      * 12500 with Auftrag 47: the tool reorder (about 180 tokens) and one line in the instructions.
      * 13400 with Auftrag 65: whoami, the filters todo_ids and labels, title and labels in update_tasks, `document` in
      * import_plan, and two more lines in the instructions (about 200 tokens).
+     * 14000 with Auftrag 83: for and kind in create_idea, mine in list_ideas, and the line "Propose a project" in the
+     * instructions (about 160 tokens): the one way for an agent to get a project (Okay: Stuard, PR).
      */
-    private const FIXED_CEILING = 13400;
+    private const FIXED_CEILING = 14000;
 
     private const OUTLINE_CEILING = 6000;
 

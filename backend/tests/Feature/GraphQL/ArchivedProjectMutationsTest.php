@@ -67,6 +67,8 @@ class ArchivedProjectMutationsTest extends GraphQLTestCase
         'updateIdea' => 'ideas belong to a person, not to a project',
         'setIdeaStatus' => 'ideas belong to a person, not to a project',
         'deleteIdea' => 'ideas belong to a person, not to a project',
+        'adoptIdea' => 'a proposal into an archived project is refused by its own check (IdeaProposalTest), a new project is no archived one',
+        'discardIdea' => 'ideas belong to a person, not to a project',
         'createTemplateFromFile' => 'templates belong to no project',
         'createTemplateFromProject' => 'reads the project (planer.export holds in the archive), writes a template',
         'createProject' => 'a new project is not archived',

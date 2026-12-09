@@ -13,6 +13,8 @@ type User {
   activity: UserActivity
   "Will diese Person E-Mail-Benachrichtigungen? Standard: ja. Ändern nur sie selbst."
   notifyByEmail: Boolean! @rename(attribute: "notify_by_email")
+  "Offene Vorschläge von Agenten an diese Person (Menü, Dashboard); nur für die angemeldete Person selbst, sonst null"
+  openProposalsForMe: Int @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@openForViewer")
   "Adresse des Avatarbilds (500 x 500 Pixel, WebP). null = kein Bild, das Frontend zeigt dann zum Beispiel die Initialen."
   avatarUrl: String @rename(attribute: "avatar_url")
   "Hat die Person eine bestätigte 2FA-App? Nur für dich selbst und für Admins, sonst null."
@@ -585,7 +587,7 @@ type WebhookTestResult {
   message: String!
 }
 
-"Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle."
+"Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
   id: ID!
   "Vorgang im Papierkorb (nach dem Löschen gesetzt, sonst null). „Rückgängig“ gibt ihn an restoreFromTrash."
@@ -602,8 +604,28 @@ type Idea {
   adoptedAt: DateTime @rename(attribute: "adopted_at")
   "Die ToDos, die aus dieser Idee entstanden sind"
   todos: [Todo!]! @hasMany
-  "Darf die angemeldete Person die Idee ändern (nur die Autorin)?"
+  "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
   viewerCanUpdate: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@update")
+  "Vorschlag: die Person, an die er geht; null bei einer privaten Idee"
+  addressedTo: User @belongsTo(relation: "addressedTo")
+  "Vorschlag: neues Projekt oder Ergänzung; null bei einer privaten Idee"
+  kind: IdeaKind
+  "Darf die angemeldete Person den Vorschlag annehmen (nur die Person, an die er geht, solange er offen ist)?"
+  viewerCanAdopt: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@adopt")
+  "Darf die angemeldete Person den Vorschlag verwerfen (Empfänger oder Autorin, solange er offen ist)?"
+  viewerCanDiscard: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@discard")
+  "Wer den Vorschlag angenommen hat"
+  adoptedBy: User @belongsTo(relation: "adoptedBy")
+  "Das Projekt, in das der Vorschlag ging (nur, wenn die angemeldete Person es sieht)"
+  adoptedProject: Project @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@adoptedProject")
+  "Grund beim Verwerfen (höchstens 500 Zeichen), oder null"
+  discardReason: String @rename(attribute: "discard_reason")
+  discardedAt: DateTime @rename(attribute: "discarded_at")
+  discardedBy: User @belongsTo(relation: "discardedBy")
+  "Offener Vorschlag: ginge der Entwurf jetzt noch hinein (Trockenlauf beim Lesen, im Namen des Empfängers)? Sonst null."
+  isDraftValid: Boolean @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@isDraftValid")
+  "Die Meldungen dieses Trockenlaufs; leer, wenn der Entwurf hineinginge oder es kein offener Vorschlag ist"
+  draftProblems: [String!]! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@draftProblems")
 }
 
 "Hintergrundwissen eines Projekts für den Assistenten: ein Text und der Text einer Datei, zusammen höchstens 20 000 Zeichen"

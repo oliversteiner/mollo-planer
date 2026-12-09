@@ -161,6 +161,12 @@ enum IdeaStatus {
   DISCARDED @enum(value: "discarded")
 }
 
+"Was das Annehmen eines Vorschlags macht: ein neues Projekt oder eine Ergänzung im Projekt der Idee. Eine private Idee hat keine Art."
+enum IdeaKind {
+  PROJECT @enum(value: "project")
+  PLAN @enum(value: "plan")
+}
+
 "Wie weit eine Person in ein Dokument reicht. MANAGE gibt es nur als viewerAccess (Owner und wer alle Dokumente verwaltet); gespeichert werden NONE, READ und EDIT."
 enum DocumentAccess {
   NONE @enum(value: "none")

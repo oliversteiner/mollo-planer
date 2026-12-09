@@ -20,7 +20,7 @@ class ListIdeas extends Tool
 
     public function description(): string
     {
-        return 'Lists your private ideas, newest first (cursors, description chunks).';
+        return 'Lists your ideas and proposals to you, newest first; a proposal shows kind, for, discard_reason, adopted_project.';
     }
 
     public function readOnly(): bool
@@ -34,6 +34,7 @@ class ListIdeas extends Tool
             'status' => Schema::string('Default open.', ['open', 'adopted', 'discarded']),
             'project_id' => Schema::string('Filter by project.'),
             'idea_id' => Schema::string('One idea.'),
+            'mine' => Schema::boolean('Only ideas you wrote.'),
             'limit' => Schema::integer('1-50, default 15.'),
             'max_chars' => Schema::integer('Chunk size (0 = none), default 400.'),
             'cursor' => Schema::string('next_cursor.'),
@@ -49,6 +50,7 @@ class ListIdeas extends Tool
                 'status' => ['sometimes', 'in:open,adopted,discarded'],
                 'project_id' => ['sometimes', 'nullable'],
                 'idea_id' => ['sometimes', 'nullable'],
+                'mine' => ['sometimes', 'boolean'],
                 'limit' => ['sometimes', 'integer', 'min:1', 'max:50'],
                 'max_chars' => ['sometimes', 'integer', 'min:0', 'max:5000'],
                 'cursor' => ['sometimes', 'nullable', 'string', 'max:256'],
@@ -68,8 +70,9 @@ class ListIdeas extends Tool
 
         $canViewAll = Rights::allows($actor, Right::IDEAS_VIEW_ANY);
         $ideas = Idea::query()
-            ->with('project:id,name')
-            ->when(! $canViewAll, fn (Builder $query) => $query->where('user_id', $actor->getKey()))
+            ->with(['project:id,name', 'adoptedProject:id,name', 'addressedTo:id,email'])
+            ->when(! $canViewAll, fn (Builder $query) => $query->where(fn (Builder $own) => $own->where('user_id', $actor->getKey())->orWhere('addressed_to_user_id', $actor->getKey())))
+            ->when((bool) ($validated['mine'] ?? false), fn (Builder $query) => $query->where('user_id', $actor->getKey()))
             ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', $validated['status']))
             ->when(! isset($validated['status']) && ! isset($validated['idea_id']), fn (Builder $query) => $query->where('status', 'open'))
             ->when(isset($validated['project_id']), fn (Builder $query) => $query->where('project_id', $validated['project_id']))
@@ -91,7 +94,7 @@ class ListIdeas extends Tool
         $ideas = $ideas->take($limit)->values();
         $last = $ideas->last();
 
-        $items = $ideas->map(function (Idea $idea) use ($maxChars, $descriptionOffset): array {
+        $items = $ideas->map(function (Idea $idea) use ($maxChars, $descriptionOffset, $actor): array {
             $description = $idea->description === null ? '' : TiptapToMarkdown::convert($idea->description);
             $chunk = McpText::chunk($description, $descriptionOffset, $maxChars);
 
@@ -107,7 +110,12 @@ class ListIdeas extends Tool
                 'has_draft' => $idea->draft !== null,
                 'project' => $idea->project === null ? null : ['id' => (string) $idea->project->getKey(), 'name' => $idea->project->name],
                 'created_at' => $idea->created_at?->toISOString(),
-            ];
+            ] + ($idea->isProposal() ? [
+                'kind' => $idea->kind?->value,
+                'for' => $idea->addressedTo?->email,
+                'discard_reason' => $idea->discard_reason,
+                'adopted_project' => $idea->adoptedProject !== null && Rights::canView($actor, $idea->adoptedProject) ? ['id' => (string) $idea->adoptedProject->getKey(), 'name' => $idea->adoptedProject->name] : null,
+            ] : []);
         })->all();
 
         $createdAt = $last instanceof Idea ? $last->getRawOriginal('created_at') : null;

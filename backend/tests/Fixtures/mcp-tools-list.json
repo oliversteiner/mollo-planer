@@ -25,7 +25,7 @@
     },
     {
         "name": "create_idea",
-        "description": "Saves a private idea (optionally with a project or a planer-v2 draft).",
+        "description": "Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -44,6 +44,18 @@
                 "draft": {
                     "type": "object",
                     "description": "planer-v2 excerpt, or leave out."
+                },
+                "for": {
+                    "type": "string",
+                    "description": "Email of the person to propose it to."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "plan"
+                    ],
+                    "description": "With for: project (new) or plan (into project_id)."
                 }
             },
             "required": [
@@ -293,7 +305,7 @@
     },
     {
         "name": "list_ideas",
-        "description": "Lists your private ideas, newest first (cursors, description chunks).",
+        "description": "Lists your ideas and proposals to you, newest first; a proposal shows kind, for, discard_reason, adopted_project.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -313,6 +325,10 @@
                 "idea_id": {
                     "type": "string",
                     "description": "One idea."
+                },
+                "mine": {
+                    "type": "boolean",
+                    "description": "Only ideas you wrote."
                 },
                 "limit": {
                     "type": "integer",
