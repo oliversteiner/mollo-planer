@@ -127,6 +127,8 @@ class OutsiderAccessTest extends GraphQLTestCase
             'updateIdea' => ['stranger', 'mutation ($id: ID!) { updateIdea(id: $id, input: {title: "Hack"}) { id } }', fn (self $test) => ['id' => Idea::factory()->create(['user_id' => $test->users['member']->id])->id]],
             'setIdeaStatus' => ['stranger', 'mutation ($id: ID!) { setIdeaStatus(id: $id, status: DISCARDED) { id } }', fn (self $test) => ['id' => Idea::factory()->create(['user_id' => $test->users['member']->id])->id]],
             'deleteIdea' => ['stranger', 'mutation ($id: ID!) { deleteIdea(id: $id) { id } }', fn (self $test) => ['id' => Idea::factory()->create(['user_id' => $test->users['member']->id])->id]],
+            'adoptIdea' => ['stranger', 'mutation ($id: ID!) { adoptIdea(id: $id) { ok } }', fn (self $test) => ['id' => Idea::factory()->create(['user_id' => $test->users['member']->id, 'addressed_to_user_id' => $test->users['owner']->id, 'kind' => 'project'])->id]],
+            'discardIdea' => ['stranger', 'mutation ($id: ID!) { discardIdea(id: $id) { id } }', fn (self $test) => ['id' => Idea::factory()->create(['user_id' => $test->users['member']->id, 'addressed_to_user_id' => $test->users['owner']->id, 'kind' => 'project'])->id]],
             'setProjectAiContext' => ['stranger', 'mutation ($p: ID!) { setProjectAiContext(projectId: $p, input: {text: "x"}) { id } }', fn (self $test) => ['p' => $test->project->id]],
             'removeProjectAiContextFile' => ['stranger', 'mutation ($p: ID!) { removeProjectAiContextFile(projectId: $p) { id } }', fn (self $test) => ['p' => $test->project->id]],
             'clearProjectAiContext' => ['stranger', 'mutation ($p: ID!) { clearProjectAiContext(projectId: $p) { id } }', fn (self $test) => ['p' => $test->project->id]],

@@ -2,8 +2,14 @@
 
 namespace Tests\Feature\Mcp;
 
+use App\Enums\Right;
+use App\Enums\UserRole;
 use App\Mcp\Servers\MolloPlanerServer;
 use App\Models\Idea;
+use App\Models\Project;
+use App\Models\User;
+use App\Services\IdeaProposals;
+use App\Support\Rights;
 use Tests\McpTools;
 
 /**
@@ -81,6 +87,64 @@ class IdeaToolsTest extends McpTestCase
         ]));
         $this->assertSame(1000, mb_strlen($rest['ideas'][0]['description']));
         $this->assertSame($text, $longIdea['description'].$rest['ideas'][0]['description']);
+    }
+
+    // ─── Proposals (Auftrag 83) ──────────────────────────────────────
+
+    public function test_an_agent_has_ideas_create_and_proposes_a_project_to_a_person(): void
+    {
+        $agent = User::factory()->agent()->create(['name' => 'Ada']);
+        $lead = User::factory()->role(UserRole::PROJEKTLEITUNG)->create(['email' => 'paula@example.ch']);
+        $this->assertTrue(Rights::allows($agent, Right::IDEAS_CREATE));
+
+        $created = $this->decode(MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), [
+            'title' => 'Mollo-Archiv', 'for' => 'paula@example.ch', 'kind' => 'project', 'draft' => $this->draft(),
+        ]));
+        $this->assertSame('project', $created['idea']['kind']);
+        $this->assertSame('paula@example.ch', $created['idea']['for']);
+
+        // A person without projects.create is refused, and so is an unknown kind.
+        MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Nein', 'for' => $this->member->email, 'kind' => 'project', 'draft' => $this->draft()])->assertHasErrors();
+        MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Nein', 'for' => 'paula@example.ch', 'kind' => 'todo'])->assertHasErrors();
+        $this->assertSame(1, Idea::query()->count());
+
+        // The agent reads status, reason and the new project; the person sees the proposal too.
+        $idea = Idea::query()->sole();
+        $result = app(IdeaProposals::class)->adopt($idea, $lead, null, false);
+        $this->assertTrue($result->ok());
+
+        $mine = $this->decode(MolloPlanerServer::actingAs($agent)->tool(McpTools::of('list_ideas'), ['status' => 'adopted', 'mine' => true]));
+        $this->assertSame('project', $mine['ideas'][0]['kind']);
+        $this->assertSame('paula@example.ch', $mine['ideas'][0]['for']);
+        $this->assertSame((string) $result->projectId, $mine['ideas'][0]['adopted_project']['id']);
+
+        $other = Idea::factory()->create(['user_id' => $agent->id, 'addressed_to_user_id' => $lead->id, 'kind' => 'project', 'title' => 'Zweiter']);
+        app(IdeaProposals::class)->discard($other, $lead, 'Später.');
+        $discarded = $this->decode(MolloPlanerServer::actingAs($agent)->tool(McpTools::of('list_ideas'), ['status' => 'discarded']));
+        $this->assertSame('Später.', $discarded['ideas'][0]['discard_reason']);
+        $this->assertNull($discarded['ideas'][0]['adopted_project']);
+
+        $forPaula = $this->decode(MolloPlanerServer::actingAs($lead)->tool(McpTools::of('list_ideas'), ['status' => 'discarded']));
+        $this->assertSame('Zweiter', $forPaula['ideas'][0]['title']);
+        $this->assertCount(0, $this->decode(MolloPlanerServer::actingAs($lead)->tool(McpTools::of('list_ideas'), ['status' => 'discarded', 'mine' => true]))['ideas']);
+    }
+
+    public function test_import_plan_without_a_project_tells_an_agent_to_propose_one(): void
+    {
+        $agent = User::factory()->agent()->create();
+
+        MolloPlanerServer::actingAs($agent)->tool(McpTools::of('import_plan'), ['plan' => json_decode($this->draft(), true), 'mode' => 'partial'])
+            ->assertHasErrors(['create_idea with kind "project"']);
+        $this->assertSame(1, Project::query()->count());
+    }
+
+    private function draft(): string
+    {
+        return json_encode([
+            'format' => 'planer-v2', 'revision' => 0, 'excerpt' => true,
+            'project' => ['name' => 'Mollo-Archiv', 'locale' => 'de', 'members' => []],
+            'milestones' => [['id' => 'm-new-1', 'title' => 'Start', 'todos' => []]],
+        ], JSON_THROW_ON_ERROR);
     }
 
     /**

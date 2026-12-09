@@ -2,4 +2,20 @@
 
 return [
     'project_unknown' => 'Dieses Projekt gibt es nicht, oder du siehst es nicht.',
+    'status_proposal' => 'Einen Vorschlag nimmst du an oder verwirfst du; den Status setzt du nicht selbst.',
+    'proposal' => [
+        'kind_required' => 'Gib an, was der Vorschlag ist: ein neues Projekt (project) oder eine Ergänzung (plan).',
+        'kind_without_recipient' => 'Die Art gibt es nur bei einem Vorschlag an eine Person.',
+        'recipient_unknown' => 'Unter :email gibt es keine aktive Person.',
+        'recipient_agent' => ':name ist ein Agent. Vorschläge gehen an Menschen.',
+        'recipient_self' => 'Einen Vorschlag richtest du an eine andere Person.',
+        'recipient_right_project' => ':name darf keine Projekte anlegen. Wähle eine Person, die es darf.',
+        'recipient_right_plan' => ':name darf im Projekt «:project» keine Pläne übernehmen.',
+        'project_required' => 'Eine Ergänzung braucht das Projekt, in das sie gehört.',
+        'limit' => 'Du hast schon :limit offene Vorschläge. Warte, bis einer angenommen oder verworfen ist.',
+        'no_draft' => 'Der Vorschlag hat keinen Entwurf. Passe ihn im Assistenten an.',
+        'project_gone' => 'Das Projekt dieses Vorschlags gibt es nicht mehr.',
+        'project_archived' => 'Das Projekt «:project» ist archiviert.',
+        'recipient_gone' => 'Die Person, an die der Vorschlag ging, gibt es nicht mehr.',
+    ],
 ];

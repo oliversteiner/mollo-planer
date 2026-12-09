@@ -304,12 +304,19 @@ const TABLES: Record<DbTableName, DbTable> = {
     columns: [
       { name: 'id', type: 'bigint', primary: true },
       { name: 'user_id', type: 'bigint', references: 'users' },
+      { name: 'addressed_to_user_id', type: 'bigint', nullable: true, references: 'users' },
       { name: 'project_id', type: 'bigint', nullable: true, references: 'projects' },
       { name: 'title', type: 'varchar' },
       { name: 'description', type: 'json', nullable: true },
       { name: 'draft', type: 'longtext', nullable: true },
       { name: 'status', type: 'varchar', default: 'open', values: ['open', 'adopted', 'discarded'] },
+      { name: 'kind', type: 'varchar', nullable: true, values: ['project', 'plan'] },
       { name: 'adopted_at', type: 'timestamp', nullable: true },
+      { name: 'adopted_project_id', type: 'bigint', nullable: true, references: 'projects' },
+      { name: 'adopted_by_user_id', type: 'bigint', nullable: true, references: 'users' },
+      { name: 'discard_reason', type: 'varchar', nullable: true },
+      { name: 'discarded_at', type: 'timestamp', nullable: true },
+      { name: 'discarded_by_user_id', type: 'bigint', nullable: true, references: 'users' },
       { name: 'created_at', type: 'timestamp', nullable: true },
       { name: 'updated_at', type: 'timestamp', nullable: true },
       { name: 'deleted_at', type: 'timestamp', nullable: true },
@@ -318,7 +325,8 @@ const TABLES: Record<DbTableName, DbTable> = {
     ],
     indexes: [
       { kind: 'index', columns: ['deletion_id'] },
-      { kind: 'index', columns: ['user_id', 'status'] }
+      { kind: 'index', columns: ['user_id', 'status'] },
+      { kind: 'index', columns: ['addressed_to_user_id', 'status'] }
     ]
   },
   label_task: {

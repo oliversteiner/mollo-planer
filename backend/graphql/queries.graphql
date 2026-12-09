@@ -75,8 +75,8 @@ type Query @guard {
     @field(resolver: "App\\GraphQL\\Queries\\RoleFunctions")
   "Die Rechte-Übersicht: welche Rolle welches Recht hat. Nur für Benutzerverwaltung (Admin). Gelesen aus den Tabellen der Rechte, also genau die Regeln, die die App anwendet."
   permissionMatrix: PermissionMatrix! @can(ability: "viewAny", model: "App\\Models\\User") @field(resolver: "App\\GraphQL\\Queries\\PermissionMatrixQuery")
-  "Deine Ideen, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht)."
-  ideas(status: IdeaStatus, projectId: ID, authorId: ID): [Idea!]!
+  "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
+  ideas(status: IdeaStatus, projectId: ID, authorId: ID, forMe: Boolean): [Idea!]!
     @paginate(builder: "App\\GraphQL\\Builders\\IdeaBuilder@visible", defaultCount: 20, maxCount: 100)
   "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
   idea(id: ID!): Idea @field(resolver: "App\\GraphQL\\Queries\\IdeaQuery")

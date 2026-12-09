@@ -71,7 +71,7 @@ return [
             'assign' => 'assign',
             'delete' => 'delete',
             'members' => 'change members',
-            'idea' => 'put this idea into a plan (only its author)',
+            'idea' => 'put this idea into a plan (only its author; a proposal only the person it is for, while it is open)',
         ],
         'person_unknown' => 'There is no approved account for :email. An import does not create accounts.',
         'member_unknown_warning' => 'There is no approved account for :email. The member is not taken over, an import does not create accounts.',
@@ -84,5 +84,8 @@ return [
         'template_only_new' => 'A template is only for a new project.',
         'template_unknown' => 'This template does not exist.',
         'idea_unknown' => 'This idea does not exist.',
+        'idea_target_project' => 'This proposal becomes a new project. Adopt it without a project.',
+        'idea_target_plan' => 'This proposal belongs in the project “:project”.',
+        'idea_author_role' => ':name cannot join the project: there is no fitting role.',
     ],
 ];

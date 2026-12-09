@@ -76,7 +76,10 @@ final class AccountReferences
             'updated_by' => self::FOREIGN,
         ],
         'ideas' => [
+            'addressed_to_user_id' => self::FOREIGN,
+            'adopted_by_user_id' => self::FOREIGN,
             'deleted_by' => self::FOREIGN,
+            'discarded_by_user_id' => self::FOREIGN,
             'user_id' => self::FOREIGN,
         ],
         'milestones' => [

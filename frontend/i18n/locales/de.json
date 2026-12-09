@@ -1869,6 +1869,34 @@
           "label": "Status",
           "description": "open, adopted (angenommen) oder discarded (verworfen)."
         },
+        "addressed_to_user_id": {
+          "label": "Vorschlag an",
+          "description": "Die Person, an die ein Vorschlag geht (Auftrag 83), bei einer privaten Idee leer."
+        },
+        "kind": {
+          "label": "Art",
+          "description": "Bei einem Vorschlag: project (neues Projekt) oder plan (Ergänzung im Projekt der Idee), sonst leer."
+        },
+        "adopted_project_id": {
+          "label": "Angenommen in",
+          "description": "Das Projekt, in das der Vorschlag ging."
+        },
+        "adopted_by_user_id": {
+          "label": "Angenommen von",
+          "description": "Die Person, die den Vorschlag annahm."
+        },
+        "discard_reason": {
+          "label": "Grund",
+          "description": "Grund beim Verwerfen eines Vorschlags (höchstens 500 Zeichen), oder leer."
+        },
+        "discarded_at": {
+          "label": "Verworfen am",
+          "description": "Zeitpunkt, an dem der Vorschlag verworfen wurde."
+        },
+        "discarded_by_user_id": {
+          "label": "Verworfen von",
+          "description": "Die Person, die den Vorschlag verwarf."
+        },
         "adopted_at": {
           "label": "Angenommen am",
           "description": "Zeitpunkt, an dem die Idee in einen Plan eingetragen wurde."

@@ -53,9 +53,13 @@ export type CreateDocumentInput = {
 };
 
 export type CreateIdeaInput = {
+  /** Vorschlag: E-Mail der Person, die ihn annehmen soll (ein Mensch mit projects.create bzw. planer.import im Projekt). Höchstens 10 offene je Autorin. */
+  addressedToEmail?: string | null | undefined;
   description?: Record<string, unknown> | null | undefined;
   /** Entwurf: ein planer-v2-Ausschnitt als Text. Wird gegen das Schema geprüft und kanonisch gespeichert. */
   draft?: string | null | undefined;
+  /** Vorschlag: PROJECT (neues Projekt) oder PLAN (Ergänzung, projectId Pflicht). Nur mit addressedToEmail. */
+  kind?: IdeaKind | null | undefined;
   /** Ein Projekt, das die Person sieht */
   projectId?: string | number | null | undefined;
   title: string;
@@ -180,6 +184,11 @@ export type DocumentSharingInput = {
   projectAccess?: DocumentAccess | null | undefined;
   shares?: Array<DocumentShareInput> | null | undefined;
 };
+
+/** Was das Annehmen eines Vorschlags macht: ein neues Projekt oder eine Ergänzung im Projekt der Idee. Eine private Idee hat keine Art. */
+export type IdeaKind =
+  | 'PLAN'
+  | 'PROJECT';
 
 /** Wo eine Idee steht. Nicht der Status IDEA eines Tasks: der gehört zu einem Projekt. */
 export type IdeaStatus =

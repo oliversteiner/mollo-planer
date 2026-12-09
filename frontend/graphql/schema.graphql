@@ -265,9 +265,13 @@ input CreateDocumentInput {
  title: String!
 }
 input CreateIdeaInput {
+ "Vorschlag: E-Mail der Person, die ihn annehmen soll (ein Mensch mit projects.create bzw. planer.import im Projekt). Höchstens 10 offene je Autorin."
+ addressedToEmail: String
  description: RichText
  "Entwurf: ein planer-v2-Ausschnitt als Text. Wird gegen das Schema geprüft und kanonisch gespeichert."
  draft: String
+ "Vorschlag: PROJECT (neues Projekt) oder PLAN (Ergänzung, projectId Pflicht). Nur mit addressedToEmail."
+ kind: IdeaKind
  "Ein Projekt, das die Person sieht"
  projectId: ID
  title: String!
@@ -472,25 +476,50 @@ type DocumentVersion {
  revision: Int!
  title: String!
 }
-"Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle."
+"Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
+ "Vorschlag: die Person, an die er geht; null bei einer privaten Idee"
+ addressedTo: User
  adoptedAt: DateTime
+ "Wer den Vorschlag angenommen hat"
+ adoptedBy: User
+ "Das Projekt, in das der Vorschlag ging (nur, wenn die angemeldete Person es sieht)"
+ adoptedProject: Project
  author: User!
  createdAt: DateTime!
  "Vorgang im Papierkorb (nach dem Löschen gesetzt, sonst null). „Rückgängig“ gibt ihn an restoreFromTrash."
  deletionId: ID
  description: RichText
+ "Grund beim Verwerfen (höchstens 500 Zeichen), oder null"
+ discardReason: String
+ discardedAt: DateTime
+ discardedBy: User
  "Entwurf: ein planer-v2-Ausschnitt als kanonischer Text, oder null"
  draft: String
+ "Die Meldungen dieses Trockenlaufs; leer, wenn der Entwurf hineinginge oder es kein offener Vorschlag ist"
+ draftProblems: [String!]!
  id: ID!
+ "Offener Vorschlag: ginge der Entwurf jetzt noch hinein (Trockenlauf beim Lesen, im Namen des Empfängers)? Sonst null."
+ isDraftValid: Boolean
+ "Vorschlag: neues Projekt oder Ergänzung; null bei einer privaten Idee"
+ kind: IdeaKind
  "Das Projekt, zu dem die Idee gehört, oder null"
  project: Project
  status: IdeaStatus!
  title: String!
  "Die ToDos, die aus dieser Idee entstanden sind"
  todos: [Todo!]!
- "Darf die angemeldete Person die Idee ändern (nur die Autorin)?"
+ "Darf die angemeldete Person den Vorschlag annehmen (nur die Person, an die er geht, solange er offen ist)?"
+ viewerCanAdopt: Boolean!
+ "Darf die angemeldete Person den Vorschlag verwerfen (Empfänger oder Autorin, solange er offen ist)?"
+ viewerCanDiscard: Boolean!
+ "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
  viewerCanUpdate: Boolean!
+}
+"Was das Annehmen eines Vorschlags macht: ein neues Projekt oder eine Ergänzung im Projekt der Idee. Eine private Idee hat keine Art."
+enum IdeaKind {
+ PLAN
+ PROJECT
 }
 "A paginated list of Idea items."
 type IdeaPaginator {
@@ -804,6 +833,13 @@ type MilestoneVersionOrderPlan {
 }
 type Mutation {
  addComment(input: AddCommentInput!): Comment!
+ "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner, die Autorin Mitglied (ein Agent mit der Rolle Agent). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
+ adoptIdea(
+ dryRun: Boolean = false
+ id: ID!
+ "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
+ projectName: String
+ ): ImportResult!
  "Übernimmt die Labels einer Vorlage in ein bestehendes Projekt (project.update): ersetzen oder ergänzen. Zählt als eine Änderung der Planer-Datei."
  applyTemplateLabels(mode: TemplateLabelMode!, projectId: ID!, templateId: ID!): Project!
  "Gibt ein selbst registriertes Konto frei, nachdem die E-Mail bestätigt ist. Nur Admins."
@@ -858,7 +894,7 @@ type Mutation {
  deleteComment(id: ID!): Comment!
  "Legt das Dokument in den Papierkorb (Stufe MANAGE). deletionId für „Rückgängig“ (restoreFromTrash)."
  deleteDocument(id: ID!): Document!
- "Löscht eine eigene Idee in den Papierkorb"
+ "Löscht eine eigene Idee in den Papierkorb (einen Vorschlag nur, solange er offen ist)"
  deleteIdea(id: ID!): Idea!
  "Löscht einen Entwurf. Ausgestellte Rechnungen werden nie gelöscht."
  deleteInvoiceDraft(id: ID!): ID!
@@ -875,6 +911,8 @@ type Mutation {
  deleteUser(id: ID!): User!
  "Entfernt ein Avatarbild: dein eigenes, als Admin auch das einer anderen Person."
  deleteUserAvatar(id: ID!): User!
+ "Verwirft einen offenen Vorschlag (Empfänger oder Autorin); der Grund geht an die Autorin (list_ideas)."
+ discardIdea(id: ID!, reason: String): Idea!
  "KI-Assistent (assistant.use): der nächste Schritt eines Plans aus dem Chat, mit Rückfrage-Knöpfen und Vorschau (Trockenlauf mit appendOnly). Speichert nichts. Grenzen je Person und Stunde/Tag."
  draftPlan(
  "Der Plan der Vorschau (kanonischer Text), damit Claude ihn ändert statt neu beginnt"
@@ -913,7 +951,7 @@ type Mutation {
  dryRun: Boolean = false
  "Abbruch, wenn sich die Projekt-Revision seit dem Export geändert hat"
  expectedRevision: Int
- "Die Idee, aus der die Datei entstand (nur die Autorin): danach angenommen, ihre neuen ToDos verweisen auf sie"
+ "Die Idee, aus der die Datei entstand (nur die Autorin; ein Vorschlag nur von der Person, an die er geht): danach angenommen, ihre neuen ToDos verweisen auf sie"
  ideaId: ID
  mode: ImportMode = FULL
  notifyAssignees: Boolean = false
@@ -1433,11 +1471,12 @@ type Query {
  ): String!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
- "Deine Ideen, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht)."
+ "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
  ideas(
  authorId: ID
  "Limits number of fetched items. Maximum allowed value: 100."
  first: Int! = 20
+ forMe: Boolean
  "The offset from which items are returned."
  page: Int
  projectId: ID
@@ -1929,6 +1968,8 @@ type User {
  name: String!
  "Will diese Person E-Mail-Benachrichtigungen? Standard: ja. Ändern nur sie selbst."
  notifyByEmail: Boolean!
+ "Offene Vorschläge von Agenten an diese Person (Menü, Dashboard); nur für die angemeldete Person selbst, sonst null"
+ openProposalsForMe: Int
  "Deine Passkeys, neueste zuerst. Nur für dich selbst, sonst null. Hinzufügen und Entfernen über die Passkey-Routen (REST)."
  passkeys: [Passkey!]
  "Projekte dieser Person, soweit du sie sehen darfst"
