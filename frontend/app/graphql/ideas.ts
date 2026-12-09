@@ -2,8 +2,8 @@ import { graphql } from '~/graphql/generated'
 
 /** The ideas of the list (the numbers of the filters come from IdeaCounts). */
 export const ideasQuery = graphql(`
-  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!) {
-    ideas(status: $status, forMe: $forMe, first: $first) {
+  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {
+    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {
       data {
         id
         title

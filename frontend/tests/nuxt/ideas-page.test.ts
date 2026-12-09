@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import Ideas from '~/pages/ideas.vue'
 
 const queryVariables = vi.hoisted(() => [] as unknown[])
-const data = vi.hoisted(() => ({ ideas: [] as Record<string, unknown>[], forMeAny: 0 }))
+const data = vi.hoisted(() => ({ ideas: [] as Record<string, unknown>[], forMeAny: 0, total: null as number | null, secondPage: [] as Record<string, unknown>[], pageCalls: [] as unknown[] }))
 
 const base = { description: null, draft: null, createdAt: '2026-11-18T10:00:00+00:00', adoptedAt: null, viewerCanUpdate: false, viewerCanAdopt: false, viewerCanDiscard: false, kind: null, discardReason: null, discardedAt: null, isDraftValid: null, draftProblems: [], project: null, addressedTo: null, adoptedBy: null, adoptedProject: null, discardedBy: null, todos: [] }
 const total = (value: number) => ({ paginatorInfo: { total: value } })
@@ -23,15 +23,24 @@ vi.mock('@vue/apollo-composable', async (original) => {
         loading: ref(false),
         result: ref({
           ideas: { data: data.ideas },
-          countAll: total(5),
-          countOpen: total(3),
-          countAdopted: total(1),
+          countAll: total(data.total ?? 5),
+          countOpen: total(data.total ?? 3),
+          countAdopted: total(data.total ?? 1),
           countDiscarded: total(1),
           forMeOpen: total(2),
           forMeAny: total(data.forMeAny)
         })
       }
     },
+    useApolloClient: () => ({
+      resolveClient: () => ({
+        query: async ({ variables }: { variables: { page: number } }) => {
+          data.pageCalls.push(variables.page)
+
+          return { data: { ideas: { data: data.secondPage } } }
+        }
+      })
+    }),
     useMutation: () => ({ mutate: vi.fn(), loading: ref(false) })
   }
 })
@@ -46,6 +55,9 @@ beforeAll(async () => {
 
 beforeEach(() => {
   data.forMeAny = 0
+  data.total = null
+  data.secondPage = []
+  data.pageCalls = []
   data.ideas = [
     { ...base, id: '1', title: 'Podcast starten', status: 'OPEN', viewerCanUpdate: true, author: { id: '1', name: 'Ich', isAgent: false } },
     { ...base, id: '2', title: 'Fremde Idee', status: 'ADOPTED', author: { id: '2', name: 'Lindita', isAgent: false }, todos: [{ id: '5', title: 'Daraus', project: { id: '9' } }] }
@@ -170,5 +182,55 @@ describe('ideas page', () => {
     expect(card.text()).toContain('Prüfen')
     expect(card.text()).toContain('Lea ist kein Mitglied')
     expect(adopt.element.hasAttribute('disabled') || (adopt.element as unknown as { disabled?: boolean }).disabled).toBe(true)
+  })
+
+  describe('loading more', () => {
+    const idea = (id: string) => ({ ...base, id, title: `Idee ${id}`, status: 'OPEN', author: { id: '1', name: 'Ich', isAgent: false } })
+    const loadMore = (page: Awaited<ReturnType<typeof mountSuspended>>) => page.find('[data-load-more]')
+
+    it('offers «Weitere laden» with the count when there are more ideas than shown', async () => {
+      data.ideas = Array.from({ length: 10 }, (_, index) => idea(String(index + 1)))
+      data.total = 23
+      const page = await mountSuspended(Ideas)
+
+      expect(loadMore(page).exists()).toBe(true)
+      expect(loadMore(page).text()).toContain('Weitere laden')
+      expect(page.text()).toContain('10 von 23')
+    })
+
+    it('appends the second page without doubles and drops the button at the end', async () => {
+      data.ideas = Array.from({ length: 10 }, (_, index) => idea(String(index + 1)))
+      // the list moved by one entry meanwhile: id 10 is on both pages
+      data.secondPage = [idea('10'), ...Array.from({ length: 12 }, (_, index) => idea(String(index + 11)))]
+      data.total = 22
+      const page = await mountSuspended(Ideas)
+
+      await loadMore(page).trigger('click')
+      await vi.waitFor(() => expect(page.findAll('wa-card')).toHaveLength(22))
+
+      expect(data.pageCalls).toEqual([2])
+      expect(page.text()).toContain('Idee 22')
+      expect(loadMore(page).exists()).toBe(false)
+    })
+
+    it('has no button when everything is shown', async () => {
+      data.total = 2
+      const page = await mountSuspended(Ideas)
+
+      expect(loadMore(page).exists()).toBe(false)
+    })
+
+    it('starts again at the first page when the filter changes', async () => {
+      data.ideas = Array.from({ length: 10 }, (_, index) => idea(String(index + 1)))
+      data.secondPage = [idea('11')]
+      data.total = 11
+      const page = await mountSuspended(Ideas)
+
+      await loadMore(page).trigger('click')
+      await vi.waitFor(() => expect(page.findAll('wa-card')).toHaveLength(11))
+      await page.findAll('wa-button').find(button => button.text().startsWith('Angenommen'))!.trigger('click')
+
+      expect(page.findAll('wa-card')).toHaveLength(10)
+    })
   })
 })

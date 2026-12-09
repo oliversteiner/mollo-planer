@@ -2547,6 +2547,8 @@
     "title": "Ideas",
     "intro": "Your private ideas. Plan them later with the assistant or keep drafts here.",
     "new": "New idea",
+    "loadMore": "Load more",
+    "shownOf": "{shown} of {total}",
     "edit": "Edit idea",
     "filter": "Filter",
     "status": {

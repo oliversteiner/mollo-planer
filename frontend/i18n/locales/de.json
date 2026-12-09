@@ -2547,6 +2547,8 @@
     "title": "Ideen",
     "intro": "Deine privaten Ideen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
     "new": "Neue Idee",
+    "loadMore": "Weitere laden",
+    "shownOf": "{shown} von {total}",
     "edit": "Idee bearbeiten",
     "filter": "Filter",
     "status": {

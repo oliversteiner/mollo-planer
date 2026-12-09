@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useMutation, useQuery } from '@vue/apollo-composable'
+import { useApolloClient, useMutation, useQuery } from '@vue/apollo-composable'
 import type { IdeasQuery } from '~/graphql/generated/graphql'
 import { createIdeaMutation, deleteIdeaMutation, discardIdeaMutation, ideaCountsQuery, ideasQuery, setIdeaStatusMutation, updateIdeaMutation } from '~/graphql/ideas'
 import type { ProposalToAdopt } from '~/components/idea/AdoptDialog.vue'
@@ -48,14 +48,58 @@ watch(() => route.query.filter, (value) => {
   }
 })
 
-/** Ideas shown: with all the fields of a proposal the API's limit on query complexity (500) allows about ten. */
+/**
+ * Ideas load in steps of ten: with all the fields of a proposal the API's limit on query complexity (500) allows about ten per request.
+ * The first page is the live query (the mutations refetch it); further pages are fetched by page number and kept in `more`.
+ */
 const LIST_SIZE = 10
-const { result, loading } = useQuery(
-  ideasQuery,
-  () => ({ status: filter.value === 'ALL' || filter.value === 'FOR_ME' ? null : filter.value, forMe: filter.value === 'FOR_ME', first: LIST_SIZE }),
-  { fetchPolicy: 'cache-and-network' }
-)
-const ideas = computed(() => result.value?.ideas.data ?? [])
+const { resolveClient } = useApolloClient()
+const listVariables = (page: number | null = null) => ({
+  status: filter.value === 'ALL' || filter.value === 'FOR_ME' ? null : filter.value,
+  forMe: filter.value === 'FOR_ME',
+  first: LIST_SIZE,
+  page
+})
+const { result, loading } = useQuery(ideasQuery, () => listVariables(), { fetchPolicy: 'cache-and-network' })
+const more = ref<Idea[]>([])
+const pagesLoaded = ref(1)
+const loadingMore = ref(false)
+const ideas = computed<Idea[]>(() => {
+  const first = result.value?.ideas.data ?? []
+  const seen = new Set(first.map(idea => idea.id))
+  return [...first, ...more.value.filter(idea => !seen.has(idea.id))]
+})
+
+/** Loads pages 2..pages again, so that the list stays whole after an adopt, a discard or a delete. */
+async function loadPages(pages: number) {
+  loadingMore.value = true
+  try {
+    const client = resolveClient()
+    const loaded: Idea[] = []
+    for (let page = 2; page <= pages; page++) {
+      const { data } = await client.query({ query: ideasQuery, variables: listVariables(page), fetchPolicy: 'network-only' })
+      loaded.push(...data.ideas.data)
+      if (data.ideas.data.length < LIST_SIZE) {
+        pages = page
+      }
+    }
+    more.value = loaded
+    pagesLoaded.value = Math.max(1, pages)
+  } finally {
+    loadingMore.value = false
+  }
+}
+const loadMore = () => loadPages(pagesLoaded.value + 1)
+watch(filter, () => {
+  more.value = []
+  pagesLoaded.value = 1
+})
+// The first page was refetched (after a mutation): bring the further pages up to date.
+watch(() => result.value?.ideas, (_value, previous) => {
+  if (previous && pagesLoaded.value > 1) {
+    void loadPages(pagesLoaded.value)
+  }
+})
 const { result: numbers } = useQuery(ideaCountsQuery, null, { fetchPolicy: 'cache-and-network' })
 
 const counts = computed<Record<Filter, number | null>>(() => ({
@@ -65,6 +109,10 @@ const counts = computed<Record<Filter, number | null>>(() => ({
   ADOPTED: numbers.value?.countAdopted.paginatorInfo.total ?? null,
   DISCARDED: numbers.value?.countDiscarded.paginatorInfo.total ?? null
 }))
+
+/** The number of the chosen filter is the total of the list: the list query carries no paginator (complexity limit). */
+const total = computed(() => counts.value[filter.value] ?? 0)
+const hasMore = computed(() => ideas.value.length < total.value)
 
 /** «Für mich» shows once the person has been sent a proposal, or while it is the chosen filter. */
 const filters = computed<Filter[]>(() => [
@@ -535,6 +583,22 @@ useCommands(() => [
           </wa-button>
         </div>
       </wa-card>
+
+      <div
+        v-if="hasMore"
+        class="wa-cluster wa-gap-s wa-align-items-center"
+      >
+        <wa-button
+          appearance="outlined"
+          variant="neutral"
+          data-load-more
+          :loading="loadingMore"
+          @click="loadMore"
+        >
+          {{ t('ideas.loadMore') }}
+        </wa-button>
+        <span class="idea-meta">{{ t('ideas.shownOf', { shown: ideas.length, total }) }}</span>
+      </div>
 
       <div
         v-if="ideas.length"

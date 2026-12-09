@@ -117,4 +117,30 @@ test.describe('proposals on the page Ideen', () => {
     await page.evaluate(() => document.documentElement.classList.add('wa-dark'))
     await screenshot(page, 'de-dunkel')
   })
+
+  test('load more: ten per step, the button counts, the end has no button', async ({ page }) => {
+    artisan('tinker', `--execute=${[
+      '$admin = App\\Models\\User::where("email", "admin@e2e.test")->first();',
+      'App\\Models\\Idea::factory()->count(23)->create(["user_id" => $admin->id, "status" => App\\Enums\\IdeaState::OPEN]);'
+    ].join(' ')}`)
+    await signIn(page)
+    await page.goto('/ideas?filter=all')
+
+    const more = page.locator('[data-load-more]')
+
+    await expect(more).toBeVisible()
+    await expect(page.getByText(/^10 von \d+$/)).toBeVisible()
+    await expect(page.locator('wa-card')).toHaveCount(10)
+    await screenshot(page, 'de-weitere-laden')
+
+    await more.click()
+    await expect(page.locator('wa-card')).toHaveCount(20)
+    await more.click()
+    await expect(page.locator('wa-card').nth(22)).toBeVisible()
+    await expect(more).toHaveCount(0)
+
+    // a filter starts again at the first page
+    await page.locator('wa-button', { hasText: 'Offen' }).first().click()
+    await expect(page.locator('wa-card')).toHaveCount(10)
+  })
 })
