@@ -69,6 +69,7 @@ const adminItems = computed<NavItem[]>(() => [
   { label: t('nav.status'), icon: 'heart-pulse', to: '/system/status' },
   { label: t('nav.version'), icon: 'code-branch', to: '/system/version' },
   { label: t('nav.users'), icon: 'users', to: '/admin/users' },
+  { label: t('nav.agents'), icon: 'robot', to: '/admin/agents' },
   { label: t('nav.roles'), icon: 'user-shield', to: '/admin/roles' },
   { label: t('nav.templates'), icon: 'copy', to: '/templates' },
   { label: t('nav.appSettings'), icon: 'sliders', to: '/admin/settings' },

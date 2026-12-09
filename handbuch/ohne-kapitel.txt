@@ -4,6 +4,9 @@
 
 page /
 page /account-pending
+page /admin/agents
+page /admin/agents/[id]
+page /admin/agents/templates/[id]
 page /admin/oauth-clients
 page /admin/roles
 page /admin/settings
@@ -89,6 +92,11 @@ right todo.delete
 right todo.update
 right trash.purge
 right trash.restore
+command agent-copy-launch
+command agent-create-token
+command agents-launch
+command agents-rules
+command agents-template-create
 command document-edit
 command document-export-markdown
 command document-export-pdf
@@ -109,6 +117,7 @@ command milestones-expand
 command milestones-order-by-version
 command mood
 command my-tasks-ideas
+command page-agents
 command page-assistant
 command page-dashboard
 command page-database

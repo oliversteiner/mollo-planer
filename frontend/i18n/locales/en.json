@@ -29,7 +29,8 @@
     "invoices": "Invoices",
     "billable": "Billable",
     "customers": "Customers",
-    "billingSettings": "Settings"
+    "billingSettings": "Settings",
+    "agents": "Agents"
   },
   "settings": {
     "language": "Language",
@@ -536,7 +537,263 @@
     "commentsSummary": "No comments | 1 comment | {count} comments"
   },
   "agents": {
-    "avatarLabel": "{name}, agent"
+    "avatarLabel": "{name}, agent",
+    "title": "Agents",
+    "intro": "Agents work in your projects through the connector. Create them here, give them a persona and put them to work on your computer.",
+    "tabsLabel": "Sections of the agents",
+    "list": {
+      "intro": "Your agents, their projects and the state of their access. Choose a name to edit persona, projects and access."
+    },
+    "detail": {
+      "intro": "Here you decide how {name} works: persona, projects and access.",
+      "notFound": "This agent does not exist."
+    },
+    "tabs": {
+      "agents": "Agents",
+      "templates": "Templates",
+      "rules": "Shared rules",
+      "launch": "Use an agent"
+    },
+    "create": "Create agent",
+    "search": "Search agents",
+    "noMatches": "No matches.",
+    "deactivatedSection": "Deactivated",
+    "noProfile": "No persona",
+    "noProjects": "Not in any project yet",
+    "lastActive": "last active {time}",
+    "neverActive": "never active",
+    "id": {
+      "label": "ID",
+      "tooltip": "Identifier: {identifier}",
+      "copied": "Identifier copied."
+    },
+    "launchWith": "Start {name} with:",
+    "launchDeactivated": "Deactivated. Reactivate it to start it.",
+    "copyLaunch": "Copy launch command",
+    "launchCopied": "Command copied.",
+    "loadError": "The agents could not be loaded.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No agents yet",
+      "description": "An agent works in your projects through the connector, for example as a coder or for planning. Create the first one from scratch or from a template.",
+      "own": {
+        "title": "Create your own agent",
+        "text": "You enter name, role and instructions yourself."
+      },
+      "fromTemplate": "Or create an agent from a template"
+    },
+    "hint": {
+      "dashboard": "Work with agents: create an agent and start it with the launch command on your computer.",
+      "open": "View agents",
+      "dismiss": "Dismiss"
+    },
+    "usersPage": {
+      "link": "You manage {count} agents under {link}.",
+      "linkOne": "You manage 1 agent under {link}.",
+      "noRight": "{count} agents, managed by people with the right “Manage agents”.",
+      "noRightOne": "1 agent, managed by people with the right “Manage agents”."
+    },
+    "members": {
+      "createNew": "Create new agent"
+    },
+    "origin": {
+      "template": "From template {template}",
+      "none": "No template",
+      "tooltip": "Copied from the template on {date}. Changes to the template do not affect this agent.",
+      "identifier": "Identifier: {identifier}",
+      "copyIdentifier": "Copy identifier"
+    },
+    "persona": {
+      "title": "Persona",
+      "name": "Name",
+      "nameHint": "Does not change the identifier.",
+      "role": "Role",
+      "roleHint": "Short, e.g. Coder. Shown in the list and in the session name.",
+      "model": "Default model",
+      "modelHint": "The agent starts with this model. You can switch at any time, at launch with --model.",
+      "instructions": "Instructions",
+      "instructionsHint": "These are instructions for this agent only. What applies to all agents is under {link}. At launch it receives those first, then these.",
+      "instructionsHintTemplate": "These are instructions for agents from this template only. What applies to all agents is under {link}.",
+      "sharedRulesLink": "Shared rules",
+      "startPrompt": "Opening line",
+      "startPromptHint": "The first line the agent receives at launch. Empty: the default from the shared rules.",
+      "missing": "This agent has no persona yet. Apply a template or write the instructions yourself.",
+      "template": "Template",
+      "apply": "Apply",
+      "applied": "The template {name} is applied. Save the persona to keep it.",
+      "saved": "Persona saved.",
+      "save": "Save persona",
+      "discard": "Discard changes?",
+      "discardText": "You have unsaved changes. If you leave the page, they are lost.",
+      "discardConfirm": "Discard",
+      "stay": "Keep editing"
+    },
+    "projects": {
+      "title": "Projects",
+      "hint": "Only projects in which you can manage members are listed. Memberships in other projects stay unchanged.",
+      "filter": "Filter projects",
+      "empty": "You cannot manage members in any project.",
+      "added": "Added: {list}.",
+      "removed": "Removed: {list}. Tasks and comments stay with {name}.",
+      "removedNoName": "Removed: {list}.",
+      "save": "Save projects",
+      "saved": "Projects saved.",
+      "rowError": "Not saved: {message}",
+      "failed": "Not all changes are saved. The rows with an error show the reason.",
+      "notMember": "no longer a member"
+    },
+    "access": {
+      "title": "Access",
+      "intro": "Usually the launch command sets up the access and stores it in the keychain (tab “Use an agent”). Create an access here only for a connector without the launch command, for example in Claude Desktop.",
+      "state": {
+        "none": "Set up access",
+        "active": "Access active",
+        "expiring": "Access expiring",
+        "expired": "Access expired"
+      }
+    },
+    "deactivate": {
+      "title": "Deactivate agent",
+      "text": "Revokes all access and locks the account. The agent stays a member of its projects; tasks and comments stay with it. You can reactivate it later.",
+      "start": "Deactivate …",
+      "tokens": "{count} access will be revoked. | {count} accesses will be revoked.",
+      "projects": "It stays in {count} project. | It stays in {count} projects.",
+      "confirm": "Deactivate agent",
+      "done": "{name} is deactivated."
+    },
+    "deactivated": "Deactivated",
+    "reactivate": "Reactivate",
+    "reactivated": "{name} is reactivated.",
+    "reactivateHint": "Access does not come back. Set up a new one after reactivating.",
+    "templates": {
+      "builtin": "Built-in",
+      "custom": "Custom",
+      "changed": "Changed",
+      "usage": "{count} agent | {count} agents",
+      "intro": "A template is a ready-made draft for an agent: role, default model and instructions. When you create an agent from a template, it gets a copy. After that the two are independent: changes to the template do not affect existing agents, and what you change on the agent does not change the template. You can adjust built-in templates and reset them to the default; you can create and delete your own.",
+      "shipped": {
+        "planner": {
+          "description": "Plans the project with you, makes suggestions, thinks of what you might have forgotten and asks when something is unclear. Keeps track of progress, hands out assignments to the agents, reviews and assesses their work. Your own project manager."
+        },
+        "coder": {
+          "description": "Turns assignments into code, writes tests and opens the pull request. Follows your way of working and speaks up when something is unclear or harder than expected."
+        },
+        "ux": {
+          "description": "Designs flows, lays out pages and interfaces, writes the texts and makes sure everything is accessible."
+        },
+        "docs": {
+          "description": "Writes and maintains the manual, README and guides in plain language. Checks that the texts match the interface and keeps terms and spelling consistent."
+        }
+      },
+      "use": "Create agent",
+      "useLabel": "Create agent from template {name}",
+      "createNew": "Create template",
+      "menu": "Actions for the template {name}",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "copyName": "{name} (copy)",
+      "reset": "Reset to default",
+      "resetConfirm": "Restore the default text, role and model? Your changes will be lost.",
+      "resetNow": "Restore default",
+      "resetDone": "The template {name} is reset.",
+      "delete": "Delete",
+      "deleteTitle": "Delete template?",
+      "deleteText": "Agents from this template keep their persona. Their note then reads “No template”.",
+      "deleteConfirm": "Delete template",
+      "deleted": "The template {name} is deleted.",
+      "description": "Description",
+      "descriptionHint": "Shown on the card.",
+      "effectHint": "Changes only affect agents you create afterwards.",
+      "save": "Save template",
+      "saved": "Template saved.",
+      "newTitle": "New template",
+      "loadError": "The templates could not be loaded.",
+      "notFound": "This template does not exist."
+    },
+    "rules": {
+      "intro": "Every agent receives these rules at launch, before its persona. Write what applies to all: working through the planner, handling Git, no secrets.",
+      "instructions": "Rules",
+      "startPrompt": "Opening line (default)",
+      "startPromptHint": "{name} is replaced by the agent's name.",
+      "lastChanged": "Last changed on {date} by {name}",
+      "save": "Save rules",
+      "saved": "Rules saved."
+    },
+    "launch": {
+      "install": "Install",
+      "login": "Sign in",
+      "setup": "Set up agent",
+      "start": "Start",
+      "alias": "Optional: shortcut",
+      "intro": "Here you see how to start an agent on your computer. After that it works in your projects, with its persona and the shared rules.",
+      "pending": "The launch command follows with the next version.",
+      "more": "Learn more",
+      "more1": {
+        "lead": "What happens on your computer.",
+        "text": "An agent is a Claude session on your own computer. The mollo-planer program fetches persona and shared rules from the planner and uses them to start Claude Code in the working folder you choose. Everything else, the work in the folder and the conversation with the agent, stays on your computer."
+      },
+      "more2": {
+        "lead": "Where the access is stored.",
+        "text": "When you set up an agent, the planner creates a separate access for it. It is stored in your computer's keychain, not in a file and not in the browser. Every agent has its own access; you can revoke it at any time (agent page, Access section) or deactivate the agent."
+      },
+      "more3": {
+        "lead": "What the planner never sees.",
+        "text": "Neither your working folder nor your code nor the conversation with the agent. The planner only sees what the agent does through the connector: reading and changing tasks, writing comments, and only in the projects you assigned it to."
+      },
+      "who": "Who",
+      "why": "Why",
+      "effect": "Effect",
+      "installWho": "You, on your own computer, once per computer.",
+      "installWhy": "The mollo-planer program connects your computer to the planner. No agent can start without it.",
+      "installEffect": "Installs the mollo-planer command. Needs Node 20 or later. Nothing changes in the planner.",
+      "loginWho": "You, on your own computer, once per computer and planner.",
+      "loginWhy": "The program has to know on whose behalf it may set up agents. Your personal access (Profile → Access for Claude) does that.",
+      "loginEffect": "Stores your access in the keychain. No file with credentials is created.",
+      "setupWho": "You, on your own computer, with the right “Manage agents”. The agent must be created in the planner first (admin).",
+      "setupWhy": "Every agent gets its own access. It can then only do what its projects allow, and you can revoke it individually.",
+      "setupEffect": "Creates an access for this agent in the planner, stores it in the keychain and asks for the working folder.",
+      "startWho": "You, on your own computer, every time the agent should work.",
+      "startWhy": "Starts the session in which the agent works.",
+      "startEffect": "Starts Claude Code in the working folder with the persona, the shared rules and the opening line; the agent sees its tasks in the planner. Without a name a menu appears: agent, folder, model.",
+      "aliasWho": "You, on your own computer, once, if you like.",
+      "aliasWhy": "A shorter command.",
+      "aliasEffect": "Sets up the shortcut agent in your shell, which calls mollo-planer agent.",
+      "agent": "Agent",
+      "pick": "{name} ({role})",
+      "pickDuplicate": "{name} ({role}) · {slug}",
+      "copy": "Copy command",
+      "platforms": "Runs on macOS (Keychain) and Linux (Secret Service). Windows will follow.",
+      "manual": "Manual: setting up agents",
+      "noAgent": "Create an agent first.",
+      "steps": "Steps to put an agent to work"
+    },
+    "new": {
+      "title": "Create agent",
+      "template": "Template",
+      "templateHint": "The agent gets a copy. Later changes to the template do not affect it.",
+      "templateFrom": "Template: {name}",
+      "templateChange": "Change",
+      "name": "Name",
+      "nameHint": "You can change the name later.",
+      "projectsLater": "Can also be changed later on the agent's page.",
+      "noTemplate": "No template",
+      "model": "Default model",
+      "sameName": "There is already an agent “{name}”. That is allowed: every agent gets its own identifier. A different name makes them easier to tell apart.",
+      "createToken": "Create access here now",
+      "createTokenHint": "Usually the launch command sets up the access.",
+      "submit": "Create",
+      "created": "Agent {name} created.",
+      "showPersona": "View persona",
+      "backToProject": "Back to {project}"
+    },
+    "commands": {
+      "create": "Create agent",
+      "createTemplate": "Create template",
+      "rules": "Edit shared rules",
+      "launch": "Use an agent",
+      "copyLaunch": "Copy launch command",
+      "createToken": "Create access"
+    }
   },
   "agent": {
     "badge": "Agent",
