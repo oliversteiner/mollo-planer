@@ -52,7 +52,7 @@ export const agentQuery = graphql(`
       user { id name avatarUrl isAgent }
     }
     agentModels
-    agentTemplates { id name roleLabel defaultModel instructions }
+    agentTemplates { id name roleLabel description defaultModel instructions }
   }
 `)
 

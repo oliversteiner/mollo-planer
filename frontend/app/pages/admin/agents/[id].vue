@@ -194,6 +194,18 @@ const origin = computed(() => {
 
   return current.template ? t('agents.origin.template', { template: current.template.name }) : t('agents.origin.none')
 })
+/** Rule 7: role and short description of the persona (the template's), otherwise what is set on this page. */
+const pageDescription = computed(() => {
+  const current = agent.value
+
+  if (!current) {
+    return ''
+  }
+  const templateDescription = templates.value.find(entry => entry.id === current.template?.id)?.description
+  const text = [current.roleLabel, templateDescription].filter(Boolean).join(' · ')
+
+  return text || t('agents.detail.intro', { name: current.name })
+})
 const originTip = computed(() => (agent.value?.templateCopiedAt ? t('agents.origin.tooltip', { date: formatDate(agent.value.templateCopiedAt.slice(0, 10), language.value) }) : null))
 const originId = useId()
 </script>
@@ -202,7 +214,7 @@ const originId = useId()
   <PageFrame
     :title="agent?.name ?? t('agents.title')"
     :breadcrumbs="[{ label: t('nav.admin') }, { label: t('agents.title'), to: '/admin/agents' }, { label: agent?.name ?? '…' }]"
-    :description="agent ? t('agents.detail.intro', { name: agent.name }) : undefined"
+    :description="agent ? pageDescription : undefined"
   >
     <template
       v-if="agent"

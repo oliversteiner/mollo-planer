@@ -127,3 +127,16 @@ export function matchesAgent(agent: { name: string, identifier: string, roleLabe
 
   return words.every(word => haystack.includes(word))
 }
+
+/** «sonnet» → «Sonnet»: the name of a model for display. The value for the CLI stays lower case. */
+export function modelName(model: string | null | undefined): string {
+  return model ? model.charAt(0).toLocaleUpperCase() + model.slice(1) : ''
+}
+
+/** The first sentence of a text (up to the first full stop followed by a space), for a one-line description. */
+export function firstSentence(text: string | null | undefined): string {
+  const value = (text ?? '').trim()
+  const end = value.search(/[.!?](\s|$)/)
+
+  return end === -1 ? value : value.slice(0, end + 1)
+}

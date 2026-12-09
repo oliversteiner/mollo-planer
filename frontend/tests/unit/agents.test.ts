@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accessStateOf, launchCommand, launchCommands, matchesAgent, parseAgentTab, pickLabels, projectChanges, relativeTime, SEARCH_FROM } from '../../app/utils/agents'
+import { accessStateOf, launchCommand, launchCommands, firstSentence, matchesAgent, modelName, parseAgentTab, pickLabels, projectChanges, relativeTime, SEARCH_FROM } from '../../app/utils/agents'
 
 const format = (kind: 'pick' | 'duplicate', values: { name: string, role: string, slug: string }) =>
   kind === 'pick' ? `${values.name} (${values.role})` : `${values.name} (${values.role}) · ${values.slug}`
@@ -72,5 +72,21 @@ describe('list of agents', () => {
 
     expect(relativeTime('2026-12-09T10:00:00Z', 'de-CH', now)).toMatch(/2/)
     expect(relativeTime('2026-12-08T12:00:00Z', 'en', now)).toMatch(/yesterday|1 day/)
+  })
+})
+
+describe('modelName', () => {
+  it('shows a model with a capital letter and keeps the empty case empty', () => {
+    expect(modelName('sonnet')).toBe('Sonnet')
+    expect(modelName('haiku')).toBe('Haiku')
+    expect(modelName(null)).toBe('')
+  })
+})
+
+describe('firstSentence', () => {
+  it('cuts at the first full stop and keeps a text without one', () => {
+    expect(firstSentence('Plant das Projekt. Prüft und beurteilt.')).toBe('Plant das Projekt.')
+    expect(firstSentence('Ohne Punkt')).toBe('Ohne Punkt')
+    expect(firstSentence(null)).toBe('')
   })
 })

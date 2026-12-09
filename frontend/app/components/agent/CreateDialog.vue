@@ -53,9 +53,9 @@ const fromCard = computed(() => props.template !== undefined && props.template !
 const currentTemplate = computed(() => props.templates.find(template => template.id === state.templateId) ?? null)
 const templateItems = computed(() => [
   { label: t('agents.new.noTemplate'), value: NONE },
-  ...props.templates.map(template => ({ label: template.name, value: template.id }))
+  ...props.templates.map(template => ({ label: template.name, value: template.id, description: firstSentence(template.description) || template.roleLabel || undefined }))
 ])
-const modelItems = computed(() => props.models.map(model => ({ label: model, value: model })))
+const modelItems = computed(() => props.models.map(model => ({ label: modelName(model), value: model })))
 const sameName = computed(() => {
   const name = state.name.trim().toLocaleLowerCase()
 

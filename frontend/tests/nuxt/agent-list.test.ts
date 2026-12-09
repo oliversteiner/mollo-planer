@@ -46,7 +46,7 @@ describe('agent list: rows', () => {
     const row = list.findComponent(AgentRow)
 
     expect(row.find('.agent-name').attributes('href')).toBe('/admin/agents/1')
-    expect(row.find('.agent-details').text()).toBe('Coder · opus')
+    expect(row.find('.agent-details').text()).toBe('Coder · Opus')
     expect(row.find('.agent-projects').text()).toBe('Kundenportal · Website')
     expect(row.find('.agent-access').attributes('data-state')).toBe('active')
     expect(row.find('.agent-access').attributes('aria-label')).toBe('Zugang aktiv')
@@ -165,7 +165,7 @@ describe('template card', () => {
 
     expect(card.find('.template-text').text()).toBe('Setzt Aufträge in Code um. '.repeat(8).trim())
     expect(card.findAll('wa-badge').map(badge => badge.text())).toEqual(['Mitgeliefert', 'Geändert'])
-    expect(card.find('.template-meta').text()).toBe('opus · 2 Agenten')
+    expect(card.find('.template-meta').text()).toBe('Opus · 2 Agenten')
   })
 
   it('calls the own template «Eigene» and offers reset only for a changed shipped one, delete only for an own one', async () => {

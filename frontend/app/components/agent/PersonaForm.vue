@@ -24,7 +24,7 @@ const values = defineModel<PersonaValues>({ required: true })
 
 const { t } = useI18n()
 const errors = computed(() => props.errors ?? {})
-const modelItems = computed(() => props.models.map(model => ({ label: model, value: model })))
+const modelItems = computed(() => props.models.map(model => ({ label: modelName(model), value: model })))
 const hintKey = computed(() => (props.kind === 'agent' ? 'agents.persona.instructionsHint' : 'agents.persona.instructionsHintTemplate'))
 
 function set<K extends keyof PersonaValues>(key: K, value: PersonaValues[K]): void {

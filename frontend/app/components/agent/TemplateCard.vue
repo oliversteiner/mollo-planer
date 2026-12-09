@@ -70,6 +70,12 @@ const items = computed<ActionMenuItem[][]>(() => {
           </wa-badge>
         </div>
       </div>
+      <p
+        v-if="variant !== 'own' && template?.roleLabel"
+        class="template-role"
+      >
+        {{ template.roleLabel }}
+      </p>
       <p class="template-text">
         {{ variant === 'own' ? t('agents.empty.own.text') : template?.description }}
       </p>
@@ -77,7 +83,7 @@ const items = computed<ActionMenuItem[][]>(() => {
         v-if="template"
         class="template-meta"
       >
-        {{ template.defaultModel }}<template v-if="variant === 'full' && template.agentCount > 0">
+        {{ modelName(template.defaultModel) }}<template v-if="variant === 'full' && template.agentCount > 0">
           · {{ t('agents.templates.usage', { count: template.agentCount }, template.agentCount) }}
         </template>
       </p>
@@ -154,6 +160,12 @@ const items = computed<ActionMenuItem[][]>(() => {
 .template-text {
   flex: 1;
   margin: 0;
+}
+
+.template-role {
+  margin: 0;
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
 }
 
 .template-meta {
