@@ -19,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  * - SECOND_FACTOR_SETUP_REQUIRED: no 2FA app and no passkey yet, the
  *   frontend leads to the setup.
  * - STRONG_AUTHENTICATION_REQUIRED: a factor exists, but this session did
- *   not use it; the frontend logs in again.
+ *   not use it or the strong login is older than `auth.strong_max_age_days`;
+ *   the frontend logs in again.
  */
 class EnsureStrongAuthentication
 {
@@ -31,8 +32,21 @@ class EnsureStrongAuthentication
     {
         $user = $request->user();
 
-        if (! $user instanceof User || StrongAuthentication::isStrong($request) || ! AppSettings::twoFactorEnabled()) {
+        if (! $user instanceof User || ! AppSettings::twoFactorEnabled()) {
             return $next($request);
+        }
+
+        if (StrongAuthentication::isStrong($request)) {
+            if (! StrongAuthentication::isTooOld($request)) {
+                return $next($request);
+            }
+
+            // Upper limit: a session never outlives it, however often it is used (Auftrag 91 B).
+            $request->session()->forget([
+                StrongAuthentication::SESSION_KEY,
+                StrongAuthentication::SESSION_METHODS,
+                StrongAuthentication::SESSION_TIME,
+            ]);
         }
 
         $code = StrongAuthentication::needsSetup($user)

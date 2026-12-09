@@ -340,6 +340,25 @@ test.describe('Anmelden', () => {
     expect(unexpected(watched, [/POST 422 \/two-factor-challenge/, LOCKED, NO_SESSION])).toEqual([])
   })
 
+  test('S17 Direkter Link ohne Anmeldung führt zum Login und nach der Anmeldung zurück auf die Seite', async ({ page }) => {
+    const watched = watch(page)
+    const app = uniqueEmail('s17app')
+    seedAccount(app, { factor: 'app' })
+
+    await page.goto('/projects/1')
+    await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)projects(%2F|\/)1$/)
+
+    // Not login(): it opens /login afresh and would drop the redirect.
+    await page.waitForLoadState('networkidle')
+    await fillField(page, 'email', app)
+    await fillField(page, 'password', PASSWORD)
+    await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+    await enterCode(page, await freshTotp(TOTP_SECRET))
+    await expect(page).toHaveURL(/\/projects\/1$/)
+
+    expect(unexpected(watched, [LOCKED, NO_SESSION, /(GET|POST) (403|404) \/api/])).toEqual([])
+  })
+
   test('S6b Anmelden mit dem Passkey', async ({ page, browser }) => {
     const email = uniqueEmail('s6pk')
     await registerAndConfirm(page, email)

@@ -113,6 +113,59 @@ class StrongAuthenticationTest extends TestCase
             ->assertOk();
     }
 
+    public function test_strong_login_older_than_the_upper_limit_must_be_repeated(): void
+    {
+        config(['auth.strong_max_age_days' => 30]);
+        $user = User::factory()->create(['two_factor_confirmed_at' => now()]);
+
+        $this->actingAs($user)
+            ->withSession([
+                StrongAuthentication::SESSION_KEY => (string) $user->id,
+                StrongAuthentication::SESSION_TIME => time() - 31 * 86400,
+            ])
+            ->get('/_test/strong')
+            ->assertForbidden();
+    }
+
+    public function test_strong_login_younger_than_the_upper_limit_passes(): void
+    {
+        config(['auth.strong_max_age_days' => 30]);
+        $user = User::factory()->create(['two_factor_confirmed_at' => now()]);
+
+        $this->actingAs($user)
+            ->withSession([
+                StrongAuthentication::SESSION_KEY => (string) $user->id,
+                StrongAuthentication::SESSION_TIME => time() - 29 * 86400,
+            ])
+            ->get('/_test/strong')
+            ->assertOk();
+    }
+
+    public function test_the_upper_limit_is_configurable_and_zero_means_no_limit(): void
+    {
+        $user = User::factory()->create(['two_factor_confirmed_at' => now()]);
+        $session = [
+            StrongAuthentication::SESSION_KEY => (string) $user->id,
+            StrongAuthentication::SESSION_TIME => time() - 8 * 86400,
+        ];
+
+        config(['auth.strong_max_age_days' => 7]);
+        $this->actingAs($user)->withSession($session)->get('/_test/strong')->assertForbidden();
+
+        config(['auth.strong_max_age_days' => 0]);
+        $this->actingAs($user)->withSession($session)->get('/_test/strong')->assertOk();
+    }
+
+    public function test_the_defaults_are_seven_days_of_session_and_thirty_days_upper_limit(): void
+    {
+        // A local .env may override the values, so the template and the file default are read as text.
+        $template = file_get_contents(base_path('.env.example'));
+        $this->assertStringContainsString("\nSESSION_LIFETIME=10080\n", $template);
+        $this->assertStringContainsString("\nAUTH_STRONG_MAX_AGE_DAYS=30\n", $template);
+        $this->assertStringContainsString("env('SESSION_LIFETIME', 10080)", file_get_contents(config_path('session.php')));
+        $this->assertStringContainsString("env('AUTH_STRONG_MAX_AGE_DAYS', 30)", file_get_contents(config_path('auth.php')));
+    }
+
     public function test_mark_only_counts_for_the_user_it_was_set_for(): void
     {
         $other = User::factory()->create();

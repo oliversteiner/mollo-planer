@@ -55,6 +55,14 @@ final class StrongAuthentication
         return (int) ($request->hasSession() ? $request->session()->get(self::SESSION_TIME, time()) : time());
     }
 
+    /** True if the strong login is older than the upper limit `auth.strong_max_age_days` (0 = no limit). */
+    public static function isTooOld(Request $request): bool
+    {
+        $days = (int) config('auth.strong_max_age_days', 30);
+
+        return $days > 0 && time() - self::authenticatedAt($request) > $days * 86400;
+    }
+
     public static function isStrong(Request $request): bool
     {
         $user = $request->user();

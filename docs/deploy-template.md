@@ -78,6 +78,9 @@ DB_USERNAME=<benutzer>
 DB_PASSWORD=
 
 SESSION_DRIVER=database
+SESSION_LIFETIME=10080          # 7 Tage ohne Anfrage (gleitend); Obergrenze der starken Anmeldung: AUTH_STRONG_MAX_AGE_DAYS=30 (Standard)
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
 SESSION_DOMAIN=.<domain>
 FRONTEND_URL=https://<frontend-domain>
 SANCTUM_STATEFUL_DOMAINS=<frontend-domain>   # ohne lokale IP
@@ -256,6 +259,7 @@ Vorlage: `deploy/deploy.sh` und `.github/workflows/deploy.yml` aus dem Projekt `
 - **DB-Host:** Nicht `localhost` verwenden. Der Socket existiert beim Webhoster nicht.
 - **PHP-Version:** `deploy.sh` nimmt `DEPLOY_PHP` aus `backend/.env` (voller Pfad), sonst `php` (beim Webhoster immer 8.5). Ist die Version älter als 8.5, bricht es ab, bevor etwas geändert wird, und nennt den benutzten Pfad. Zeigt der Pfad auf eine nicht ausführbare Datei, bricht es ebenfalls ab. Die Shell-Sitzung mit Terminal und die ohne Terminal können verschiedene `php` finden; massgeblich ist `DEPLOY_PHP`.
 - **Schema-Cache von Lighthouse liegt ausserhalb von Git:** Ausserhalb von `APP_ENV=local` liest Lighthouse das GraphQL-Schema aus `bootstrap/cache/lighthouse-schema.php`. Die Datei ist nicht in Git, `git reset` lässt sie stehen. Ein alter Stand zeigt auf Resolver-Klassen, die es nicht mehr gibt («Failed to find class … for directive @field», «Internal server error»). `deploy.sh` führt darum nach `config:cache` `lighthouse:clear-cache` und `lighthouse:cache` aus. Der Query-Cache (`query_cache`, Modus `store`) braucht das nicht: Er hält geparste Abfragetexte, die vom Schema unabhängig sind. Von Hand: `php artisan lighthouse:clear-cache && php artisan lighthouse:cache`.
+- **Rauchtest der Frontend-Routen:** Danach prüft `deploy.sh` `FRONTEND_URL`: `/projects/1` muss mit 200 und HTML antworten (der Rückfall auf die SPA in `.htaccess`, sonst gibt es für dynamische Routen einen Apache-404), `/_nuxt/gibtsnicht.js` mit 404. Sonst nur eine Warnung.
 - **Rauchtest nach dem Deploy:** Nach `artisan up` schickt `deploy.sh` `{ viewerRights }` ohne Sitzung an `APP_URL/api` (ohne `Origin`, damit Sanctum die Anfrage nicht als SPA-Anfrage mit CSRF behandelt). Erwartet: die Antwort enthält `Unauthenticated.`. Sonst meldet der Lauf «Rauchtest GraphQL fehlgeschlagen: …» und endet mit Fehler. Der neue Code ist dann schon live, es wird nichts zurückgerollt.
 - **Passkey-RP-ID:** Jede App hat ihre eigene RP-ID (kein Single Sign-on). `PASSKEYS_RELYING_PARTY_ID` in Produktion **immer** setzen, gleich dem Host von `FRONTEND_URL` (z. B. `planer-test.example.com`), nie die Hauptdomain. Ein Wechsel macht alle Passkeys ungültig. Ein Passkey einer anderen App unter der Hauptdomain erscheint sonst in der Auswahl und die Anmeldung endet mit 422. `deploy.sh` warnt im Log, wenn der Wert vom Host von `FRONTEND_URL` abweicht.
 - **PDF (Dokumente und Rechnungen, dompdf mit FPDI; Auftrag 81 B):** braucht die PHP-Erweiterungen `gd`, `mbstring`, `dom` und schreibt in `storage/framework/cache/dompdf` (schreibbar, Schriftmasse). Die Grenzen stellt das Panel des Webhosters ein, der Code erhöht sie nicht: für `api.<domain>` **`memory_limit` 256M** und **`max_execution_time` 60** Sekunden (eine Rechnung mit 300 Positionen braucht auf dem Mac rund 56 MB und 1,3 Sekunden).
