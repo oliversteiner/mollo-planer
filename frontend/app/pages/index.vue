@@ -2,6 +2,7 @@
 import { useQuery } from '@vue/apollo-composable'
 import { agentCountQuery } from '~/graphql/agents'
 import { dashboardQuery } from '~/graphql/dashboard'
+import { proposalsForMeQuery } from '~/graphql/ideas'
 import { filterByProject } from '~/utils/project-filter'
 
 const { t } = useI18n()
@@ -22,6 +23,10 @@ const dashboard = computed(() => result.value?.dashboard)
 const { result: agentsResult } = useQuery(agentCountQuery, null, () => ({ enabled: can('AGENTS_MANAGE'), fetchPolicy: 'cache-and-network' }))
 const hintDismissed = useStoredSwitch('mollo.hint.agents')
 const showAgentHint = computed(() => can('AGENTS_MANAGE') && agentsResult.value !== undefined && agentsResult.value.agents.length === 0 && !hintDismissed.value)
+
+/** Proposals of agents waiting for the viewer: work, not a hint, so it cannot be dismissed (docs/ux-agenten.md 14.1). */
+const { result: proposalsResult } = useQuery(proposalsForMeQuery, null, { fetchPolicy: 'cache-and-network' })
+const openProposals = computed(() => proposalsResult.value?.me?.openProposalsForMe ?? 0)
 
 /** Only the items of this project; null shows all. */
 const project = ref<string | null>(null)
@@ -51,6 +56,25 @@ const greeting = computed(() => {
         :projects="dashboard?.projects ?? []"
       />
     </template>
+
+    <AppCallout
+      v-if="openProposals > 0"
+      variant="brand"
+      icon="lightbulb"
+      :description="t('ideas.dashboard', { count: openProposals }, openProposals)"
+      class="dashboard-hint"
+      data-zen="hide"
+    >
+      <div class="wa-cluster wa-gap-s dashboard-hint-actions">
+        <wa-button
+          size="s"
+          variant="brand"
+          @click="navigateTo({ path: '/ideas', query: { filter: 'for-me' } })"
+        >
+          {{ t('ideas.dashboardOpen') }}
+        </wa-button>
+      </div>
+    </AppCallout>
 
     <AppCallout
       v-if="showAgentHint"

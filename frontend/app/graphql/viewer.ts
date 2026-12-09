@@ -13,6 +13,7 @@ export const viewerQuery = graphql(`
       notifyByEmail
       approved
       emailVerified
+      openProposalsForMe
     }
     appSettings {
       twoFactorEnabled
