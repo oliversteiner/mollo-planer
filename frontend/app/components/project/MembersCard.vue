@@ -20,7 +20,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const toast = useToast()
-const { viewer } = useViewer()
+const { viewer, can: viewerCan } = useViewer()
 
 /** The project roles come from the backend (shipped ones and those made in the settings). */
 const { roles, defaultKey: defaultRole } = useRoles('PROJECT')
@@ -266,6 +266,13 @@ async function confirmRemove(): Promise<void> {
         ></wa-icon>
         {{ t('settings.members.add') }}
       </wa-button>
+      <NuxtLink
+        v-if="viewerCan('AGENTS_MANAGE')"
+        :to="{ path: '/admin/agents', query: { create: '1', project: projectId } }"
+        class="members-new-agent"
+      >
+        {{ t('agents.members.createNew') }}
+      </NuxtLink>
     </form>
 
     <ConfirmModal
@@ -346,6 +353,11 @@ async function confirmRemove(): Promise<void> {
   align-items: flex-start;
   gap: var(--wa-space-s);
   inline-size: 100%;
+}
+
+.members-new-agent {
+  flex-basis: 100%;
+  font-size: var(--wa-font-size-s);
 }
 
 .members-person {

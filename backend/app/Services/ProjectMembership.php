@@ -26,7 +26,8 @@ use Illuminate\Validation\ValidationException;
  *   removed only with owner.manage (or projects.manageAny).
  * - The project keeps at least one member who may delete it. Only someone
  *   with projects.manageAny may break this.
- * - Removing a member unassigns their tasks in this project.
+ * - Removing a person unassigns their tasks in this project. An agent keeps its tasks (docs/ux-agenten.md 7.3,
+ *   "Tasks bleiben bei Bob"): the project then shows it as no longer a member.
  * - An agent account has the project role Agent and no other; a person never
  *   has it (Auftrag 58). Every way a membership is made or changed asks
  *   assertRoleFits(); where the role is not chosen but implied (default role
@@ -96,6 +97,10 @@ class ProjectMembership
         $documentIds = Document::withTrashed()->where('project_id', $project->getKey())->select('id');
         DocumentShare::query()->where('user_id', $user->getKey())->whereIn('document_id', $documentIds)->delete();
         Document::withTrashed()->where('project_id', $project->getKey())->where('owner_id', $user->getKey())->update(['owner_id' => null]);
+
+        if ($user->isAgent()) {
+            return;
+        }
 
         Task::query()
             ->inProject($project->getKey())

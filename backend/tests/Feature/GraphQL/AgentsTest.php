@@ -10,7 +10,10 @@ use App\Enums\Right;
 use App\Enums\UserRole;
 use App\Models\Project;
 use App\Models\Role;
+use App\Models\Task;
+use App\Models\Todo;
 use App\Models\User;
+use App\Services\ProjectMembership;
 use App\Support\McpTokens;
 use App\Support\Rights;
 use App\Support\StrongAuthentication;
@@ -305,6 +308,36 @@ class AgentsTest extends GraphQLTestCase
         $this->as('projektleitung')->gql(self::SET_PROJECTS, ['id' => $agent->id, 'add' => [], 'remove' => [$own->id]])
             ->assertJsonPath('data.setAgentProjects.results.0.ok', true)
             ->assertJsonPath('data.setAgentProjects.agent.projects', []);
+    }
+
+    public function test_an_agent_taken_out_of_a_project_keeps_its_tasks_and_a_person_loses_them(): void
+    {
+        $this->grantAgentsToProjektleitung();
+        $agent = $this->agent();
+        $person = $this->users['member'];
+        $project = Project::factory()
+            ->withMember($this->users['projektleitung'], ProjectRole::OWNER)
+            ->withMember($agent, ProjectRole::AGENT)
+            ->withMember($person, ProjectRole::MEMBER)
+            ->create();
+        $todo = Todo::factory()->for($project->milestones()->create(['title' => '1.0', 'sort' => 0]))->create();
+        $agentTask = Task::factory()->for($todo)->create(['assigned_user_id' => $agent->id]);
+        $personTask = Task::factory()->for($todo)->create(['assigned_user_id' => $person->id]);
+
+        // Way 1: setAgentProjects.
+        $this->as('projektleitung')->gql(self::SET_PROJECTS, ['id' => $agent->id, 'add' => [], 'remove' => [$project->id]])
+            ->assertJsonPath('data.setAgentProjects.results.0.ok', true);
+        $this->assertNull($project->fresh()->roleOf($agent));
+        $this->assertSame($agent->id, $agentTask->fresh()->assigned_user_id, 'the agent keeps its task');
+
+        // Way 2: Projekt › Mitglieder (removeProjectMember), the same rule; a person still loses the tasks.
+        $project->members()->attach($agent, ['role_id' => ProjectMembership::agentRole()->id]);
+        $remove = 'mutation ($p: ID!, $u: ID!) { removeProjectMember(projectId: $p, userId: $u) { id } }';
+        $this->as('projektleitung')->gql($remove, ['p' => $project->id, 'u' => $agent->id])->assertJsonMissingPath('errors');
+        $this->as('projektleitung')->gql($remove, ['p' => $project->id, 'u' => $person->id])->assertJsonMissingPath('errors');
+
+        $this->assertSame($agent->id, $agentTask->fresh()->assigned_user_id);
+        $this->assertNull($personTask->fresh()->assigned_user_id);
     }
 
     public function test_deactivate_revokes_the_accesses_and_reactivate_keeps_them_revoked(): void

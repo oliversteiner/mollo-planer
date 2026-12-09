@@ -9,6 +9,7 @@ export const ROUTE_RIGHTS: Readonly<Record<string, string>> = {
   '/ideas': 'IDEAS_CREATE',
   '/system/db': 'USERS_MANAGE',
   '/admin/users': 'USERS_MANAGE',
+  '/admin/agents': 'AGENTS_MANAGE',
   '/admin/roles': 'ROLES_MANAGE',
   '/admin/settings': 'SETTINGS_MANAGE',
   '/admin/oauth-clients': 'SETTINGS_MANAGE',
