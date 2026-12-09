@@ -8,10 +8,13 @@ withDefaults(defineProps<{
   variant?: 'success' | 'danger' | 'warning' | 'brand' | 'neutral'
   title?: string
   description?: string
+  /** Font Awesome name; without it the icon of the variant. */
+  icon?: string
 }>(), {
   variant: 'brand',
   title: undefined,
-  description: undefined
+  description: undefined,
+  icon: undefined
 })
 
 const icons = {
@@ -27,7 +30,7 @@ const icons = {
   <wa-callout :variant="variant">
     <wa-icon
       slot="icon"
-      :name="icons[variant]"
+      :name="icon ?? icons[variant]"
     ></wa-icon>
     <strong v-if="title">{{ title }}</strong>
     <div v-if="description">

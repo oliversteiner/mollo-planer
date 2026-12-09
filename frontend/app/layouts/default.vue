@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@vue/apollo-composable'
 import type { NavItem } from '~/components/NavList.vue'
+import { proposalsForMeQuery } from '~/graphql/ideas'
 import { trashQuery } from '~/graphql/trash'
 import versionData from '~/data/versions.json'
 import { routeRight } from '~/utils/route-rights'
@@ -44,11 +45,15 @@ function allowed(item: NavItem): boolean {
 const { result: deletedProjects } = useQuery(trashQuery, { projectId: null }, { fetchPolicy: 'cache-and-network' })
 const withTrash = computed(() => can('PROJECTS_MANAGE_ANY') || (deletedProjects.value?.trash.length ?? 0) > 0)
 
+/** Open proposals of agents for the viewer: the pill at «Ideen» (the Ideas page refetches it after adopting or discarding). */
+const { result: proposals } = useQuery(proposalsForMeQuery, null, { fetchPolicy: 'cache-and-network' })
+const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 0)
+
 const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
   { label: t('nav.myTasks'), icon: 'square-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
-  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas' },
+  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
   ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : [])
 ].filter(allowed))
 

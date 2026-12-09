@@ -9,6 +9,10 @@ export interface NavItem {
   to: string
   /** Only this exact path counts as the current page (not its sub pages). */
   exact?: boolean
+  /** A number as a pill after the label (UX rule 6); none or 0: no pill. */
+  count?: number
+  /** Name for screen readers when a count belongs to it ("Ideen, 2 Vorschläge für dich"). */
+  countLabel?: string
 }
 
 defineProps<{
@@ -40,6 +44,7 @@ function isCurrent(item: NavItem): boolean {
           class="nav-link"
           :class="{ 'nav-link-active': isCurrent(item) }"
           :aria-current="isCurrent(item) ? 'page' : undefined"
+          :aria-label="item.count ? item.countLabel : undefined"
         >
           <ItemIcon
             :name="item.icon"
@@ -47,6 +52,15 @@ function isCurrent(item: NavItem): boolean {
             class="nav-icon"
           />
           <span>{{ item.label }}</span>
+          <wa-badge
+            v-if="item.count"
+            pill
+            variant="brand"
+            class="nav-count"
+            aria-hidden="true"
+          >
+            {{ item.count }}
+          </wa-badge>
         </NuxtLink>
       </li>
     </ul>
@@ -77,6 +91,10 @@ ul {
 .nav-link:hover {
   background-color: var(--wa-color-surface-lowered);
   color: var(--wa-color-text-normal);
+}
+
+.nav-count {
+  margin-inline-start: auto;
 }
 
 .nav-icon {
