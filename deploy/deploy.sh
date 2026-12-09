@@ -165,6 +165,10 @@ log "Standardrechte ergänzen"
 log "Vorlagen abgleichen"
 "$PHP" "$BACKEND/artisan" planer:sync-templates
 
+# Die mitgelieferten Vorlagen der Agenten (Auftrag 76); legt nur Fehlende an, ändert nichts Bestehendes.
+log "Vorlagen der Agenten ergänzen"
+"$PHP" "$BACKEND/artisan" agents:sync-templates
+
 log "Caches erzeugen"
 "$PHP" "$BACKEND/artisan" config:cache
 "$PHP" "$BACKEND/artisan" route:cache

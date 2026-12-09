@@ -80,6 +80,11 @@ enum Right: string
      * a project: an owner without it sees neither prices nor customers. Never for an agent account (Rights).
      */
     case BILLING_MANAGE = 'billing.manage';
+    /**
+     * Agents (Auftrag 76): create them, their persona, projects, accesses, deactivate them; templates and shared rules; the
+     * launch configuration for the CLI. Does not need users.manage. Never for an agent account (Rights).
+     */
+    case AGENTS_MANAGE = 'agents.manage';
 
     public const SCOPE_PROJECT = 'project';
 
@@ -101,6 +106,7 @@ enum Right: string
         self::SYSTEM_VIEW,
         self::DATABASE_VIEW,
         self::BILLING_MANAGE,
+        self::AGENTS_MANAGE,
     ];
 
     public function scope(): string

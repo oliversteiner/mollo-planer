@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Core\Agents\ShippedAgentTemplates;
 use App\Planer\TemplateSync;
 use Illuminate\Database\Seeder;
 
@@ -16,6 +17,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         TemplateSync::sync();
+        ShippedAgentTemplates::sync();
 
         $this->command?->info('No default data. First admin: php artisan app:create-admin. Demo data: php artisan db:seed --class=DemoSeeder');
     }

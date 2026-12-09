@@ -10,11 +10,6 @@ input CreateUserInput {
   activity: UserActivity
 }
 
-"Ein neues Agent-Konto. Die Kennung (Feld email) macht der Planer aus dem Namen: <name>@agent.invalid; es geht nie eine Mail an ein Agent-Konto."
-input CreateAgentInput {
-  name: String! @rules(apply: ["min:2", "max:120"])
-}
-
 input UpdateUserInput {
   name: String @rules(apply: ["min:2", "max:120"])
   email: String @rules(apply: ["email"])

@@ -89,19 +89,33 @@ class AgentAccounts
 
     private function record(User $admin, User $agent): void
     {
-        Log::warning('Agent account created.', [
+        // After the commit: an agent created inside a larger transaction that fails (createAgent, Auftrag 76) leaves no line.
+        DB::afterCommit(fn () => Log::warning('Agent account created.', [
             'admin_id' => $admin->getKey(),
             'agent_id' => $agent->getKey(),
             'at' => now()->toIso8601String(),
-        ]);
+        ]));
 
         $admins = User::query()
-            ->whereIn('role_id', Rights::roleIdsWith(Right::USERS_MANAGE))
+            ->whereIn('role_id', self::recipientRoleIds())
             ->whereNotNull('approved_at')
+            ->where('is_agent', false)
             ->get();
 
-        foreach ($admins as $recipient) {
-            $recipient->notify((new AgentAccountCreated($admin->name, $agent->name))->locale($recipient->accountLocale()));
-        }
+        DB::afterCommit(function () use ($admins, $admin, $agent): void {
+            foreach ($admins as $recipient) {
+                $recipient->notify((new AgentAccountCreated($admin->name, $agent->name))->locale($recipient->accountLocale()));
+            }
+        });
+    }
+
+    /**
+     * Roles of the people told about agents and their accesses: those who manage users or agents (Auftrag 76).
+     *
+     * @return list<int>
+     */
+    public static function recipientRoleIds(): array
+    {
+        return array_values(array_unique([...Rights::roleIdsWith(Right::USERS_MANAGE), ...Rights::roleIdsWith(Right::AGENTS_MANAGE)]));
     }
 }

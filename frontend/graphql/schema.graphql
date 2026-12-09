@@ -2,6 +2,133 @@ input AddCommentInput {
  body: RichText!
  taskId: ID!
 }
+"Ein Agent: Agent-Konto mit Persona. Agenten von vor Auftrag 76 haben noch keine Persona (hasProfile false); ihre Felder der Persona sind dann null."
+type Agent {
+ accessState: AgentAccessState!
+ "Zugänge für den Connector, neueste zuerst (nie der Wert)"
+ apiTokens: [ApiToken!]!
+ avatarUrl: String
+ deactivatedAt: DateTime
+ defaultModel: String
+ hasProfile: Boolean!
+ "id des Kontos"
+ id: ID!
+ "Kennung, zum Beispiel bob@agent.invalid. Bekommt nie eine Mail."
+ identifier: String!
+ instructions: RichText
+ "false: deaktiviert (Zugänge widerrufen, Konto gesperrt, Mitgliedschaften bleiben)"
+ isActive: Boolean!
+ "Letzte Nutzung eines seiner Zugänge"
+ lastActiveAt: DateTime
+ name: String!
+ "Nur in der Antwort von createAgent mit createToken: der neue Zugang, den Klartext gibt es nur hier. Sonst null."
+ newToken: NewApiToken
+ "Projekte des Agenten, soweit du sie sehen darfst; andere Mitgliedschaften bleiben unsichtbar"
+ projects: [Project!]!
+ roleLabel: String
+ "Teil der Kennung vor @: so heisst der Agent im Startbefehl (mollo-planer agent bob-2)"
+ slug: String!
+ "Eigener Startsatz; null: Vorgabe der Gemeinsamen Regeln"
+ startPrompt: String
+ "Herkunft der Persona (nur Hinweis, kein Abgleich); null: ohne Vorlage oder Vorlage gelöscht"
+ template: AgentTemplate
+ "Wann die Vorlage kopiert wurde"
+ templateCopiedAt: DateTime
+ "Werkzeug, mit dem der Startbefehl den Agenten startet; heute nur claude_code"
+ tool: String
+ "Das Konto (Avatar, Rolle, Zugänge über apiTokens)"
+ user: User!
+}
+"Stand der Zugänge eines Agenten: keiner, gültig, läuft innerhalb von 14 Tagen ab, alle abgelaufen"
+enum AgentAccessState {
+ ACTIVE
+ EXPIRED
+ EXPIRING
+ NONE
+}
+"Alles für den Startbefehl (mollo-planer agent): Agenten, Gemeinsame Regeln als Markdown, Adresse des MCP-Servers. Nie Tokens."
+type AgentLaunchConfig {
+ agents: [AgentLaunchEntry!]!
+ mcpUrl: String!
+ sharedRules: String!
+}
+"Ein Agent, wie ihn der Startbefehl braucht. Ohne Token."
+type AgentLaunchEntry {
+ defaultModel: String!
+ hasProfile: Boolean!
+ id: ID!
+ identifier: String!
+ "Anweisungen der Persona als Markdown"
+ instructions: String!
+ isActive: Boolean!
+ name: String!
+ projects: [AgentLaunchProject!]!
+ roleLabel: String
+ slug: String!
+ "Startsatz mit eingesetztem Namen (eigener, sonst Vorgabe der Gemeinsamen Regeln)"
+ startPrompt: String!
+ templateName: String
+ tool: String!
+}
+"Ein Projekt eines Agenten für den Startbefehl"
+type AgentLaunchProject {
+ id: ID!
+ name: String!
+}
+"Ergebnis einer Änderung in setAgentProjects, je Projekt"
+type AgentProjectResult {
+ "ADD oder REMOVE"
+ action: String!
+ "Grund, wenn nicht ok: NOT_FOUND, NOT_ALLOWED, ARCHIVED, REFUSED"
+ code: String
+ "Der Grund als Satz in der Sprache der Anfrage"
+ message: String
+ ok: Boolean!
+ projectId: ID!
+}
+"Gemeinsame Regeln aller Agenten: erhält jeder Agent beim Start vor seiner Persona"
+type AgentSharedRules {
+ instructions: RichText
+ "Vorgabe des Startsatzes; {name} wird durch den Namen des Agenten ersetzt"
+ startPrompt: String!
+ "null, solange die mitgelieferten Regeln gelten"
+ updatedAt: DateTime
+ updatedBy: User
+}
+input AgentSharedRulesInput {
+ instructions: RichText
+ "Vorgabe des Startsatzes, {name} als Platzhalter; leer: Auslieferung"
+ startPrompt: String
+}
+"Vorlage eines Agenten: Rolle, Standardmodell und Anweisungen. Ein neuer Agent bekommt eine Kopie."
+type AgentTemplate {
+ "Zahl der Agenten, deren Persona aus dieser Vorlage stammt"
+ agentCount: Int!
+ createdAt: DateTime!
+ defaultModel: String!
+ "Steht auf der Karte, höchstens 300 Zeichen"
+ description: String!
+ id: ID!
+ instructions: RichText
+ "Mitgeliefert: lässt sich zurücksetzen, nicht löschen"
+ isBuiltin: Boolean!
+ "Nur mitgelieferte: weicht von der Auslieferung ab"
+ isModified: Boolean!
+ "Schlüssel der mitgelieferten Vorlagen (planner, coder, ux, docs); null bei eigenen"
+ key: String
+ name: String!
+ roleLabel: String
+ sort: Int!
+ tool: String!
+ updatedAt: DateTime!
+}
+input AgentTemplateInput {
+ defaultModel: String!
+ description: String!
+ instructions: RichText
+ name: String!
+ roleLabel: String
+}
 "Ein persönlicher Zugang für Claude (MCP-Server unter /mcp). Er handelt mit deinen Rechten."
 type ApiToken {
  createdAt: DateTime!
@@ -112,9 +239,21 @@ type Comment {
  "Darfst du den Text ändern? Nur die Autorin oder der Autor."
  viewerCanEdit: Boolean!
 }
-"Ein neues Agent-Konto. Die Kennung (Feld email) macht der Planer aus dem Namen: <name>@agent.invalid; es geht nie eine Mail an ein Agent-Konto."
+"Ein neuer Agent. Die Kennung macht der Planer aus dem Namen (<name>@agent.invalid). Konto, Persona (Kopie der Vorlage) und Mitgliedschaften entstehen in einer Transaktion."
 input CreateAgentInput {
+ "Gleich einen Zugang erzeugen (Standard: nein; normalerweise richtet der Startbefehl ihn ein)"
+ createToken: Boolean = false
+ "Ohne: Modell der Vorlage, sonst das erste der Liste (agentModels)"
+ defaultModel: String
  name: String!
+ "Projekte, in denen der Agent Mitglied mit der Rolle Agent wird. Nur Projekte, in denen du Mitglieder verwalten darfst; sonst wird nichts angelegt."
+ projectIds: [ID!]
+ "Ohne: Rolle der Vorlage"
+ roleLabel: String
+ "Vorlage, deren Persona kopiert wird; ohne: leere Persona"
+ templateId: ID
+ "Name des Zugangs, ohne: MOLLOPLANER_<NAME>_TOKEN"
+ tokenName: String
 }
 input CreateDocumentInput {
  "Der Inhalt aus dem Editor. Der Server prüft das Profil «Dokument» (höchstens 200 000 Zeichen Markdown) und schreibt Markdown."
@@ -679,9 +818,9 @@ type Mutation {
  cancelInvoice(id: ID!, reason: String!): Invoice!
  "Löscht den ganzen KI-Kontext"
  clearProjectAiContext(projectId: ID!): Project!
- "Legt ein Agent-Konto an (kein Login im Browser, Systemrolle Mitglied, keine Mail an das Konto). Nur mit dem Recht users.manage und frischer Passwortbestätigung; Protokolleintrag und Mail an die Admins. Dieselbe Aktion wie app:create-agent."
+ "Legt einen Agenten an: Konto, Persona als Kopie der Vorlage, Mitgliedschaften, auf Wunsch einen Zugang (Klartext nur in dieser Antwort, Feld agent.newToken). Alles oder nichts. Recht agents.manage oder users.manage und frische Passwortbestätigung; Protokolleintrag und Mail an die Admins. Gibt das Konto zurück (wie vor Auftrag 76); Persona und Projekte unter agent."
  createAgent(input: CreateAgentInput!): User!
- "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage und frischer Passwortbestätigung. Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
+ "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage oder agents.manage und frischer Passwortbestätigung; nicht für deaktivierte Agenten (AGENT_DEACTIVATED). Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
  createAgentToken(name: String!, userId: ID!): NewApiToken!
  "Erzeugt einen Zugang für Claude (MCP), 90 Tage gültig. Den Klartext gibt es nur in der Antwort."
  createApiToken(name: String!): NewApiToken!
@@ -710,6 +849,10 @@ type Mutation {
  createTemplateFromProject(name: String!, projectId: ID!): Template!
  createTodo(input: CreateTodoInput!): Todo!
  createUser(input: CreateUserInput!): User!
+ "Widerruft alle Zugänge und sperrt das Konto; Mitgliedschaften bleiben. Frische Passwortbestätigung."
+ deactivateAgent(agentId: ID!): Agent!
+ "Löscht eine eigene Vorlage; Agenten behalten ihre Kopie. Mitgelieferte: Fehler TEMPLATE_BUILTIN. null, wenn es sie nicht gibt."
+ deleteAgentTemplate(id: ID!): AgentTemplate
  "Widerruft einen eigenen Zugang für Claude. null, wenn es ihn nicht (mehr) gibt."
  deleteApiToken(id: ID!): ApiToken
  deleteComment(id: ID!): Comment!
@@ -795,6 +938,8 @@ type Mutation {
  previewInvoicePdf(id: ID!): DocumentFile!
  "Löscht einen Vorgang endgültig."
  purgeFromTrash(deletionId: ID!): Boolean!
+ "Hebt die Sperre auf; die Zugänge bleiben widerrufen"
+ reactivateAgent(agentId: ID!): Agent!
  "Lehnt ein wartendes Konto ab und löscht es. Gibt wie deleteUser die Person zurück (vor dem Löschen gelesen). Freigegebene Konten löscht deleteUser."
  rejectUser(id: ID!): User!
  "Entfernt das Briefpapier. Frische Passwortbestätigung."
@@ -806,6 +951,8 @@ type Mutation {
  removeProjectWebhook(projectId: ID!): Project!
  "Ordnet die Geschwister einer Ebene neu: MILESTONES (Milestones des Projekts), TODOS (parentId = Milestone), TASKS (parentId = ToDo). ids enthält alle Geschwister genau einmal. Nichts wechselt das ToDo oder den Milestone. Rechte wie beim Verschieben."
  reorderSiblings(dryRun: Boolean = false, expectedRevision: Int, ids: [ID!]!, level: OrderLevel!, parentId: ID, projectId: ID!): OrderResult!
+ "Setzt eine mitgelieferte Vorlage auf die Auslieferung zurück. Eigene: Fehler TEMPLATE_NOT_BUILTIN."
+ resetAgentTemplate(id: ID!): AgentTemplate!
  "Standard wiederherstellen: Namen, Funktionen und Obergrenze einer mitgelieferten Rolle."
  resetRole(id: ID!): Role!
  "Standard wiederherstellen: Namen und Rechte einer mitgelieferten Funktion."
@@ -822,6 +969,8 @@ type Mutation {
  revokeOAuthClient(id: ID!): OAuthClient
  "Musterrechnung mit Testdaten, mit Briefpapier, Satzspiegel und Schrift von jetzt"
  sampleInvoicePdf(locale: Locale): DocumentFile!
+ "Nimmt den Agenten in Projekte auf und aus Projekten heraus, je Projekt einzeln; die Antwort nennt je Projekt Erfolg oder Grund"
+ setAgentProjects(add: [ID!]! = [], agentId: ID!, remove: [ID!]! = []): SetAgentProjectsResult!
  "Macht die Rolle zur Standardrolle ihres Bereichs: für neue Personen (System) bzw. neue Mitglieder (Projekt)."
  setDefaultRole(id: ID!): Role!
  "Stufe für alle Mitglieder und Freigaben je Person (Stufe MANAGE). Nur Projektmitglieder. Die Revision ändert sich nicht."
@@ -850,6 +999,9 @@ type Mutation {
  transferDocument(id: ID!, ownerId: ID!): Document!
  "Holt ein archiviertes Projekt zurück."
  unarchiveProject(id: ID!): Project!
+ "Ändert die Persona; ein Agent ohne Persona bekommt eine"
+ updateAgentProfile(agentId: ID!, input: UpdateAgentProfileInput!): Agent!
+ updateAgentSharedRules(input: AgentSharedRulesInput!): AgentSharedRules!
  "Schaltet die 2FA für alle an oder aus (aus: Passwort genügt, kein Code). Nur ausserhalb Produktion, sonst ein Validierungsfehler."
  updateAppSettings(twoFactorEnabled: Boolean!): AppSettings!
  "Absender und Bedingungen ändern. Braucht eine frische Passwortbestätigung."
@@ -887,6 +1039,8 @@ type Mutation {
  uploadLetterhead(file: Upload!): PdfFrame!
  "Lädt eine Datei (.txt oder .md, UTF-8, höchstens 100 KB) in den KI-Kontext und ersetzt eine vorhandene. Gespeichert wird nur ihr Text."
  uploadProjectAiContextFile(file: Upload!, projectId: ID!): Project!
+ "Legt eine eigene Vorlage an (ohne id) oder ändert eine (auch mitgelieferte)"
+ upsertAgentTemplate(id: ID, input: AgentTemplateInput!): AgentTemplate!
 }
 "Ein neu erzeugter Zugang. Den Klartext gibt es nur in dieser Antwort."
 type NewApiToken {
@@ -1236,6 +1390,18 @@ input ProjectWebhookInput {
  target: String!
 }
 type Query {
+ "Ein Agent; null, wenn es ihn nicht gibt oder das Konto kein Agent ist"
+ agent(id: ID!): Agent
+ "Für den Startbefehl: alle Agenten mit Persona und Gemeinsamen Regeln als Markdown. Nie Tokens."
+ agentLaunchConfig: AgentLaunchConfig!
+ "Modelle zur Auswahl (Konfiguration), das erste ist die Vorgabe"
+ agentModels: [String!]!
+ agentSharedRules: AgentSharedRules!
+ agentTemplate(id: ID!): AgentTemplate
+ "Vorlagen, mitgelieferte zuerst"
+ agentTemplates: [AgentTemplate!]!
+ "Alle Agenten, nach Name"
+ agents: [Agent!]!
  "Einstellungen der App, zum Beispiel ob die 2FA verlangt wird"
  appSettings: AppSettings!
  "Verrechenbare Meilensteine nach Kunde und Projekt, mit Summen und Hinweisen. Mit customerId nur dieser Kunde."
@@ -1352,6 +1518,8 @@ Maximal 20000 Zeichen. Ein Dokument ohne Text wird als null gespeichert.
 scalar RichText
 "Rechte, die der Code prüft (docs/rollen-funktionen-rechte.md, §4). Projektrechte gelten in einem Projekt, Systemrechte in der ganzen App. Welche Rolle ein Recht hat, steht in den Einstellungen (Rollen und Funktionen)."
 enum Right {
+ "Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten."
+ AGENTS_MANAGE
  AI_CONTEXT_UPDATE
  ASSISTANT_USE
  "Abrechnung: Kunden, Preise der Meilensteine, Rechnungen, Absender und Briefpapier. Nie für Agent-Konten."
@@ -1433,6 +1601,10 @@ type RoleFunction {
 enum RoleScope {
  PROJECT
  SYSTEM
+}
+type SetAgentProjectsResult {
+ agent: Agent!
+ results: [AgentProjectResult!]!
 }
 "Directions for ordering a list of records."
 enum SortOrder {
@@ -1644,6 +1816,17 @@ enum Trashed {
  "Only return non-trashed results."
  WITHOUT
 }
+"Änderung der Persona. Fehlende Felder bleiben, null leert (ausser name und defaultModel)."
+input UpdateAgentProfileInput {
+ defaultModel: String
+ instructions: RichText
+ "Ändert die Kennung nicht"
+ name: String
+ roleLabel: String
+ startPrompt: String
+ "Vorlage, aus der die Felder übernommen wurden (nur Herkunft; die Werte kommen aus den Feldern)"
+ templateId: ID
+}
 input UpdateCommentInput {
  body: RichText!
 }
@@ -1724,6 +1907,8 @@ scalar Upload
 type User {
  "Tätigkeit, zum Beispiel Designer. Nur zur Anzeige."
  activity: UserActivity
+ "Der Agent zu diesem Konto (Persona, Projekte, Zugänge). Nur für Agent-Konten und nur mit agents.manage oder users.manage (wie createAgent), sonst null. Für Listen die Abfrage agents verwenden."
+ agent: Agent
  "Zugänge für Claude (MCP), neueste zuerst. Nur für dich selbst; bei einem Agent-Konto auch für Admins (users.manage), sonst null. Nie der Wert."
  apiTokens: [ApiToken!]
  "Hat ein Admin das Konto freigegeben? Selbst registrierte Konten warten, bis ein Admin es freigibt."

@@ -25,9 +25,21 @@ export type BillingSettingsInput = {
   website?: string | null | undefined;
 };
 
-/** Ein neues Agent-Konto. Die Kennung (Feld email) macht der Planer aus dem Namen: <name>@agent.invalid; es geht nie eine Mail an ein Agent-Konto. */
+/** Ein neuer Agent. Die Kennung macht der Planer aus dem Namen (<name>@agent.invalid). Konto, Persona (Kopie der Vorlage) und Mitgliedschaften entstehen in einer Transaktion. */
 export type CreateAgentInput = {
+  /** Gleich einen Zugang erzeugen (Standard: nein; normalerweise richtet der Startbefehl ihn ein) */
+  createToken?: boolean | null | undefined;
+  /** Ohne: Modell der Vorlage, sonst das erste der Liste (agentModels) */
+  defaultModel?: string | null | undefined;
   name: string;
+  /** Projekte, in denen der Agent Mitglied mit der Rolle Agent wird. Nur Projekte, in denen du Mitglieder verwalten darfst; sonst wird nichts angelegt. */
+  projectIds?: Array<string | number> | null | undefined;
+  /** Ohne: Rolle der Vorlage */
+  roleLabel?: string | null | undefined;
+  /** Vorlage, deren Persona kopiert wird; ohne: leere Persona */
+  templateId?: string | number | null | undefined;
+  /** Name des Zugangs, ohne: MOLLOPLANER_<NAME>_TOKEN */
+  tokenName?: string | null | undefined;
 };
 
 export type CreateDocumentInput = {
@@ -331,6 +343,8 @@ export type ReleaseStatus =
 
 /** Rechte, die der Code prüft (docs/rollen-funktionen-rechte.md, §4). Projektrechte gelten in einem Projekt, Systemrechte in der ganzen App. Welche Rolle ein Recht hat, steht in den Einstellungen (Rollen und Funktionen). */
 export type Right =
+  /** Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten. */
+  | 'AGENTS_MANAGE'
   | 'AI_CONTEXT_UPDATE'
   | 'ASSISTANT_USE'
   /** Abrechnung: Kunden, Preise der Meilensteine, Rechnungen, Absender und Briefpapier. Nie für Agent-Konten. */

@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Rights
 {
+    /** @var list<Right> */
+    private const NEVER_FOR_AGENTS = [Right::BILLING_MANAGE, Right::AGENTS_MANAGE];
+
     /**
      * Rights and project cap per role, read once per request.
      *
@@ -91,11 +94,12 @@ final class Rights
 
     /**
      * Rights an agent account never has, whatever its role (Auftrag 39: prices, customers and invoices never reach an
-     * agent or the connector). Checked here, so a role that carries the right cannot hand it to an agent either.
+     * agent or the connector; Auftrag 76: agents do not manage agents). Checked here, so a role that carries the right
+     * cannot hand it to an agent either.
      */
     public static function neverForAgents(User $user, Right $right): bool
     {
-        return $right === Right::BILLING_MANAGE && $user->isAgent();
+        return in_array($right, self::NEVER_FOR_AGENTS, true) && $user->isAgent();
     }
 
     /**

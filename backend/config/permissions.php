@@ -53,6 +53,10 @@ return [
                 'names' => ['de' => 'Abrechnung', 'en' => 'Billing'],
                 'rights' => ['billing.manage'],
             ],
+            'agents' => [
+                'names' => ['de' => 'Agenten', 'en' => 'Agents'],
+                'rights' => ['agents.manage'],
+            ],
         ],
 
         'project' => [
@@ -87,7 +91,7 @@ return [
         'system' => [
             'admin' => [
                 'names' => ['de' => 'Admin', 'en' => 'Admin'],
-                'functions' => ['create-projects', 'all-projects', 'users-and-roles', 'templates', 'all-templates', 'ai-and-ideas', 'all-ideas', 'operations', 'status', 'billing'],
+                'functions' => ['create-projects', 'all-projects', 'users-and-roles', 'templates', 'all-templates', 'ai-and-ideas', 'all-ideas', 'operations', 'status', 'billing', 'agents'],
                 'project_cap' => null,
             ],
             'projektleitung' => [

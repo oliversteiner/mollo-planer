@@ -49,6 +49,7 @@ page /system/version
 page /templates
 page /trash
 page /verify-email
+right agents.manage
 right aiContext.update
 right assistant.use
 right billing.manage

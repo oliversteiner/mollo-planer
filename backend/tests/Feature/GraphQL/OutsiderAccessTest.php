@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Agents\AgentTemplate;
+use App\Core\Agents\ShippedAgentTemplates;
 use App\Models\Comment;
 use App\Models\Customer;
 use App\Models\Document;
@@ -9,6 +11,7 @@ use App\Models\Idea;
 use App\Models\Invoice;
 use App\Models\Task;
 use App\Models\Template;
+use App\Models\User;
 use App\Services\Deletion;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,7 +26,7 @@ class OutsiderAccessTest extends GraphQLTestCase
     /**
      * Tables a refused mutation must leave unchanged.
      */
-    private const TABLES = ['users', 'projects', 'project_user', 'milestones', 'todos', 'tasks', 'comments', 'app_settings', 'documents', 'document_shares', 'document_versions'];
+    private const TABLES = ['agent_profiles', 'agent_templates', 'users', 'projects', 'project_user', 'milestones', 'todos', 'tasks', 'comments', 'app_settings', 'documents', 'document_shares', 'document_versions'];
 
     private Comment $comment;
 
@@ -47,9 +50,11 @@ class OutsiderAccessTest extends GraphQLTestCase
     #[DataProvider('refusedMutations')]
     public function test_mutation_is_refused_and_changes_nothing(string $actor, string $mutation, \Closure $variables): void
     {
+        // Rows the case needs (an agent account, a template) exist before the snapshot.
+        $variables = $variables($this);
         $before = $this->snapshot();
 
-        $this->assertUnauthorized($this->as($actor)->gql($mutation, $variables($this)));
+        $this->assertUnauthorized($this->as($actor)->gql($mutation, $variables));
 
         $this->assertEquals($before, $this->snapshot());
     }
@@ -69,6 +74,12 @@ class OutsiderAccessTest extends GraphQLTestCase
         return $invoice->id;
     }
 
+    /** An agent account, made while the case is prepared. */
+    private static function agentAccount(): User
+    {
+        return User::factory()->agent()->create();
+    }
+
     public static function refusedMutations(): array
     {
         $project = fn (self $test) => ['id' => $test->project->id];
@@ -79,6 +90,12 @@ class OutsiderAccessTest extends GraphQLTestCase
         $member = fn (self $test) => ['id' => $test->users['member']->id];
         $template = fn (self $test) => ['id' => Template::factory()->create()->id];
         $anyRole = fn (self $test) => ['id' => DB::table('roles')->where(['scope' => 'project', 'key' => 'member'])->value('id')];
+        $agent = fn (self $test) => ['id' => self::agentAccount()->id];
+        $agentTemplate = function (self $test): array {
+            ShippedAgentTemplates::sync();
+
+            return ['id' => AgentTemplate::query()->where('key', 'coder')->value('id')];
+        };
         $anyFunction = fn (self $test) => ['id' => DB::table('functions')->where(['scope' => 'project', 'key' => 'contribute'])->value('id')];
 
         return [
@@ -125,6 +142,14 @@ class OutsiderAccessTest extends GraphQLTestCase
             'updateUser (make self admin)' => ['owner', 'mutation ($id: ID!) { updateUser(id: $id, input: {role: "admin"}) { id } }', fn (self $test) => ['id' => $test->users['owner']->id]],
             'createAgent' => ['owner', 'mutation { createAgent(input: {name: "Claude"}) { id } }', fn (self $test) => []],
             'createAgentToken' => ['owner', 'mutation ($id: ID!) { createAgentToken(userId: $id, name: "Claude") { plainTextToken } }', $member],
+            'updateAgentProfile (owner without agents.manage)' => ['owner', 'mutation ($id: ID!) { updateAgentProfile(agentId: $id, input: {roleLabel: "X"}) { id } }', $agent],
+            'setAgentProjects (owner without agents.manage)' => ['owner', 'mutation ($id: ID!, $p: ID!) { setAgentProjects(agentId: $id, add: [$p]) { results { ok } } }', fn (self $test) => ['id' => self::agentAccount()->id, 'p' => $test->project->id]],
+            'deactivateAgent (owner without agents.manage)' => ['owner', 'mutation ($id: ID!) { deactivateAgent(agentId: $id) { id } }', $agent],
+            'reactivateAgent (owner without agents.manage)' => ['owner', 'mutation ($id: ID!) { reactivateAgent(agentId: $id) { id } }', $agent],
+            'upsertAgentTemplate (owner without agents.manage)' => ['owner', 'mutation { upsertAgentTemplate(input: {name: "Hack", description: "Hack", defaultModel: "opus"}) { id } }', fn (self $test) => []],
+            'deleteAgentTemplate (owner without agents.manage)' => ['owner', 'mutation ($id: ID!) { deleteAgentTemplate(id: $id) { id } }', $agentTemplate],
+            'resetAgentTemplate (owner without agents.manage)' => ['owner', 'mutation ($id: ID!) { resetAgentTemplate(id: $id) { id } }', $agentTemplate],
+            'updateAgentSharedRules (owner without agents.manage)' => ['owner', 'mutation { updateAgentSharedRules(input: {startPrompt: "Hack"}) { startPrompt } }', fn (self $test) => []],
             'revokeAgentToken' => ['owner', 'mutation ($id: ID!) { revokeAgentToken(userId: $id, tokenId: 1) { id } }', $member],
             'createOAuthClient' => ['owner', 'mutation { createOAuthClient(name: "Club DB", redirectUris: ["https://clubdb.example/cb"], confidential: true) { secret } }', fn (self $test) => []],
             'createCustomer (owner without billing)' => ['owner', 'mutation { createCustomer(input: {name: "Kunde", street: "Weg", postalCode: "3000", city: "Bern", country: "CH", locale: DE}) { id } }', fn (self $test) => []],

@@ -45,5 +45,6 @@ return [
     'settings.manage' => 'App-Einstellungen ändern',
     'system.view' => 'Status-Seite sehen',
     'database.view' => 'Datenbank-Doku sehen',
+    'agents.manage' => 'Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten',
     'billing.manage' => 'Abrechnung: Kunden, Preise und Rechnungen',
 ];

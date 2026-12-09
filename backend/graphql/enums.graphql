@@ -61,6 +61,8 @@ enum Right {
   DATABASE_VIEW @enum(value: "database.view")
   "Abrechnung: Kunden, Preise der Meilensteine, Rechnungen, Absender und Briefpapier. Nie für Agent-Konten."
   BILLING_MANAGE @enum(value: "billing.manage")
+  "Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten."
+  AGENTS_MANAGE @enum(value: "agents.manage")
 }
 
 "Bereich einer Rolle: System (ganze App) oder Projekt (eine Mitgliedschaft)"

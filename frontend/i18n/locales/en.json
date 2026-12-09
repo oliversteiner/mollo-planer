@@ -1215,6 +1215,10 @@
           "label": "Approved at",
           "description": "When an admin approved the account. Empty for self-registered accounts that still wait."
         },
+        "deactivated_at": {
+          "label": "Deactivated at",
+          "description": "When the account was deactivated (today only agents): accesses revoked, no access until it is reactivated. Empty for active accounts."
+        },
         "is_agent": {
           "label": "Agent account",
           "description": "1 for an agent account (Claude, an assistant): no login in the browser, access only by a token for the connector."
@@ -1956,7 +1960,8 @@
       "SETTINGS_MANAGE": "Change app settings",
       "SYSTEM_VIEW": "See the status page",
       "DATABASE_VIEW": "See the database documentation",
-      "BILLING_MANAGE": "Billing: customers, prices and invoices"
+      "BILLING_MANAGE": "Billing: customers, prices and invoices",
+      "AGENTS_MANAGE": "Manage agents, their templates and shared rules"
     }
   },
   "roleSettings": {
