@@ -133,6 +133,14 @@ return [
     |
     */
 
+    /*
+    | Upper limit for a strong login (password plus second factor, or passkey), in days.
+    | The session itself lasts SESSION_LIFETIME minutes without a request; this limit holds
+    | however often it is used. Afterwards the person logs in again. 0 = no limit.
+    */
+
+    'strong_max_age_days' => (int) env('AUTH_STRONG_MAX_AGE_DAYS', 30),
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
     /*

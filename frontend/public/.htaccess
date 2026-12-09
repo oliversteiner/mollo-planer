@@ -2,6 +2,19 @@
 # Lands in the docroot with `nuxt generate` (frontend/public/); deploy/deploy.sh checks that it arrived.
 # Everything is wrapped in <IfModule>: a server without the module serves the files as before, only without the headers.
 
+# SPA fallback (Auftrag 91 A): `nuxt generate` writes files only for static routes. A dynamic route such as /projects/4 has
+# no file, so Apache would answer 404 and Nuxt (and its login redirect) would never start. Everything that is neither a
+# file nor a folder is answered with /200.html (internal rewrite, status 200). Missing assets stay a real 404: a lost
+# bundle must never come back as HTML with status 200.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !^/(_nuxt|icons|help-images|manual|mcp|downloads)/
+  RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /200.html [L]
+</IfModule>
+
 <IfModule mod_headers.c>
   # Built files carry a hash in their name: they never change under one name.
   <If "%{REQUEST_URI} =~ m#^/_nuxt/#">
@@ -22,7 +35,8 @@
   </ElseIf>
 
   # A page is checked on every visit, so a deployment takes effect at once (the answer is a short "not modified").
-  <ElseIf "%{REQUEST_URI} =~ m#(/|\.html)$#">
+  # A route answered by the SPA fallback keeps its own URI (/projects/4), so the served file is checked as well.
+  <ElseIf "%{REQUEST_URI} =~ m#(/|\.html)$# || %{REQUEST_FILENAME} =~ m#/200\.html$#">
     Header set Cache-Control "no-cache"
   </ElseIf>
 </IfModule>

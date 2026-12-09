@@ -209,6 +209,20 @@ if [[ "$SMOKE" != *"Unauthenticated."* ]]; then
 fi
 echo "Rauchtest GraphQL: ok"
 
+# The SPA fallback of frontend/public/.htaccess (Auftrag 91 A): a dynamic route has no file of its own, but must still
+# answer 200 with HTML (else Apache says 404 and the login redirect never starts); a missing bundle must stay a real 404.
+# Only a warning, no abort.
+log "Rauchtest Frontend-Routen"
+ROUTE_STATUS=$(curl -sS -m 30 -o /dev/null -w '%{http_code} %{content_type}' "${FRONTEND_URL%/}/projects/1" 2>&1 || true)
+if [[ "$ROUTE_STATUS" != 200\ text/html* ]]; then
+    echo "WARNUNG: ${FRONTEND_URL%/}/projects/1 antwortet nicht mit 200 und HTML ('$ROUTE_STATUS'): der Rückfall auf die SPA in .htaccess greift nicht, direkte Links und Neuladen gäben 404." >&2
+fi
+ASSET_STATUS=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "${FRONTEND_URL%/}/_nuxt/gibtsnicht.js" 2>&1 || true)
+if [ "$ASSET_STATUS" != "404" ]; then
+    echo "WARNUNG: ${FRONTEND_URL%/}/_nuxt/gibtsnicht.js antwortet mit '$ASSET_STATUS' statt 404: ein fehlendes Bundle dürfte nie als Seite ausgeliefert werden." >&2
+fi
+echo "Rauchtest Frontend-Routen: fertig"
+
 # Passkeys belong to the relying party ID: it must be the host of FRONTEND_URL (no single sign-on between apps).
 # Only a warning, no abort.
 RP_ID=$("$PHP" "$BACKEND/artisan" config:show fortify.passkeys.relying_party_id 2>/dev/null | awk 'NF {print $NF}' | tail -n 1 || true)
