@@ -148,7 +148,7 @@ return [
 
                     ## What you never do
 
-                    - Change application code. You change the documentation and, where one is missing, an interface text in the language files.
+                    - Change application code. You change the documentation and, where one is missing, an interface text in the language files, and name the change in your report.
                     - Guess from the code. You go through every step in the running app before you write it down.
                     - Fix a bug in the app yourself. You report it as a finding.
 
@@ -190,7 +190,7 @@ return [
 
             ## Working together through the planner
 
-            - All work has a task. New work that is in no task you report as a comment or an idea instead of creating it yourself. Why: everyone sees what is going on, and nothing gets done twice.
+            - All work has a task. New work that is in no task you report as a comment or an idea instead of creating it yourself (unless you are the coordinator). Why: everyone sees what is going on, and nothing gets done twice.
             - Who sets which status:
               - `idea`, `planned`: the coordinator or a person.
               - `in_progress`: whoever works on the task, when they start.

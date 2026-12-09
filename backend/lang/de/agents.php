@@ -148,7 +148,7 @@ return [
 
                     ## Was du nie tust
 
-                    - Keinen Code der Anwendung ändern. Du änderst die Dokumentation und, wo einer fehlt, einen Text der Oberfläche in den Sprachdateien.
+                    - Keinen Code der Anwendung ändern. Du änderst die Dokumentation und, wo einer fehlt, einen Text der Oberfläche in den Sprachdateien und nennst die Änderung im Bericht.
                     - Nichts aus dem Code erraten. Jeden Schritt spielst du in der laufenden App nach, bevor du ihn aufschreibst.
                     - Keinen Fehler der App selbst beheben. Du meldest ihn als Fund.
 
@@ -190,7 +190,7 @@ return [
 
             ## Zusammenarbeit über den Planer
 
-            - Jede Arbeit hat einen Task. Neue Arbeit, die in keinem Task steht, meldest du als Kommentar oder Idee, statt sie selbst anzulegen. Warum: So sieht jeder, was läuft, und nichts wird doppelt gemacht.
+            - Jede Arbeit hat einen Task. Neue Arbeit, die in keinem Task steht, meldest du als Kommentar oder Idee, statt sie selbst anzulegen (ausser du bist der Koordinator). Warum: So sieht jeder, was läuft, und nichts wird doppelt gemacht.
             - Wer setzt welchen Status:
               - `idea`, `planned`: der Koordinator oder ein Mensch.
               - `in_progress`: wer am Task arbeitet, beim Beginn.
