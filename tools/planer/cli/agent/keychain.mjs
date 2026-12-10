@@ -1,7 +1,7 @@
 /**
  * The keychain of the computer (Auftrag 79 A): macOS through `security`, Linux through `secret-tool` (Secret Service).
  * A secret never goes into the arguments of a process (they are visible in the process list): both tools read it from
- * stdin. There is no fallback into a file: without the tool the command stops and says what to install.
+ * stdin (macOS: `security -i` takes the command from stdin; a plain `-w` would ask on the terminal). There is no fallback into a file: without the tool the command stops and says what to install.
  *
  * The entry is named `mollo-planer/<host>/<identifier>` (the service), with the identifier as the account.
  */
@@ -26,6 +26,14 @@ export function runTool(command, args, input) {
 
 const MAC_NOT_FOUND = 44;
 
+/** A word of a `security -i` command: in double quotes, with backslash and quote escaped; a line break is not allowed. */
+export function quoteForSecurity(value) {
+  if (/[\r\n\0]/.test(value)) {
+    throw new KeychainError('Der Zugang enthält Zeilenumbrüche und kann nicht gespeichert werden.');
+  }
+  return `"${value.replace(/[\\"]/g, '\\$&')}"`;
+}
+
 function macKeychain(run) {
   const check = (result) => {
     if (result.missing) {
@@ -37,9 +45,14 @@ function macKeychain(run) {
   return {
     kind: 'macOS-Schlüsselbund',
     set(host, identifier, secret) {
-      // -w as the last option without a value: security asks for the secret twice and reads both from stdin.
-      const result = check(run('security', ['add-generic-password', '-U', '-a', identifier, '-s', entryName(host, identifier), '-l', entryName(host, identifier), '-w'], `${secret}\n${secret}\n`));
-      if (result.status !== 0) {
+      // `-w` without a value would ask on the terminal (/dev/tty), not on stdin, and store what the person types next.
+      // `security -i` reads its commands from stdin: the secret is in the command text there, never in the arguments of
+      // a process (the process list shows only "security -i"), and nothing is asked on the terminal.
+      const name = quoteForSecurity(entryName(host, identifier));
+      const command = `add-generic-password -U -a ${quoteForSecurity(identifier)} -s ${name} -l ${name} -w ${quoteForSecurity(secret)}\n`;
+      const result = check(run('security', ['-i'], command));
+      // The interactive mode answers 0 even when a command failed: what is stored must be what was given.
+      if (result.status !== 0 || this.get(host, identifier) !== secret) {
         throw new KeychainError(`Der Schlüsselbund hat den Zugang nicht gespeichert (security, Code ${result.status}).`);
       }
     },

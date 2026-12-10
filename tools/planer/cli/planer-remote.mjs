@@ -125,7 +125,7 @@ export class ToolError extends RemoteError {
 async function serverReason(response) {
   try {
     const body = await response.json();
-    const text = [body?.message, body?.error, body?.reason].find((part) => typeof part === 'string' && part.trim() !== '');
+    const text = [body?.message, body?.error?.message, body?.error, body?.reason].find((part) => typeof part === 'string' && part.trim() !== '');
     return text ? text.trim().replace(/\s+/g, ' ').slice(0, 300) : null;
   } catch {
     return null;
@@ -182,7 +182,8 @@ export class McpClient {
       throw new RemoteError('Zu viele Anfragen. In einer Minute erneut versuchen.', { kind: 'rate' });
     }
     if (!response.ok) {
-      throw new RemoteError(`Die App antwortet mit HTTP ${response.status} (${this.url}).`, { kind: response.status >= 500 ? 'network' : 'other' });
+      const reason = await serverReason(response);
+      throw new RemoteError(`Die App antwortet mit HTTP ${response.status} (${this.url})${reason ? `: ${reason}` : ''}.`, { kind: response.status >= 500 ? 'network' : 'other' });
     }
 
     const session = response.headers?.get?.('mcp-session-id');

@@ -31,6 +31,17 @@ const ADAPTERS = { claude_code: launchClaudeCode };
 
 const MODELS = ['sonnet', 'opus', 'haiku'];
 
+/** ✓ and ✗ only where the terminal speaks UTF-8; otherwise "ok" and "Fehler:". */
+function marks(ctx) {
+  const locale = String(ctx.env?.LC_ALL || ctx.env?.LC_CTYPE || ctx.env?.LANG || '');
+  return /utf-?8/i.test(locale) ? { ok: '✓', fail: '✗' } : { ok: 'ok', fail: 'Fehler:' };
+}
+
+/** One calm line that says what has happened (ok) or what is going on now. */
+function step(ctx, text, good = true) {
+  ctx.io.out(`${good ? marks(ctx).ok : '…'} ${text}`);
+}
+
 class Stop extends Error {
   constructor(message, exit = 1) {
     super(message);
@@ -164,6 +175,7 @@ async function runLogin(ctx, args) {
   if (!token) {
     throw new Stop('Kein Zugang eingegeben.');
   }
+  step(ctx, 'Zugang erhalten, prüfe beim Planer …');
   const account = await whoAmI(planer, token, { fetch: ctx.fetch });
   if (!account) {
     throw new Stop('Der Planer kennt diesen Zugang nicht (ungültig oder abgelaufen). Neuer Zugang: Profil › Zugang für Claude.');
@@ -171,6 +183,7 @@ async function runLogin(ctx, args) {
   if (account.is_agent) {
     throw new Stop(`Das ist der Zugang des Agenten ${account.name}, nicht deiner. Melde dich mit deinem persönlichen Zugang an.`);
   }
+  step(ctx, `Zugang gültig: angemeldet als ${account.name}.`);
   keychain.set(planer.host, account.email, token);
 
   const settings = sessionSettings(ctx);
@@ -181,7 +194,7 @@ async function runLogin(ctx, args) {
   Object.assign(saved, { url: planer.url, mcpUrl: planer.mcpUrl, login: account.email, name: account.name });
   settings.current = planer.host;
   saveSettings(ctx.settingsDir, settings);
-  ctx.io.out(`Angemeldet bei ${planer.host} als ${account.name}. Der Zugang liegt im ${keychain.kind}.`);
+  step(ctx, `Angemeldet bei ${planer.host}. Der Zugang liegt im ${keychain.kind}.`);
   return 0;
 }
 
@@ -211,8 +224,10 @@ async function runSetup(ctx, args) {
   const settings = sessionSettings(ctx);
   const { planer, token, saved } = await currentPlaner(ctx, settings, choice);
   const keychain = ctx.keychain();
+  step(ctx, `Hole deine Agenten von ${planer.host} …`, false);
   const config = await launchConfig(ctx, planer, token);
   const agent = await chooseAgent(ctx, config, args[0]);
+  step(ctx, `Agent gewählt: ${agentLabel(agent)}.`);
   const remembered = saved.agents[agent.slug] ?? {};
 
   const existing = keychain.get(planer.host, agent.identifier);
@@ -221,12 +236,13 @@ async function runSetup(ctx, args) {
 
   let tokenId = remembered.tokenId ?? null;
   if (valid && !newToken) {
-    ctx.io.out(`${agent.name}: Der Zugang im Schlüsselbund gilt noch, er bleibt. Neuer Zugang: --new-token.`);
+    step(ctx, `${agent.name}: Der Zugang im Schlüsselbund gilt noch, er bleibt. Neuer Zugang: --new-token.`);
   } else {
     const password = await ctx.io.askHidden(`Dein Passwort für ${planer.host} (bestätigt den neuen Zugang für ${agent.name})`);
     if (!password) {
       throw new Stop('Ohne Passwort entsteht kein Zugang.');
     }
+    step(ctx, `Passwort erhalten, erzeuge den Zugang für ${agent.name} …`);
     const client = clientFor(planer, token, { fetch: ctx.fetch });
     let made;
     try {
@@ -238,7 +254,7 @@ async function runSetup(ctx, args) {
     if (newToken && valid && tokenId && tokenId !== made.token_id) {
       try {
         await client.call('revoke_agent_token', { agent: agent.slug, token_id: String(tokenId), password });
-        ctx.io.out(`${agent.name}: Der alte Zugang ist widerrufen.`);
+        step(ctx, `${agent.name}: Der alte Zugang ist widerrufen.`);
       } catch (error) {
         ctx.io.err(`Der alte Zugang ist nicht widerrufen (${error.message}). Widerrufen auf der Seite des Agenten im Planer.`);
       }
@@ -246,13 +262,14 @@ async function runSetup(ctx, args) {
       ctx.io.err('Den alten Zugang kennt mollo-planer nicht (anderer Rechner?). Er bleibt gültig, bis du ihn auf der Seite des Agenten widerrufst.');
     }
     tokenId = made.token_id;
-    ctx.io.out(`${agent.name}: Neuer Zugang «${made.name}» liegt im ${keychain.kind}${made.expires_at ? `, gültig bis ${made.expires_at.slice(0, 10)}` : ''}.`);
+    step(ctx, `Zugang für ${agent.name} erzeugt («${made.name}») und im ${keychain.kind} gespeichert${made.expires_at ? ` (gültig bis ${made.expires_at.slice(0, 10)})` : ''}.`);
   }
 
   const dir = checkedDir(dirOption ?? (ctx.io.interactive ? await ctx.io.ask('Arbeitsordner', remembered.dir ?? ctx.cwd) : remembered.dir ?? ctx.cwd));
   saved.agents[agent.slug] = { ...remembered, identifier: agent.identifier, dir, tokenId: tokenId === null ? undefined : String(tokenId) };
   saveSettings(ctx.settingsDir, settings);
-  ctx.io.out(`${agent.name} ist eingerichtet. Starten: mollo-planer agent ${agent.slug}`);
+  step(ctx, `Arbeitsordner gemerkt: ${dir}`);
+  step(ctx, `${agent.name} ist eingerichtet. Starten: mollo-planer agent ${agent.slug}`);
   return 0;
 }
 
@@ -345,7 +362,7 @@ export async function runAgentCommand(command, argv, ctx) {
     }
     return await runStart(ctx, args);
   } catch (error) {
-    ctx.io.err(error.message);
+    ctx.io.err(`${marks(ctx).fail} ${error.message}`);
     return error.exit ?? (error instanceof RemoteError ? error.exit : 1);
   }
 }

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runAgentCommand } from '../cli/agent/commands.mjs';
-import { KeychainError, entryName, memoryKeychain, systemKeychain } from '../cli/agent/keychain.mjs';
+import { KeychainError, entryName, memoryKeychain, quoteForSecurity, systemKeychain } from '../cli/agent/keychain.mjs';
 import { launch, repoPlanerServer } from '../cli/agent/claude-code.mjs';
 import { ALIAS_LINE, existingAgent } from '../cli/agent/alias.mjs';
 import { settingsDir } from '../cli/agent/settings.mjs';
@@ -229,6 +229,36 @@ test('setup: repeated, a valid access stays; --new-token replaces it and revokes
   assert.match(keychain.get('planer.test', 'bob@agent.invalid'), /agent-secret-2/);
 });
 
+test('login and setup: every hidden input is answered at once and the result follows; no secret in the output', async () => {
+  const setup = setupContext();
+  setup.ctx.env.LANG = 'de_CH.UTF-8';
+  setup.ctx.io = scriptedIo({ hidden: [PERSON_TOKEN] });
+  assert.equal(await run(setup.ctx, 'login', 'https://planer.test'), 0);
+  const login = setup.ctx.io.output.filter((line) => !line.startsWith('Hinweis'));
+  assert.deepEqual(login.slice(0, 2), ['✓ Zugang erhalten, prüfe beim Planer …', '✓ Zugang gültig: angemeldet als Ada Admin.']);
+
+  setup.ctx.io = scriptedIo({ hidden: [PASSWORD] });
+  assert.equal(await run(setup.ctx, 'agent', 'setup', 'bob'), 0);
+  const said = setup.ctx.io.output.join('\n');
+  const order = [/Passwort erhalten, erzeuge den Zugang für Bob/, /Zugang für Bob erzeugt .* gespeichert/, /Arbeitsordner gemerkt/, /Bob ist eingerichtet/].map((pattern) => said.search(pattern));
+  assert.ok(order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), said);
+
+  for (const text of [...login, said]) {
+    for (const secret of allSecrets(setup.server)) {
+      assert.ok(!text.includes(secret));
+    }
+  }
+
+  // Without UTF-8 in the locale: plain words instead of the symbols.
+  const plain = setupContext();
+  plain.ctx.env.LANG = 'C';
+  plain.ctx.io = scriptedIo({ hidden: ['wrong'] });
+  assert.equal(await run(plain.ctx, 'login', 'https://planer.test'), 1);
+  const lines = plain.ctx.io.output.filter((line) => !line.startsWith('Hinweis'));
+  assert.match(lines[0], /^ok Zugang erhalten/);
+  assert.match(lines.at(-1), /^Fehler: Der Planer kennt diesen Zugang nicht/);
+});
+
 test('setup: a 403 is "no permission" with the reason of the server, a 401 is an access that no longer counts', async () => {
   const forbidden = await loggedIn({ server: planerServer({ refuse: { status: 403, body: { message: 'This token cannot be used for the MCP server.' } } }) });
   forbidden.ctx.io = scriptedIo();
@@ -374,23 +404,34 @@ test('start: a .mcp.json of the folder for the same Planer is used, not doubled;
 
 test('keychain: the secret goes through stdin, never in the arguments; no keychain tool means a clear stop', () => {
   const calls = [];
+  let stored = 'from-keychain';
   const fake = (command, args, input) => {
     calls.push({ command, args, input });
-    return { missing: false, status: 0, stdout: 'from-keychain\n', stderr: '' };
+    if (args[0] === '-i') {
+      stored = /-w "(.*)"\n$/.exec(input)[1];
+    }
+    return { missing: false, status: 0, stdout: `${stored}\n`, stderr: '' };
   };
 
   const mac = systemKeychain({ platform: 'darwin', run: fake });
   mac.set('planer.test', 'bob@agent.invalid', 's3cret');
-  assert.equal(mac.get('planer.test', 'bob@agent.invalid'), 'from-keychain');
+  assert.equal(mac.get('planer.test', 'bob@agent.invalid'), 's3cret');
   const linux = systemKeychain({ platform: 'linux', run: fake });
   linux.set('planer.test', 'bob@agent.invalid', 's3cret');
 
   for (const call of calls) {
     assert.ok(!call.args.some((arg) => arg.includes('s3cret')));
   }
-  assert.equal(calls[0].input, 's3cret\ns3cret\n');
-  assert.ok(calls[0].args.includes(entryName('planer.test', 'bob@agent.invalid')));
-  assert.equal(calls[2].input, 's3cret');
+  // macOS: `security -i` takes the command from stdin; a `-w` without value would ask on the terminal instead.
+  assert.deepEqual(calls[0].args, ['-i']);
+  assert.match(calls[0].input, /^add-generic-password -U -a "bob@agent\.invalid" -s "mollo-planer\/planer\.test\/bob@agent\.invalid" .* -w "s3cret"\n$/);
+  assert.equal(calls[3].input, 's3cret');
+  assert.equal(quoteForSecurity('a"b\\c d'), '"a\\"b\\\\c d"');
+  assert.throws(() => quoteForSecurity('two\nlines'), KeychainError);
+
+  // The interactive mode answers 0 even if the entry was not written: a mismatch is an error, without the secret.
+  const lying = systemKeychain({ platform: 'darwin', run: () => ({ missing: false, status: 0, stdout: 'something-else\n', stderr: '' }) });
+  assert.throws(() => lying.set('planer.test', 'x', 'never-shown'), (error) => error instanceof KeychainError && !error.message.includes('never-shown'));
 
   const missing = systemKeychain({ platform: 'linux', run: () => ({ missing: true }) });
   assert.throws(() => missing.get('planer.test', 'x'), (error) => error instanceof KeychainError && /secret-tool.*nie in einer Datei/s.test(error.message));
