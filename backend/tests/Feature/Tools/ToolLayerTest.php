@@ -54,6 +54,23 @@ class ToolLayerTest extends McpTestCase
         $this->assertEquals($before, $listed);
     }
 
+    public function test_every_tool_of_the_mcp_list_has_properties_as_an_object(): void
+    {
+        $token = McpTokens::create($this->owner, 'Claude')->plainTextToken;
+        $raw = $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'], [
+            'Accept' => 'application/json, text/event-stream',
+            'Authorization' => "Bearer {$token}",
+        ])->assertOk()->getContent();
+
+        // Decoded as objects: an empty list would be an array here, an empty object a stdClass.
+        $tools = json_decode((string) $raw, false, 512, JSON_THROW_ON_ERROR)->result->tools;
+        $this->assertContains('whoami', array_column($tools, 'name'));
+
+        foreach ($tools as $tool) {
+            $this->assertIsObject($tool->inputSchema->properties, "{$tool->name}: properties must be an object, not a list");
+        }
+    }
+
     public function test_both_adapters_give_the_same_name_description_and_schema(): void
     {
         $definitions = collect(app(ToolBridge::class)->definitions())->keyBy('name');

@@ -640,7 +640,7 @@
         "description": "The account you act as: id, name, email, is_agent.",
         "inputSchema": {
             "type": "object",
-            "properties": []
+            "properties": {}
         },
         "annotations": {
             "title": "Tool Adapter",
