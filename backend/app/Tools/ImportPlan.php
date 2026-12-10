@@ -2,7 +2,9 @@
 
 namespace App\Tools;
 
+use App\Enums\Right;
 use App\Models\User;
+use App\Support\Rights;
 
 class ImportPlan extends Tool
 {
@@ -71,6 +73,12 @@ class ImportPlan extends Tool
                 'mode.in' => 'mode must be "full" or "partial".',
             ],
         );
+        // Without project_id the import creates a project. Who may not (an agent account never may) proposes one instead
+        // (Auftrag 83); the plain refusal would not say so.
+        if (! isset($validated['project_id']) && ! Rights::allows($actor, Right::PROJECTS_CREATE)) {
+            return ToolResult::error('You may not create projects. Propose one instead: create_idea with kind "project", for (email of a person who may create projects) and the plan as draft; they adopt it and you become a member.');
+        }
+
         $plan = $validated['plan'] ?? $validated['document'];
         $includeDocument = (bool) ($validated['include_document'] ?? false);
 

@@ -10,11 +10,6 @@ input CreateUserInput {
   activity: UserActivity
 }
 
-"Ein neues Agent-Konto. Die Kennung (Feld email) macht der Planer aus dem Namen: <name>@agent.invalid; es geht nie eine Mail an ein Agent-Konto."
-input CreateAgentInput {
-  name: String! @rules(apply: ["min:2", "max:120"])
-}
-
 input UpdateUserInput {
   name: String @rules(apply: ["min:2", "max:120"])
   email: String @rules(apply: ["email"])
@@ -218,6 +213,10 @@ input CreateIdeaInput {
   projectId: ID
   "Entwurf: ein planer-v2-Ausschnitt als Text. Wird gegen das Schema geprüft und kanonisch gespeichert."
   draft: String
+  "Vorschlag: E-Mail der Person, die ihn annehmen soll (ein Mensch mit projects.create bzw. planer.import im Projekt). Höchstens 10 offene je Autorin."
+  addressedToEmail: String @rules(apply: ["max:255"])
+  "Vorschlag: PROJECT (neues Projekt) oder PLAN (Ergänzung, projectId Pflicht). Nur mit addressedToEmail."
+  kind: IdeaKind
 }
 
 "Nur die genannten Felder ändern sich; null leert Beschreibung, Projekt und Entwurf."

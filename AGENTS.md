@@ -7,6 +7,8 @@ Allgemeine Regeln für alle Projekte: `~/www/agents/AGENTS.md`. Zuerst lesen, fa
 
 **Planung:** im Mollo Planer auf TEST, Projekt **2 · Mollo Planer**. Agent dieses Repos ist **Bob** (eigenes Konto). Die `.mcp.json` nutzt `MOLLOPLANER_TOKEN`; der Befehl `agent bob` setzt diese Variable beim Start auf das Token von Bob. Andere Agenten in diesem Repo (Clara, Laura) arbeiten so mit ihrem eigenen Konto. Die Adresse des Servers kommt aus `MOLLOPLANER_MCP_URL`. Aufträge liegen lokal in `next-work/` (nicht im Git), die Reihenfolge in `next-work/README.md`; jede Auftragsdatei nennt ihr ToDo, der Stand steht im Planer. Ablauf: Abschnitt «Zusammenarbeit: next-work und Planer» in `~/www/agents/AGENTS.md`. TEST enthält echte Daten: kein Dump, kein `migrate:fresh`, keine Seeder auf TEST.
 
+**Stand prüfen** (welcher Build läuft auf TEST oder PROD): `whoami` über den Connector → `build`, oder `GET /status` der API → `build`. Einzelheiten: `docs/deploy-template.md`, Abschnitt «Build und Commit».
+
 ## Bevor du etwas baust, lies
 - `docs/README.md`: Einstieg, **Vorrang der Dokumente** und welche historisch sind. Zuerst lesen.
 - `docs/umsetzung.md`: Arbeitsschritte, Reihenfolge, Meilensteine, Stand. **Was dort steht, wird gebaut.**
@@ -63,7 +65,7 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - Status von ToDo und Milestone wird nur vom Observer berechnet, nie per Eingabe gesetzt.
 - RichText wird als TipTap-JSON gespeichert, **nie HTML**. Frontend zeigt es mit TipTap an, **nie mit `v-html`**.
 - Mails nur über Notifications mit `ShouldQueue` und `afterCommit`, Sprache = `project->locale`.
-- Keine Passwörter, Tokens oder `.env`-Inhalte ins Repository. **Das Repo ist öffentlich: keine Pro-Dateien committen** (Font Awesome Pro, `frontend/vendor/`, die Skills von Web Awesome Pro in `frontend/.claude/skills/webawesome*`; ein Wächter in CI und Test schlägt an). Font Awesome braucht kein npm-Token mehr, die Symbole holt `npm run icons:fetch` aus dem privaten Repo `mollo-pro-assets` (Secret `PRO_ASSETS_TOKEN`); das Web-Awesome-Token kommt aus der Umgebungsvariable `WEBAWESOME_NPM_TOKEN` (GitHub-Secret `WEBAWESOME_NPM_AUTH_TOKEN`).
+- Keine Passwörter, Tokens oder `.env`-Inhalte ins Repository. **Das Repo ist öffentlich: keine Pro-Dateien committen** (Font Awesome Pro, `frontend/vendor/`, die Skills von Web Awesome Pro in `frontend/.claude/skills/webawesome*`; ein Wächter in CI und Test schlägt an). Font Awesome braucht kein npm-Token mehr, die Symbole holt `npm run icons:fetch` aus dem privaten Repo `mollo-pro-assets` (Secret `PRO_ASSETS_TOKEN`); Web Awesome Pro (Abo abgelaufen, fest 3.14.0) kommt als Tarball aus demselben privaten Repo: `npm run webawesome:fetch && npm ci --prefer-offline` in `frontend/` (Auftrag 93; kein Registry-Token mehr).
 - Oberfläche nur mit `wa-*`-Elementen von Web Awesome und den eigenen Bausteinen (`FormInput`, `AppDialog`, `ActionMenu` …), Layout mit den Hilfsklassen `wa-stack`/`wa-cluster`/… und `<style scoped>` mit Tokens (`--wa-*`). Kein Nuxt UI, kein Tailwind.
 - Enums im GraphQL-Schema mit `App\Enums` synchron halten (`tests/Unit/GraphqlEnumBindingTest.php`).
 - Rechte nie nur im Frontend prüfen.

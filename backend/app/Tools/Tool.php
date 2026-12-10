@@ -34,6 +34,26 @@ abstract class Tool
         return Schema::input();
     }
 
+    /**
+     * Is the tool offered to this person at all (MCP tools/list)? Most tools are offered to everybody and refuse what the
+     * person may not do; a tool only for a few (agent_launch_config) is hidden from the others, which keeps their list
+     * short. The handler still checks the right.
+     */
+    public function offeredTo(?User $user): bool
+    {
+        return true;
+    }
+
+    /**
+     * Only for a call with a personal access token over MCP (the command line tool, Auftrag 79): never offered to a
+     * connector signed in with OAuth and never to the assistant of the app. For tools that take the password or hand
+     * out a secret.
+     */
+    public function personalTokenOnly(): bool
+    {
+        return false;
+    }
+
     /** Reads only: the AI client may call it without asking. */
     public function readOnly(): bool
     {

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useQuery } from '@vue/apollo-composable'
 import type { NavItem } from '~/components/NavList.vue'
+import { proposalsForMeQuery } from '~/graphql/ideas'
 import { trashQuery } from '~/graphql/trash'
 import versionData from '~/data/versions.json'
 import { routeRight } from '~/utils/route-rights'
 import { currentVersion, type VersionFile } from '~/utils/versions'
+import { buildLabel } from '~/utils/build-info'
 
 /**
  * App shell on <wa-page>: the navigation is a sidebar on wide screens and a
@@ -30,8 +32,46 @@ watch(calm, (value) => {
 useViewShortcuts()
 const roleName = useRoleName()
 
+/**
+ * «Projekt anlegen» from every page (Auftrag 89): the command is here, not on one page, and the dialog hangs here once.
+ * The button stays at the page «Projekte» and at the dashboard; they open the same dialog.
+ */
+const projectCreate = useProjectCreate()
+
+/** The dialog (with its editor) is built at the first opening, not on every page. */
+const projectCreateBuilt = ref(false)
+
+watch(projectCreate.open, (isOpen) => {
+  projectCreateBuilt.value ||= isOpen
+}, { immediate: true })
+
+useCommands(() => [{
+  id: 'projects-create',
+  label: t('projects.create.open'),
+  icon: 'folder-plus',
+  right: 'PROJECTS_CREATE',
+  group: 'action',
+  run: projectCreate.show
+}])
+
 /** The current (highest released) version, shown under the user menu. */
 const appVersion = currentVersion((versionData as VersionFile).versions)
+
+// Which build runs (Auftrag 96 D): «Build 412 · a1b2c3d» under the version, copied as «1.1 · Build 412 · a1b2c3d».
+const { info: buildInfo, load: loadBuildInfo, copyIdentifier } = useBuildInfo()
+const buildTooltipId = useId()
+const buildDate = computed(() => {
+  const builtAt = buildInfo.value?.builtAt
+  if (!builtAt) return t('build.unknownDate')
+  const date = new Date(builtAt)
+
+  return Number.isNaN(date.getTime())
+    ? t('build.unknownDate')
+    : t('build.builtAt', { date: date.toLocaleString(localeProperties.value.language ?? 'de-CH', { dateStyle: 'medium', timeStyle: 'short' }) })
+})
+onMounted(() => {
+  void loadBuildInfo()
+})
 
 /** A menu entry is shown when its route needs no right or the viewer has it (utils/route-rights.ts). */
 function allowed(item: NavItem): boolean {
@@ -44,11 +84,16 @@ function allowed(item: NavItem): boolean {
 const { result: deletedProjects } = useQuery(trashQuery, { projectId: null }, { fetchPolicy: 'cache-and-network' })
 const withTrash = computed(() => can('PROJECTS_MANAGE_ANY') || (deletedProjects.value?.trash.length ?? 0) > 0)
 
+/** Open proposals of agents for the viewer: the pill at «Ideen» (the Ideas page refetches it after adopting or discarding). */
+const { result: proposals } = useQuery(proposalsForMeQuery, null, { fetchPolicy: 'cache-and-network' })
+const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 0)
+
 const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
+  { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
   { label: t('nav.myTasks'), icon: 'square-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
-  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas' },
+  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
   ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : [])
 ].filter(allowed))
 
@@ -69,6 +114,7 @@ const adminItems = computed<NavItem[]>(() => [
   { label: t('nav.status'), icon: 'heart-pulse', to: '/system/status' },
   { label: t('nav.version'), icon: 'code-branch', to: '/system/version' },
   { label: t('nav.users'), icon: 'users', to: '/admin/users' },
+  { label: t('nav.agents'), icon: 'robot', to: '/admin/agents' },
   { label: t('nav.roles'), icon: 'user-shield', to: '/admin/roles' },
   { label: t('nav.templates'), icon: 'copy', to: '/templates' },
   { label: t('nav.appSettings'), icon: 'sliders', to: '/admin/settings' },
@@ -101,6 +147,21 @@ function returnFocusToNavigationToggle(event: Event): void {
   page.shadowRoot?.querySelector<HTMLElement>('[part~="navigation-toggle"]')?.focus()
 }
 
+/**
+ * On narrow screens the navigation is a drawer that stays open after a link was chosen (Auftrag 95). It closes
+ * when the route changes (main menu, projects, administration, user menu) and when the link of the current page
+ * is chosen again (no route change then). wa-page closes it; the focus goes back to the toggle (see above).
+ */
+const page = useTemplateRef<HTMLElement & { hideNavigation: () => void }>('page')
+
+watch(() => route.fullPath, () => page.value?.hideNavigation())
+
+function closeNavigationOnLink(event: MouseEvent): void {
+  if ((event.target as HTMLElement).closest('a[href]')) {
+    page.value?.hideNavigation()
+  }
+}
+
 /** Keyboard users jump past the sidebar to the content of the page. */
 function skipToContent(): void {
   document.getElementById('main-content')?.focus()
@@ -109,6 +170,7 @@ function skipToContent(): void {
 
 <template>
   <wa-page
+    ref="page"
     mobile-breakpoint="1024px"
     class="app-shell"
     @wa-after-hide="returnFocusToNavigationToggle"
@@ -174,6 +236,7 @@ function skipToContent(): void {
       slot="navigation"
       class="app-navigation"
       data-zen="hide"
+      @click="closeNavigationOnLink"
     >
       <NavList
         :items="mainItems"
@@ -271,6 +334,29 @@ function skipToContent(): void {
           :label="t('systemVersion.label')"
         />
       </NuxtLink>
+      <div
+        v-if="buildInfo"
+        class="app-build"
+      >
+        <span
+          :id="buildTooltipId"
+          class="app-build__label"
+          tabindex="0"
+        >{{ buildLabel(buildInfo, t('build.word')) }}</span>
+        <wa-tooltip :for="buildTooltipId">
+          {{ buildDate }}
+        </wa-tooltip>
+        <wa-button
+          size="small"
+          appearance="plain"
+          variant="neutral"
+          data-help="system.copyBuild"
+          :aria-label="t('build.copy')"
+          @click="copyIdentifier"
+        >
+          <wa-icon name="copy"></wa-icon>
+        </wa-button>
+      </div>
       <a
         href="/mcp/"
         class="app-mcp-link"
@@ -293,6 +379,10 @@ function skipToContent(): void {
     </p>
 
     <PasswordPromptModal />
+    <LazyProjectCreateModal
+      v-if="projectCreateBuilt"
+      v-model:open="projectCreate.open.value"
+    />
     <CommandPalette />
     <ZenMoodDrawer />
   </wa-page>
@@ -435,6 +525,27 @@ function skipToContent(): void {
 }
 
 .app-version:focus-visible {
+  outline: var(--wa-focus-ring);
+  outline-offset: var(--wa-focus-ring-offset);
+}
+
+/* Same place and voice as the version above it: quiet, small. */
+.app-build {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs);
+  padding-inline: var(--wa-space-s);
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+  white-space: nowrap;
+}
+
+.app-build__label {
+  border-radius: var(--wa-border-radius-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-build__label:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-offset);
 }

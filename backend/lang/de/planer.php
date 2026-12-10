@@ -71,7 +71,7 @@ return [
             'assign' => 'zuweisen',
             'delete' => 'löschen',
             'members' => 'Mitglieder ändern',
-            'idea' => 'diese Idee einplanen (nur die Autorin)',
+            'idea' => 'diese Idee einplanen (nur die Autorin; einen Vorschlag nur, wer ihn erhalten hat, solange er offen ist)',
         ],
         'person_unknown' => 'Zu :email gibt es kein freigegebenes Konto. Ein Import legt keine Konten an.',
         'member_unknown_warning' => 'Zu :email gibt es kein freigegebenes Konto. Das Mitglied wird nicht übernommen, ein Import legt keine Konten an.',
@@ -84,5 +84,8 @@ return [
         'template_only_new' => 'Eine Vorlage gibt es nur für ein neues Projekt.',
         'template_unknown' => 'Diese Vorlage gibt es nicht.',
         'idea_unknown' => 'Diese Idee gibt es nicht.',
+        'idea_target_project' => 'Dieser Vorschlag wird ein neues Projekt. Übernimm ihn ohne Projekt.',
+        'idea_target_plan' => 'Dieser Vorschlag gehört ins Projekt «:project».',
+        'idea_author_role' => ':name kann dem Projekt nicht beitreten: Es gibt keine passende Rolle.',
     ],
 ];

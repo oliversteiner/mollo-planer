@@ -30,6 +30,12 @@ class MolloPlanerServer extends Server
      */
     protected array $tools = [];
 
+    /**
+     * Every tool in one page of tools/list: with 16 tools the default of 15 would hide one behind a cursor that not every
+     * client follows (Auftrag 76 E).
+     */
+    public int $defaultPaginationLength = 50;
+
     public function __construct(Transport $transport)
     {
         parent::__construct($transport);

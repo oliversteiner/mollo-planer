@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Enums\IdeaKind;
 use App\Enums\IdeaState;
 use Database\Factories\IdeaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,14 +18,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * excerpt). Only its author changes it; with ideas.viewAny others may read it. The author (user_id) comes from
  * the login, never from input.
  *
+ * A proposal (Auftrag 83) is an idea addressed to a person (addressed_to_user_id) with a kind: that person adopts it
+ * (a new project, or an addition to the idea's project) or discards it. Once adopted or discarded, it no longer changes.
+ *
  * @property array<string, mixed>|null $description
  * @property IdeaState $status
+ * @property IdeaKind|null $kind
  */
 #[Fillable(['title', 'description', 'draft'])]
 class Idea extends Model
 {
     /** @use HasFactory<IdeaFactory> */
     use HasFactory, SoftDeletes;
+
+    /**
+     * The fresh check of a proposal's draft, kept for the rest of the request (App\Services\IdeaProposals::check).
+     *
+     * @var list<string>|null
+     */
+    public ?array $draftCheck = null;
 
     /**
      * Same default as the database.
@@ -43,7 +55,9 @@ class Idea extends Model
         return [
             'description' => RichTextCast::class,
             'status' => IdeaState::class,
+            'kind' => IdeaKind::class,
             'adopted_at' => 'datetime',
+            'discarded_at' => 'datetime',
         ];
     }
 
@@ -53,6 +67,53 @@ class Idea extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * The person a proposal is addressed to (Auftrag 83), or null for a private idea.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function addressedTo(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'addressed_to_user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function adoptedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'adopted_by_user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function discardedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'discarded_by_user_id');
+    }
+
+    /**
+     * The project a proposal went into when it was adopted.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function adoptedProject(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'adopted_project_id');
+    }
+
+    /** Addressed to a person (Auftrag 83), not a private idea. */
+    public function isProposal(): bool
+    {
+        return $this->addressed_to_user_id !== null;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->status === IdeaState::OPEN;
     }
 
     /**

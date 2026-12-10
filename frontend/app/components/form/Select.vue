@@ -3,6 +3,8 @@
 export interface FormSelectItem {
   label: string
   value: string
+  /** A quiet second line under the label (the label alone is shown in the closed field). */
+  description?: string
   disabled?: boolean
 }
 
@@ -41,9 +43,14 @@ function onChange(event: Event) {
       v-for="item in items"
       :key="item.value"
       :value="item.value"
+      :label="item.label"
       :disabled="item.disabled"
     >
       {{ item.label }}
+      <span
+        v-if="item.description"
+        class="form-select-description"
+      >{{ item.description }}</span>
     </wa-option>
     <span
       v-if="error"
@@ -52,3 +59,11 @@ function onChange(event: Event) {
     >{{ error }}</span>
   </component>
 </template>
+
+<style scoped>
+.form-select-description {
+  display: block;
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+}
+</style>

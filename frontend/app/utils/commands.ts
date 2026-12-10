@@ -53,6 +53,7 @@ export function pageCommands(t: (key: string) => string, go: (to: string) => voi
     { id: 'page-status', to: '/system/status', label: t('nav.status'), icon: 'heart-pulse' },
     { id: 'page-version', to: '/system/version', label: t('nav.version'), icon: 'code-branch' },
     { id: 'page-users', to: '/admin/users', label: t('nav.users'), icon: 'users' },
+    { id: 'page-agents', to: '/admin/agents', label: t('nav.agents'), icon: 'robot' },
     { id: 'page-roles', to: '/admin/roles', label: t('nav.roles'), icon: 'user-shield' },
     { id: 'page-settings', to: '/admin/settings', label: t('nav.appSettings'), icon: 'sliders' }
   ]

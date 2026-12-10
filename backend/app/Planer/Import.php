@@ -2,6 +2,7 @@
 
 namespace App\Planer;
 
+use App\Enums\IdeaKind;
 use App\Enums\IdeaState;
 use App\Enums\ReleaseStatus;
 use App\Enums\TaskStatus;
@@ -159,8 +160,13 @@ final class Import
         $this->templateId = $project === null ? $templateId : null;
         $this->titles = $this->appendOnly ? $this->titlesOf($project) : [];
 
-        if ($idea !== null && ! $actor->can('update', $idea)) {
+        if ($idea !== null && ! $actor->can('adopt', $idea)) {
             $this->error('', 'denied', __('planer.import.denied', ['what' => __('planer.import.what.idea')]));
+        }
+
+        // A proposal goes where its kind says (Auftrag 83): a new project, or the idea's own project.
+        if ($idea !== null && $idea->isProposal() && ! $this->fitsProposal($idea, $project)) {
+            $this->error('project', 'idea_target', __('planer.import.idea_target_'.$idea->kind?->value, ['project' => (string) $idea->project?->name]));
         }
 
         // `project: {}` arrives as an empty PHP array (JSON-RPC and GraphQL decode it so) and would read as a list: in an
@@ -1310,7 +1316,21 @@ final class Import
         return $id === null ? null : ($this->titles[$id] ?? null);
     }
 
-    /** The idea is put into the project: adopted, its new todos know it, the project is set if it had none. */
+    /** A proposal of kind project makes a new project; of kind plan, it goes into the idea's project. */
+    private function fitsProposal(Idea $idea, ?Project $project): bool
+    {
+        return match ($idea->kind) {
+            IdeaKind::PROJECT => $project === null,
+            IdeaKind::PLAN => $project !== null && (int) $project->getKey() === (int) $idea->project_id,
+            null => true,
+        };
+    }
+
+    /**
+     * The idea is put into the project: adopted, its new todos know it, the project is set if it had none, who adopted
+     * it and where are kept. The author of a proposal that became a new project joins it (Auftrag 83): an agent with
+     * the role Agent, a person with the default role (ProjectMembership::roleFor). Same transaction as the import.
+     */
     private function adopt(Idea $idea): void
     {
         Todo::query()->whereIn('id', $this->createdTodoIds)->update(['idea_id' => $idea->getKey()]);
@@ -1318,7 +1338,37 @@ final class Import
         $idea->status = IdeaState::ADOPTED;
         $idea->adopted_at = now();
         $idea->project_id ??= $this->project->getKey();
+        $idea->adopted_project_id = $this->project->getKey();
+        $idea->adopted_by_user_id = $this->actor->getKey();
         $idea->save();
+
+        if ($idea->isProposal() && $this->newProject) {
+            $this->addAuthor($idea);
+        }
+    }
+
+    private function addAuthor(Idea $idea): void
+    {
+        $author = User::query()->find($idea->user_id);
+
+        if ($author === null || $this->project->roleIdOf($author) !== null) {
+            return;
+        }
+
+        $role = ProjectMembership::roleFor($author, Role::defaultOf(Role::SCOPE_PROJECT));
+
+        if ($role === null) {
+            $this->error('project.members', 'rule', __('planer.import.idea_author_role', ['name' => $author->name]));
+
+            return;
+        }
+
+        try {
+            $this->membership->set($this->actor, $this->project, $author, $role);
+            Rights::clearCache();
+        } catch (MembershipRefusal|AuthorizationException|ValidationException $refusal) {
+            $this->error('project.members', 'rule', $refusal->getMessage());
+        }
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────

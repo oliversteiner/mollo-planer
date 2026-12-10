@@ -2,12 +2,16 @@
 
 namespace App\GraphQL\Mutations;
 
+use App\Enums\IdeaKind;
 use App\Enums\IdeaState;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Idea;
 use App\Models\Project;
+use App\Models\User;
 use App\Planer\IdeaDraft;
 use App\Services\Deletion;
+use App\Services\IdeaProposals;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
@@ -15,15 +19,19 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
  * Ideas (docs/auftrag-m6.md §2.3). The rights are checked by @can (create: ideas.create, the rest: the author);
  * the author comes from the login. A project can only be one the person sees. The draft is checked against the
  * schema and stored canonical. Ideas are no change of a plan.
+ *
+ * Proposals (Auftrag 83): createIdea with addressedToEmail and kind addresses the idea to a person; the draft is
+ * checked by a dry run as that person would adopt it, and an error keeps the idea from being made. adoptIdea and
+ * discardIdea are for proposals; App\Services\IdeaProposals does the work.
  */
 class IdeaMutations
 {
     use ResolvesViewer;
 
-    public function __construct(private readonly Deletion $deletion) {}
+    public function __construct(private readonly Deletion $deletion, private readonly IdeaProposals $proposals) {}
 
     /**
-     * @param  array{input: array{title: string, description?: array<string, mixed>|null, projectId?: int|string|null, draft?: string|null}}  $args
+     * @param  array{input: array{title: string, description?: array<string, mixed>|null, projectId?: int|string|null, draft?: string|null, addressedToEmail?: string|null, kind?: string|null}}  $args
      *
      * @throws ValidationException
      */
@@ -31,13 +39,38 @@ class IdeaMutations
     {
         $viewer = $this->viewer($context);
         $input = $args['input'];
+        $kind = isset($input['kind']) ? IdeaKind::from($input['kind']) : null;
+        $email = trim((string) ($input['addressedToEmail'] ?? ''));
+
+        if ($email === '' && $kind !== null) {
+            throw ValidationException::withMessages(['input.kind' => __('ideas.proposal.kind_without_recipient')]);
+        }
 
         $idea = new Idea(['title' => trim($input['title']), 'description' => $input['description'] ?? null, 'draft' => IdeaDraft::normalize($input['draft'] ?? null)]);
         $idea->user_id = $viewer->getKey();
         $idea->project_id = $this->projectId($viewer, $input['projectId'] ?? null);
-        $idea->save();
 
-        return $idea;
+        if ($email === '') {
+            $idea->save();
+
+            return $idea;
+        }
+
+        // The limit counts under a lock of the author's row: two proposals at once cannot both be the tenth.
+        return DB::transaction(function () use ($idea, $viewer, $email, $kind): Idea {
+            $viewer->newQuery()->whereKey($viewer->getKey())->lockForUpdate()->first();
+            $this->proposals->assertRoom($viewer);
+
+            $project = $idea->project_id === null ? null : Project::query()->find($idea->project_id);
+            $recipient = $this->proposals->recipient($viewer, $email, $kind, $project);
+            $this->assertDraft($idea, $kind, $project, $recipient);
+
+            $idea->addressed_to_user_id = $recipient->getKey();
+            $idea->kind = $kind;
+            $idea->save();
+
+            return $idea;
+        });
     }
 
     /**
@@ -66,6 +99,17 @@ class IdeaMutations
             $idea->project_id = $this->projectId($this->viewer($context), $input['projectId']);
         }
 
+        // A proposal stays one that its recipient can adopt (Auftrag 83).
+        if ($idea->isProposal() && $idea->isDirty(['draft', 'project_id', 'title']) && $idea->kind !== null && $idea->addressedTo !== null) {
+            $project = $idea->project_id === null ? null : Project::query()->find($idea->project_id);
+
+            if ($idea->kind === IdeaKind::PLAN && $project === null) {
+                throw ValidationException::withMessages(['input.projectId' => __('ideas.proposal.project_required')]);
+            }
+
+            $this->assertDraft($idea, $idea->kind, $project, $idea->addressedTo);
+        }
+
         $idea->save();
 
         return $idea;
@@ -87,6 +131,29 @@ class IdeaMutations
     }
 
     /**
+     * adoptIdea: the policy (adopt) has let the recipient through. With dryRun the preview of the dialog.
+     *
+     * @param  array{id: int|string, projectName?: string|null, dryRun?: bool|null}  $args
+     * @return array<string, mixed>
+     */
+    public function adopt(mixed $root, array $args, GraphQLContext $context): array
+    {
+        $idea = Idea::query()->findOrFail($args['id']);
+
+        return $this->proposals->adopt($idea, $this->viewer($context), $args['projectName'] ?? null, (bool) ($args['dryRun'] ?? false))->forGraphQL();
+    }
+
+    /**
+     * discardIdea: the recipient or the author of an open proposal; the reason goes to the author.
+     *
+     * @param  array{id: int|string, reason?: string|null}  $args
+     */
+    public function discard(mixed $root, array $args, GraphQLContext $context): Idea
+    {
+        return $this->proposals->discard(Idea::query()->findOrFail($args['id']), $this->viewer($context), $args['reason'] ?? null);
+    }
+
+    /**
      * @param  array{id: int|string}  $args
      */
     public function delete(mixed $root, array $args): Idea
@@ -95,6 +162,24 @@ class IdeaMutations
         $idea = $this->deletion->delete(Idea::query()->findOrFail($args['id']));
 
         return $idea;
+    }
+
+    /**
+     * A proposal with a draft is made only when the draft would go in (dry run as the recipient).
+     *
+     * @throws ValidationException
+     */
+    private function assertDraft(Idea $idea, IdeaKind $kind, ?Project $project, User $recipient): void
+    {
+        if ($idea->draft === null) {
+            return;
+        }
+
+        $problems = $this->proposals->problems($idea->draft, $idea->title, $kind, $project, $recipient);
+
+        if ($problems !== []) {
+            throw ValidationException::withMessages(['input.draft' => $problems]);
+        }
     }
 
     /**

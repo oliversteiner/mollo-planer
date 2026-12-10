@@ -49,14 +49,10 @@ type Mutation @guard {
   deleteApiToken(id: ID!): ApiToken
     @field(resolver: "App\\GraphQL\\Mutations\\DeleteApiToken")
 
-  "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage und frischer Passwortbestätigung. Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
+  "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage oder agents.manage und frischer Passwortbestätigung; nicht für deaktivierte Agenten (AGENT_DEACTIVATED). Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
   createAgentToken(userId: ID!, name: String! @rules(apply: ["min:2", "max:60"])): NewApiToken!
     @can(ability: "manageAgentAccess", model: "App\\Models\\User")
     @field(resolver: "App\\GraphQL\\Mutations\\CreateAgentToken")
-  "Legt ein Agent-Konto an (kein Login im Browser, Systemrolle Mitglied, keine Mail an das Konto). Nur mit dem Recht users.manage und frischer Passwortbestätigung; Protokolleintrag und Mail an die Admins. Dieselbe Aktion wie app:create-agent."
-  createAgent(input: CreateAgentInput!): User!
-    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
-    @field(resolver: "App\\Core\\Accounts\\GraphQL\\CreateAgent")
   "Widerruft einen Zugang eines Agent-Kontos. null, wenn er nicht zu diesem Agenten gehört. Gleiche Voraussetzungen wie createAgentToken."
   revokeAgentToken(userId: ID!, tokenId: ID!): ApiToken
     @can(ability: "manageAgentAccess", model: "App\\Models\\User")
@@ -187,7 +183,7 @@ type Mutation @guard {
     notifyAssignees: Boolean = false
     "Die Vorlage eines neuen Projekts (nur ohne projectId): setzt nur die Herkunft, Gerüst und Labels stehen schon im Dokument"
     templateId: ID
-    "Die Idee, aus der die Datei entstand (nur die Autorin): danach angenommen, ihre neuen ToDos verweisen auf sie"
+    "Die Idee, aus der die Datei entstand (nur die Autorin; ein Vorschlag nur von der Person, an die er geht): danach angenommen, ihre neuen ToDos verweisen auf sie"
     ideaId: ID
     "Nur ergänzen: jede Änderung an Vorhandenem ist ein Fehler (der Assistent)"
     appendOnly: Boolean = false
@@ -232,9 +228,22 @@ type Mutation @guard {
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@update")
   "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen)"
   setIdeaStatus(id: ID!, status: IdeaStatus!): Idea!
-    @can(ability: "update", find: "id", model: "App\\Models\\Idea")
+    @can(ability: "setStatus", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@setStatus")
-  "Löscht eine eigene Idee in den Papierkorb"
+  "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner, die Autorin Mitglied (ein Agent mit der Rolle Agent). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
+  adoptIdea(
+    id: ID!
+    "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
+    projectName: String @rules(apply: ["nullable", "max:200"])
+    dryRun: Boolean = false
+  ): ImportResult!
+    @can(ability: "adopt", find: "id", model: "App\\Models\\Idea")
+    @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@adopt")
+  "Verwirft einen offenen Vorschlag (Empfänger oder Autorin); der Grund geht an die Autorin (list_ideas)."
+  discardIdea(id: ID!, reason: String @rules(apply: ["nullable", "max:500"])): Idea!
+    @can(ability: "discard", find: "id", model: "App\\Models\\Idea")
+    @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@discard")
+  "Löscht eine eigene Idee in den Papierkorb (einen Vorschlag nur, solange er offen ist)"
   deleteIdea(id: ID!): Idea!
     @can(ability: "delete", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@delete")

@@ -44,6 +44,8 @@ Das Frontend wird vorher gebaut und als statische Dateien hochgeladen. Details: 
 
 KI-Agenten bekommen ein eigenes Konto mit der Rolle «Agent» und nur die Rechte dieser Rolle. Sie übernehmen Tasks, setzen den Status, tragen den Commit an der Task ein und berichten in Kommentaren, wie alle anderen im Team. Der Planer selbst entsteht so.
 
+Admins legen Agenten mit Persona aus Vorlagen an (Administration › Agenten). Gestartet wird ein Agent mit dem Programm `mollo-planer`, das der Planer selbst ausliefert: `npm i -g <planer>/cli/mollo-planer.tgz`, dann `mollo-planer login <planer>`, `mollo-planer agent setup <kennung>` und `mollo-planer agent <kennung>`. Es holt Persona und Gemeinsame Regeln frisch vom Planer und startet Claude Code; die Zugänge liegen im Schlüsselbund (macOS, Linux), nie in einer Datei.
+
 ### Ein MCP-Server, der Tokens spart
 
 Claude und andere Agenten verbinden sich über das Model Context Protocol, mit einem persönlichen Zugang oder per OAuth. Die Werkzeuge lesen in Stufen statt alles auf einmal: Der Überblick über ein Projekt kostet rund 1000 Tokens, eine einzelne Task wenige hundert. Eine Anleitung für Agenten liegt unter `/mcp/`.
@@ -87,8 +89,8 @@ touch database/database.sqlite && php artisan migrate
 php artisan db:seed --class=DemoSeeder   # fragt nach einem Passwort (leer: eines wird erzeugt), zeigt es einmal
 php artisan serve                        # API auf http://localhost:8000
 
-# zweites Terminal, mit WEBAWESOME_NPM_TOKEN und frontend/.npmrc wie in frontend/README.md
-cd mollo-planer/frontend && npm ci && npm run dev   # App auf http://localhost:3000
+# zweites Terminal, Web Awesome Pro aus dem privaten Repo wie in frontend/README.md
+cd mollo-planer/frontend && npm run webawesome:fetch && npm ci --prefer-offline && npm run dev   # App auf http://localhost:3000
 ```
 
 Melde dich als `anna.keller@example.ch` (Admin) mit dem Passwort an, das der Seeder angezeigt hat. Einen Server einrichten: [docs/installation.md](docs/installation.md).

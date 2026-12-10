@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Core\Agents\ShippedAgentTemplates;
 use App\Enums\DocumentAccess;
 use App\Enums\DocumentKind;
 use App\Enums\DocumentShareAccess;
@@ -83,6 +84,7 @@ class DemoSeeder extends Seeder
 
         // The built-in templates give the projects their labels.
         TemplateSync::sync();
+        ShippedAgentTemplates::sync();
 
         $credentials = DB::transaction(function () use ($password): array {
             $credentials = $this->createUsers($password);

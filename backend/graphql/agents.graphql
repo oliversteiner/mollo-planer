@@ -1,0 +1,249 @@
+# ─── Agenten (Auftrag 76, docs/ux-agenten.md): Persona, Vorlagen, Gemeinsame Regeln, Startbefehl ───
+#
+# Alles nur mit dem Systemrecht agents.manage (Standard: Admin); es braucht users.manage nicht. Agent-Konten haben das
+# Recht nie. Ein Agent ist ein Agent-Konto (User.isAgent) mit Persona; id eines Agenten = id seines Kontos.
+# Anweisungen und Gemeinsame Regeln sind RichText (TipTap-JSON im Profil der Dokumente, höchstens 20 000 Zeichen);
+# agentLaunchConfig liefert sie als Markdown. Tokens gibt es hier nie, ausser einmal in der Antwort von createAgent.
+
+"Stand der Zugänge eines Agenten: keiner, gültig, läuft innerhalb von 14 Tagen ab, alle abgelaufen"
+enum AgentAccessState {
+  NONE
+  ACTIVE
+  EXPIRING
+  EXPIRED
+}
+
+"Ein Agent: Agent-Konto mit Persona. Agenten von vor Auftrag 76 haben noch keine Persona (hasProfile false); ihre Felder der Persona sind dann null."
+type Agent {
+  "id des Kontos"
+  id: ID!
+  name: String!
+  "Kennung, zum Beispiel bob@agent.invalid. Bekommt nie eine Mail."
+  identifier: String! @rename(attribute: "email")
+  "Teil der Kennung vor @: so heisst der Agent im Startbefehl (mollo-planer agent bob-2)"
+  slug: String! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@slug")
+  avatarUrl: String @rename(attribute: "avatar_url")
+  "Das Konto (Avatar, Rolle, Zugänge über apiTokens)"
+  user: User! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@user")
+  hasProfile: Boolean! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@hasProfile")
+  "false: deaktiviert (Zugänge widerrufen, Konto gesperrt, Mitgliedschaften bleiben)"
+  isActive: Boolean! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@isActive")
+  deactivatedAt: DateTime @rename(attribute: "deactivated_at")
+  roleLabel: String @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@roleLabel")
+  instructions: RichText @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@instructions")
+  defaultModel: String @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@defaultModel")
+  "Werkzeug, mit dem der Startbefehl den Agenten startet; heute nur claude_code"
+  tool: String @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@tool")
+  "Eigener Startsatz; null: Vorgabe der Gemeinsamen Regeln"
+  startPrompt: String @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@startPrompt")
+  "Herkunft der Persona (nur Hinweis, kein Abgleich); null: ohne Vorlage oder Vorlage gelöscht"
+  template: AgentTemplate @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@template")
+  "Wann die Vorlage kopiert wurde"
+  templateCopiedAt: DateTime @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@templateCopiedAt")
+  "Projekte des Agenten, soweit du sie sehen darfst; andere Mitgliedschaften bleiben unsichtbar"
+  projects: [Project!]! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@projects")
+  "Zugänge für den Connector, neueste zuerst (nie der Wert)"
+  apiTokens: [ApiToken!]! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@apiTokens")
+  accessState: AgentAccessState! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@accessState")
+  "Letzte Nutzung eines seiner Zugänge"
+  lastActiveAt: DateTime @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@lastActiveAt")
+  "Nur in der Antwort von createAgent mit createToken: der neue Zugang, den Klartext gibt es nur hier. Sonst null."
+  newToken: NewApiToken @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@newToken")
+}
+
+"Vorlage eines Agenten: Rolle, Standardmodell und Anweisungen. Ein neuer Agent bekommt eine Kopie."
+type AgentTemplate {
+  id: ID!
+  "Schlüssel der mitgelieferten Vorlagen (planner, coder, ux, docs); null bei eigenen"
+  key: String
+  name: String!
+  roleLabel: String @rename(attribute: "role_label")
+  "Steht auf der Karte, höchstens 300 Zeichen"
+  description: String!
+  instructions: RichText
+  defaultModel: String! @rename(attribute: "default_model")
+  tool: String!
+  "Mitgeliefert: lässt sich zurücksetzen, nicht löschen"
+  isBuiltin: Boolean! @rename(attribute: "is_builtin")
+  "Nur mitgelieferte: weicht von der Auslieferung ab"
+  isModified: Boolean! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentTemplateFields@isModified")
+  "Zahl der Agenten, deren Persona aus dieser Vorlage stammt"
+  agentCount: Int! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentTemplateFields@agentCount")
+  sort: Int!
+  createdAt: DateTime! @rename(attribute: "created_at")
+  updatedAt: DateTime! @rename(attribute: "updated_at")
+}
+
+"Gemeinsame Regeln aller Agenten: erhält jeder Agent beim Start vor seiner Persona"
+type AgentSharedRules {
+  instructions: RichText
+  "Vorgabe des Startsatzes; {name} wird durch den Namen des Agenten ersetzt"
+  startPrompt: String!
+  "null, solange die mitgelieferten Regeln gelten"
+  updatedAt: DateTime
+  updatedBy: User
+}
+
+"Ergebnis einer Änderung in setAgentProjects, je Projekt"
+type AgentProjectResult {
+  projectId: ID!
+  "ADD oder REMOVE"
+  action: String!
+  ok: Boolean!
+  "Grund, wenn nicht ok: NOT_FOUND, NOT_ALLOWED, ARCHIVED, REFUSED"
+  code: String
+  "Der Grund als Satz in der Sprache der Anfrage"
+  message: String
+}
+
+type SetAgentProjectsResult {
+  agent: Agent!
+  results: [AgentProjectResult!]!
+}
+
+"Ein Projekt eines Agenten für den Startbefehl"
+type AgentLaunchProject {
+  id: ID!
+  name: String!
+}
+
+"Ein Agent, wie ihn der Startbefehl braucht. Ohne Token."
+type AgentLaunchEntry {
+  id: ID!
+  name: String!
+  identifier: String!
+  slug: String!
+  isActive: Boolean!
+  hasProfile: Boolean!
+  roleLabel: String
+  templateName: String
+  defaultModel: String!
+  tool: String!
+  "Anweisungen der Persona als Markdown"
+  instructions: String!
+  "Startsatz mit eingesetztem Namen (eigener, sonst Vorgabe der Gemeinsamen Regeln)"
+  startPrompt: String!
+  projects: [AgentLaunchProject!]!
+}
+
+"Alles für den Startbefehl (mollo-planer agent): Agenten, Gemeinsame Regeln als Markdown, Adresse des MCP-Servers. Nie Tokens."
+type AgentLaunchConfig {
+  mcpUrl: String!
+  sharedRules: String!
+  agents: [AgentLaunchEntry!]!
+}
+
+"Ein neuer Agent. Die Kennung macht der Planer aus dem Namen (<name>@agent.invalid). Konto, Persona (Kopie der Vorlage) und Mitgliedschaften entstehen in einer Transaktion."
+input CreateAgentInput {
+  name: String! @rules(apply: ["min:2", "max:120"])
+  "Vorlage, deren Persona kopiert wird; ohne: leere Persona"
+  templateId: ID
+  "Ohne: Rolle der Vorlage"
+  roleLabel: String @rules(apply: ["max:60"])
+  "Ohne: Modell der Vorlage, sonst das erste der Liste (agentModels)"
+  defaultModel: String @rules(apply: ["App\\Core\\Agents\\AgentModelRule"])
+  "Projekte, in denen der Agent Mitglied mit der Rolle Agent wird. Nur Projekte, in denen du Mitglieder verwalten darfst; sonst wird nichts angelegt."
+  projectIds: [ID!] @rules(apply: ["max:200"])
+  "Gleich einen Zugang erzeugen (Standard: nein; normalerweise richtet der Startbefehl ihn ein)"
+  createToken: Boolean = false
+  "Name des Zugangs, ohne: MOLLOPLANER_<NAME>_TOKEN"
+  tokenName: String @rules(apply: ["min:2", "max:60"])
+}
+
+"Änderung der Persona. Fehlende Felder bleiben, null leert (ausser name und defaultModel)."
+input UpdateAgentProfileInput {
+  "Ändert die Kennung nicht"
+  name: String @rules(apply: ["min:2", "max:120"])
+  roleLabel: String @rules(apply: ["max:60"])
+  instructions: RichText @rules(apply: ["App\\Core\\Agents\\AgentInstructionsRule"])
+  defaultModel: String @rules(apply: ["App\\Core\\Agents\\AgentModelRule"])
+  startPrompt: String @rules(apply: ["max:500"])
+  "Vorlage, aus der die Felder übernommen wurden (nur Herkunft; die Werte kommen aus den Feldern)"
+  templateId: ID
+}
+
+input AgentTemplateInput {
+  name: String! @rules(apply: ["min:2", "max:120"])
+  roleLabel: String @rules(apply: ["max:60"])
+  description: String! @rules(apply: ["min:2", "max:300"])
+  instructions: RichText @rules(apply: ["App\\Core\\Agents\\AgentInstructionsRule"])
+  defaultModel: String! @rules(apply: ["App\\Core\\Agents\\AgentModelRule"])
+}
+
+input AgentSharedRulesInput {
+  instructions: RichText @rules(apply: ["App\\Core\\Agents\\AgentInstructionsRule"])
+  "Vorgabe des Startsatzes, {name} als Platzhalter; leer: Auslieferung"
+  startPrompt: String @rules(apply: ["max:500"])
+}
+
+extend type User {
+  "Der Agent zu diesem Konto (Persona, Projekte, Zugänge). Nur für Agent-Konten und nur mit agents.manage oder users.manage (wie createAgent), sonst null. Für Listen die Abfrage agents verwenden."
+  agent: Agent @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@ofUser")
+}
+
+extend type Query @guard {
+  "Alle Agenten, nach Name"
+  agents: [Agent!]!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@agents")
+  "Ein Agent; null, wenn es ihn nicht gibt oder das Konto kein Agent ist"
+  agent(id: ID!): Agent
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@agent")
+  "Vorlagen, mitgelieferte zuerst"
+  agentTemplates: [AgentTemplate!]!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@templates")
+  agentTemplate(id: ID!): AgentTemplate
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@template")
+  agentSharedRules: AgentSharedRules!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@sharedRules")
+  "Modelle zur Auswahl (Konfiguration), das erste ist die Vorgabe"
+  agentModels: [String!]!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@models")
+  "Für den Startbefehl: alle Agenten mit Persona und Gemeinsamen Regeln als Markdown. Nie Tokens."
+  agentLaunchConfig: AgentLaunchConfig!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentQueries@launchConfig")
+}
+
+extend type Mutation @guard {
+  "Legt einen Agenten an: Konto, Persona als Kopie der Vorlage, Mitgliedschaften, auf Wunsch einen Zugang (Klartext nur in dieser Antwort, Feld agent.newToken). Alles oder nichts. Recht agents.manage oder users.manage und frische Passwortbestätigung; Protokolleintrag und Mail an die Admins. Gibt das Konto zurück (wie vor Auftrag 76); Persona und Projekte unter agent."
+  createAgent(input: CreateAgentInput!): User!
+    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@create")
+  "Ändert die Persona; ein Agent ohne Persona bekommt eine"
+  updateAgentProfile(agentId: ID!, input: UpdateAgentProfileInput!): Agent!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@updateProfile")
+  "Nimmt den Agenten in Projekte auf und aus Projekten heraus, je Projekt einzeln; die Antwort nennt je Projekt Erfolg oder Grund"
+  setAgentProjects(agentId: ID!, add: [ID!]! = [], remove: [ID!]! = []): SetAgentProjectsResult!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@setProjects")
+  "Widerruft alle Zugänge und sperrt das Konto; Mitgliedschaften bleiben. Frische Passwortbestätigung."
+  deactivateAgent(agentId: ID!): Agent!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@deactivate")
+  "Hebt die Sperre auf; die Zugänge bleiben widerrufen"
+  reactivateAgent(agentId: ID!): Agent!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@reactivate")
+  "Legt eine eigene Vorlage an (ohne id) oder ändert eine (auch mitgelieferte)"
+  upsertAgentTemplate(id: ID, input: AgentTemplateInput!): AgentTemplate!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@upsertTemplate")
+  "Löscht eine eigene Vorlage; Agenten behalten ihre Kopie. Mitgelieferte: Fehler TEMPLATE_BUILTIN. null, wenn es sie nicht gibt."
+  deleteAgentTemplate(id: ID!): AgentTemplate
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@deleteTemplate")
+  "Setzt eine mitgelieferte Vorlage auf die Auslieferung zurück. Eigene: Fehler TEMPLATE_NOT_BUILTIN."
+  resetAgentTemplate(id: ID!): AgentTemplate!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@resetTemplate")
+  updateAgentSharedRules(input: AgentSharedRulesInput!): AgentSharedRules!
+    @can(ability: "manage", model: "App\\Core\\Agents\\AgentTemplate")
+    @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentMutations@updateSharedRules")
+}

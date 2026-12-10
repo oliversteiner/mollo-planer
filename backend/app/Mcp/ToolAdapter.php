@@ -48,7 +48,14 @@ final class ToolAdapter extends McpTool
      */
     public function toArray(): array
     {
-        $array = [...parent::toArray(), 'inputSchema' => $this->tool->schema()];
+        $schema = $this->tool->schema();
+        // A tool without arguments has an empty PHP array as its properties, which JSON turns into a list ("[]"); strict
+        // clients (Claude Code) refuse the server then. JSON Schema wants an object ("{}").
+        if (($schema['properties'] ?? []) === []) {
+            $schema['properties'] = new \stdClass;
+        }
+
+        $array = [...parent::toArray(), 'inputSchema' => $schema];
         // The title would only repeat the name ("List Projects Tool"): it costs characters in every tools/list.
         unset($array['title']);
 
@@ -56,11 +63,16 @@ final class ToolAdapter extends McpTool
     }
 
     /**
-     * A token of the OAuth server with only mcp:read does not even see the tools that change something.
+     * A token of the OAuth server with only mcp:read does not even see the tools that change something; a tool only for a
+     * few (Tool::offeredTo) is not seen by the others.
      */
     public function shouldRegister(): bool
     {
-        return $this->tool->readOnly() || McpScopes::mayWrite();
+        $user = request()->user();
+
+        return ($this->tool->readOnly() || McpScopes::mayWrite())
+            && (! $this->tool->personalTokenOnly() || McpScopes::viaPersonalToken())
+            && $this->tool->offeredTo($user instanceof User ? $user : null);
     }
 
     public function handle(Request $request): Response
@@ -73,6 +85,10 @@ final class ToolAdapter extends McpTool
 
         if (! $actor instanceof User) {
             return Response::error('Not signed in.');
+        }
+
+        if ($this->tool->personalTokenOnly() && ! McpScopes::viaPersonalToken()) {
+            return Response::error('This tool needs a personal access token (command line tool mollo-planer).');
         }
 
         $startedAt = hrtime(true);

@@ -15,12 +15,12 @@ class CreateIdea extends Tool
 
     public function description(): string
     {
-        return 'Saves a private idea (optionally with a project or a planer-v2 draft).';
+        return 'Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it.';
     }
 
     private const MUTATION = <<<'GRAPHQL'
         mutation ($input: CreateIdeaInput!) {
-          createIdea(input: $input) { id title status project { id name } }
+          createIdea(input: $input) { id title status kind addressedTo { email } project { id name } }
         }
         GRAPHQL;
 
@@ -31,6 +31,8 @@ class CreateIdea extends Tool
             'description' => Schema::string('Markdown.'),
             'project_id' => Schema::string('Project ID, or leave out.'),
             'draft' => Schema::object(null, 'planer-v2 excerpt, or leave out.'),
+            'for' => Schema::string('Email of the person to propose it to.'),
+            'kind' => Schema::string('With for: project (new) or plan (into project_id).', ['project', 'plan']),
         ], ['title']);
     }
 
@@ -43,8 +45,10 @@ class CreateIdea extends Tool
                 'description' => ['sometimes', 'nullable', 'string', 'max:20000'],
                 'project_id' => ['sometimes', 'nullable'],
                 'draft' => ['sometimes', 'nullable'],
+                'for' => ['sometimes', 'nullable', 'string', 'max:255'],
+                'kind' => ['sometimes', 'nullable', 'in:project,plan'],
             ],
-            ['title.required' => 'Give the title of the idea (2 to 200 characters).'],
+            ['title.required' => 'Give the title of the idea (2 to 200 characters).', 'kind.in' => 'kind must be project or plan.'],
         );
 
         $warnings = [];
@@ -63,7 +67,13 @@ class CreateIdea extends Tool
             'description' => $description,
             'projectId' => isset($validated['project_id']) ? (string) $validated['project_id'] : null,
             'draft' => is_array($draft) ? json_encode($draft, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $draft,
+            'addressedToEmail' => $validated['for'] ?? null,
+            'kind' => isset($validated['kind']) ? strtoupper($validated['kind']) : null,
         ], fn ($value): bool => $value !== null)])['createIdea'];
+
+        $idea['kind'] = $idea['kind'] === null ? null : strtolower($idea['kind']);
+        $idea['for'] = $idea['addressedTo']['email'] ?? null;
+        unset($idea['addressedTo']);
 
         $payload = ['idea' => $idea];
 

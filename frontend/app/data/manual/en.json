@@ -7,7 +7,7 @@
     "tools": [],
     "commands": [
       "page-users",
-      "users-create-agent"
+      "agents-create"
     ],
     "id": "agent-anlegen",
     "title": "Create an agent and set up its access",

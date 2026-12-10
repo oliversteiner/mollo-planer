@@ -24,6 +24,11 @@ class EnsureMcpToken
             return response()->json(['message' => 'This token cannot be used for the MCP server.'], Response::HTTP_FORBIDDEN);
         }
 
+        // A deactivated account gets in nowhere (Auftrag 76); its tokens are revoked anyway, this holds if one is left.
+        if ($request->user()->isDeactivated()) {
+            return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
+        }
+
         return $next($request);
     }
 }

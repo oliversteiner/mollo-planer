@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Core\Agents\AgentProfile;
 use App\Enums\Locale;
 use App\Enums\UserActivity;
 use App\Models\Concerns\HasRole;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -62,13 +64,14 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     /**
      * Get the attributes that should be cast.
      *
-     * @return array{email_verified_at: 'datetime', approved_at: 'datetime', is_agent: 'boolean', password: 'hashed', two_factor_confirmed_at: 'datetime', activity: class-string<UserActivity>, notify_by_email: 'boolean'}
+     * @return array{email_verified_at: 'datetime', approved_at: 'datetime', deactivated_at: 'datetime', is_agent: 'boolean', password: 'hashed', two_factor_confirmed_at: 'datetime', activity: class-string<UserActivity>, notify_by_email: 'boolean'}
      */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'deactivated_at' => 'datetime',
             'is_agent' => 'boolean',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
@@ -84,6 +87,24 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     public function isAgent(): bool
     {
         return (bool) $this->getAttribute('is_agent');
+    }
+
+    /**
+     * A deactivated account (Auftrag 76): its accesses are revoked and it gets in nowhere until it is reactivated.
+     */
+    public function isDeactivated(): bool
+    {
+        return $this->getAttribute('deactivated_at') !== null;
+    }
+
+    /**
+     * The persona of an agent account; null for people and for agents made before Auftrag 76.
+     *
+     * @return HasOne<AgentProfile, $this>
+     */
+    public function agentProfile(): HasOne
+    {
+        return $this->hasOne(AgentProfile::class);
     }
 
     /**

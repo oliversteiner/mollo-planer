@@ -15,14 +15,14 @@ Dieses Repository ist **öffentlich**, die Pro-Symbole sind lizenziert und dürf
 
 ## Web Awesome Pro
 
-Web Awesome Pro kommt aus einem eigenen privaten Register (Cloudsmith), Der Token steht nie in der Datei, sondern in der Umgebungsvariable `WEBAWESOME_NPM_TOKEN` (Konto auf webawesome.com → Workspace → Installationsanleitung). `frontend/.npmrc` bleibt lokal und nicht eingecheckt:
+Das Abo von Web Awesome Pro ist abgelaufen, die private Registry (Cloudsmith) antwortet mit 401. Die Perpetual License erlaubt die letzte Version aus der Abo-Zeit für immer: **3.14.0**, fest gepinnt (`package.json` und Lockfile, ohne `^`); es gibt keine Updates mehr. Das Original-Tarball liegt im privaten Repository `oliversteiner/mollo-pro-assets` (`webawesome/3.14.0/webawesome-pro-3.14.0.tgz`, Tag `webawesome-3.14.0`), genau wie die Symbole von Font Awesome. Ein Token für die Registry, eine `.npmrc` oder `WEBAWESOME_NPM_TOKEN` braucht es nicht mehr.
 
-```
-@web.awesome.me:registry=https://npm.cloudsmith.io/fortawesome/webawesome-pro/
-//npm.cloudsmith.io/fortawesome/webawesome-pro/:_authToken=${WEBAWESOME_NPM_TOKEN}
-```
+- **Holen und installieren (einmal nach dem Klonen, in `frontend/`):** `npm run webawesome:fetch && npm ci --prefer-offline`. Das Skript klont den Stand aus `pro-assets.json` (Eintrag `webawesome`: Tag, Version, Datei) mit der Anmeldung von git/gh nach `frontend/vendor/webawesome/<version>/` (nicht versioniert, in `.gitignore`) und legt das Tarball mit `npm cache add` in den npm-Cache. `npm ci` findet das Paket dann über die Prüfsumme aus `package-lock.json`, ohne die Registry. Die Adresse in der Lock-Datei (alte Registry) bleibt unverändert und wird nicht angefragt.
+- **Ohne Zugriff:** Das Skript bricht mit einer Meldung ab. Gebaut wird nie ohne Web Awesome Pro (anders als bei Font Awesome gibt es keinen Ersatz).
+- **CI und Deploy:** Der Schritt «Web Awesome Pro (private repository)» läuft vor `npm ci`, mit dem Secret `PRO_ASSETS_TOKEN` (dasselbe wie für Font Awesome). `setup-node` hat dort kein `cache: npm`, damit das Pro-Paket in keinen Actions-Cache gelangt. Das Secret `WEBAWESOME_NPM_AUTH_TOKEN` wird nicht mehr gebraucht.
+- **Aktualisieren:** nicht vorgesehen. Müsste es je sein, kommt das neue Tarball ins private Repo (Tag `webawesome-<version>`), dann `pro-assets.json`, `package.json` und Lockfile anpassen.
 
-Installieren mit `WEBAWESOME_NPM_TOKEN="…" npm install` (oder die Variable mit direnv setzen). Die Version ist exakt gepinnt (`3.14.0`, ohne `^`). In GitHub steht der Token als Secret `WEBAWESOME_NPM_AUTH_TOKEN`. Die Skills `webawesome` und `webawesome-design` stammen aus dem Pro-Paket und liegen **nicht im Repository** (öffentlich, Lizenz unklar; Auftrag 42 C): `frontend/.claude/skills/webawesome*/` ist in `.gitignore`, der Wächter `npm run icons:check` schlägt an, wenn sie versioniert werden. Lokal einrichten, nach `npm install` mit dem Token:
+Die Skills `webawesome` und `webawesome-design` stammen aus dem Pro-Paket und liegen **nicht im Repository** (öffentlich, Lizenz unklar; Auftrag 42 C): `frontend/.claude/skills/webawesome*/` ist in `.gitignore`, der Wächter `npm run icons:check` schlägt an, wenn sie versioniert werden. Lokal einrichten, nach `npm ci`:
 
 ```bash
 # LOKAL (auf deinem Mac), im Ordner frontend/

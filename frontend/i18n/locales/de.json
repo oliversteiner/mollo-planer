@@ -29,7 +29,8 @@
     "invoices": "Rechnungen",
     "billable": "Verrechenbar",
     "customers": "Kunden",
-    "billingSettings": "Einstellungen"
+    "billingSettings": "Einstellungen",
+    "agents": "Agenten"
   },
   "settings": {
     "language": "Sprache",
@@ -536,7 +537,262 @@
     "commentsSummary": "Keine Kommentare | 1 Kommentar | {count} Kommentare"
   },
   "agents": {
-    "avatarLabel": "{name}, Agent"
+    "avatarLabel": "{name}, Agent",
+    "title": "Agenten",
+    "intro": "Agenten arbeiten über den Connector in deinen Projekten. Hier legst du sie an, gibst ihnen eine Persona und setzt sie auf deinem Rechner ein.",
+    "tabsLabel": "Bereiche der Agenten",
+    "list": {
+      "intro": "Deine Agenten, ihre Projekte und der Stand ihres Zugangs. Wähle einen Namen, um Persona, Projekte und Zugänge zu bearbeiten."
+    },
+    "detail": {
+      "intro": "Hier legst du fest, wie {name} arbeitet: Persona, Projekte und Zugänge.",
+      "notFound": "Diesen Agenten gibt es nicht."
+    },
+    "tabs": {
+      "agents": "Agenten",
+      "templates": "Vorlagen",
+      "rules": "Gemeinsame Regeln",
+      "launch": "Agent einsetzen"
+    },
+    "create": "Agent anlegen",
+    "search": "Agenten suchen",
+    "noMatches": "Keine Treffer.",
+    "deactivatedSection": "Deaktiviert",
+    "noProfile": "Ohne Persona",
+    "noProjects": "Noch in keinem Projekt",
+    "lastActive": "zuletzt aktiv {time}",
+    "neverActive": "noch nie aktiv",
+    "id": {
+      "label": "ID",
+      "tooltip": "Kennung: {identifier}",
+      "copied": "Kennung kopiert."
+    },
+    "launchWith": "Starte {name} mit:",
+    "launchDeactivated": "Deaktiviert. Reaktiviere ihn, um ihn zu starten.",
+    "copyLaunch": "Startbefehl kopieren",
+    "launchCopied": "Befehl kopiert.",
+    "loadError": "Die Agenten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": {
+      "title": "Noch keine Agenten",
+      "description": "Ein Agent arbeitet über den Connector in deinen Projekten, zum Beispiel als Coder oder für die Planung. Lege den ersten an, von Grund auf oder aus einer Vorlage.",
+      "own": {
+        "title": "Eigenen Agenten anlegen",
+        "text": "Du gibst Name, Rolle und Anweisungen selbst an."
+      },
+      "fromTemplate": "Oder aus einer Vorlage einen Agenten erstellen"
+    },
+    "hint": {
+      "dashboard": "Mit Agenten arbeiten: Lege einen Agenten an und starte ihn mit dem Startbefehl auf deinem Rechner.",
+      "open": "Agenten ansehen",
+      "dismiss": "Ausblenden"
+    },
+    "usersPage": {
+      "link": "{count} Agenten verwaltest du unter {link}.",
+      "linkOne": "1 Agent verwaltest du unter {link}.",
+      "noRight": "{count} Agenten. Sie verwalten Personen mit dem Recht «Agenten verwalten».",
+      "noRightOne": "1 Agent. Ihn verwalten Personen mit dem Recht «Agenten verwalten»."
+    },
+    "members": {
+      "createNew": "Neuen Agenten anlegen"
+    },
+    "origin": {
+      "template": "Aus Vorlage {template}",
+      "none": "Ohne Vorlage",
+      "tooltip": "Kopie der Vorlage vom {date}. Änderungen an der Vorlage wirken nicht auf diesen Agenten.",
+      "identifier": "Kennung: {identifier}",
+      "copyIdentifier": "Kennung kopieren"
+    },
+    "persona": {
+      "title": "Persona",
+      "name": "Name",
+      "nameHint": "Ändert die Kennung nicht.",
+      "role": "Rolle",
+      "roleHint": "Kurz, z. B. Coder. Steht in der Liste und im Namen der Sitzung.",
+      "model": "Standardmodell",
+      "modelHint": "Mit diesem Modell startet der Agent. Umschalten ist jederzeit möglich, beim Start mit --model.",
+      "instructions": "Anweisungen",
+      "instructionsHint": "Hier stehen nur Anweisungen für diesen Agenten. Was für alle Agenten gilt, steht unter {link}. Beim Start erhält er zuerst jene, dann diese.",
+      "instructionsHintTemplate": "Hier stehen nur Anweisungen für Agenten aus dieser Vorlage. Was für alle Agenten gilt, steht unter {link}.",
+      "sharedRulesLink": "Gemeinsame Regeln",
+      "startPrompt": "Startsatz",
+      "startPromptHint": "Der erste Satz, den der Agent beim Start erhält. Leer: Vorgabe der Gemeinsamen Regeln.",
+      "missing": "Dieser Agent hat noch keine Persona. Übernimm eine Vorlage oder schreibe die Anweisungen selbst.",
+      "template": "Vorlage",
+      "apply": "Übernehmen",
+      "applied": "Die Vorlage {name} ist übernommen. Speichere die Persona, um sie zu behalten.",
+      "saved": "Persona gespeichert.",
+      "save": "Persona speichern",
+      "discard": "Änderungen verwerfen?",
+      "discardText": "Du hast Änderungen nicht gespeichert. Wenn du die Seite verlässt, gehen sie verloren.",
+      "discardConfirm": "Verwerfen",
+      "stay": "Weiter bearbeiten"
+    },
+    "projects": {
+      "title": "Projekte",
+      "hint": "Aufgeführt sind nur Projekte, in denen du Mitglieder verwalten darfst. Mitgliedschaften in anderen Projekten bleiben unverändert.",
+      "filter": "Projekte filtern",
+      "empty": "Du kannst in keinem Projekt Mitglieder verwalten.",
+      "added": "Hinzu: {list}.",
+      "removed": "Entfernt: {list}. Tasks und Kommentare bleiben bei {name}.",
+      "removedNoName": "Entfernt: {list}.",
+      "save": "Projekte speichern",
+      "saved": "Projekte gespeichert.",
+      "rowError": "Nicht gespeichert: {message}",
+      "failed": "Nicht alle Änderungen sind gespeichert. Die Zeilen mit Fehler zeigen den Grund.",
+      "notMember": "nicht mehr Mitglied"
+    },
+    "access": {
+      "title": "Zugänge",
+      "intro": "Normalerweise richtet der Startbefehl den Zugang ein und legt ihn im Schlüsselbund ab (Reiter «Agent einsetzen»). Einen Zugang hier erzeugst du nur für einen Connector ohne Startbefehl, zum Beispiel in Claude Desktop.",
+      "state": {
+        "none": "Zugang einrichten",
+        "active": "Zugang aktiv",
+        "expiring": "Zugang läuft ab",
+        "expired": "Zugang abgelaufen"
+      }
+    },
+    "deactivate": {
+      "title": "Agent deaktivieren",
+      "text": "Widerruft alle Zugänge und sperrt das Konto. Der Agent bleibt Mitglied seiner Projekte; Tasks und Kommentare bleiben bei ihm. Du kannst ihn später reaktivieren.",
+      "start": "Deaktivieren …",
+      "tokens": "{count} Zugang wird widerrufen. | {count} Zugänge werden widerrufen.",
+      "projects": "Er bleibt in {count} Projekt. | Er bleibt in {count} Projekten.",
+      "confirm": "Agent deaktivieren",
+      "done": "{name} ist deaktiviert."
+    },
+    "deactivated": "Deaktiviert",
+    "reactivate": "Reaktivieren",
+    "reactivated": "{name} ist reaktiviert.",
+    "reactivateHint": "Zugänge kommen nicht zurück. Richte nach dem Reaktivieren einen neuen ein.",
+    "templates": {
+      "builtin": "Mitgeliefert",
+      "custom": "Eigene",
+      "changed": "Geändert",
+      "usage": "{count} Agent | {count} Agenten",
+      "intro": "Eine Vorlage ist ein fertiger Entwurf für einen Agenten: Rolle, Standardmodell und Anweisungen. Legst du aus einer Vorlage einen Agenten an, bekommt er eine Kopie. Danach sind beide unabhängig: Änderungen an der Vorlage wirken nicht auf bestehende Agenten, und was du am Agenten änderst, ändert die Vorlage nicht. Mitgelieferte Vorlagen kannst du anpassen und auf die Auslieferung zurücksetzen; eigene kannst du anlegen und löschen.",
+      "shipped": {
+        "planner": {
+          "description": "Plant mit dir zusammen das Projekt, macht Vorschläge, denkt an Vergessenes und fragt nach, wenn etwas unklar ist. Er führt den Stand, gibt Aufträge an die Agenten, prüft und beurteilt. Dein eigener Projektmanager."
+        },
+        "coder": {
+          "description": "Setzt Aufträge in Code um, schreibt Tests und öffnet den Pull Request. Hält sich an dein Vorgehen und meldet sich, wenn etwas unklar oder schwerer ist als gedacht."
+        },
+        "ux": {
+          "description": "Entwirft Abläufe, gestaltet Seiten und Oberflächen, schreibt Texte und stellt die Barrierefreiheit sicher."
+        },
+        "docs": {
+          "description": "Schreibt und pflegt Handbuch, README und Anleitungen in klarer Sprache. Prüft, ob die Texte zur Oberfläche passen, und hält Begriffe und Schreibweise einheitlich."
+        }
+      },
+      "use": "Agent anlegen",
+      "useLabel": "Agent aus Vorlage {name} anlegen",
+      "createNew": "Vorlage anlegen",
+      "menu": "Aktionen für die Vorlage {name}",
+      "edit": "Bearbeiten",
+      "duplicate": "Duplizieren",
+      "copyName": "{name} (Kopie)",
+      "reset": "Auf Auslieferung zurücksetzen",
+      "resetConfirm": "Text, Rolle und Modell der Auslieferung übernehmen? Deine Änderungen gehen verloren.",
+      "resetNow": "Auslieferung übernehmen",
+      "resetDone": "Die Vorlage {name} ist zurückgesetzt.",
+      "delete": "Löschen",
+      "deleteTitle": "Vorlage löschen?",
+      "deleteText": "Agenten mit dieser Herkunft behalten ihre Persona. Ihr Hinweis lautet dann «Ohne Vorlage».",
+      "deleteConfirm": "Vorlage löschen",
+      "deleted": "Die Vorlage {name} ist gelöscht.",
+      "description": "Beschreibung",
+      "descriptionHint": "Steht auf der Karte.",
+      "effectHint": "Änderungen wirken nur auf Agenten, die du danach anlegst.",
+      "save": "Vorlage speichern",
+      "saved": "Vorlage gespeichert.",
+      "newTitle": "Neue Vorlage",
+      "loadError": "Die Vorlagen konnten nicht geladen werden.",
+      "notFound": "Diese Vorlage gibt es nicht."
+    },
+    "rules": {
+      "intro": "Diese Regeln erhält jeder Agent beim Start, vor seiner Persona. Schreibe hier, was für alle gilt: Zusammenarbeit über den Planer, Umgang mit Git, keine Geheimnisse.",
+      "instructions": "Regeln",
+      "startPrompt": "Startsatz (Vorgabe)",
+      "startPromptHint": "{name} wird durch den Namen des Agenten ersetzt.",
+      "lastChanged": "Zuletzt geändert am {date} von {name}",
+      "save": "Regeln speichern",
+      "saved": "Regeln gespeichert."
+    },
+    "launch": {
+      "install": "Installieren",
+      "login": "Anmelden",
+      "setup": "Agent einrichten",
+      "start": "Starten",
+      "alias": "Optional: Kurzbefehl",
+      "intro": "Hier siehst du, wie du einen Agenten auf deinem Rechner startest. Danach arbeitet er in deinen Projekten, mit seiner Persona und den Gemeinsamen Regeln.",
+      "more": "Mehr erfahren",
+      "more1": {
+        "lead": "Was auf deinem Rechner passiert.",
+        "text": "Ein Agent ist eine Claude-Sitzung auf deinem eigenen Rechner. Das Programm mollo-planer holt Persona und Gemeinsame Regeln vom Planer und startet damit Claude Code in dem Arbeitsordner, den du wählst. Alles Weitere, die Arbeit im Ordner und das Gespräch mit dem Agenten, bleibt auf deinem Rechner."
+      },
+      "more2": {
+        "lead": "Wo die Zugänge liegen.",
+        "text": "Beim Einrichten erzeugt der Planer einen eigenen Zugang für den Agenten. Er wird im Schlüsselbund deines Rechners abgelegt, nicht in einer Datei und nicht im Browser. Jeder Agent hat seinen eigenen Zugang; du kannst ihn jederzeit widerrufen (Seite des Agenten, Abschnitt Zugänge) oder den Agenten deaktivieren."
+      },
+      "more3": {
+        "lead": "Was der Planer nie zu sehen bekommt.",
+        "text": "Weder deinen Arbeitsordner noch deinen Code noch das Gespräch mit dem Agenten. Der Planer sieht nur, was der Agent über den Connector tut: Tasks lesen und ändern, Kommentare schreiben, und nur in den Projekten, denen du ihn zugewiesen hast."
+      },
+      "who": "Wer",
+      "why": "Wozu",
+      "effect": "Wirkung",
+      "installWho": "Du, am eigenen Rechner, einmal je Rechner.",
+      "installWhy": "Das Programm mollo-planer verbindet deinen Rechner mit dem Planer. Ohne es kann kein Agent starten.",
+      "installEffect": "Installiert den Befehl mollo-planer. Braucht Node 20 oder neuer. Im Planer ändert sich nichts.",
+      "loginWho": "Du, am eigenen Rechner, einmal je Rechner und Planer.",
+      "loginWhy": "Das Programm muss wissen, in wessen Namen es Agenten einrichten darf. Dafür dient dein persönlicher Zugang (Profil → Zugang für Claude).",
+      "loginEffect": "Legt deinen Zugang im Schlüsselbund ab. Es entsteht keine Datei mit Zugangsdaten.",
+      "setupWho": "Du, am eigenen Rechner, mit dem Recht «Agenten verwalten». Der Agent muss vorher im Planer angelegt sein (Admin).",
+      "setupWhy": "Jeder Agent bekommt einen eigenen Zugang. So kann er nur, was seine Projekte erlauben, und du kannst ihn einzeln widerrufen.",
+      "setupEffect": "Erzeugt im Planer einen Zugang für diesen Agenten, legt ihn im Schlüsselbund ab und fragt nach dem Arbeitsordner.",
+      "startWho": "Du, am eigenen Rechner, jedes Mal, wenn der Agent arbeiten soll.",
+      "startWhy": "Startet die Sitzung, in der der Agent arbeitet.",
+      "startEffect": "Startet Claude Code im Arbeitsordner mit der Persona, den Gemeinsamen Regeln und dem Startsatz; der Agent sieht im Planer seine Tasks. Ohne Namen erscheint ein Menü: Agent, Ordner, Modell.",
+      "aliasWho": "Du, am eigenen Rechner, einmal, wenn du magst.",
+      "aliasWhy": "Kürzerer Befehl.",
+      "aliasEffect": "Richtet in deiner Shell den Kurzbefehl agent ein, der mollo-planer agent aufruft.",
+      "agent": "Agent",
+      "pick": "{name} ({role})",
+      "pickDuplicate": "{name} ({role}) · {slug}",
+      "copy": "Befehl kopieren",
+      "platforms": "Läuft auf macOS (Schlüsselbund) und Linux (Secret Service). Windows folgt.",
+      "manual": "Handbuch: Agenten einrichten",
+      "noAgent": "Lege zuerst einen Agenten an.",
+      "steps": "Schritte, um einen Agenten einzusetzen"
+    },
+    "new": {
+      "title": "Agent anlegen",
+      "template": "Vorlage",
+      "templateHint": "Der Agent bekommt eine Kopie. Spätere Änderungen an der Vorlage wirken nicht auf ihn.",
+      "templateFrom": "Vorlage: {name}",
+      "templateChange": "Ändern",
+      "name": "Name",
+      "nameHint": "Du kannst den Namen später ändern.",
+      "projectsLater": "Auch später auf der Seite des Agenten änderbar.",
+      "noTemplate": "Ohne Vorlage",
+      "model": "Standardmodell",
+      "sameName": "Es gibt schon einen Agenten «{name}». Das ist erlaubt: Jeder Agent bekommt eine eigene Kennung. Mit einem anderen Namen unterscheidest du sie leichter.",
+      "createToken": "Zugang gleich hier erzeugen",
+      "createTokenHint": "Normalerweise richtet der Startbefehl den Zugang ein.",
+      "submit": "Anlegen",
+      "created": "Agent {name} angelegt.",
+      "showPersona": "Persona ansehen",
+      "backToProject": "Zurück zu {project}"
+    },
+    "commands": {
+      "create": "Agent anlegen",
+      "createTemplate": "Vorlage anlegen",
+      "rules": "Gemeinsame Regeln bearbeiten",
+      "launch": "Agent einsetzen",
+      "copyLaunch": "Startbefehl kopieren",
+      "createToken": "Zugang erzeugen"
+    }
   },
   "agent": {
     "badge": "Agent",
@@ -1032,7 +1288,11 @@
     "appVersion": "App-Version",
     "access": "Zugriff",
     "accessAs": "als {role}",
-    "accessPublic": "öffentlich"
+    "accessPublic": "öffentlich",
+    "frontend": "Frontend",
+    "build": "Build",
+    "noBuild": "Build unbekannt",
+    "buildsDiffer": "Frontend und Backend laufen auf verschiedenen Ständen."
   },
   "systemVersion": {
     "title": "Versionen",
@@ -1214,6 +1474,10 @@
         "approved_at": {
           "label": "Freigegeben am",
           "description": "Zeitpunkt, an dem ein Admin das Konto freigegeben hat. Leer bei Konten, die sich selbst registriert haben und noch warten."
+        },
+        "deactivated_at": {
+          "label": "Deaktiviert am",
+          "description": "Zeitpunkt, an dem das Konto deaktiviert wurde (heute nur Agenten): Zugänge widerrufen, kein Zugriff, bis es reaktiviert wird. Leer bei aktiven Konten."
         },
         "is_agent": {
           "label": "Agent-Konto",
@@ -1865,6 +2129,34 @@
           "label": "Status",
           "description": "open, adopted (angenommen) oder discarded (verworfen)."
         },
+        "addressed_to_user_id": {
+          "label": "Vorschlag an",
+          "description": "Die Person, an die ein Vorschlag geht (Auftrag 83), bei einer privaten Idee leer."
+        },
+        "kind": {
+          "label": "Art",
+          "description": "Bei einem Vorschlag: project (neues Projekt) oder plan (Ergänzung im Projekt der Idee), sonst leer."
+        },
+        "adopted_project_id": {
+          "label": "Angenommen in",
+          "description": "Das Projekt, in das der Vorschlag ging."
+        },
+        "adopted_by_user_id": {
+          "label": "Angenommen von",
+          "description": "Die Person, die den Vorschlag annahm."
+        },
+        "discard_reason": {
+          "label": "Grund",
+          "description": "Grund beim Verwerfen eines Vorschlags (höchstens 500 Zeichen), oder leer."
+        },
+        "discarded_at": {
+          "label": "Verworfen am",
+          "description": "Zeitpunkt, an dem der Vorschlag verworfen wurde."
+        },
+        "discarded_by_user_id": {
+          "label": "Verworfen von",
+          "description": "Die Person, die den Vorschlag verwarf."
+        },
         "adopted_at": {
           "label": "Angenommen am",
           "description": "Zeitpunkt, an dem die Idee in einen Plan eingetragen wurde."
@@ -1956,7 +2248,8 @@
       "SETTINGS_MANAGE": "App-Einstellungen ändern",
       "SYSTEM_VIEW": "Status-Seite sehen",
       "DATABASE_VIEW": "Datenbank-Doku sehen",
-      "BILLING_MANAGE": "Abrechnung: Kunden, Preise und Rechnungen"
+      "BILLING_MANAGE": "Abrechnung: Kunden, Preise und Rechnungen",
+      "AGENTS_MANAGE": "Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten"
     }
   },
   "roleSettings": {
@@ -2257,9 +2550,12 @@
     "title": "Ideen",
     "intro": "Deine privaten Ideen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
     "new": "Neue Idee",
+    "loadMore": "Weitere laden",
+    "shownOf": "{shown} von {total}",
     "edit": "Idee bearbeiten",
     "filter": "Filter",
     "status": {
+      "FOR_ME": "Für mich",
       "ALL": "Alle",
       "OPEN": "Offen",
       "ADOPTED": "Angenommen",
@@ -2277,7 +2573,53 @@
     "fieldDescription": "Beschreibung",
     "descriptionPlaceholder": "Worum geht es?",
     "created": "Idee angelegt.",
-    "saved": "Idee gespeichert."
+    "saved": "Idee gespeichert.",
+    "menuLabel": "Ideen, {count} Vorschlag für dich | Ideen, {count} Vorschläge für dich",
+    "forMeIntro": "Vorschläge von Agenten für dich. Nimm sie an, passe sie an oder verwirf sie.",
+    "forMeEmpty": "Noch keine Vorschläge. Agenten können dir neue Projekte als Idee vorschlagen; sie erscheinen dann hier.",
+    "forMeCommand": "Vorschläge für mich",
+    "kind": {
+      "project": "Neues Projekt",
+      "plan": "Ergänzung zu {project}"
+    },
+    "check": "Prüfen",
+    "proposalFrom": "Vorschlag von {name}",
+    "forYou": "für dich",
+    "forPerson": "für {name}",
+    "adoptedProject": "Projekt:",
+    "adoptedInto": "Übernommen in",
+    "by": "von {name}",
+    "reason": "Grund: {reason}",
+    "invalid": "Der Entwurf lässt sich nicht mehr übernehmen.",
+    "invalidHint": "Passe den Entwurf im Assistenten an.",
+    "reasonLabel": "Grund (optional)",
+    "reasonHint": "Geht an den Agenten.",
+    "discardConfirm": "Vorschlag verwerfen",
+    "adoptProject": "Als Projekt anlegen",
+    "adoptPlan": "In Projekt übernehmen",
+    "adjust": "Im Assistenten anpassen",
+    "adoptLocked": "Annehmen ist gesperrt, bis der Entwurf wieder passt.",
+    "adopted": "Projekt {name} angelegt.",
+    "discarded": "Vorschlag verworfen.",
+    "open": "Öffnen",
+    "dashboard": "Ein Vorschlag von Agenten wartet auf dich. | {count} Vorschläge von Agenten warten auf dich.",
+    "dashboardOpen": "Ansehen",
+    "adopt": {
+      "titleProject": "Vorschlag als Projekt anlegen",
+      "titlePlan": "Vorschlag in Projekt übernehmen",
+      "name": "Projektname",
+      "nameHint": "Du kannst ihn später ändern.",
+      "target": "Der Vorschlag ergänzt das Projekt {project}.",
+      "invalid": "Der Entwurf geht nicht hinein",
+      "invalidHint": "Passe den Entwurf im Assistenten an.",
+      "checkFailed": "Der Entwurf konnte nicht geprüft werden. Versuche es später noch einmal.",
+      "failed": "Der Vorschlag konnte nicht angenommen werden. Es wurde nichts geändert.",
+      "rolesAgent": "Du wirst Owner. {name} wird Mitglied mit der Rolle Agent.",
+      "rolesMember": "Du wirst Owner. {name} wird Mitglied.",
+      "rolesPlan": "Neu hinzu kommt, was in der Vorschau markiert ist.",
+      "confirmProject": "Projekt anlegen",
+      "confirmPlan": "Übernehmen"
+    }
   },
   "aiContext": {
     "title": "KI-Kontext",
@@ -2724,5 +3066,13 @@
       "billed": "Verrechnet {number}",
       "billedDraft": "Rechnung im Entwurf"
     }
+  },
+  "build": {
+    "word": "Build",
+    "copy": "Build kopieren",
+    "copied": "Build kopiert.",
+    "copyFailed": "Kopieren hat nicht geklappt.",
+    "builtAt": "Gebaut am {date}",
+    "unknownDate": "Datum des Builds unbekannt"
   }
 }

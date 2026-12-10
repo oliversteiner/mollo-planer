@@ -31,6 +31,23 @@ type Documents = {
     "\n  query OAuthClients {\n    oauthClients { id name redirectUris confidential revoked selfRegistered createdAt }\n  }\n": typeof types.OAuthClientsDocument,
     "\n  mutation CreateOAuthClient($name: String!, $redirectUris: [String!]!, $confidential: Boolean!) {\n    createOAuthClient(name: $name, redirectUris: $redirectUris, confidential: $confidential) {\n      secret\n      client { id name redirectUris confidential revoked selfRegistered createdAt }\n    }\n  }\n": typeof types.CreateOAuthClientDocument,
     "\n  mutation RevokeOAuthClient($id: ID!) {\n    revokeOAuthClient(id: $id) { id revoked }\n  }\n": typeof types.RevokeOAuthClientDocument,
+    "\n  query Agents {\n    agents {\n      id\n      name\n      identifier\n      slug\n      isActive\n      hasProfile\n      roleLabel\n      defaultModel\n      accessState\n      lastActiveAt\n      template { id name }\n      projects { id name }\n      apiTokens { id }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n  }\n": typeof types.AgentsDocument,
+    "\n  query AgentPage($id: ID!) {\n    agent(id: $id) {\n      id\n      name\n      identifier\n      slug\n      isActive\n      deactivatedAt\n      hasProfile\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      accessState\n      lastActiveAt\n      templateCopiedAt\n      template { id name }\n      projects { id name }\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n    agentTemplates { id name roleLabel description defaultModel instructions }\n  }\n": typeof types.AgentPageDocument,
+    "\n  query ManageableProjects {\n    projects {\n      id\n      name\n      viewerRights\n      archivedAt\n    }\n  }\n": typeof types.ManageableProjectsDocument,
+    "\n  query AgentTemplates {\n    agentTemplates {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n      sort\n    }\n    agentModels\n  }\n": typeof types.AgentTemplatesDocument,
+    "\n  query AgentTemplateEdit($id: ID!) {\n    agentTemplate(id: $id) {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n    }\n    agentModels\n  }\n": typeof types.AgentTemplateEditDocument,
+    "\n  query AgentSharedRules {\n    agentSharedRules {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n": typeof types.AgentSharedRulesDocument,
+    "\n  query AgentCount {\n    agents {\n      id\n      isActive\n    }\n  }\n": typeof types.AgentCountDocument,
+    "\n  mutation CreateAgentFull($input: CreateAgentInput!) {\n    createAgent(input: $input) {\n      id\n      name\n      agent {\n        id\n        slug\n        newToken { plainTextToken token { id name } }\n      }\n    }\n  }\n": typeof types.CreateAgentFullDocument,
+    "\n  mutation UpdateAgentProfile($agentId: ID!, $input: UpdateAgentProfileInput!) {\n    updateAgentProfile(agentId: $agentId, input: $input) {\n      id\n      name\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      hasProfile\n      template { id name }\n      templateCopiedAt\n    }\n  }\n": typeof types.UpdateAgentProfileDocument,
+    "\n  mutation SetAgentProjects($agentId: ID!, $add: [ID!]!, $remove: [ID!]!) {\n    setAgentProjects(agentId: $agentId, add: $add, remove: $remove) {\n      agent { id projects { id name } }\n      results { projectId action ok code message }\n    }\n  }\n": typeof types.SetAgentProjectsDocument,
+    "\n  mutation DeactivateAgent($agentId: ID!) {\n    deactivateAgent(agentId: $agentId) { id isActive deactivatedAt accessState apiTokens { id } }\n  }\n": typeof types.DeactivateAgentDocument,
+    "\n  mutation ReactivateAgent($agentId: ID!) {\n    reactivateAgent(agentId: $agentId) { id isActive deactivatedAt }\n  }\n": typeof types.ReactivateAgentDocument,
+    "\n  mutation UpsertAgentTemplate($id: ID, $input: AgentTemplateInput!) {\n    upsertAgentTemplate(id: $id, input: $input) { id name }\n  }\n": typeof types.UpsertAgentTemplateDocument,
+    "\n  mutation DeleteAgentTemplate($id: ID!) {\n    deleteAgentTemplate(id: $id) { id }\n  }\n": typeof types.DeleteAgentTemplateDocument,
+    "\n  mutation ResetAgentTemplate($id: ID!) {\n    resetAgentTemplate(id: $id) { id name roleLabel description instructions defaultModel isModified }\n  }\n": typeof types.ResetAgentTemplateDocument,
+    "\n  mutation UpdateAgentSharedRules($input: AgentSharedRulesInput!) {\n    updateAgentSharedRules(input: $input) {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n": typeof types.UpdateAgentSharedRulesDocument,
+    "\n  query AgentTemplateModels {\n    agentModels\n  }\n": typeof types.AgentTemplateModelsDocument,
     "\n  query ProjectAiContext($id: ID!) {\n    project(id: $id) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": typeof types.ProjectAiContextDocument,
     "\n  mutation SetProjectAiContext($projectId: ID!, $input: ProjectAiContextInput!) {\n    setProjectAiContext(projectId: $projectId, input: $input) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": typeof types.SetProjectAiContextDocument,
     "\n  mutation UploadProjectAiContextFile($projectId: ID!, $file: Upload!) {\n    uploadProjectAiContextFile(projectId: $projectId, file: $file) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": typeof types.UploadProjectAiContextFileDocument,
@@ -76,7 +93,11 @@ type Documents = {
     "\n  query DocumentVersions($id: ID!) {\n    document(id: $id) {\n      id\n      title\n      revision\n      viewerAccess\n      versions {\n        revision\n        title\n        kind\n        restoredFrom\n        createdAt\n        createdBy { id name }\n      }\n    }\n  }\n": typeof types.DocumentVersionsDocument,
     "\n  query DocumentVersion($documentId: ID!, $revision: Int!) {\n    documentVersion(documentId: $documentId, revision: $revision) {\n      revision\n      title\n      content\n    }\n  }\n": typeof types.DocumentVersionDocument,
     "\n  mutation RestoreDocumentVersion($id: ID!, $revision: Int!) {\n    restoreDocumentVersion(id: $id, revision: $revision) { id revision }\n  }\n": typeof types.RestoreDocumentVersionDocument,
-    "\n  query Ideas($status: IdeaStatus, $first: Int!) {\n    ideas(status: $status, first: $first) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        project { id name }\n        author { id name isAgent }\n        todos { id title project { id } }\n      }\n    }\n  }\n": typeof types.IdeasDocument,
+    "\n  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {\n    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        viewerCanAdopt\n        viewerCanDiscard\n        kind\n        discardReason\n        discardedAt\n        isDraftValid\n        draftProblems\n        project { id name }\n        author { id name isAgent }\n        addressedTo { id name }\n        adoptedBy { name }\n        adoptedProject { id name }\n        discardedBy { name }\n        todos { id title project { id } }\n      }\n    }\n  }\n": typeof types.IdeasDocument,
+    "\n  query IdeaCounts {\n    countAll: ideas(first: 1) { paginatorInfo { total } }\n    countOpen: ideas(status: OPEN, first: 1) { paginatorInfo { total } }\n    countAdopted: ideas(status: ADOPTED, first: 1) { paginatorInfo { total } }\n    countDiscarded: ideas(status: DISCARDED, first: 1) { paginatorInfo { total } }\n    forMeOpen: ideas(forMe: true, status: OPEN, first: 1) { paginatorInfo { total } }\n    forMeAny: ideas(forMe: true, first: 1) { paginatorInfo { total } }\n  }\n": typeof types.IdeaCountsDocument,
+    "\n  query ProposalsForMe {\n    me { id openProposalsForMe }\n  }\n": typeof types.ProposalsForMeDocument,
+    "\n  mutation AdoptIdea($id: ID!, $projectName: String, $dryRun: Boolean!) {\n    adoptIdea(id: $id, projectName: $projectName, dryRun: $dryRun) {\n      ok\n      dryRun\n      projectId\n      changes { kind path id fields title }\n      errors { path kind message }\n      warnings { path email message }\n    }\n  }\n": typeof types.AdoptIdeaDocument,
+    "\n  mutation DiscardIdea($id: ID!, $reason: String) {\n    discardIdea(id: $id, reason: $reason) { id status discardReason discardedAt }\n  }\n": typeof types.DiscardIdeaDocument,
     "\n  mutation CreateIdea($input: CreateIdeaInput!) {\n    createIdea(input: $input) { id title status }\n  }\n": typeof types.CreateIdeaDocument,
     "\n  mutation UpdateIdea($id: ID!, $input: UpdateIdeaInput!) {\n    updateIdea(id: $id, input: $input) { id title description status draft project { id name } }\n  }\n": typeof types.UpdateIdeaDocument,
     "\n  mutation SetIdeaStatus($id: ID!, $status: IdeaStatus!) {\n    setIdeaStatus(id: $id, status: $status) { id status adoptedAt }\n  }\n": typeof types.SetIdeaStatusDocument,
@@ -164,7 +185,7 @@ type Documents = {
     "\n  mutation RestoreFromTrash($deletionId: ID!) {\n    restoreFromTrash(deletionId: $deletionId) { deletionId type id title }\n  }\n": typeof types.RestoreFromTrashDocument,
     "\n  mutation PurgeFromTrash($deletionId: ID!) {\n    purgeFromTrash(deletionId: $deletionId)\n  }\n": typeof types.PurgeFromTrashDocument,
     "\n  mutation EmptyProjectTrash($projectId: ID!) {\n    emptyProjectTrash(projectId: $projectId)\n  }\n": typeof types.EmptyProjectTrashDocument,
-    "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n": typeof types.ViewerDocument,
+    "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n      openProposalsForMe\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n": typeof types.ViewerDocument,
     "\n  query ZenProject($id: ID!) {\n    project(id: $id) { id name }\n  }\n": typeof types.ZenProjectDocument,
 };
 const documents: Documents = {
@@ -185,6 +206,23 @@ const documents: Documents = {
     "\n  query OAuthClients {\n    oauthClients { id name redirectUris confidential revoked selfRegistered createdAt }\n  }\n": types.OAuthClientsDocument,
     "\n  mutation CreateOAuthClient($name: String!, $redirectUris: [String!]!, $confidential: Boolean!) {\n    createOAuthClient(name: $name, redirectUris: $redirectUris, confidential: $confidential) {\n      secret\n      client { id name redirectUris confidential revoked selfRegistered createdAt }\n    }\n  }\n": types.CreateOAuthClientDocument,
     "\n  mutation RevokeOAuthClient($id: ID!) {\n    revokeOAuthClient(id: $id) { id revoked }\n  }\n": types.RevokeOAuthClientDocument,
+    "\n  query Agents {\n    agents {\n      id\n      name\n      identifier\n      slug\n      isActive\n      hasProfile\n      roleLabel\n      defaultModel\n      accessState\n      lastActiveAt\n      template { id name }\n      projects { id name }\n      apiTokens { id }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n  }\n": types.AgentsDocument,
+    "\n  query AgentPage($id: ID!) {\n    agent(id: $id) {\n      id\n      name\n      identifier\n      slug\n      isActive\n      deactivatedAt\n      hasProfile\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      accessState\n      lastActiveAt\n      templateCopiedAt\n      template { id name }\n      projects { id name }\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n    agentTemplates { id name roleLabel description defaultModel instructions }\n  }\n": types.AgentPageDocument,
+    "\n  query ManageableProjects {\n    projects {\n      id\n      name\n      viewerRights\n      archivedAt\n    }\n  }\n": types.ManageableProjectsDocument,
+    "\n  query AgentTemplates {\n    agentTemplates {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n      sort\n    }\n    agentModels\n  }\n": types.AgentTemplatesDocument,
+    "\n  query AgentTemplateEdit($id: ID!) {\n    agentTemplate(id: $id) {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n    }\n    agentModels\n  }\n": types.AgentTemplateEditDocument,
+    "\n  query AgentSharedRules {\n    agentSharedRules {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n": types.AgentSharedRulesDocument,
+    "\n  query AgentCount {\n    agents {\n      id\n      isActive\n    }\n  }\n": types.AgentCountDocument,
+    "\n  mutation CreateAgentFull($input: CreateAgentInput!) {\n    createAgent(input: $input) {\n      id\n      name\n      agent {\n        id\n        slug\n        newToken { plainTextToken token { id name } }\n      }\n    }\n  }\n": types.CreateAgentFullDocument,
+    "\n  mutation UpdateAgentProfile($agentId: ID!, $input: UpdateAgentProfileInput!) {\n    updateAgentProfile(agentId: $agentId, input: $input) {\n      id\n      name\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      hasProfile\n      template { id name }\n      templateCopiedAt\n    }\n  }\n": types.UpdateAgentProfileDocument,
+    "\n  mutation SetAgentProjects($agentId: ID!, $add: [ID!]!, $remove: [ID!]!) {\n    setAgentProjects(agentId: $agentId, add: $add, remove: $remove) {\n      agent { id projects { id name } }\n      results { projectId action ok code message }\n    }\n  }\n": types.SetAgentProjectsDocument,
+    "\n  mutation DeactivateAgent($agentId: ID!) {\n    deactivateAgent(agentId: $agentId) { id isActive deactivatedAt accessState apiTokens { id } }\n  }\n": types.DeactivateAgentDocument,
+    "\n  mutation ReactivateAgent($agentId: ID!) {\n    reactivateAgent(agentId: $agentId) { id isActive deactivatedAt }\n  }\n": types.ReactivateAgentDocument,
+    "\n  mutation UpsertAgentTemplate($id: ID, $input: AgentTemplateInput!) {\n    upsertAgentTemplate(id: $id, input: $input) { id name }\n  }\n": types.UpsertAgentTemplateDocument,
+    "\n  mutation DeleteAgentTemplate($id: ID!) {\n    deleteAgentTemplate(id: $id) { id }\n  }\n": types.DeleteAgentTemplateDocument,
+    "\n  mutation ResetAgentTemplate($id: ID!) {\n    resetAgentTemplate(id: $id) { id name roleLabel description instructions defaultModel isModified }\n  }\n": types.ResetAgentTemplateDocument,
+    "\n  mutation UpdateAgentSharedRules($input: AgentSharedRulesInput!) {\n    updateAgentSharedRules(input: $input) {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n": types.UpdateAgentSharedRulesDocument,
+    "\n  query AgentTemplateModels {\n    agentModels\n  }\n": types.AgentTemplateModelsDocument,
     "\n  query ProjectAiContext($id: ID!) {\n    project(id: $id) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": types.ProjectAiContextDocument,
     "\n  mutation SetProjectAiContext($projectId: ID!, $input: ProjectAiContextInput!) {\n    setProjectAiContext(projectId: $projectId, input: $input) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": types.SetProjectAiContextDocument,
     "\n  mutation UploadProjectAiContextFile($projectId: ID!, $file: Upload!) {\n    uploadProjectAiContextFile(projectId: $projectId, file: $file) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": types.UploadProjectAiContextFileDocument,
@@ -230,7 +268,11 @@ const documents: Documents = {
     "\n  query DocumentVersions($id: ID!) {\n    document(id: $id) {\n      id\n      title\n      revision\n      viewerAccess\n      versions {\n        revision\n        title\n        kind\n        restoredFrom\n        createdAt\n        createdBy { id name }\n      }\n    }\n  }\n": types.DocumentVersionsDocument,
     "\n  query DocumentVersion($documentId: ID!, $revision: Int!) {\n    documentVersion(documentId: $documentId, revision: $revision) {\n      revision\n      title\n      content\n    }\n  }\n": types.DocumentVersionDocument,
     "\n  mutation RestoreDocumentVersion($id: ID!, $revision: Int!) {\n    restoreDocumentVersion(id: $id, revision: $revision) { id revision }\n  }\n": types.RestoreDocumentVersionDocument,
-    "\n  query Ideas($status: IdeaStatus, $first: Int!) {\n    ideas(status: $status, first: $first) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        project { id name }\n        author { id name isAgent }\n        todos { id title project { id } }\n      }\n    }\n  }\n": types.IdeasDocument,
+    "\n  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {\n    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        viewerCanAdopt\n        viewerCanDiscard\n        kind\n        discardReason\n        discardedAt\n        isDraftValid\n        draftProblems\n        project { id name }\n        author { id name isAgent }\n        addressedTo { id name }\n        adoptedBy { name }\n        adoptedProject { id name }\n        discardedBy { name }\n        todos { id title project { id } }\n      }\n    }\n  }\n": types.IdeasDocument,
+    "\n  query IdeaCounts {\n    countAll: ideas(first: 1) { paginatorInfo { total } }\n    countOpen: ideas(status: OPEN, first: 1) { paginatorInfo { total } }\n    countAdopted: ideas(status: ADOPTED, first: 1) { paginatorInfo { total } }\n    countDiscarded: ideas(status: DISCARDED, first: 1) { paginatorInfo { total } }\n    forMeOpen: ideas(forMe: true, status: OPEN, first: 1) { paginatorInfo { total } }\n    forMeAny: ideas(forMe: true, first: 1) { paginatorInfo { total } }\n  }\n": types.IdeaCountsDocument,
+    "\n  query ProposalsForMe {\n    me { id openProposalsForMe }\n  }\n": types.ProposalsForMeDocument,
+    "\n  mutation AdoptIdea($id: ID!, $projectName: String, $dryRun: Boolean!) {\n    adoptIdea(id: $id, projectName: $projectName, dryRun: $dryRun) {\n      ok\n      dryRun\n      projectId\n      changes { kind path id fields title }\n      errors { path kind message }\n      warnings { path email message }\n    }\n  }\n": types.AdoptIdeaDocument,
+    "\n  mutation DiscardIdea($id: ID!, $reason: String) {\n    discardIdea(id: $id, reason: $reason) { id status discardReason discardedAt }\n  }\n": types.DiscardIdeaDocument,
     "\n  mutation CreateIdea($input: CreateIdeaInput!) {\n    createIdea(input: $input) { id title status }\n  }\n": types.CreateIdeaDocument,
     "\n  mutation UpdateIdea($id: ID!, $input: UpdateIdeaInput!) {\n    updateIdea(id: $id, input: $input) { id title description status draft project { id name } }\n  }\n": types.UpdateIdeaDocument,
     "\n  mutation SetIdeaStatus($id: ID!, $status: IdeaStatus!) {\n    setIdeaStatus(id: $id, status: $status) { id status adoptedAt }\n  }\n": types.SetIdeaStatusDocument,
@@ -318,7 +360,7 @@ const documents: Documents = {
     "\n  mutation RestoreFromTrash($deletionId: ID!) {\n    restoreFromTrash(deletionId: $deletionId) { deletionId type id title }\n  }\n": types.RestoreFromTrashDocument,
     "\n  mutation PurgeFromTrash($deletionId: ID!) {\n    purgeFromTrash(deletionId: $deletionId)\n  }\n": types.PurgeFromTrashDocument,
     "\n  mutation EmptyProjectTrash($projectId: ID!) {\n    emptyProjectTrash(projectId: $projectId)\n  }\n": types.EmptyProjectTrashDocument,
-    "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n": types.ViewerDocument,
+    "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n      openProposalsForMe\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n": types.ViewerDocument,
     "\n  query ZenProject($id: ID!) {\n    project(id: $id) { id name }\n  }\n": types.ZenProjectDocument,
 };
 
@@ -404,6 +446,74 @@ export function graphql(source: "\n  mutation CreateOAuthClient($name: String!, 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation RevokeOAuthClient($id: ID!) {\n    revokeOAuthClient(id: $id) { id revoked }\n  }\n"): (typeof documents)["\n  mutation RevokeOAuthClient($id: ID!) {\n    revokeOAuthClient(id: $id) { id revoked }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Agents {\n    agents {\n      id\n      name\n      identifier\n      slug\n      isActive\n      hasProfile\n      roleLabel\n      defaultModel\n      accessState\n      lastActiveAt\n      template { id name }\n      projects { id name }\n      apiTokens { id }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n  }\n"): (typeof documents)["\n  query Agents {\n    agents {\n      id\n      name\n      identifier\n      slug\n      isActive\n      hasProfile\n      roleLabel\n      defaultModel\n      accessState\n      lastActiveAt\n      template { id name }\n      projects { id name }\n      apiTokens { id }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentPage($id: ID!) {\n    agent(id: $id) {\n      id\n      name\n      identifier\n      slug\n      isActive\n      deactivatedAt\n      hasProfile\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      accessState\n      lastActiveAt\n      templateCopiedAt\n      template { id name }\n      projects { id name }\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n    agentTemplates { id name roleLabel description defaultModel instructions }\n  }\n"): (typeof documents)["\n  query AgentPage($id: ID!) {\n    agent(id: $id) {\n      id\n      name\n      identifier\n      slug\n      isActive\n      deactivatedAt\n      hasProfile\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      accessState\n      lastActiveAt\n      templateCopiedAt\n      template { id name }\n      projects { id name }\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      user { id name avatarUrl isAgent }\n    }\n    agentModels\n    agentTemplates { id name roleLabel description defaultModel instructions }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ManageableProjects {\n    projects {\n      id\n      name\n      viewerRights\n      archivedAt\n    }\n  }\n"): (typeof documents)["\n  query ManageableProjects {\n    projects {\n      id\n      name\n      viewerRights\n      archivedAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentTemplates {\n    agentTemplates {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n      sort\n    }\n    agentModels\n  }\n"): (typeof documents)["\n  query AgentTemplates {\n    agentTemplates {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n      sort\n    }\n    agentModels\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentTemplateEdit($id: ID!) {\n    agentTemplate(id: $id) {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n    }\n    agentModels\n  }\n"): (typeof documents)["\n  query AgentTemplateEdit($id: ID!) {\n    agentTemplate(id: $id) {\n      id\n      key\n      name\n      roleLabel\n      description\n      instructions\n      defaultModel\n      isBuiltin\n      isModified\n      agentCount\n    }\n    agentModels\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentSharedRules {\n    agentSharedRules {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n"): (typeof documents)["\n  query AgentSharedRules {\n    agentSharedRules {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentCount {\n    agents {\n      id\n      isActive\n    }\n  }\n"): (typeof documents)["\n  query AgentCount {\n    agents {\n      id\n      isActive\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateAgentFull($input: CreateAgentInput!) {\n    createAgent(input: $input) {\n      id\n      name\n      agent {\n        id\n        slug\n        newToken { plainTextToken token { id name } }\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation CreateAgentFull($input: CreateAgentInput!) {\n    createAgent(input: $input) {\n      id\n      name\n      agent {\n        id\n        slug\n        newToken { plainTextToken token { id name } }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateAgentProfile($agentId: ID!, $input: UpdateAgentProfileInput!) {\n    updateAgentProfile(agentId: $agentId, input: $input) {\n      id\n      name\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      hasProfile\n      template { id name }\n      templateCopiedAt\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateAgentProfile($agentId: ID!, $input: UpdateAgentProfileInput!) {\n    updateAgentProfile(agentId: $agentId, input: $input) {\n      id\n      name\n      roleLabel\n      instructions\n      defaultModel\n      startPrompt\n      hasProfile\n      template { id name }\n      templateCopiedAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetAgentProjects($agentId: ID!, $add: [ID!]!, $remove: [ID!]!) {\n    setAgentProjects(agentId: $agentId, add: $add, remove: $remove) {\n      agent { id projects { id name } }\n      results { projectId action ok code message }\n    }\n  }\n"): (typeof documents)["\n  mutation SetAgentProjects($agentId: ID!, $add: [ID!]!, $remove: [ID!]!) {\n    setAgentProjects(agentId: $agentId, add: $add, remove: $remove) {\n      agent { id projects { id name } }\n      results { projectId action ok code message }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeactivateAgent($agentId: ID!) {\n    deactivateAgent(agentId: $agentId) { id isActive deactivatedAt accessState apiTokens { id } }\n  }\n"): (typeof documents)["\n  mutation DeactivateAgent($agentId: ID!) {\n    deactivateAgent(agentId: $agentId) { id isActive deactivatedAt accessState apiTokens { id } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReactivateAgent($agentId: ID!) {\n    reactivateAgent(agentId: $agentId) { id isActive deactivatedAt }\n  }\n"): (typeof documents)["\n  mutation ReactivateAgent($agentId: ID!) {\n    reactivateAgent(agentId: $agentId) { id isActive deactivatedAt }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpsertAgentTemplate($id: ID, $input: AgentTemplateInput!) {\n    upsertAgentTemplate(id: $id, input: $input) { id name }\n  }\n"): (typeof documents)["\n  mutation UpsertAgentTemplate($id: ID, $input: AgentTemplateInput!) {\n    upsertAgentTemplate(id: $id, input: $input) { id name }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteAgentTemplate($id: ID!) {\n    deleteAgentTemplate(id: $id) { id }\n  }\n"): (typeof documents)["\n  mutation DeleteAgentTemplate($id: ID!) {\n    deleteAgentTemplate(id: $id) { id }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ResetAgentTemplate($id: ID!) {\n    resetAgentTemplate(id: $id) { id name roleLabel description instructions defaultModel isModified }\n  }\n"): (typeof documents)["\n  mutation ResetAgentTemplate($id: ID!) {\n    resetAgentTemplate(id: $id) { id name roleLabel description instructions defaultModel isModified }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateAgentSharedRules($input: AgentSharedRulesInput!) {\n    updateAgentSharedRules(input: $input) {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateAgentSharedRules($input: AgentSharedRulesInput!) {\n    updateAgentSharedRules(input: $input) {\n      instructions\n      startPrompt\n      updatedAt\n      updatedBy { id name }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query AgentTemplateModels {\n    agentModels\n  }\n"): (typeof documents)["\n  query AgentTemplateModels {\n    agentModels\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -587,7 +697,23 @@ export function graphql(source: "\n  mutation RestoreDocumentVersion($id: ID!, $
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Ideas($status: IdeaStatus, $first: Int!) {\n    ideas(status: $status, first: $first) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        project { id name }\n        author { id name isAgent }\n        todos { id title project { id } }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Ideas($status: IdeaStatus, $first: Int!) {\n    ideas(status: $status, first: $first) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        project { id name }\n        author { id name isAgent }\n        todos { id title project { id } }\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {\n    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        viewerCanAdopt\n        viewerCanDiscard\n        kind\n        discardReason\n        discardedAt\n        isDraftValid\n        draftProblems\n        project { id name }\n        author { id name isAgent }\n        addressedTo { id name }\n        adoptedBy { name }\n        adoptedProject { id name }\n        discardedBy { name }\n        todos { id title project { id } }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {\n    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {\n      data {\n        id\n        title\n        description\n        status\n        draft\n        createdAt\n        adoptedAt\n        viewerCanUpdate\n        viewerCanAdopt\n        viewerCanDiscard\n        kind\n        discardReason\n        discardedAt\n        isDraftValid\n        draftProblems\n        project { id name }\n        author { id name isAgent }\n        addressedTo { id name }\n        adoptedBy { name }\n        adoptedProject { id name }\n        discardedBy { name }\n        todos { id title project { id } }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query IdeaCounts {\n    countAll: ideas(first: 1) { paginatorInfo { total } }\n    countOpen: ideas(status: OPEN, first: 1) { paginatorInfo { total } }\n    countAdopted: ideas(status: ADOPTED, first: 1) { paginatorInfo { total } }\n    countDiscarded: ideas(status: DISCARDED, first: 1) { paginatorInfo { total } }\n    forMeOpen: ideas(forMe: true, status: OPEN, first: 1) { paginatorInfo { total } }\n    forMeAny: ideas(forMe: true, first: 1) { paginatorInfo { total } }\n  }\n"): (typeof documents)["\n  query IdeaCounts {\n    countAll: ideas(first: 1) { paginatorInfo { total } }\n    countOpen: ideas(status: OPEN, first: 1) { paginatorInfo { total } }\n    countAdopted: ideas(status: ADOPTED, first: 1) { paginatorInfo { total } }\n    countDiscarded: ideas(status: DISCARDED, first: 1) { paginatorInfo { total } }\n    forMeOpen: ideas(forMe: true, status: OPEN, first: 1) { paginatorInfo { total } }\n    forMeAny: ideas(forMe: true, first: 1) { paginatorInfo { total } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ProposalsForMe {\n    me { id openProposalsForMe }\n  }\n"): (typeof documents)["\n  query ProposalsForMe {\n    me { id openProposalsForMe }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AdoptIdea($id: ID!, $projectName: String, $dryRun: Boolean!) {\n    adoptIdea(id: $id, projectName: $projectName, dryRun: $dryRun) {\n      ok\n      dryRun\n      projectId\n      changes { kind path id fields title }\n      errors { path kind message }\n      warnings { path email message }\n    }\n  }\n"): (typeof documents)["\n  mutation AdoptIdea($id: ID!, $projectName: String, $dryRun: Boolean!) {\n    adoptIdea(id: $id, projectName: $projectName, dryRun: $dryRun) {\n      ok\n      dryRun\n      projectId\n      changes { kind path id fields title }\n      errors { path kind message }\n      warnings { path email message }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DiscardIdea($id: ID!, $reason: String) {\n    discardIdea(id: $id, reason: $reason) { id status discardReason discardedAt }\n  }\n"): (typeof documents)["\n  mutation DiscardIdea($id: ID!, $reason: String) {\n    discardIdea(id: $id, reason: $reason) { id status discardReason discardedAt }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -939,7 +1065,7 @@ export function graphql(source: "\n  mutation EmptyProjectTrash($projectId: ID!)
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n"): (typeof documents)["\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n"];
+export function graphql(source: "\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n      openProposalsForMe\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n"): (typeof documents)["\n  query Viewer {\n    me {\n      id\n      name\n      email\n      role { key names { de en } }\n      activity\n      avatarUrl\n      notifyByEmail\n      approved\n      emailVerified\n      openProposalsForMe\n    }\n    appSettings {\n      twoFactorEnabled\n      isTestEnvironment\n    }\n    viewerRights\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

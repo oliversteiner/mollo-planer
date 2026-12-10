@@ -6,7 +6,7 @@ scope: core
 right: users.manage
 pages: /admin/users
 tools:
-commands: page-users, users-create-agent
+commands: page-users, agents-create
 since: 1.6
 ---
 

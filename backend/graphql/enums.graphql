@@ -61,6 +61,8 @@ enum Right {
   DATABASE_VIEW @enum(value: "database.view")
   "Abrechnung: Kunden, Preise der Meilensteine, Rechnungen, Absender und Briefpapier. Nie für Agent-Konten."
   BILLING_MANAGE @enum(value: "billing.manage")
+  "Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten."
+  AGENTS_MANAGE @enum(value: "agents.manage")
 }
 
 "Bereich einer Rolle: System (ganze App) oder Projekt (eine Mitgliedschaft)"
@@ -157,6 +159,12 @@ enum IdeaStatus {
   OPEN @enum(value: "open")
   ADOPTED @enum(value: "adopted")
   DISCARDED @enum(value: "discarded")
+}
+
+"Was das Annehmen eines Vorschlags macht: ein neues Projekt oder eine Ergänzung im Projekt der Idee. Eine private Idee hat keine Art."
+enum IdeaKind {
+  PROJECT @enum(value: "project")
+  PLAN @enum(value: "plan")
 }
 
 "Wie weit eine Person in ein Dokument reicht. MANAGE gibt es nur als viewerAccess (Owner und wer alle Dokumente verwaltet); gespeichert werden NONE, READ und EDIT."

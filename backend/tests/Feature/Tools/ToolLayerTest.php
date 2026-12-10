@@ -27,7 +27,7 @@ class ToolLayerTest extends McpTestCase
 
         $this->assertSame(array_values(array_unique($names)), $names, 'a name twice in the registry');
         $this->assertSame(array_values(array_unique(ToolRegistry::TOOLS)), ToolRegistry::TOOLS, 'a class twice in the registry');
-        $this->assertCount(15, $names);
+        $this->assertCount(18, $names);
 
         // Everything under App\Tools that is a tool is in the registry: a tool written but not entered would be offered nowhere.
         $classes = collect(glob(app_path('Tools/*.php')))
@@ -54,11 +54,35 @@ class ToolLayerTest extends McpTestCase
         $this->assertEquals($before, $listed);
     }
 
+    public function test_every_tool_of_the_mcp_list_has_properties_as_an_object(): void
+    {
+        $token = McpTokens::create($this->owner, 'Claude')->plainTextToken;
+        $raw = $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'], [
+            'Accept' => 'application/json, text/event-stream',
+            'Authorization' => "Bearer {$token}",
+        ])->assertOk()->getContent();
+
+        // Decoded as objects: an empty list would be an array here, an empty object a stdClass.
+        $tools = json_decode((string) $raw, false, 512, JSON_THROW_ON_ERROR)->result->tools;
+        $this->assertContains('whoami', array_column($tools, 'name'));
+
+        foreach ($tools as $tool) {
+            $this->assertIsObject($tool->inputSchema->properties, "{$tool->name}: properties must be an object, not a list");
+        }
+    }
+
     public function test_both_adapters_give_the_same_name_description_and_schema(): void
     {
         $definitions = collect(app(ToolBridge::class)->definitions())->keyBy('name');
 
         foreach (ToolRegistry::all() as $tool) {
+            // Tools that take the password or hand out a secret are never the assistant's (Auftrag 79).
+            if ($tool->personalTokenOnly()) {
+                $this->assertArrayNotHasKey($tool->name(), $definitions->all());
+
+                continue;
+            }
+
             $mcp = (new ToolAdapter($tool))->toArray();
             $claude = $definitions[$tool->name()];
 

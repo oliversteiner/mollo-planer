@@ -78,6 +78,9 @@ DB_USERNAME=<benutzer>
 DB_PASSWORD=
 
 SESSION_DRIVER=database
+SESSION_LIFETIME=10080          # 7 Tage ohne Anfrage (gleitend); Obergrenze der starken Anmeldung: AUTH_STRONG_MAX_AGE_DAYS=30 (Standard)
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
 SESSION_DOMAIN=.<domain>
 FRONTEND_URL=https://<frontend-domain>
 SANCTUM_STATEFUL_DOMAINS=<frontend-domain>   # ohne lokale IP
@@ -138,7 +141,7 @@ GitHub hat für Secrets und Variablen dieselbe Oberfläche, nur mit verschiedene
 
 Es gibt zwei Ebenen, und der Fehler liegt meist in der Verwechslung:
 
-- **Repository-Ebene** (*Settings → Secrets and variables → Actions*): was für alle Umgebungen gleich ist, das heisst `DEPLOY_HOST`, `DEPLOY_USER` (Variablen) und `DEPLOY_KNOWN_HOSTS` sowie die npm-Tokens (Secrets), weil beide Umgebungen auf demselben Server liegen.
+- **Repository-Ebene** (*Settings → Secrets and variables → Actions*): was für alle Umgebungen gleich ist, das heisst `DEPLOY_HOST`, `DEPLOY_USER` (Variablen) und `DEPLOY_KNOWN_HOSTS` sowie `PRO_ASSETS_TOKEN` (Secret), weil beide Umgebungen auf demselben Server liegen.
 - **Umgebung** (*Settings → Environments → `<Name>`*, ab Abschnitt 15): was je Umgebung anders ist, das heisst das Secret `DEPLOY_SSH_KEY` und die Variablen `API_BASE` und `FRONTEND_URL`.
 
 **Ein Secret oder eine Variable in der Umgebung überschreibt die gleichnamige auf Repository-Ebene.** Ein leerer oder falscher `DEPLOY_SSH_KEY` in der Umgebung führt zu «Permission denied (publickey)», auch wenn auf Repository-Ebene ein richtiger liegt. Fehlen `API_BASE` und `FRONTEND_URL` in der Umgebung, bricht der Lauf mit «The variables API_BASE and FRONTEND_URL are missing in the GitHub environment.» noch vor dem Build ab (es ist dann nichts auf dem Server geschehen). Den `DEPLOY_SSH_KEY` auf Repository-Ebene danach löschen, damit er nirgends als Rückfall liegt.
@@ -148,7 +151,7 @@ Es gibt zwei Ebenen, und der Fehler liegt meist in der Verwechslung:
 - `DEPLOY_SSH_KEY` (**je Umgebung**): der **private** Schlüssel, vollständig von `-----BEGIN OPENSSH PRIVATE KEY-----` bis `-----END OPENSSH PRIVATE KEY-----` (lokal: `pbcopy < ~/.ssh/<projekt>-<test|prod>-deploy`)
 - `DEPLOY_KNOWN_HOSTS`: Ausgabe des Host-Schlüssel-Befehls aus Abschnitt 6
 - `PRO_ASSETS_TOKEN`: nur bei Pro-Symbolen aus einem privaten Repo (Auftrag 38): fine-grained Token, nur Lesen, nur dieses eine Repository. Ein altes `FONTAWESOME_NPM_AUTH_TOKEN` kann gelöscht werden. Das Repo des Projekts darf öffentlich sein; lizenzierte Dateien gehören nie hinein.
-- `WEBAWESOME_NPM_AUTH_TOKEN`: nur bei Web Awesome Pro
+- `PRO_ASSETS_TOKEN`: nur bei Pro-Paketen aus dem privaten Repo (Font Awesome Pro, Web Awesome Pro als Tarball, `npm run webawesome:fetch` vor `npm ci`). Ein Registry-Token wie `WEBAWESOME_NPM_AUTH_TOKEN` braucht es nicht mehr (das Abo von Web Awesome Pro ist abgelaufen).
 
 ### Lizenzierte Dateien: nie in Cache oder Artefakte
 
@@ -160,7 +163,8 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
 - **Wie stattdessen:** Jeder Lauf holt die Symbole selbst, mit `npm run icons:fetch` aus dem privaten Repo (rund 2,5 MB). Das kostet bei Font Awesome nichts
   (Download von GitHub, nicht aus dem npm-Register) und braucht kein Cache.
 - **Der Wächter** (`npm run icons:check`, Test `no-pro-assets`) prüft das Repository, nicht den Cache: Beim Ändern eines Workflows darauf achten, dass
-  `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt.
+  `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt. Auch `setup-node` mit `cache: npm` speichert `~/.npm` und damit das Tarball von
+  Web Awesome Pro (`npm run webawesome:fetch` legt es dort ab): in den Frontend-Jobs darum **kein** `cache: npm`.
 - **Aufräumen:** Gab es früher Caches mit dem Schlüssel `pro-icons-*`, löschen: `gh cache list --key pro-icons`, dann `gh cache delete <id>`.
 
 ### Variablen
@@ -249,6 +253,16 @@ Vorlage: `deploy/deploy.sh` und `.github/workflows/deploy.yml` aus dem Projekt `
 - Auf dem Server: `php artisan about` zeigt `Environment: production` und `Debug Mode: OFF`.
 - **Bestätigungslink in einem zweiten Browser ohne Sitzung öffnen:** Ein Konto registrieren (Browser 1), den Link aus der Mail in einem Browser ohne Sitzung öffnen (privates Fenster oder anderer Browser). Erwartet: Die Seite «E-Mail-Adresse bestätigen» zeigt den Knopf, die Adresse ist noch **nicht** bestätigt; nach dem Klick ist sie es, ohne dass jemand angemeldet wird. Der Link kommt aus `APP_URL` (die API-Adresse, mit `https`); hinter dem Proxy müssen Schema und Host stimmen, sonst gilt die Signatur nicht und die Seite meldet «Link ungültig». Die Mail geht über die Queue (der Zeitplan arbeitet sie jede Minute ab, sie kann also eine Minute brauchen). Ein veränderter Link zeigt «Der Link ist ungültig oder abgelaufen» mit «Bestätigungsmail erneut senden».
 
+### Build und Commit (Auftrag 96)
+
+Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seitenleiste unter der Version, auf der Seite Systemstatus (Frontend und Backend), in `GET https://<api-domain>/status` (Objekt `build`) und im MCP-Werkzeug `whoami` (Feld `build`). Version = aktuelle Version aus `frontend/app/data/versions.json`, Build = Nummer des Laufs (`github.run_number`), dazu der Kurz-SHA.
+
+- **CI:** Der Job `deploy` schreibt vor dem Build `frontend/public/build.json` (`scripts/build-info.mjs`: `version`, `build`, `sha`, `shortSha`, `builtAt`, `ref`, `environment`; keine Geheimnisse, keine Hostnamen). Sie wird mit dem Frontend ausgeliefert (`/build.json`). Dieselbe Datei geht als `BUILD.json` ins Wurzelverzeichnis des Archivs.
+- **`deploy.sh`:** liest `BUILD.json` aus dem Archiv. Fehlt sie, ist `sha` kein 40-stelliger Hex-Wert oder gehört der Commit nicht zu `origin/$DEPLOY_BRANCH` (`git merge-base --is-ancestor`), bricht es **vor jeder Änderung** ab («… Nichts wurde geändert.»). Sonst: Sicherung der DB mit dem Kurz-SHA, dann `git reset --hard <sha>`, also **genau der Commit, aus dem das Frontend gebaut wurde**, nicht die Spitze des Branches (ein Push während des Laufs ergibt so keine zwei Stände mehr).
+- **Ablage auf dem Server:** `backend/storage/app/build.json` (gleiche Felder plus `deployedAt`), nicht im Docroot, nicht in Git. `BUILD.json` kommt nicht in den Docroot. Das Backend liest die Datei über `config/build.php` (im Config-Cache, das Deploy baut ihn neu). Fehlt sie (Entwicklung, oder nach `files-restore.sh` bis zum nächsten Deploy), meldet es `build: "dev"` und den Commit aus `.git`.
+- **Lokal prüfen:** `bash deploy/tests/deploy-build-test.sh` spielt fehlende Datei, falschen SHA, fremden Commit und gültigen SHA gegen ein Wegwerf-Repo durch.
+- **`APP_VERSION`** gibt es nicht mehr: die Version kommt aus der Versionsdatei, wie in der Oberfläche.
+
 ---
 
 ## 12. Stolpersteine
@@ -256,6 +270,7 @@ Vorlage: `deploy/deploy.sh` und `.github/workflows/deploy.yml` aus dem Projekt `
 - **DB-Host:** Nicht `localhost` verwenden. Der Socket existiert beim Webhoster nicht.
 - **PHP-Version:** `deploy.sh` nimmt `DEPLOY_PHP` aus `backend/.env` (voller Pfad), sonst `php` (beim Webhoster immer 8.5). Ist die Version älter als 8.5, bricht es ab, bevor etwas geändert wird, und nennt den benutzten Pfad. Zeigt der Pfad auf eine nicht ausführbare Datei, bricht es ebenfalls ab. Die Shell-Sitzung mit Terminal und die ohne Terminal können verschiedene `php` finden; massgeblich ist `DEPLOY_PHP`.
 - **Schema-Cache von Lighthouse liegt ausserhalb von Git:** Ausserhalb von `APP_ENV=local` liest Lighthouse das GraphQL-Schema aus `bootstrap/cache/lighthouse-schema.php`. Die Datei ist nicht in Git, `git reset` lässt sie stehen. Ein alter Stand zeigt auf Resolver-Klassen, die es nicht mehr gibt («Failed to find class … for directive @field», «Internal server error»). `deploy.sh` führt darum nach `config:cache` `lighthouse:clear-cache` und `lighthouse:cache` aus. Der Query-Cache (`query_cache`, Modus `store`) braucht das nicht: Er hält geparste Abfragetexte, die vom Schema unabhängig sind. Von Hand: `php artisan lighthouse:clear-cache && php artisan lighthouse:cache`.
+- **Rauchtest der Frontend-Routen:** Danach prüft `deploy.sh` `FRONTEND_URL`: `/projects/1` muss mit 200 und HTML antworten (der Rückfall auf die SPA in `.htaccess`, sonst gibt es für dynamische Routen einen Apache-404), `/_nuxt/gibtsnicht.js` mit 404. Sonst nur eine Warnung.
 - **Rauchtest nach dem Deploy:** Nach `artisan up` schickt `deploy.sh` `{ viewerRights }` ohne Sitzung an `APP_URL/api` (ohne `Origin`, damit Sanctum die Anfrage nicht als SPA-Anfrage mit CSRF behandelt). Erwartet: die Antwort enthält `Unauthenticated.`. Sonst meldet der Lauf «Rauchtest GraphQL fehlgeschlagen: …» und endet mit Fehler. Der neue Code ist dann schon live, es wird nichts zurückgerollt.
 - **Passkey-RP-ID:** Jede App hat ihre eigene RP-ID (kein Single Sign-on). `PASSKEYS_RELYING_PARTY_ID` in Produktion **immer** setzen, gleich dem Host von `FRONTEND_URL` (z. B. `planer-test.example.com`), nie die Hauptdomain. Ein Wechsel macht alle Passkeys ungültig. Ein Passkey einer anderen App unter der Hauptdomain erscheint sonst in der Auswahl und die Anmeldung endet mit 422. `deploy.sh` warnt im Log, wenn der Wert vom Host von `FRONTEND_URL` abweicht.
 - **PDF (Dokumente und Rechnungen, dompdf mit FPDI; Auftrag 81 B):** braucht die PHP-Erweiterungen `gd`, `mbstring`, `dom` und schreibt in `storage/framework/cache/dompdf` (schreibbar, Schriftmasse). Die Grenzen stellt das Panel des Webhosters ein, der Code erhöht sie nicht: für `api.<domain>` **`memory_limit` 256M** und **`max_execution_time` 60** Sekunden (eine Rechnung mit 300 Positionen braucht auf dem Mac rund 56 MB und 1,3 Sekunden).

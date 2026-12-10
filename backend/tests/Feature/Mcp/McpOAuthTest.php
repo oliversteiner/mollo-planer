@@ -55,6 +55,20 @@ class McpOAuthTest extends TestCase
             ->assertJsonPath('code_challenge_methods_supported', ['S256']);
     }
 
+    public function test_a_connector_with_oauth_never_gets_the_tools_that_make_an_access_of_an_agent(): void
+    {
+        // Even with the right agents.manage: these tools take the password and hand out a token (Auftrag 79).
+        $admin = User::factory()->admin()->create();
+        $token = $this->tokenFor($admin, 'mcp:use');
+
+        $this->assertNotContains('create_agent_token', $this->tools($token));
+        $this->assertNotContains('revoke_agent_token', $this->tools($token));
+        $this->assertContains('agent_launch_config', $this->tools($token));
+
+        $refused = $this->callTool($token, 'create_agent_token', ['agent' => 'bob', 'name' => 'cli-mac', 'password' => 'password']);
+        $this->assertStringNotContainsString('"token_id"', $refused->getContent());
+    }
+
     public function test_a_client_registers_itself_as_a_public_client_for_the_addresses_of_claude_and_localhost(): void
     {
         $this->postJson('/oauth/register', ['client_name' => 'Claude', 'redirect_uris' => [self::REDIRECT_URI]])

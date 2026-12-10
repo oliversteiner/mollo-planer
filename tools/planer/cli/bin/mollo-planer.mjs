@@ -10,6 +10,8 @@ import { templateIssues, toTemplate } from '../../core/template.mjs';
 import { HELPERS, runPlanerCommand } from '../planer-commands.mjs';
 import { runConvert } from '../planer-convert.mjs';
 import { SYNC_COMMANDS, runSync } from '../planer-sync.mjs';
+import { AGENT_COMMANDS, AGENT_USAGE, runAgentCommand } from '../agent/commands.mjs';
+import { agentContext, packageVersion } from '../agent/context.mjs';
 
 const USAGE = `Verwendung:
   mollo-planer validate [datei] [--template]   Prüft die Datei (Fehler brechen ab, Hinweise nicht)
@@ -44,6 +46,10 @@ Verbindung (Vorrang von oben nach unten):
   Zugang    MOLLO_PLANER_TOKEN, sonst "token" in .mollo-planer (nie als Option, wegen des Shell-Verlaufs)
   Projekt   --project, sonst MOLLO_PLANER_PROJECT, sonst "projects" in .mollo-planer (Pfad der Datei als Schlüssel)
 .mollo-planer ist JSON, gehört nicht ins Repository und nur dem Benutzer: chmod 600 .mollo-planer.
+
+${AGENT_USAGE}
+
+  mollo-planer --version           Version dieses Werkzeugs
 
 Exit-Codes: 0 ok oder unverändert, 1 Aufruf falsch, 2 Datei ungültig, 3 lokale Änderungen,
             4 Revision weicht ab, 5 Löschungen ohne --yes, 6 Verbindung oder Zugang.`;
@@ -216,6 +222,15 @@ function optionValue(args, name) {
 
 async function main(argv) {
   const [command, argument, ...rest] = argv;
+
+  if (command === '--version' || command === '-v') {
+    console.log(packageVersion().label);
+    return 0;
+  }
+
+  if (AGENT_COMMANDS.includes(command)) {
+    return runAgentCommand(command, argv.slice(1), agentContext());
+  }
 
   if (SYNC_COMMANDS.includes(command)) {
     return runSync(command, argv.slice(1), syncContext());

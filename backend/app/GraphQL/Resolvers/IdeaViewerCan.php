@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
- * Idea.viewerCanUpdate: only the author changes an idea.
+ * Idea.viewerCanUpdate: only the author changes an idea. viewerCanAdopt, viewerCanDiscard: proposals (Auftrag 83).
  */
 class IdeaViewerCan
 {
@@ -17,5 +17,15 @@ class IdeaViewerCan
     public function update(Idea $idea, array $args, GraphQLContext $context): bool
     {
         return Gate::forUser($this->viewer($context))->allows('update', $idea);
+    }
+
+    public function adopt(Idea $idea, array $args, GraphQLContext $context): bool
+    {
+        return Gate::forUser($this->viewer($context))->allows('adopt', $idea);
+    }
+
+    public function discard(Idea $idea, array $args, GraphQLContext $context): bool
+    {
+        return Gate::forUser($this->viewer($context))->allows('discard', $idea);
     }
 }

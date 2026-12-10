@@ -124,10 +124,11 @@
                 <div><code>update_tasks</code><span>Status, Commit oder Zuweisung pflegen</span></div>
                 <div><code>reorder</code><span>Geschwister ordnen, oder Milestones nach Version</span></div>
                 <div><code>add_comment</code> <code>list_comments</code><span>Kommentare schreiben und lesen</span></div>
-                <div><code>create_idea</code> <code>list_ideas</code><span>Private Ideen erfassen und ansehen</span></div>
+                <div><code>create_idea</code> <code>list_ideas</code><span>Private Ideen erfassen und ansehen, Projekte oder Ergänzungen vorschlagen</span></div>
                 <div><code>get_project_ai_context</code><span>Freigegebenes Projektwissen lesen</span></div>
               </div>
               <p>Ein Plan hat das Format <code>planer-v2</code> und die Hierarchie Projekt → Milestone → ToDo → Task. IDs wie <code>m-42</code>, <code>t-81</code> und <code>k-105</code> bleiben beim Bearbeiten erhalten; neue Elemente bekommen IDs wie <code>m-new-1</code>. Der Server vergibt daraus die echten IDs. Listen liefern <code>has_more</code> und <code>next_cursor</code>; folge dem Cursor, bis keine weiteren Treffer vorliegen. Abgeschnittene Kommentare und Ideen lassen sich mit ihrer ID und dem nächsten Text-Offset fortsetzen.</p>
+              <p><strong>Projekt vorschlagen:</strong> Agenten legen keine Projekte an. Sie rufen <code>create_idea</code> mit <code>kind: "project"</code>, <code>for</code> (E-Mail einer Person, die Projekte anlegen darf) und dem Plan als <code>draft</code> auf. Die Person nimmt an (sie wird Owner, der Agent Mitglied mit der Rolle Agent) oder verwirft mit Grund; <code>list_ideas</code> zeigt Status, Grund und das neue Projekt. Eine Ergänzung geht mit <code>kind: "plan"</code> und <code>project_id</code>.</p>
               <h3>Günstig arbeiten</h3>
               <p>Ein ganzer Export eines grossen Projekts kostet rund 20 000 Tokens, und die meisten Tasks darin sind meist erledigt. Lies in Stufen:</p>
               <ol class="workflow">

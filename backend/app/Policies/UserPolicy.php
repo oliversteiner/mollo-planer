@@ -79,13 +79,14 @@ class UserPolicy
     }
 
     /**
-     * Makes, lists and revokes the connector accesses of an agent account (task 32). The right is users.manage;
-     * that the target is an agent is checked by the callers, so that a person's account is refused with a clear
-     * message instead of a bare "not allowed".
+     * Makes, lists and revokes the connector accesses of an agent account (task 32), creates agent accounts. The right
+     * is users.manage or, since Auftrag 76, agents.manage (which does not need users.manage); that the target is an
+     * agent is checked by the callers, so that a person's account is refused with a clear message instead of a bare
+     * "not allowed".
      */
     public function manageAgentAccess(User $user): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE);
+        return Rights::allows($user, Right::USERS_MANAGE) || Rights::allows($user, Right::AGENTS_MANAGE);
     }
 
     /**

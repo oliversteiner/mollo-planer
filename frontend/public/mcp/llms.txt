@@ -26,6 +26,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 ## Recipes
 
 - New project from a template: `list_templates`, then `import_plan` without project_id, with `template_id`; `dry_run` first.
+- Agents propose projects: `create_idea`, `kind: "project"`, `for` (a person with projects.create), plan as `draft`; they adopt or discard; see `list_ideas`. Addition: `kind: "plan"`, `project_id`.
 - Comment: `add_comment {task_id: "k-123", text: "..."}`.
 
 ## Do not
@@ -39,7 +40,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 
 | Tool | Does | |
 |---|---|---|
-| whoami | the account you act as | read |
+| whoami | your account, the build | read |
 | list_projects | projects, role, revision | read |
 | list_templates | project templates | read |
 | list_users | accounts, or project members | read |
@@ -47,13 +48,13 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | list_tasks | tasks flat, one with detail | read |
 | get_project_statistics | numbers of a project | read |
 | list_comments | comments of a task or project | read |
-| list_ideas | your private ideas | read |
+| list_ideas | your ideas, proposals to you | read |
 | get_project_ai_context | background notes | read |
 | import_plan | write a plan (full or partial) | write |
 | update_tasks | status, commit, assignee of tasks | write |
 | reorder | order siblings, milestones by version | write |
 | add_comment | comment on a task | write |
-| create_idea | save a private idea | write |
+| create_idea | private idea or proposal (`for`, `kind`) | write |
 
 ## Rules and limits
 
