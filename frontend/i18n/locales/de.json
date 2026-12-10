@@ -1288,7 +1288,11 @@
     "appVersion": "App-Version",
     "access": "Zugriff",
     "accessAs": "als {role}",
-    "accessPublic": "öffentlich"
+    "accessPublic": "öffentlich",
+    "frontend": "Frontend",
+    "build": "Build",
+    "noBuild": "Build unbekannt",
+    "buildsDiffer": "Frontend und Backend laufen auf verschiedenen Ständen."
   },
   "systemVersion": {
     "title": "Versionen",
@@ -3062,5 +3066,13 @@
       "billed": "Verrechnet {number}",
       "billedDraft": "Rechnung im Entwurf"
     }
+  },
+  "build": {
+    "word": "Build",
+    "copy": "Build kopieren",
+    "copied": "Build kopiert.",
+    "copyFailed": "Kopieren hat nicht geklappt.",
+    "builtAt": "Gebaut am {date}",
+    "unknownDate": "Datum des Builds unbekannt"
   }
 }

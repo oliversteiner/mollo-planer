@@ -40,7 +40,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 
 | Tool | Does | |
 |---|---|---|
-| whoami | the account you act as | read |
+| whoami | your account, the build | read |
 | list_projects | projects, role, revision | read |
 | list_templates | project templates | read |
 | list_users | accounts, or project members | read |

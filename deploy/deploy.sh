@@ -7,7 +7,7 @@
 # folder is the folder above deploy/, everything else comes from backend/.env of that folder.
 # The built frontend (.output/public) arrives as a tar.gz archive on stdin.
 #
-# Order: read and check backend/.env -> stage frontend -> back up DB (deploy/db-backup.sh) -> update code -> maintenance on ->
+# Order: read and check backend/.env -> stage frontend, check BUILD.json and its commit -> back up DB (deploy/db-backup.sh) -> update code -> maintenance on ->
 # composer, migrations, new standard rights (permissions:sync-defaults --add-missing), caches (incl. the Lighthouse schema) -> publish frontend -> maintenance off ->
 # smoke test of the API.
 set -euo pipefail
@@ -126,20 +126,67 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 tar -xzf - -C "$STAGE"
 if [ ! -f "$STAGE/index.html" ]; then
-    echo "index.html fehlt im Archiv, Abbruch ohne Änderungen." >&2
-    exit 1
+    rm -rf "$STAGE"
+    fail "index.html fehlt im Archiv."
 fi
 
-# The backup comes BEFORE the code is replaced: if it fails, nothing has changed (the old code still matches the old schema).
+# BUILD.json (Auftrag 96 B): the CI built the frontend from exactly this commit, so the backend gets the same one, not the
+# tip of the branch at this moment (a push in between would give frontend and backend different states). Read and checked
+# before anything changes; the file never reaches the docroot (the frontend has its own build.json).
+log "Build prüfen"
+BUILD_FILE="$STAGE/BUILD.json"
+if [ ! -f "$BUILD_FILE" ]; then
+    rm -rf "$STAGE"
+    fail "BUILD.json fehlt im Archiv (die CI legt sie neben das Frontend)."
+fi
+# One string field of BUILD.json, kept only if it matches the pattern; otherwise empty. Plain grep and sed, no PHP: the
+# check runs before anything else is trusted.
+build_value() {
+    local value
+    value=$(grep -oE "\"$1\"[[:space:]]*:[[:space:]]*\"[^\"\\\\]*\"" "$BUILD_FILE" | head -n 1 | sed -E 's/^.*:[[:space:]]*"(.*)"$/\1/' || true)
+    if [[ "$value" =~ $2 ]]; then printf '%s' "$value"; fi
+    return 0
+}
+BUILD_SHA=$(build_value sha '^[0-9a-f]{40}$')
+BUILD_NUMBER=$(build_value build '^([0-9]+|dev)$')
+BUILD_VERSION=$(build_value version '^[0-9]+\.[0-9]+$')
+BUILD_AT=$(build_value builtAt '^[0-9T:.Z-]+$')
+BUILD_REF=$(build_value ref '^[A-Za-z0-9._/-]+$')
+BUILD_ENVIRONMENT=$(build_value environment '^[a-z]+$')
+if ! [[ "$BUILD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+    rm -rf "$STAGE"
+    fail "BUILD.json nennt keinen gültigen Commit (sha fehlt oder ist kein 40-stelliger Hex-Wert)."
+fi
+BUILD_SHORT="${BUILD_SHA:0:7}"
+
 # git fetch only loads objects, the working tree stays as it is. The script is called from the code that is running now.
-log "Datenbank sichern"
 cd "$APP"
 git fetch --quiet origin "$DEPLOY_BRANCH"
-bash "$APP/deploy/db-backup.sh" deploy "$(git rev-parse --short "origin/$DEPLOY_BRANCH")"
+if ! git merge-base --is-ancestor "$BUILD_SHA" "origin/$DEPLOY_BRANCH" 2>/dev/null; then
+    rm -rf "$STAGE"
+    fail "Commit $BUILD_SHORT gehört nicht zu $DEPLOY_BRANCH."
+fi
+echo "Build ${BUILD_NUMBER:-?} · $BUILD_SHORT"
+
+# The backup comes BEFORE the code is replaced: if it fails, nothing has changed (the old code still matches the old schema).
+log "Datenbank sichern"
+bash "$APP/deploy/db-backup.sh" deploy "$BUILD_SHORT"
 
 log "Code aktualisieren"
-git reset --hard --quiet "origin/$DEPLOY_BRANCH"
+git reset --hard --quiet "$BUILD_SHA"
 echo "Commit: $(git rev-parse --short HEAD)"
+
+# What runs, for /status and whoami (config/build.php): the checked fields of BUILD.json plus deployedAt. Outside the
+# docroot and git. Every value was matched against a pattern above, so none needs escaping.
+json_or_null() {
+    if [ -n "$1" ]; then printf '"%s"' "$1"; else printf 'null'; fi
+}
+mkdir -p "$BACKEND/storage/app"
+printf '{\n  "version": %s,\n  "build": %s,\n  "sha": "%s",\n  "shortSha": "%s",\n  "builtAt": %s,\n  "ref": %s,\n  "environment": %s,\n  "deployedAt": "%s"\n}\n' \
+    "$(json_or_null "$BUILD_VERSION")" "$(json_or_null "$BUILD_NUMBER")" "$BUILD_SHA" "$BUILD_SHORT" \
+    "$(json_or_null "$BUILD_AT")" "$(json_or_null "$BUILD_REF")" "$(json_or_null "$BUILD_ENVIRONMENT")" \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$BACKEND/storage/app/build.json"
+rm -f "$BUILD_FILE"
 # Werkzeuge und Testdaten für planer-v2 gehören nicht auf den Server (dort gibt es kein Node).
 # spec/planer-v2.schema.json bleibt: die App liest es.
 rm -rf "$APP/tools" "$APP/spec/fixtures"

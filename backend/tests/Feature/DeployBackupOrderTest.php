@@ -17,6 +17,8 @@ class DeployBackupOrderTest extends TestCase
 
     private string $newCommit;
 
+    private string $newSha;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,6 +42,7 @@ class DeployBackupOrderTest extends TestCase
         file_put_contents($work.'/version.txt', "new\n");
         $this->commit($work, 'new');
         $this->newCommit = trim($this->git($work, 'rev-parse', '--short', 'HEAD'));
+        $this->newSha = trim($this->git($work, 'rev-parse', 'HEAD'));
         $this->git($work, 'push', '--quiet', 'origin', 'HEAD:dev');
 
         // The "server": a clone that stands on the old commit.
@@ -135,6 +138,8 @@ class DeployBackupOrderTest extends TestCase
         $archive = $this->root.'/frontend.tar.gz';
         mkdir($this->root.'/frontend', 0777, true);
         file_put_contents($this->root.'/frontend/index.html', '<html></html>');
+        // BUILD.json of the CI (Auftrag 96 B): the commit the frontend was built from, here the new one.
+        file_put_contents($this->root.'/frontend/BUILD.json', json_encode(['version' => '1.1', 'build' => '412', 'sha' => $this->newSha, 'shortSha' => substr($this->newSha, 0, 7)], JSON_PRETTY_PRINT));
         (new Process(['tar', '-czf', $archive, '-C', $this->root.'/frontend', '.']))->mustRun();
         $process = Process::fromShellCommandline('bash "$ROOT/app/deploy/deploy.sh" < "$ARCHIVE"', null, [
             'ROOT' => $this->root, 'ARCHIVE' => $archive, 'MODE' => $mode, 'HOME' => $this->root,

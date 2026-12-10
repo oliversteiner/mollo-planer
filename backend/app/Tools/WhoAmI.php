@@ -17,7 +17,7 @@ class WhoAmI extends Tool
 
     public function description(): string
     {
-        return 'The account you act as: id, name, email, is_agent.';
+        return 'The account you act as (id, name, email, is_agent) and the build that runs.';
     }
 
     public function readOnly(): bool
@@ -32,6 +32,13 @@ class WhoAmI extends Tool
             'name' => $actor->name,
             'email' => $actor->email,
             'is_agent' => (bool) $actor->is_agent,
+            // Which state runs (Auftrag 96 C): agents see it at the start of a session without another call.
+            'build' => [
+                'version' => config('build.version'),
+                'build' => config('build.build'),
+                'shortSha' => config('build.shortSha'),
+                'environment' => config('build.environment'),
+            ],
         ]);
     }
 }

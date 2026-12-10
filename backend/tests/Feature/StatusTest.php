@@ -14,8 +14,8 @@ class StatusTest extends TestCase
             ->assertJsonPath('backend', 'ok')
             ->assertJsonPath('database', 'ok')
             ->assertJsonPath('apiVersion', 'v1')
-            ->assertJsonStructure(['backend', 'database', 'checkedAt', 'apiVersion', 'appVersion', 'siteName'])
-            ->assertJsonCount(6);
+            ->assertJsonStructure(['backend', 'database', 'checkedAt', 'apiVersion', 'appVersion', 'siteName', 'build'])
+            ->assertJsonCount(7);
     }
 
     public function test_the_frontend_may_read_the_status_across_origins(): void

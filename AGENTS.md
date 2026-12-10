@@ -7,6 +7,8 @@ Allgemeine Regeln für alle Projekte: `~/www/agents/AGENTS.md`. Zuerst lesen, fa
 
 **Planung:** im Mollo Planer auf TEST, Projekt **2 · Mollo Planer**. Agent dieses Repos ist **Bob** (eigenes Konto). Die `.mcp.json` nutzt `MOLLOPLANER_TOKEN`; der Befehl `agent bob` setzt diese Variable beim Start auf das Token von Bob. Andere Agenten in diesem Repo (Clara, Laura) arbeiten so mit ihrem eigenen Konto. Die Adresse des Servers kommt aus `MOLLOPLANER_MCP_URL`. Aufträge liegen lokal in `next-work/` (nicht im Git), die Reihenfolge in `next-work/README.md`; jede Auftragsdatei nennt ihr ToDo, der Stand steht im Planer. Ablauf: Abschnitt «Zusammenarbeit: next-work und Planer» in `~/www/agents/AGENTS.md`. TEST enthält echte Daten: kein Dump, kein `migrate:fresh`, keine Seeder auf TEST.
 
+**Stand prüfen** (welcher Build läuft auf TEST oder PROD): `whoami` über den Connector → `build`, oder `GET /status` der API → `build`. Einzelheiten: `docs/deploy-template.md`, Abschnitt «Build und Commit».
+
 ## Bevor du etwas baust, lies
 - `docs/README.md`: Einstieg, **Vorrang der Dokumente** und welche historisch sind. Zuerst lesen.
 - `docs/umsetzung.md`: Arbeitsschritte, Reihenfolge, Meilensteine, Stand. **Was dort steht, wird gebaut.**

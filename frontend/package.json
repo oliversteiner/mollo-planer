@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/mcp-schema.mjs && node scripts/manual.mjs",
-    "predev": "node scripts/manual.mjs",
+    "prebuild": "node scripts/mcp-schema.mjs && node scripts/manual.mjs && node scripts/build-info.mjs",
+    "predev": "node scripts/manual.mjs && node scripts/build-info.mjs",
     "build": "nuxt generate",
     "postbuild": "node scripts/mcp-address.mjs && node scripts/cli-pack.mjs",
     "dev": "nuxt dev",

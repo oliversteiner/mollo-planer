@@ -44,3 +44,6 @@ vendor/
 
 # Pictures of the help in the app: copies made by npm run manual from handbuch/bilder/ (Auftrag 54).
 /public/help-images/
+
+# Which state of the app runs (Auftrag 96 A), written by scripts/build-info.mjs before every build and `npm run dev`.
+/public/build.json
