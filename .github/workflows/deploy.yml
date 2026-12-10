@@ -203,6 +203,19 @@ jobs:
         env:
           NUXT_PUBLIC_API_BASE: ${{ vars.API_BASE }}
           ICONS_REQUIRE_PRO: '1'
+          # build.json (Auftrag 96 A, scripts/build-info.mjs): which state runs, «1.1 · Build 412 · a1b2c3d».
+          BUILD_NUMBER: ${{ github.run_number }}
+          BUILD_SHA: ${{ github.sha }}
+          BUILD_REF: ${{ github.ref_name }}
+          BUILD_ENVIRONMENT: ${{ needs.target.outputs.environment }}
+
+      # The same file as BUILD.json at the root of the archive: deploy.sh checks it and sets the backend to exactly this
+      # commit (Auftrag 96 B). It stays outside the docroot (deploy.sh removes it before publishing).
+      - name: Build information for deploy.sh
+        run: |
+          mkdir -p "$RUNNER_TEMP/deploy-meta"
+          cp frontend/.output/public/build.json "$RUNNER_TEMP/deploy-meta/BUILD.json"
+          cat "$RUNNER_TEMP/deploy-meta/BUILD.json"
 
       - name: Deploy key and host key
         env:
@@ -215,10 +228,10 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       # The server key is restricted to deploy/deploy.sh: it gets the
-      # frontend archive on stdin and runs the deployment, no shell.
+      # frontend archive (plus BUILD.json at its root) on stdin and runs the deployment, no shell.
       - name: Upload frontend and run deployment
         run: |
-          tar -C frontend/.output/public -czf - . \
+          tar -czf - -C frontend/.output/public . -C "$RUNNER_TEMP/deploy-meta" BUILD.json \
             | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
                 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
                 "$DEPLOY_USER@$DEPLOY_HOST"

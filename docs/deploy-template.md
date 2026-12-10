@@ -253,6 +253,16 @@ Vorlage: `deploy/deploy.sh` und `.github/workflows/deploy.yml` aus dem Projekt `
 - Auf dem Server: `php artisan about` zeigt `Environment: production` und `Debug Mode: OFF`.
 - **Bestätigungslink in einem zweiten Browser ohne Sitzung öffnen:** Ein Konto registrieren (Browser 1), den Link aus der Mail in einem Browser ohne Sitzung öffnen (privates Fenster oder anderer Browser). Erwartet: Die Seite «E-Mail-Adresse bestätigen» zeigt den Knopf, die Adresse ist noch **nicht** bestätigt; nach dem Klick ist sie es, ohne dass jemand angemeldet wird. Der Link kommt aus `APP_URL` (die API-Adresse, mit `https`); hinter dem Proxy müssen Schema und Host stimmen, sonst gilt die Signatur nicht und die Seite meldet «Link ungültig». Die Mail geht über die Queue (der Zeitplan arbeitet sie jede Minute ab, sie kann also eine Minute brauchen). Ein veränderter Link zeigt «Der Link ist ungültig oder abgelaufen» mit «Bestätigungsmail erneut senden».
 
+### Build und Commit (Auftrag 96)
+
+Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seitenleiste unter der Version, auf der Seite Systemstatus (Frontend und Backend), in `GET https://<api-domain>/status` (Objekt `build`) und im MCP-Werkzeug `whoami` (Feld `build`). Version = aktuelle Version aus `frontend/app/data/versions.json`, Build = Nummer des Laufs (`github.run_number`), dazu der Kurz-SHA.
+
+- **CI:** Der Job `deploy` schreibt vor dem Build `frontend/public/build.json` (`scripts/build-info.mjs`: `version`, `build`, `sha`, `shortSha`, `builtAt`, `ref`, `environment`; keine Geheimnisse, keine Hostnamen). Sie wird mit dem Frontend ausgeliefert (`/build.json`). Dieselbe Datei geht als `BUILD.json` ins Wurzelverzeichnis des Archivs.
+- **`deploy.sh`:** liest `BUILD.json` aus dem Archiv. Fehlt sie, ist `sha` kein 40-stelliger Hex-Wert oder gehört der Commit nicht zu `origin/$DEPLOY_BRANCH` (`git merge-base --is-ancestor`), bricht es **vor jeder Änderung** ab («… Nichts wurde geändert.»). Sonst: Sicherung der DB mit dem Kurz-SHA, dann `git reset --hard <sha>`, also **genau der Commit, aus dem das Frontend gebaut wurde**, nicht die Spitze des Branches (ein Push während des Laufs ergibt so keine zwei Stände mehr).
+- **Ablage auf dem Server:** `backend/storage/app/build.json` (gleiche Felder plus `deployedAt`), nicht im Docroot, nicht in Git. `BUILD.json` kommt nicht in den Docroot. Das Backend liest die Datei über `config/build.php` (im Config-Cache, das Deploy baut ihn neu). Fehlt sie (Entwicklung, oder nach `files-restore.sh` bis zum nächsten Deploy), meldet es `build: "dev"` und den Commit aus `.git`.
+- **Lokal prüfen:** `bash deploy/tests/deploy-build-test.sh` spielt fehlende Datei, falschen SHA, fremden Commit und gültigen SHA gegen ein Wegwerf-Repo durch.
+- **`APP_VERSION`** gibt es nicht mehr: die Version kommt aus der Versionsdatei, wie in der Oberfläche.
+
 ---
 
 ## 12. Stolpersteine

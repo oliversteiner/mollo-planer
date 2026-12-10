@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { buildLabel, buildsDiffer, parseBuildInfo, type BuildInfo } from '~/utils/build-info'
+
 /**
  * System status: does the backend answer, does the database answer, does the
  * GraphQL endpoint answer. Plain requests only; nothing is read or changed.
@@ -19,6 +21,10 @@ const graphql = reactive<Row>({ state: 'idle', ms: null })
 const lastChecked = ref<string | null>(null)
 /** Versions from the status endpoint, and how this session accesses the API. */
 const versions = reactive<{ apiVersion: string | null, appVersion: string | null }>({ apiVersion: null, appVersion: null })
+/** The build of the backend from /status, and of the frontend from /build.json (Auftrag 96 D). */
+const backendBuild = ref<BuildInfo | null>(null)
+const frontend = reactive<Row>({ state: 'idle', ms: null })
+const { info: frontendBuild, load: loadFrontendBuild } = useBuildInfo()
 
 const apiBase = computed(() => resolvedApiBase)
 
@@ -29,7 +35,7 @@ async function checkBackendAndDatabase(): Promise<void> {
   const started = performance.now()
 
   try {
-    const body = await $fetch<{ backend: string, database: string, apiVersion?: string, appVersion?: string }>(`${apiBase.value}/status`, {
+    const body = await $fetch<{ backend: string, database: string, apiVersion?: string, appVersion?: string, build?: unknown }>(`${apiBase.value}/status`, {
       timeout: 8000,
       ignoreResponseError: true
     })
@@ -37,6 +43,7 @@ async function checkBackendAndDatabase(): Promise<void> {
     database.state = body.database === 'ok' ? 'ok' : 'error'
     versions.apiVersion = body.apiVersion ?? null
     versions.appVersion = body.appVersion ?? null
+    backendBuild.value = parseBuildInfo(body.build)
   } catch {
     backend.state = 'error'
     database.state = 'error'
@@ -65,8 +72,17 @@ async function checkGraphql(): Promise<void> {
   graphql.ms = Math.round(performance.now() - started)
 }
 
+/** The frontend's own build.json, loaded once per page load like the sidebar. */
+async function checkFrontend(): Promise<void> {
+  frontend.state = 'checking'
+  const started = performance.now()
+  await loadFrontendBuild()
+  frontend.state = frontendBuild.value ? 'ok' : 'error'
+  frontend.ms = Math.round(performance.now() - started)
+}
+
 async function runChecks(): Promise<void> {
-  await Promise.all([checkBackendAndDatabase(), checkGraphql()])
+  await Promise.all([checkFrontend(), checkBackendAndDatabase(), checkGraphql()])
   lastChecked.value = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
@@ -74,7 +90,7 @@ onMounted(() => {
   void runChecks()
 })
 
-const checking = computed(() => [backend, database, graphql].some(row => row.state === 'checking'))
+const checking = computed(() => [frontend, backend, database, graphql].some(row => row.state === 'checking'))
 
 function badge(state: Check): { variant: 'success' | 'danger' | 'neutral', text: string } {
   if (state === 'ok') return { variant: 'success', text: t('systemStatus.ok') }
@@ -91,8 +107,15 @@ const graphqlDetail = computed(() => {
   return `${t('systemStatus.apiVersion')} ${versions.apiVersion}${app} · ${t('systemStatus.access')}: ${access}`
 })
 
+function buildDetail(info: BuildInfo | null): string {
+  return info ? buildLabel(info, t('systemStatus.build')) : t('systemStatus.noBuild')
+}
+
+const differ = computed(() => buildsDiffer(frontendBuild.value, backendBuild.value))
+
 const rows = computed(() => [
-  { key: 'backend', label: t('systemStatus.backend'), url: `${apiBase.value}/status`, item: backend },
+  { key: 'frontend', label: t('systemStatus.frontend'), url: '/build.json', item: frontend, detail: buildDetail(frontendBuild.value) },
+  { key: 'backend', label: t('systemStatus.backend'), url: `${apiBase.value}/status`, item: backend, detail: backend.state === 'checking' ? '' : buildDetail(backendBuild.value) },
   { key: 'database', label: t('systemStatus.database'), url: '', item: database },
   { key: 'graphql', label: t('systemStatus.graphql'), url: `${apiBase.value}/api`, item: graphql, detail: graphqlDetail.value }
 ])
@@ -105,6 +128,11 @@ const rows = computed(() => [
     :description="t('systemStatus.subtitle')"
   >
     <div class="wa-stack wa-gap-l">
+      <AppCallout
+        v-if="differ"
+        variant="warning"
+        :title="t('systemStatus.buildsDiffer')"
+      />
       <wa-card
         v-for="row in rows"
         :key="row.key"

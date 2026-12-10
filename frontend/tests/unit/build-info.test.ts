@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { buildIdentifier, buildLabel, buildsDiffer, parseBuildInfo } from '../../app/utils/build-info'
+// @ts-expect-error plain ESM script without types
+import { buildInfo, currentVersionNumber } from '../../scripts/build-info.mjs'
+
+const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
+const versionFile = { versions: [
+  { major: 1, minor: 0, status: 'veröffentlicht' },
+  { major: 1, minor: 1, status: 'veröffentlicht' },
+  { major: 1, minor: 2, status: 'geplant' }
+] }
+const now = new Date('2026-12-10T08:00:00Z')
+
+describe('scripts/build-info.mjs', () => {
+  it('takes the current version like the interface', () => {
+    expect(currentVersionNumber(versionFile)).toBe('1.1')
+    expect(currentVersionNumber({ versions: [] })).toBeNull()
+  })
+
+  it('writes the run number and commit of the CI', () => {
+    const env = { BUILD_NUMBER: '412', BUILD_SHA: SHA, BUILD_REF: 'dev', BUILD_ENVIRONMENT: 'test' }
+    expect(buildInfo({ versionFile, env, now })).toEqual({
+      version: '1.1', build: '412', sha: SHA, shortSha: 'a1b2c3d', builtAt: '2026-12-10T08:00:00.000Z', ref: 'dev', environment: 'test'
+    })
+  })
+
+  it('falls back to dev and the git commit without the CI, with -dirty', () => {
+    const info = buildInfo({ versionFile, env: {}, git: { sha: SHA, dirty: true }, now })
+    expect(info.build).toBe('dev')
+    expect(info.shortSha).toBe('a1b2c3d-dirty')
+    expect(info.environment).toBe('local')
+  })
+
+  it('says unbekannt without git, and ignores an invalid CI sha', () => {
+    expect(buildInfo({ versionFile, env: { BUILD_NUMBER: '412', BUILD_SHA: 'nope' }, now }).shortSha).toBe('unbekannt')
+  })
+})
+
+describe('build identifier', () => {
+  const info = parseBuildInfo({ version: '1.1', build: '412', shortSha: 'a1b2c3d', builtAt: '2026-12-10T08:00:00Z', environment: 'test' })!
+
+  it('formats the label and the copied identifier', () => {
+    expect(buildLabel(info, 'Build')).toBe('Build 412 · a1b2c3d')
+    expect(buildIdentifier(info, 'Build')).toBe('1.1 · Build 412 · a1b2c3d')
+    expect(buildIdentifier({ ...info, version: null, shortSha: null }, 'Build')).toBe('Build 412')
+  })
+
+  it('refuses what is not a build', () => {
+    expect(parseBuildInfo(null)).toBeNull()
+    expect(parseBuildInfo('x')).toBeNull()
+    expect(parseBuildInfo({ shortSha: 'a1b2c3d' })).toBeNull()
+  })
+
+  it('warns only when both commits are known and differ', () => {
+    expect(buildsDiffer(info, { ...info })).toBe(false)
+    expect(buildsDiffer(info, { ...info, shortSha: 'ffffff0' })).toBe(true)
+    expect(buildsDiffer(info, null)).toBe(false)
+    expect(buildsDiffer({ ...info, shortSha: 'a1b2c3d-dirty' }, info)).toBe(false)
+  })
+})

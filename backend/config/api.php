@@ -8,9 +8,4 @@ return [
 
     /* Name of the site, shown on the status page. */
     'site_name' => 'Mollo Planer',
-
-    /*
-     * Version of the application (shown on the status page). Set APP_VERSION when releasing.
-     */
-    'app_version' => env('APP_VERSION', '0.7.0'),
 ];

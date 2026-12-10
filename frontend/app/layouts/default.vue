@@ -6,6 +6,7 @@ import { trashQuery } from '~/graphql/trash'
 import versionData from '~/data/versions.json'
 import { routeRight } from '~/utils/route-rights'
 import { currentVersion, type VersionFile } from '~/utils/versions'
+import { buildLabel } from '~/utils/build-info'
 
 /**
  * App shell on <wa-page>: the navigation is a sidebar on wide screens and a
@@ -55,6 +56,22 @@ useCommands(() => [{
 
 /** The current (highest released) version, shown under the user menu. */
 const appVersion = currentVersion((versionData as VersionFile).versions)
+
+// Which build runs (Auftrag 96 D): «Build 412 · a1b2c3d» under the version, copied as «1.1 · Build 412 · a1b2c3d».
+const { info: buildInfo, load: loadBuildInfo, copyIdentifier } = useBuildInfo()
+const buildTooltipId = useId()
+const buildDate = computed(() => {
+  const builtAt = buildInfo.value?.builtAt
+  if (!builtAt) return t('build.unknownDate')
+  const date = new Date(builtAt)
+
+  return Number.isNaN(date.getTime())
+    ? t('build.unknownDate')
+    : t('build.builtAt', { date: date.toLocaleString(localeProperties.value.language ?? 'de-CH', { dateStyle: 'medium', timeStyle: 'short' }) })
+})
+onMounted(() => {
+  void loadBuildInfo()
+})
 
 /** A menu entry is shown when its route needs no right or the viewer has it (utils/route-rights.ts). */
 function allowed(item: NavItem): boolean {
@@ -317,6 +334,29 @@ function skipToContent(): void {
           :label="t('systemVersion.label')"
         />
       </NuxtLink>
+      <div
+        v-if="buildInfo"
+        class="app-build"
+      >
+        <span
+          :id="buildTooltipId"
+          class="app-build__label"
+          tabindex="0"
+        >{{ buildLabel(buildInfo, t('build.word')) }}</span>
+        <wa-tooltip :for="buildTooltipId">
+          {{ buildDate }}
+        </wa-tooltip>
+        <wa-button
+          size="small"
+          appearance="plain"
+          variant="neutral"
+          data-help="system.copyBuild"
+          :aria-label="t('build.copy')"
+          @click="copyIdentifier"
+        >
+          <wa-icon name="copy"></wa-icon>
+        </wa-button>
+      </div>
       <a
         href="/mcp/"
         class="app-mcp-link"
@@ -485,6 +525,27 @@ function skipToContent(): void {
 }
 
 .app-version:focus-visible {
+  outline: var(--wa-focus-ring);
+  outline-offset: var(--wa-focus-ring-offset);
+}
+
+/* Same place and voice as the version above it: quiet, small. */
+.app-build {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs);
+  padding-inline: var(--wa-space-s);
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+  white-space: nowrap;
+}
+
+.app-build__label {
+  border-radius: var(--wa-border-radius-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-build__label:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-offset);
 }

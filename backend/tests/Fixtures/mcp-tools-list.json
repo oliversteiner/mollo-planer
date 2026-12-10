@@ -637,7 +637,7 @@
     },
     {
         "name": "whoami",
-        "description": "The account you act as: id, name, email, is_agent.",
+        "description": "The account you act as and the build that runs.",
         "inputSchema": {
             "type": "object",
             "properties": {}
