@@ -105,6 +105,9 @@ async function launchConfig(ctx, planer, token) {
     if (error instanceof RemoteError && error.kind === 'auth') {
       throw new Stop(`Dein Zugang für ${planer.host} gilt nicht mehr. Neuer Zugang im Profil, dann: mollo-planer login ${planer.url}`);
     }
+    if (error instanceof RemoteError && error.kind === 'forbidden') {
+      throw new Stop(error.message);
+    }
     if (error instanceof RemoteError) {
       throw new Stop(`${error.message} Ohne den Planer startet kein Agent (keine alten Anweisungen).`, 6);
     }

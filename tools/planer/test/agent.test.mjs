@@ -18,7 +18,7 @@ import { settingsDir } from '../cli/agent/settings.mjs';
 const PERSON_TOKEN = '7|person-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const PASSWORD = 'correct horse battery';
 
-function planerServer({ right = true, online = true } = {}) {
+function planerServer({ right = true, online = true, refuse = null } = {}) {
   const state = {
     tokens: new Map([[PERSON_TOKEN, { id: '1', name: 'Ada Admin', email: 'ada@example.test', is_agent: false }]]),
     made: 0,
@@ -54,6 +54,9 @@ function planerServer({ right = true, online = true } = {}) {
     state.calls.push({ name, args });
     if (name === 'whoami') {
       return text(account);
+    }
+    if (refuse) {
+      return json(refuse.status, refuse.body ?? {});
     }
     if (!right || account.is_agent) {
       return text('Needs the right agents.manage.', true);
@@ -224,6 +227,25 @@ test('setup: repeated, a valid access stays; --new-token replaces it and revokes
   assert.equal(server.state.made, 2);
   assert.deepEqual(server.state.revoked, ['31']);
   assert.match(keychain.get('planer.test', 'bob@agent.invalid'), /agent-secret-2/);
+});
+
+test('setup: a 403 is "no permission" with the reason of the server, a 401 is an access that no longer counts', async () => {
+  const forbidden = await loggedIn({ server: planerServer({ refuse: { status: 403, body: { message: 'This token cannot be used for the MCP server.' } } }) });
+  forbidden.ctx.io = scriptedIo();
+  assert.equal(await run(forbidden.ctx, 'agent', 'setup', 'bob'), 1);
+  const said = forbidden.ctx.io.output.join('\n');
+  assert.match(said, /Keine Berechtigung: This token cannot be used for the MCP server\./);
+  assert.doesNotMatch(said, /gilt nicht mehr|ungültig/);
+
+  const bare = await loggedIn({ server: planerServer({ refuse: { status: 403 } }) });
+  bare.ctx.io = scriptedIo();
+  assert.equal(await run(bare.ctx, 'agent', 'setup', 'bob'), 1);
+  assert.match(bare.ctx.io.output.join('\n'), /Keine Berechtigung \(HTTP 403\)/);
+
+  const expired = await loggedIn({ server: planerServer({ refuse: { status: 401 } }) });
+  expired.ctx.io = scriptedIo();
+  assert.equal(await run(expired.ctx, 'agent', 'setup', 'bob'), 1);
+  assert.match(expired.ctx.io.output.join('\n'), /gilt nicht mehr/);
 });
 
 test('setup: wrong password, missing right, unknown and deactivated agent', async () => {

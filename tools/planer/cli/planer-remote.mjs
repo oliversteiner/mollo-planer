@@ -121,6 +121,17 @@ export class ToolError extends RemoteError {
   }
 }
 
+/** The reason a server gives with a refusal (`message` or `error`/`reason` of its JSON), as one short line, or null. */
+async function serverReason(response) {
+  try {
+    const body = await response.json();
+    const text = [body?.message, body?.error, body?.reason].find((part) => typeof part === 'string' && part.trim() !== '');
+    return text ? text.trim().replace(/\s+/g, ' ').slice(0, 300) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** MCP-Client für `POST <url>/mcp`. `fetch` ist austauschbar (Tests). */
 export class McpClient {
   constructor({ url, token, fetch: fetchImpl = globalThis.fetch, timeoutMs = 30_000 }) {
@@ -159,8 +170,13 @@ export class McpClient {
         : `Keine Verbindung zu ${this.url}: ${error?.cause?.code ?? error?.message ?? 'unbekannter Fehler'}.`, { kind: 'network' });
     }
 
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new RemoteError('Zugang ungültig oder abgelaufen. Neuer Zugang: Profil › Zugang für Claude.', { kind: 'auth' });
+    }
+    if (response.status === 403) {
+      // The access is known, but not allowed here: say why, in the words of the server.
+      const reason = await serverReason(response);
+      throw new RemoteError(`Keine Berechtigung${reason ? `: ${reason}` : ' (HTTP 403)'}`, { kind: 'forbidden' });
     }
     if (response.status === 429) {
       throw new RemoteError('Zu viele Anfragen. In einer Minute erneut versuchen.', { kind: 'rate' });
