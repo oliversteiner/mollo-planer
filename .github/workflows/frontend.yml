@@ -28,21 +28,20 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
 
-      # Web Awesome Pro comes from its own private registry; the token is the
-      # repository secret WEBAWESOME_NPM_AUTH_TOKEN, read from the environment
-      # variable WEBAWESOME_NPM_TOKEN (never a file in git).
-      - name: Web Awesome registry
-        run: |
-          echo '@web.awesome.me:registry=https://npm.cloudsmith.io/fortawesome/webawesome-pro/' >> .npmrc
-          echo '//npm.cloudsmith.io/fortawesome/webawesome-pro/:_authToken=${WEBAWESOME_NPM_TOKEN}' >> .npmrc
+      # Web Awesome Pro: the subscription has ended, the registry answers 401. The perpetual license keeps version 3.14.0,
+      # whose tarball lies in the private repository mollo-pro-assets (secret PRO_ASSETS_TOKEN, read-only, that one
+      # repository). It is fetched before `npm ci` and put into the npm cache; npm finds it by the integrity in the lock
+      # file, without the registry. Without the secret this step fails: never build without Web Awesome Pro. Licensed
+      # files never go into the Actions cache: setup-node has no `cache: npm` here, so ~/.npm is not saved
+      # (docs/deploy-template.md).
+      - name: Web Awesome Pro (private repository)
+        run: npm run webawesome:fetch
+        env:
+          PRO_ASSETS_TOKEN: ${{ secrets.PRO_ASSETS_TOKEN }}
 
       - name: Install dependencies
-        run: npm ci
-        env:
-          WEBAWESOME_NPM_TOKEN: ${{ secrets.WEBAWESOME_NPM_AUTH_TOKEN }}
+        run: npm ci --prefer-offline
 
       # Font Awesome Pro icons: from the private repository mollo-pro-assets (secret PRO_ASSETS_TOKEN, read-only, that one
       # repository), fetched on every run (about 2.5 MB). Without the secret (fork, pull request from a fork) nothing is
