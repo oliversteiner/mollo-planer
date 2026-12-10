@@ -27,25 +27,6 @@ const { roles, defaultKey: defaultRole } = useRoles('PROJECT')
 const roleName = useRoleName()
 const { project, can } = useProject()
 
-/**
- * Roles with project.delete or owner.manage are offered only to people with
- * owner.manage (§7.4, docs/fix-m1-abnahme.md F3.9); the current role of a
- * member is always shown.
- */
-function roleItemsFor(currentKey: string | undefined, isAgent: boolean): { label: string, value: string }[] {
-  if (isAgent) {
-    const agentRole = roles.value.find(role => role.key === AGENT_ROLE)
-
-    return agentRole ? [{ label: roleName(agentRole), value: agentRole.key }] : []
-  }
-
-  return assignableRoles(roles.value, project.value?.viewerRights ?? [], currentKey)
-    .filter(role => role.key !== AGENT_ROLE || role.key === currentKey)
-    .map(role => ({ label: roleName(role), value: role.key }))
-}
-
-const AGENT_ROLE = 'agent'
-
 /** A member with an ownership role is changed only with owner.manage. */
 function mayChangeRole(roleKey: string): boolean {
   const role = roles.value.find(entry => entry.key === roleKey)
@@ -66,23 +47,26 @@ const personGroups = computed(() => [{
     id: person.id,
     name: person.name,
     avatarUrl: person.avatarUrl,
+    isAgent: person.isAgent,
     disabledReason: person.isMember ? t('settings.members.alreadyMember') : null
   }))
 }])
 
-const newMember = reactive<{ userId: string | null, role: string }>({ userId: null, role: '' })
+/**
+ * The choice of a new member and the rule for agents live in one place (useMemberChoice, Auftrag 89).
+ * Roles with project.delete or owner.manage are offered only to people with owner.manage (§7.4,
+ * docs/fix-m1-abnahme.md F3.9); the current role of a member is always shown.
+ */
+const { userId: newUserId, role: newRole, isAgent: newIsAgent, roleItems: newRoleItems, roleItemsFor: memberRoleItems, reset: resetNewMember } = useMemberChoice({
+  candidates,
+  roles,
+  defaultKey: defaultRole,
+  filterRoles: (all, currentKey) => assignableRoles(all, project.value?.viewerRights ?? [], currentKey)
+})
 
-/** The chosen person is an agent: the role is Agent, and it cannot be changed. */
-const newIsAgent = computed(() => candidates.value.some(person => person.id === newMember.userId && person.isAgent))
-const newRoleItems = computed(() => roleItemsFor(undefined, newIsAgent.value))
-
-watch([defaultRole, newIsAgent], ([key, isAgent], [, wasAgent]) => {
-  if (isAgent) {
-    newMember.role = AGENT_ROLE
-  } else if (!newMember.role || wasAgent || newMember.role === AGENT_ROLE) {
-    newMember.role = key === AGENT_ROLE ? '' : key
-  }
-}, { immediate: true })
+function roleItemsFor(currentKey: string | undefined, isAgent: boolean) {
+  return memberRoleItems(currentKey, isAgent)
+}
 const pending = ref(false)
 const removing = ref<{ id: string, name: string } | null>(null)
 
@@ -117,15 +101,15 @@ async function setRole(userId: string, role: string): Promise<void> {
 }
 
 async function add(): Promise<void> {
-  const userId = newMember.userId
+  const userId = newUserId.value
 
   if (!userId) {
     return
   }
-  const added = await change(() => setMember({ projectId: props.projectId, userId, role: newMember.role }), t('settings.members.added'))
+  const added = await change(() => setMember({ projectId: props.projectId, userId, role: newRole.value }), t('settings.members.added'))
 
   if (added) {
-    Object.assign(newMember, { userId: null, role: defaultRole.value === AGENT_ROLE ? '' : defaultRole.value })
+    resetNewMember()
   }
 }
 
@@ -240,25 +224,18 @@ async function confirmRemove(): Promise<void> {
       class="members-add"
       @submit.prevent="add"
     >
-      <FormPersonSelect
-        v-model="newMember.userId"
+      <ProjectMemberAddFields
+        v-model:user-id="newUserId"
+        v-model:role="newRole"
         :groups="personGroups"
-        :label="t('settings.members.person')"
-        class="members-person"
-      />
-      <FormSelect
-        v-model="newMember.role"
-        :items="newRoleItems"
-        :label="t('settings.members.role')"
-        :disabled="newIsAgent"
-        :hint="newIsAgent ? t('settings.members.agentRoleFixed') : undefined"
-        class="members-role"
+        :role-items="newRoleItems"
+        :is-agent="newIsAgent"
       />
       <wa-button
         type="submit"
         variant="brand"
         :loading="pending"
-        :disabled="!newMember.userId || !newMember.role"
+        :disabled="!newUserId || !newRole"
       >
         <wa-icon
           slot="start"
@@ -358,10 +335,5 @@ async function confirmRemove(): Promise<void> {
 .members-new-agent {
   flex-basis: 100%;
   font-size: var(--wa-font-size-s);
-}
-
-.members-person {
-  flex: 1;
-  min-inline-size: 14rem;
 }
 </style>

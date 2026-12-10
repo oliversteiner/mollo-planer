@@ -7,6 +7,7 @@ import { filterByProject } from '~/utils/project-filter'
 
 const { t } = useI18n()
 const { viewer, can } = useViewer()
+const { show: showCreate } = useProjectCreate()
 
 useHead({ title: () => t('dashboard.title') })
 
@@ -209,18 +210,32 @@ const greeting = computed(() => {
         <h2 class="wa-heading-m">
           {{ t('dashboard.projects') }}
         </h2>
-        <wa-button
-          href="/projects"
-          appearance="plain"
-          variant="brand"
-          @click.prevent="navigateTo('/projects')"
-        >
-          {{ t('dashboard.allProjects') }}
-          <wa-icon
-            slot="end"
-            name="arrow-right"
-          ></wa-icon>
-        </wa-button>
+        <div class="wa-cluster wa-gap-xs">
+          <wa-button
+            v-if="can('PROJECTS_CREATE')"
+            appearance="outlined"
+            variant="neutral"
+            @click="showCreate"
+          >
+            <wa-icon
+              slot="start"
+              name="folder-plus"
+            ></wa-icon>
+            {{ t('projects.create.open') }}
+          </wa-button>
+          <wa-button
+            href="/projects"
+            appearance="plain"
+            variant="brand"
+            @click.prevent="navigateTo('/projects')"
+          >
+            {{ t('dashboard.allProjects') }}
+            <wa-icon
+              slot="end"
+              name="arrow-right"
+            ></wa-icon>
+          </wa-button>
+        </div>
       </div>
 
       <wa-skeleton
