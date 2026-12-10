@@ -141,7 +141,7 @@ GitHub hat für Secrets und Variablen dieselbe Oberfläche, nur mit verschiedene
 
 Es gibt zwei Ebenen, und der Fehler liegt meist in der Verwechslung:
 
-- **Repository-Ebene** (*Settings → Secrets and variables → Actions*): was für alle Umgebungen gleich ist, das heisst `DEPLOY_HOST`, `DEPLOY_USER` (Variablen) und `DEPLOY_KNOWN_HOSTS` sowie die npm-Tokens (Secrets), weil beide Umgebungen auf demselben Server liegen.
+- **Repository-Ebene** (*Settings → Secrets and variables → Actions*): was für alle Umgebungen gleich ist, das heisst `DEPLOY_HOST`, `DEPLOY_USER` (Variablen) und `DEPLOY_KNOWN_HOSTS` sowie `PRO_ASSETS_TOKEN` (Secret), weil beide Umgebungen auf demselben Server liegen.
 - **Umgebung** (*Settings → Environments → `<Name>`*, ab Abschnitt 15): was je Umgebung anders ist, das heisst das Secret `DEPLOY_SSH_KEY` und die Variablen `API_BASE` und `FRONTEND_URL`.
 
 **Ein Secret oder eine Variable in der Umgebung überschreibt die gleichnamige auf Repository-Ebene.** Ein leerer oder falscher `DEPLOY_SSH_KEY` in der Umgebung führt zu «Permission denied (publickey)», auch wenn auf Repository-Ebene ein richtiger liegt. Fehlen `API_BASE` und `FRONTEND_URL` in der Umgebung, bricht der Lauf mit «The variables API_BASE and FRONTEND_URL are missing in the GitHub environment.» noch vor dem Build ab (es ist dann nichts auf dem Server geschehen). Den `DEPLOY_SSH_KEY` auf Repository-Ebene danach löschen, damit er nirgends als Rückfall liegt.
@@ -151,7 +151,7 @@ Es gibt zwei Ebenen, und der Fehler liegt meist in der Verwechslung:
 - `DEPLOY_SSH_KEY` (**je Umgebung**): der **private** Schlüssel, vollständig von `-----BEGIN OPENSSH PRIVATE KEY-----` bis `-----END OPENSSH PRIVATE KEY-----` (lokal: `pbcopy < ~/.ssh/<projekt>-<test|prod>-deploy`)
 - `DEPLOY_KNOWN_HOSTS`: Ausgabe des Host-Schlüssel-Befehls aus Abschnitt 6
 - `PRO_ASSETS_TOKEN`: nur bei Pro-Symbolen aus einem privaten Repo (Auftrag 38): fine-grained Token, nur Lesen, nur dieses eine Repository. Ein altes `FONTAWESOME_NPM_AUTH_TOKEN` kann gelöscht werden. Das Repo des Projekts darf öffentlich sein; lizenzierte Dateien gehören nie hinein.
-- `WEBAWESOME_NPM_AUTH_TOKEN`: nur bei Web Awesome Pro
+- `PRO_ASSETS_TOKEN`: nur bei Pro-Paketen aus dem privaten Repo (Font Awesome Pro, Web Awesome Pro als Tarball, `npm run webawesome:fetch` vor `npm ci`). Ein Registry-Token wie `WEBAWESOME_NPM_AUTH_TOKEN` braucht es nicht mehr (das Abo von Web Awesome Pro ist abgelaufen).
 
 ### Lizenzierte Dateien: nie in Cache oder Artefakte
 
@@ -163,7 +163,8 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
 - **Wie stattdessen:** Jeder Lauf holt die Symbole selbst, mit `npm run icons:fetch` aus dem privaten Repo (rund 2,5 MB). Das kostet bei Font Awesome nichts
   (Download von GitHub, nicht aus dem npm-Register) und braucht kein Cache.
 - **Der Wächter** (`npm run icons:check`, Test `no-pro-assets`) prüft das Repository, nicht den Cache: Beim Ändern eines Workflows darauf achten, dass
-  `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt.
+  `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt. Auch `setup-node` mit `cache: npm` speichert `~/.npm` und damit das Tarball von
+  Web Awesome Pro (`npm run webawesome:fetch` legt es dort ab): in den Frontend-Jobs darum **kein** `cache: npm`.
 - **Aufräumen:** Gab es früher Caches mit dem Schlüssel `pro-icons-*`, löschen: `gh cache list --key pro-icons`, dann `gh cache delete <id>`.
 
 ### Variablen
