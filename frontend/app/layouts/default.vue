@@ -31,6 +31,28 @@ watch(calm, (value) => {
 useViewShortcuts()
 const roleName = useRoleName()
 
+/**
+ * «Projekt anlegen» from every page (Auftrag 89): the command is here, not on one page, and the dialog hangs here once.
+ * The button stays at the page «Projekte» and at the dashboard; they open the same dialog.
+ */
+const projectCreate = useProjectCreate()
+
+/** The dialog (with its editor) is built at the first opening, not on every page. */
+const projectCreateBuilt = ref(false)
+
+watch(projectCreate.open, (isOpen) => {
+  projectCreateBuilt.value ||= isOpen
+}, { immediate: true })
+
+useCommands(() => [{
+  id: 'projects-create',
+  label: t('projects.create.open'),
+  icon: 'folder-plus',
+  right: 'PROJECTS_CREATE',
+  group: 'action',
+  run: projectCreate.show
+}])
+
 /** The current (highest released) version, shown under the user menu. */
 const appVersion = currentVersion((versionData as VersionFile).versions)
 
@@ -51,6 +73,7 @@ const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 
 
 const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
+  { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
   { label: t('nav.myTasks'), icon: 'square-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
   { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
@@ -299,6 +322,10 @@ function skipToContent(): void {
     </p>
 
     <PasswordPromptModal />
+    <LazyProjectCreateModal
+      v-if="projectCreateBuilt"
+      v-model:open="projectCreate.open.value"
+    />
     <CommandPalette />
     <ZenMoodDrawer />
   </wa-page>

@@ -38,12 +38,10 @@ interface NewMember {
 }
 
 const members = ref<NewMember[]>([])
-const person = ref<string | null>(null)
-const personRole = ref('')
 
 const { viewer } = useViewer()
 const roleName = useRoleName()
-const { items: roleItems, defaultKey: defaultRole } = useRoles('PROJECT')
+const { roles, items: roleItems, defaultKey: defaultRole } = useRoles('PROJECT')
 const { result: candidatesResult } = useQuery(memberCandidatesQuery, () => ({ projectId: null }), () => ({ enabled: open.value }))
 const { result: settingsResult } = useQuery(appSettingsQuery, null, () => ({ enabled: open.value }))
 const { result: templatesResult } = useQuery(templatesQuery, null, () => ({ enabled: open.value, fetchPolicy: 'cache-and-network' }))
@@ -61,6 +59,11 @@ const fallbacks = computed(() => (template.value ? nameFallbacks(template.value.
  */
 const creatorRole = computed(() => settingsResult.value?.appSettings.projectCreatorRole ?? null)
 
+const candidates = computed(() => candidatesResult.value?.memberCandidates ?? [])
+
+/** The choice of a new member and the rule for agents live in one place (useMemberChoice, Auftrag 89). */
+const { userId: person, role: personRole, isAgent: personIsAgent, roleItems: personRoleItems, reset: resetPerson } = useMemberChoice({ candidates, roles, defaultKey: defaultRole })
+
 const personGroups = computed(() => {
   const taken = new Set(members.value.map(member => member.userId))
 
@@ -76,20 +79,18 @@ const personGroups = computed(() => {
   }]
 })
 
-// The roles arrive with their query; preset the default role once it is known.
-watch(defaultRole, (key) => {
-  if (!personRole.value) {
-    personRole.value = key
-  }
-}, { immediate: true })
-
 function addMember(): void {
-  const candidate = candidatesResult.value?.memberCandidates.find(entry => entry.id === person.value)
+  const candidate = candidates.value.find(entry => entry.id === person.value)
 
   if (candidate) {
     members.value = [...members.value, { userId: candidate.id, name: candidate.name, avatarUrl: candidate.avatarUrl, isAgent: candidate.isAgent, role: personRole.value || defaultRole.value }]
-    person.value = null
+    resetPerson()
   }
+}
+
+/** A member already in the list: an agent keeps the role Agent, a person never gets it. */
+function listRoleItems(member: NewMember): { label: string, value: string }[] {
+  return roleItems.value.filter(item => member.isAgent ? item.value === AGENT_ROLE : item.value !== AGENT_ROLE || item.value === member.role)
 }
 
 function removeMember(userId: string): void {
@@ -137,8 +138,7 @@ watch(open, (isOpen) => {
   if (isOpen) {
     Object.assign(state, { name: '', description: null, icon: null, locale: 'DE', templateId: 'none' })
     members.value = []
-    person.value = null
-    personRole.value = defaultRole.value
+    resetPerson()
     errors.value = {}
   }
 })
@@ -258,7 +258,8 @@ watch(open, (isOpen) => {
               <span class="create-member-name">{{ member.name }}</span>
               <FormSelect
                 v-model="member.role"
-                :items="roleItems"
+                :items="listRoleItems(member)"
+                :disabled="!!member.isAgent"
                 :label="t('settings.members.roleOf', { name: member.name })"
                 :error="memberError(index)"
                 hide-label
@@ -277,17 +278,12 @@ watch(open, (isOpen) => {
           </ul>
 
           <div class="create-members-add">
-            <FormPersonSelect
-              v-model="person"
+            <ProjectMemberAddFields
+              v-model:user-id="person"
+              v-model:role="personRole"
               :groups="personGroups"
-              :label="t('settings.members.person')"
-              class="create-members-person"
-            />
-            <FormSelect
-              v-model="personRole"
-              :items="roleItems"
-              :label="t('settings.members.role')"
-              class="create-member-role"
+              :role-items="personRoleItems"
+              :is-agent="personIsAgent"
             />
             <wa-button
               appearance="outlined"
@@ -388,13 +384,11 @@ watch(open, (isOpen) => {
 }
 
 .create-members-add {
+  --member-add-role-width: 12rem;
+
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--wa-space-s);
-}
-
-.create-members-person {
-  flex: 1 1 14rem;
 }
 </style>
