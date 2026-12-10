@@ -17,7 +17,7 @@ class WhoAmI extends Tool
 
     public function description(): string
     {
-        return 'The account you act as (id, name, email, is_agent) and the build that runs.';
+        return 'The account you act as and the build that runs.';
     }
 
     public function readOnly(): bool

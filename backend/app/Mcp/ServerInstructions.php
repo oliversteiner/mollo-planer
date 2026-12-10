@@ -45,7 +45,7 @@ final class ServerInstructions
 Mollo Planer: Project -> Milestone -> Todo -> Task (status idea, planned, open, in_progress, review, done). Milestone and todo status are derived from their tasks; never set them. You act as the person of your token, with their exact permissions.
 
 Work cheaply (a whole export of a big project costs 15000+ tokens):
-1. whoami: your account and the build that runs (check it first), list_projects: IDs and the plan revision.
+1. whoami: the account you act as (check it first), list_projects: IDs and the plan revision.
 2. Overview: get_project_statistics, or export_plan with view "outline". Numbers: get_project_statistics.
 3. Find work: list_tasks (assignee "me", status, todo_ids, labels). One task with detail: list_tasks with ids and include.
 4. Status, commit, assignee, title, labels: update_tasks directly (no export, no dry_run). Give base_revision only if you need the guarantee that nothing changed.
