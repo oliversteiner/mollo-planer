@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Guard (task 38, 42 C): this repository is public, Font Awesome Pro files and the skills of Web Awesome Pro are licensed.
 // Fails when a tracked file is a Pro icon (the header "Font Awesome Pro" is in the comment of every Pro SVG), lies in
-// frontend/vendor/, lies in a .claude/skills/webawesome* folder (copied from the package webawesome-pro), or is a file
+// frontend/vendor/ (Font Awesome icons and the Web Awesome Pro tarball, Auftrag 93), lies in a .claude/skills/webawesome* folder (copied from the package webawesome-pro), or is a file
 // under .claude/skills/ whose head names "Web Awesome Pro".
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'

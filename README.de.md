@@ -87,8 +87,8 @@ touch database/database.sqlite && php artisan migrate
 php artisan db:seed --class=DemoSeeder   # fragt nach einem Passwort (leer: eines wird erzeugt), zeigt es einmal
 php artisan serve                        # API auf http://localhost:8000
 
-# zweites Terminal, mit WEBAWESOME_NPM_TOKEN und frontend/.npmrc wie in frontend/README.md
-cd mollo-planer/frontend && npm ci && npm run dev   # App auf http://localhost:3000
+# zweites Terminal, Web Awesome Pro aus dem privaten Repo wie in frontend/README.md
+cd mollo-planer/frontend && npm run webawesome:fetch && npm ci --prefer-offline && npm run dev   # App auf http://localhost:3000
 ```
 
 Melde dich als `anna.keller@example.ch` (Admin) mit dem Passwort an, das der Seeder angezeigt hat. Einen Server einrichten: [docs/installation.md](docs/installation.md).
