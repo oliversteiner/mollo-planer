@@ -130,6 +130,21 @@ function returnFocusToNavigationToggle(event: Event): void {
   page.shadowRoot?.querySelector<HTMLElement>('[part~="navigation-toggle"]')?.focus()
 }
 
+/**
+ * On narrow screens the navigation is a drawer that stays open after a link was chosen (Auftrag 95). It closes
+ * when the route changes (main menu, projects, administration, user menu) and when the link of the current page
+ * is chosen again (no route change then). wa-page closes it; the focus goes back to the toggle (see above).
+ */
+const page = useTemplateRef<HTMLElement & { hideNavigation: () => void }>('page')
+
+watch(() => route.fullPath, () => page.value?.hideNavigation())
+
+function closeNavigationOnLink(event: MouseEvent): void {
+  if ((event.target as HTMLElement).closest('a[href]')) {
+    page.value?.hideNavigation()
+  }
+}
+
 /** Keyboard users jump past the sidebar to the content of the page. */
 function skipToContent(): void {
   document.getElementById('main-content')?.focus()
@@ -138,6 +153,7 @@ function skipToContent(): void {
 
 <template>
   <wa-page
+    ref="page"
     mobile-breakpoint="1024px"
     class="app-shell"
     @wa-after-hide="returnFocusToNavigationToggle"
@@ -203,6 +219,7 @@ function skipToContent(): void {
       slot="navigation"
       class="app-navigation"
       data-zen="hide"
+      @click="closeNavigationOnLink"
     >
       <NavList
         :items="mainItems"

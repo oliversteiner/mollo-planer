@@ -31,9 +31,15 @@ const { t } = useI18n()
     :items="roleItems"
     :label="t('settings.members.role')"
     :disabled="isAgent"
-    :hint="isAgent ? t('settings.members.agentRoleFixed') : undefined"
     class="member-add-role"
   />
+  <!-- Under the whole row, not at the role field: a hint there pushes the role field off the line of the person. -->
+  <p
+    v-if="isAgent"
+    class="member-add-hint"
+  >
+    {{ t('settings.members.agentRoleFixed') }}
+  </p>
 </template>
 
 <style scoped>
@@ -44,5 +50,12 @@ const { t } = useI18n()
 
 .member-add-role {
   inline-size: var(--member-add-role-width, 9rem);
+}
+
+.member-add-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--wa-font-size-s);
+  color: var(--wa-color-text-quiet);
 }
 </style>

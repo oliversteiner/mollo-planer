@@ -99,7 +99,7 @@ test.describe('Agenten: Rolle fest, Kennung statt E-Mail (Auftrag 58)', () => {
     await page.getByRole('option', { name: new RegExp(agent) }).click()
     await expect(role).toHaveJSProperty('value', 'agent')
     await expect(role).toHaveAttribute('disabled', /.*/)
-    await expect(role).toHaveJSProperty('hint', 'Agenten haben immer die Rolle Agent.')
+    await expect(page.locator('.member-add-hint')).toHaveText('Agenten haben immer die Rolle Agent.')
     await screenshot(page, 'de-mitglieder-agent-rolle-fest')
 
     await add.getByRole('button', { name: 'Hinzufügen' }).click()
