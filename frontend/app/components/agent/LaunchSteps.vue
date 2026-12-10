@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { AgentsQuery } from '~/graphql/generated/graphql'
 import { manualChapters } from '~/utils/manual'
-import { AGENT_LAUNCH_AVAILABLE, launchCommands, pickLabels } from '~/utils/agents'
+import { launchCommands, pickLabels } from '~/utils/agents'
 
 /**
  * The tab «Agent einsetzen» (docs/ux-agenten.md 10): a short introduction, «Mehr erfahren», then the five steps from
  * the installed program to the running session, each with Who / Why / Effect and a command that can be copied. The
- * address in the commands is the one of this installation. It shows no token and makes none. While the command
- * (Auftrag 79) is not there, a note replaces the steps (AGENT_LAUNCH_AVAILABLE in utils/agents.ts).
+ * address in the commands is the one of this installation (the Planer's own address: the build serves the command line
+ * tool and cli/version.json there, Auftrag 79). It shows no token and makes none.
  */
 type Agent = AgentsQuery['agents'][number]
 
@@ -16,13 +16,13 @@ const emit = defineEmits<{ create: [] }>()
 
 const { t, locale } = useI18n()
 const toast = useToast()
-const apiBase = useApiBase()
+const planerUrl = useRequestURL().origin
 
 const active = computed(() => props.agents.filter(agent => agent.isActive).sort((a, b) => a.name.localeCompare(b.name)))
 const choice = ref<string | null>(null)
 const picked = computed(() => active.value.find(agent => agent.id === choice.value) ?? active.value[0] ?? null)
 const items = computed(() => pickLabels(active.value, (kind, values) => t(kind === 'pick' ? 'agents.launch.pick' : 'agents.launch.pickDuplicate', values)).map(item => ({ label: item.label, value: item.value })))
-const commands = computed(() => launchCommands(apiBase, picked.value?.slug ?? '<name>'))
+const commands = computed(() => launchCommands(planerUrl, picked.value?.slug ?? '<name>'))
 const hasChapter = computed(() => manualChapters(locale.value).some(chapter => chapter.id === 'agenten'))
 
 interface Step {
@@ -69,14 +69,7 @@ async function copy(text: string): Promise<void> {
       </div>
     </wa-details>
 
-    <AppCallout
-      v-if="!AGENT_LAUNCH_AVAILABLE"
-      variant="neutral"
-      :description="t('agents.launch.pending')"
-    />
-
     <ol
-      v-else
       class="launch-steps wa-list-plain"
       :aria-label="t('agents.launch.steps')"
     >
@@ -127,7 +120,7 @@ async function copy(text: string): Promise<void> {
     </ol>
 
     <div
-      v-if="AGENT_LAUNCH_AVAILABLE && !active.length"
+      v-if="!active.length"
       class="wa-cluster wa-gap-s"
     >
       <span>{{ t('agents.launch.noAgent') }}</span>
@@ -145,7 +138,6 @@ async function copy(text: string): Promise<void> {
     </div>
 
     <AppCallout
-      v-if="AGENT_LAUNCH_AVAILABLE"
       variant="neutral"
       :description="t('agents.launch.platforms')"
     />

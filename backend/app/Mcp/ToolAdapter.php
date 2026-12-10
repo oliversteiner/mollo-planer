@@ -63,7 +63,9 @@ final class ToolAdapter extends McpTool
     {
         $user = request()->user();
 
-        return ($this->tool->readOnly() || McpScopes::mayWrite()) && $this->tool->offeredTo($user instanceof User ? $user : null);
+        return ($this->tool->readOnly() || McpScopes::mayWrite())
+            && (! $this->tool->personalTokenOnly() || McpScopes::viaPersonalToken())
+            && $this->tool->offeredTo($user instanceof User ? $user : null);
     }
 
     public function handle(Request $request): Response
@@ -76,6 +78,10 @@ final class ToolAdapter extends McpTool
 
         if (! $actor instanceof User) {
             return Response::error('Not signed in.');
+        }
+
+        if ($this->tool->personalTokenOnly() && ! McpScopes::viaPersonalToken()) {
+            return Response::error('This tool needs a personal access token (command line tool mollo-planer).');
         }
 
         $startedAt = hrtime(true);

@@ -27,7 +27,7 @@ class ToolLayerTest extends McpTestCase
 
         $this->assertSame(array_values(array_unique($names)), $names, 'a name twice in the registry');
         $this->assertSame(array_values(array_unique(ToolRegistry::TOOLS)), ToolRegistry::TOOLS, 'a class twice in the registry');
-        $this->assertCount(16, $names);
+        $this->assertCount(18, $names);
 
         // Everything under App\Tools that is a tool is in the registry: a tool written but not entered would be offered nowhere.
         $classes = collect(glob(app_path('Tools/*.php')))
@@ -59,6 +59,13 @@ class ToolLayerTest extends McpTestCase
         $definitions = collect(app(ToolBridge::class)->definitions())->keyBy('name');
 
         foreach (ToolRegistry::all() as $tool) {
+            // Tools that take the password or hand out a secret are never the assistant's (Auftrag 79).
+            if ($tool->personalTokenOnly()) {
+                $this->assertArrayNotHasKey($tool->name(), $definitions->all());
+
+                continue;
+            }
+
             $mcp = (new ToolAdapter($tool))->toArray();
             $claude = $definitions[$tool->name()];
 
