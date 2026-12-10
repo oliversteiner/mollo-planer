@@ -57,15 +57,29 @@ describe('Neues Projekt: the role Agent (Auftrag 89)', () => {
     expect(newRole().props('disabled')).toBe(false)
   })
 
+  it('shows no hint for a person', async () => {
+    const { modal, choose } = await mountCreate()
+
+    await choose('5')
+
+    expect(modal.find('.member-add-hint').exists()).toBe(false)
+  })
+
   it('fixes the role Agent for an agent and says why', async () => {
-    const { newRole, labels, choose } = await mountCreate()
+    const { modal, newRole, labels, choose } = await mountCreate()
 
     await choose('6')
 
     expect(labels()).toEqual(['Agent'])
     expect(newRole().props('modelValue')).toBe('agent')
     expect(newRole().props('disabled')).toBe(true)
-    expect(newRole().props('hint')).toBe('Agenten haben immer die Rolle Agent.')
+    // The hint is not at the role field (it would push it off the line of the person) but under the whole row.
+    expect(newRole().props('hint')).toBeUndefined()
+    const hint = modal.find('.member-add-hint')
+    expect(hint.text()).toBe('Agenten haben immer die Rolle Agent.')
+    expect(modal.find('.create-members-add').element).toBe(hint.element.parentElement)
+    expect(modal.findComponent({ name: 'FormPersonSelect' }).element.parentElement).toBe(hint.element.parentElement)
+    expect(newRole().element.parentElement).toBe(hint.element.parentElement)
   })
 
   it('adds the agent to the list with the role Agent, fixed, and a person with a role other than Agent', async () => {

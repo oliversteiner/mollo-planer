@@ -76,7 +76,7 @@ describe('MembersCard: the role Agent (Auftrag 58)', () => {
 
     expect(labels(newRole())).toEqual(['Agent'])
     expect(newRole().props('disabled')).toBe(true)
-    expect(newRole().props('hint')).toBe('Agenten haben immer die Rolle Agent.')
+    expect(card.find('.member-add-hint').text()).toBe('Agenten haben immer die Rolle Agent.')
 
     await card.find('form').trigger('submit')
     expect(setMember).toHaveBeenCalledWith({ projectId: '7', userId: '6', role: 'agent' })
