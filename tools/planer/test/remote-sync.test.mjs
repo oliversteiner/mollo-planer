@@ -195,7 +195,7 @@ test('Konfiguration: fehlende Adresse oder fehlender Zugang endet mit Exit 1', a
 test('Fehler: 401, 403, 429 und Netz geben klare Texte mit Exit 6 und nie den Zugang aus', async () => {
   const cases = [
     [{ status: 401 }, /Zugang ungültig oder abgelaufen\. Neuer Zugang: Profil › Zugang für Claude\./],
-    [{ status: 403 }, /Zugang ungültig oder abgelaufen/],
+    [{ status: 403 }, /Keine Berechtigung \(HTTP 403\)/],
     [{ status: 429 }, /Zu viele Anfragen\. In einer Minute erneut versuchen\./],
     [{ failWith: Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }) }, /Keine Verbindung zu https:\/\/planer\.example: ECONNREFUSED/],
     [{ failWith: Object.assign(new Error('Zeit'), { name: 'TimeoutError' }) }, /Zeitüberschreitung nach 30 s bei https:\/\/planer\.example/],
