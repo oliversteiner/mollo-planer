@@ -27,7 +27,7 @@ final class ToolBridge
             'name' => $tool->name(),
             'description' => $tool->description(),
             'input_schema' => $this->inputSchema($tool),
-        ], ToolRegistry::all());
+        ], $this->tools());
     }
 
     /**
@@ -41,7 +41,8 @@ final class ToolBridge
     {
         $tool = ToolRegistry::find($name);
 
-        if ($tool === null) {
+        // Tools that take the password or hand out a secret are never the assistant's (Tool::personalTokenOnly).
+        if ($tool === null || $tool->personalTokenOnly()) {
             return ToolResult::error("Unknown tool [{$name}].");
         }
 
@@ -50,6 +51,16 @@ final class ToolBridge
         } catch (ValidationException $invalid) {
             return ToolResult::error(ValidationMessages::from($invalid));
         }
+    }
+
+    /**
+     * The tools the assistant may use.
+     *
+     * @return list<Tool>
+     */
+    private function tools(): array
+    {
+        return array_values(array_filter(ToolRegistry::all(), fn (Tool $tool): bool => ! $tool->personalTokenOnly()));
     }
 
     /**

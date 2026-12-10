@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Core\Identity\OAuthUser;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * What an OAuth access token may do at the MCP server. mcp:use is the whole connector (as a personal token);
@@ -38,5 +39,18 @@ final class McpScopes
         $scopes = ($request ?? request())->attributes->get(self::ATTRIBUTE);
 
         return $scopes === null || in_array(self::USE, $scopes, true) || in_array(self::WRITE, $scopes, true);
+    }
+
+    /**
+     * Whether the current call comes with a personal access token (made in the profile, used by the command line tool)
+     * and not with a token of the OAuth server (a connector in a chat). Tools that hand out a secret are only for the
+     * former (Tool::personalTokenOnly).
+     */
+    public static function viaPersonalToken(?Request $request = null): bool
+    {
+        $request ??= request();
+
+        return $request->attributes->get(self::ATTRIBUTE) === null
+            && $request->user()?->currentAccessToken() instanceof PersonalAccessToken;
     }
 }

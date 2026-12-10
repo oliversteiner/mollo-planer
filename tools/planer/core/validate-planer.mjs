@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { validateAgainst } from './json-schema.mjs';
 import { canonicalText } from './planer-canonical.mjs';
 import { parseDescription } from './richtext.mjs';
@@ -17,7 +17,10 @@ import { parseDescription } from './richtext.mjs';
  * Stufe 2 prüft außerdem die Whitelist der Formatierung in Beschreibungen (Spec, Abschnitt 6): Konstrukte außerhalb sind Fehler, Schreibweisen aus §9.5 Hinweise (core/richtext.mjs).
  */
 
-const schema = JSON.parse(readFileSync(new URL('../../../spec/planer-v2.schema.json', import.meta.url), 'utf8'));
+// In the repository the schema is in spec/; the installed package (frontend/scripts/cli-pack.mjs) carries a copy.
+const schemaUrl = [new URL('../spec/planer-v2.schema.json', import.meta.url), new URL('../../../spec/planer-v2.schema.json', import.meta.url)]
+  .find((url) => existsSync(url));
+const schema = JSON.parse(readFileSync(schemaUrl, 'utf8'));
 
 export function validatePlaner(text) {
   let data;

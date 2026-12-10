@@ -726,7 +726,6 @@
       "start": "Starten",
       "alias": "Optional: Kurzbefehl",
       "intro": "Hier siehst du, wie du einen Agenten auf deinem Rechner startest. Danach arbeitet er in deinen Projekten, mit seiner Persona und den Gemeinsamen Regeln.",
-      "pending": "Der Startbefehl folgt mit der nächsten Version.",
       "more": "Mehr erfahren",
       "more1": {
         "lead": "Was auf deinem Rechner passiert.",

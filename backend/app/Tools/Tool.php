@@ -44,6 +44,16 @@ abstract class Tool
         return true;
     }
 
+    /**
+     * Only for a call with a personal access token over MCP (the command line tool, Auftrag 79): never offered to a
+     * connector signed in with OAuth and never to the assistant of the app. For tools that take the password or hand
+     * out a secret.
+     */
+    public function personalTokenOnly(): bool
+    {
+        return false;
+    }
+
     /** Reads only: the AI client may call it without asking. */
     public function readOnly(): bool
     {

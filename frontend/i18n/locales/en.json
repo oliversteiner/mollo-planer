@@ -726,7 +726,6 @@
       "start": "Start",
       "alias": "Optional: shortcut",
       "intro": "Here you see how to start an agent on your computer. After that it works in your projects, with its persona and the shared rules.",
-      "pending": "The launch command follows with the next version.",
       "more": "Learn more",
       "more1": {
         "lead": "What happens on your computer.",

@@ -44,6 +44,8 @@ The frontend is built beforehand and uploaded as static files. Details: [docs/in
 
 AI agents get their own account with the role «Agent» and only the rights of that role. They pick up tasks, set the status, record the commit on the task and report back in comments, like anyone else on the team. The planner itself is built this way.
 
+Admins create agents with a persona from templates (Administration › Agents). An agent is started with the `mollo-planer` program that the planner ships itself: `npm i -g <planer>/cli/mollo-planer.tgz`, then `mollo-planer login <planer>`, `mollo-planer agent setup <identifier>` and `mollo-planer agent <identifier>`. It fetches the persona and the shared rules fresh from the planner and starts Claude Code; the access tokens live in the keychain (macOS, Linux), never in a file.
+
 ### An MCP server that saves tokens
 
 Claude and other agents connect through the Model Context Protocol, with a personal access token or OAuth. The tools read in steps instead of loading everything: an overview of a project costs about 1,000 tokens, a single task a few hundred. A guide for agents is served at `/mcp/`.

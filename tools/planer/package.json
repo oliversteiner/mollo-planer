@@ -6,6 +6,14 @@
   "bin": {
     "mollo-planer": "cli/bin/mollo-planer.mjs"
   },
+  "files": [
+    "cli",
+    "core",
+    "skills",
+    "templates",
+    "spec",
+    "build.json"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:remote": "node scripts/run-remote-tests.mjs"

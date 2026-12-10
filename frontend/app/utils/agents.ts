@@ -3,13 +3,6 @@
  */
 import type { AgentAccessState } from './agent-access'
 
-/**
- * The launch command (`mollo-planer agent`) is made by Auftrag 79. Until it is merged, the tab «Agent einsetzen» says
- * that it follows instead of showing commands that do not work yet (Auftrag 78 D). 79 sets this to true, in this one
- * place.
- */
-export const AGENT_LAUNCH_AVAILABLE = false
-
 /** The list needs a search field from this many agents (UX rule 7: below, a search would bring nothing). */
 export const SEARCH_FROM = 7
 
@@ -48,8 +41,9 @@ export interface LaunchCommands {
 }
 
 /** The commands of the five steps; the address is the one of this installation (never fixed in the code). */
-export function launchCommands(apiBase: string, slug: string): LaunchCommands {
-  const base = apiBase.replace(/\/$/, '')
+export function launchCommands(planerUrl: string, slug: string): LaunchCommands {
+  // The address of the Planer itself (the frontend): the build puts the package and cli/version.json there (Auftrag 79).
+  const base = planerUrl.replace(/\/$/, '')
 
   return {
     install: `npm i -g ${base}/cli/mollo-planer.tgz`,

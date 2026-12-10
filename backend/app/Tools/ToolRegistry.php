@@ -28,6 +28,8 @@ final class ToolRegistry
         GetProjectAiContext::class,
         GetProjectStatistics::class,
         GetAgentLaunchConfig::class,
+        CreateAgentToken::class,
+        RevokeAgentToken::class,
     ];
 
     /**

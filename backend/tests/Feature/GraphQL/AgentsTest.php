@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Assistant\ToolBridge;
 use App\Core\Agents\AgentProfile;
 use App\Core\Agents\AgentTemplate;
 use App\Core\Agents\ShippedAgentTemplates;
@@ -13,6 +14,7 @@ use App\Models\Role;
 use App\Models\Task;
 use App\Models\Todo;
 use App\Models\User;
+use App\Notifications\AgentAccessChange;
 use App\Services\ProjectMembership;
 use App\Support\McpTokens;
 use App\Support\Rights;
@@ -471,5 +473,73 @@ class AgentsTest extends GraphQLTestCase
         $this->assertNotContains('agent_launch_config', collect($this->mcp(User::factory()->agent()->admin()->create(), 'tools/list')->json('result.tools'))->pluck('name'));
         $refused = $this->mcp($this->users['owner'], 'tools/call', ['name' => 'agent_launch_config', 'arguments' => (object) []], ok: false);
         $this->assertStringNotContainsString('mcpUrl', $refused->getContent());
+    }
+
+    /** @param  array<string, mixed>  $arguments */
+    private function tool(User $user, string $name, array $arguments, bool $ok = true): TestResponse
+    {
+        return $this->mcp($user, 'tools/call', ['name' => $name, 'arguments' => $arguments], $ok);
+    }
+
+    public function test_the_command_line_tool_makes_and_revokes_an_access_of_an_agent_with_the_password(): void
+    {
+        $agent = $this->agent();
+
+        $answer = $this->tool($this->users['admin'], 'create_agent_token', ['agent' => 'BOB', 'name' => 'cli-mac', 'password' => 'password']);
+        $this->assertNotTrue($answer->json('result.isError'));
+        $made = json_decode((string) $answer->json('result.content.0.text'), true);
+        $this->assertSame('bob', $made['agent']['slug']);
+        $this->assertSame('cli-mac', $made['name']);
+        $this->assertStringContainsString('|', $made['token']);
+
+        // The new access works for the agent itself, and only as the agent.
+        $this->app['auth']->forgetGuards();
+        $whoami = $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call', 'params' => ['name' => 'whoami', 'arguments' => (object) []]], [
+            'Accept' => 'application/json, text/event-stream', 'Authorization' => "Bearer {$made['token']}",
+        ])->assertOk();
+        $this->assertSame((string) $agent->id, json_decode((string) $whoami->json('result.content.0.text'), true)['id']);
+
+        // As with the GraphQL mutation: the admins hear of it.
+        Notification::assertSentTo($this->users['admin'], AgentAccessChange::class);
+
+        $revoked = $this->tool($this->users['admin'], 'revoke_agent_token', ['agent' => 'bob', 'token_id' => $made['token_id'], 'password' => 'password']);
+        $this->assertTrue(json_decode((string) $revoked->json('result.content.0.text'), true)['revoked']);
+        $this->assertSame(0, $agent->tokens()->count());
+    }
+
+    public function test_the_access_needs_the_right_password_and_wrong_ones_are_limited(): void
+    {
+        $agent = $this->agent();
+
+        for ($i = 0; $i < 5; $i++) {
+            $wrong = $this->tool($this->users['admin'], 'create_agent_token', ['agent' => 'bob', 'name' => 'cli-mac', 'password' => 'nope'], ok: false);
+            $this->assertStringContainsString('password is wrong', $wrong->getContent());
+            $this->assertStringNotContainsString('nope', $wrong->getContent());
+        }
+
+        // The sixth try is refused even with the right password.
+        $limited = $this->tool($this->users['admin'], 'create_agent_token', ['agent' => 'bob', 'name' => 'cli-mac', 'password' => 'password'], ok: false);
+        $this->assertStringContainsString('Too many wrong passwords', $limited->getContent());
+        $this->assertSame(0, $agent->tokens()->count());
+    }
+
+    public function test_the_access_tools_are_only_for_the_right_and_never_for_the_assistant(): void
+    {
+        $this->agent();
+
+        $this->assertContains('create_agent_token', collect($this->mcp($this->users['admin'], 'tools/list')->json('result.tools'))->pluck('name'));
+        $this->assertNotContains('create_agent_token', collect($this->mcp($this->users['owner'], 'tools/list')->json('result.tools'))->pluck('name'));
+        $this->assertNotContains('revoke_agent_token', collect($this->mcp(User::factory()->agent()->admin()->create(), 'tools/list')->json('result.tools'))->pluck('name'));
+
+        $refused = $this->tool($this->users['owner'], 'create_agent_token', ['agent' => 'bob', 'name' => 'cli-mac', 'password' => 'password'], ok: false);
+        $this->assertStringNotContainsString('"token"', $refused->getContent());
+
+        // Unknown agent: nothing made.
+        $unknown = $this->tool($this->users['admin'], 'create_agent_token', ['agent' => 'kim', 'name' => 'cli-mac', 'password' => 'password'], ok: false);
+        $this->assertStringContainsString('No agent with this identifier', $unknown->getContent());
+
+        $bridge = app(ToolBridge::class);
+        $this->assertNotContains('create_agent_token', array_column($bridge->definitions(), 'name'));
+        $this->assertTrue($bridge->call($this->users['admin'], 'create_agent_token', ['agent' => 'bob', 'name' => 'x1', 'password' => 'password'])->isError());
     }
 }

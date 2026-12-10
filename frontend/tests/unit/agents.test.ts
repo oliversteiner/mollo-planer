@@ -18,10 +18,10 @@ describe('tabs of the page «Agenten»', () => {
 
 describe('commands of «Agent einsetzen»', () => {
   it('builds every command from the address of this installation, never a fixed one', () => {
-    const commands = launchCommands('https://api.example.test/', 'bob-2')
+    const commands = launchCommands('https://planer.example.test/', 'bob-2')
 
-    expect(commands.install).toBe('npm i -g https://api.example.test/cli/mollo-planer.tgz')
-    expect(commands.login).toBe('mollo-planer login https://api.example.test')
+    expect(commands.install).toBe('npm i -g https://planer.example.test/cli/mollo-planer.tgz')
+    expect(commands.login).toBe('mollo-planer login https://planer.example.test')
     expect(commands.setup).toBe('mollo-planer agent setup bob-2')
     expect(commands.start).toBe('mollo-planer agent bob-2')
     expect(commands.startMenu).toBe('mollo-planer agent')
