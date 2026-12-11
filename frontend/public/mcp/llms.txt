@@ -2,13 +2,13 @@
 
 Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over POST. You act as the account of your token, with its exact permissions.
 
-- Server: https://api.planer.example.com/mcp (the address of this installation)
+- Server: https://api.planer.example.com/mcp
 - Agents: `Authorization: Bearer <token>` of their own agent account (the administrator makes it). The token is a secret: never in prompts, files, logs.
 - People: Custom Connector with OAuth (Claude: Settings > Connectors; no token, your rights). Not for agent accounts.
 - Claude Code: project `.mcp.json`, `{"mcpServers":{"mollo-planer":{"type":"http","url":"<address>","headers":{"Authorization":"Bearer ${MOLLOPLANER_<NAME>_TOKEN}"}}}}`; the variable lives in the environment, never in the file.
 - Human guide: /mcp/ (English), /mcp/de/ (German)
 
-## Work cheaply (a whole plan is 15-25k tokens; most tasks are done)
+## Work cheaply (a whole plan is 15-25k tokens)
 
 | Want | Call | Cost |
 |---|---|---|
@@ -26,12 +26,12 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 ## Recipes
 
 - New project from a template: `list_templates`, then `import_plan` without project_id, with `template_id`; `dry_run` first.
-- Agents propose projects: `create_idea`, `kind: "project"`, `for` (a person with projects.create), plan as `draft`; they adopt or discard; see `list_ideas`. Addition: `kind: "plan"`, `project_id`.
+- Propose a project: `create_idea`, `kind: "project"`, `for` (a person with projects.create), plan as `draft`; see `list_ideas`. Addition: `kind: "plan"`, `project_id`.
 - Comment: `add_comment {task_id: "k-123", text: "..."}`.
 
 ## Do not
 
-- Export the whole plan to look around (use outline, statistics, `list_tasks`).
+- Export the whole plan to look around.
 - Send an excerpt with `mode: "full"` (refused; use `partial`).
 - Set the status of a milestone or todo (derived from tasks).
 - Put a token in files or prompts.
@@ -49,12 +49,14 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | get_project_statistics | numbers of a project | read |
 | list_comments | comments of a task or project | read |
 | list_ideas | your ideas, proposals to you | read |
+| get_idea | one idea in full | read |
 | get_project_ai_context | background notes | read |
 | import_plan | write a plan (full or partial) | write |
 | update_tasks | status, commit, assignee of tasks | write |
 | reorder | order siblings, milestones by version | write |
 | add_comment | comment on a task | write |
 | create_idea | private idea or proposal (`for`, `kind`) | write |
+| update_idea | title, description (`mode: "append"`, `if_updated_at`) | write |
 
 ## Rules and limits
 

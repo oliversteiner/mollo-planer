@@ -2,9 +2,11 @@
 
 namespace App\GraphQL\Resolvers;
 
+use App\Enums\TaskStatus;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Idea;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use App\Services\IdeaProposals;
 use App\Support\Rights;
@@ -34,6 +36,18 @@ class IdeaProposalFields
     public function draftProblems(Idea $idea): array
     {
         return $this->proposals->check($idea) ?? [];
+    }
+
+    /** Project.openIdeasCount: the open ideas of the project that the viewer reads (Auftrag 90). */
+    public function openInProject(Project $project, array $args, GraphQLContext $context): int
+    {
+        return Idea::query()->visibleTo($this->viewer($context))->where('project_id', $project->getKey())->where('status', 'open')->count();
+    }
+
+    /** Project.ideaTasksCount: tasks with the status idea (the viewer sees the project, so the tasks). */
+    public function ideaTasks(Project $project): int
+    {
+        return Task::query()->where('project_id', $project->getKey())->where('status', TaskStatus::IDEA)->count();
     }
 
     /** The project the proposal went into, when the viewer may see it. */

@@ -293,7 +293,8 @@
       "members": "Mitglieder",
       "statistics": "Statistik",
       "settings": "Einstellungen",
-      "trash": "Papierkorb"
+      "trash": "Papierkorb",
+      "ideas": "Ideen"
     },
     "noMilestones": "Noch keine Milestones",
     "noMilestonesHint": "Lege den ersten Milestone an, zum Beispiel «Design freigegeben».",
@@ -482,7 +483,12 @@
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
     "moveTo": "Verschieben nach «{column}»",
-    "comments": "Kommentare"
+    "comments": "Kommentare",
+    "hiddenShow": "Anzeigen",
+    "hiddenIdeasCount": "{count} Idee | {count} Ideen",
+    "hiddenPlannedCount": "{count} geplanter Task | {count} geplante Tasks",
+    "hiddenJoin": "{ideas} und {planned}",
+    "hiddenSentence": "{list} ausgeblendet."
   },
   "task": {
     "create": "Task anlegen",
@@ -2180,6 +2186,10 @@
         "deletion_id": {
           "label": "Löschvorgang",
           "description": "Gemeinsame Nummer aller Elemente, die mit einem Löschvorgang in den Papierkorb kamen."
+        },
+        "visible_to_project": {
+          "label": "Fürs Projekt sichtbar",
+          "description": "Ob alle Mitglieder des Projekts die Idee sehen. Nur mit Projekt, sonst bleibt sie privat."
         }
       }
     }
@@ -2619,7 +2629,22 @@
       "rolesPlan": "Neu hinzu kommt, was in der Vorschau markiert ist.",
       "confirmProject": "Projekt anlegen",
       "confirmPlan": "Übernehmen"
-    }
+    },
+    "introProject": "Ideen zu diesem Projekt: deine eigenen und die, die Mitglieder dem Projekt zeigen.",
+    "filterProjects": "Projekte",
+    "filterProjectsAll": "Alle Projekte",
+    "filterWithout": "Ohne Projekt",
+    "fieldProject": "Projekt",
+    "fieldProjectNone": "Kein Projekt",
+    "fieldShared": "Fürs Projekt sichtbar",
+    "fieldSharedHint": "Alle Mitglieder des Projekts sehen die Idee unter «Ideen». Ohne Projekt bleibt sie privat.",
+    "fieldStatus": "Status",
+    "shared": "Fürs Projekt sichtbar",
+    "conflict": "Jemand hat diese Idee geändert, seit du sie geöffnet hast. Deine Angaben bleiben stehen. Wähle Speichern, um die Änderung zu überschreiben.",
+    "emptyExplain": "Eine Idee ist ein Einfall, der noch kein Task ist: ein Gedanke, ein Entwurf, eine Frage. Du kannst sie später mit dem Assistenten planen.",
+    "capture": "Idee erfassen",
+    "ideaTasks": "Tasks mit Status Idee ({count})",
+    "menuCount": "Ideen, {count} offen"
   },
   "aiContext": {
     "title": "KI-Kontext",

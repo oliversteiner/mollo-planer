@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\Ideas;
 
+use App\Enums\ProjectRole;
+use App\Enums\TaskStatus;
 use App\Models\Idea;
 use App\Models\Project;
+use App\Models\Task;
+use App\Models\Todo;
 use App\Planer\Canonical;
+use Illuminate\Support\Facades\Log;
 use Tests\Feature\GraphQL\GraphQLTestCase;
 
 /**
@@ -70,7 +75,7 @@ class IdeaTest extends GraphQLTestCase
         $this->assertSame('Meine', $mine->fresh()->title);
     }
 
-    public function test_with_ideas_view_any_an_admin_reads_all_but_changes_none(): void
+    public function test_with_ideas_view_any_an_admin_reads_and_changes_all_but_deletes_none(): void
     {
         $mine = $this->idea('member', ['title' => 'Von David']);
         $this->idea('manager', ['title' => 'Von Chiara']);
@@ -79,8 +84,9 @@ class IdeaTest extends GraphQLTestCase
         $this->assertSame(['Von David'], $this->titles('admin', ['author' => $this->users['member']->id]));
         $this->as('admin')->gql('query ($id: ID!) { idea(id: $id) { title viewerCanUpdate } }', ['id' => $mine->id])
             ->assertJsonPath('data.idea.title', 'Von David')
-            ->assertJsonPath('data.idea.viewerCanUpdate', false);
-        $this->assertUnauthorized($this->as('admin')->gql('mutation ($id: ID!) { updateIdea(id: $id, input: {title: "Admin"}) { id } }', ['id' => $mine->id]));
+            ->assertJsonPath('data.idea.viewerCanUpdate', true);
+        $this->as('admin')->gql('mutation ($id: ID!) { updateIdea(id: $id, input: {title: "Admin"}) { id } }', ['id' => $mine->id])->assertJsonMissingPath('errors');
+        $this->assertSame('Admin', $mine->fresh()->title);
         $this->assertUnauthorized($this->as('admin')->gql('mutation ($id: ID!) { deleteIdea(id: $id) { id } }', ['id' => $mine->id]));
     }
 
@@ -198,5 +204,123 @@ class IdeaTest extends GraphQLTestCase
 
         $this->users['member']->delete();
         $this->assertNull(Idea::query()->find($inProject->id), 'the person goes, the ideas with them');
+    }
+
+    // ─── Auftrag 90: change, share with the project, filter ──────────
+
+    private const UPDATE = 'mutation ($id: ID!, $in: UpdateIdeaInput!) { updateIdea(id: $id, input: $in) { id title visibleToProject project { id } updatedAt } }';
+
+    private const FILTER = 'query ($ids: [ID!], $none: Boolean) { ideas(projectIds: $ids, withoutProject: $none, first: 50) { data { title } } }';
+
+    public function test_an_adopted_idea_is_locked_with_a_message(): void
+    {
+        $idea = $this->idea('member', ['status' => 'adopted']);
+
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Neu']])
+            ->assertJsonPath('errors.0.message', __('ideas.adopted_locked'));
+        $this->assertNotSame('Neu', $idea->fresh()->title);
+        $this->as('member')->gql('mutation ($id: ID!) { setIdeaStatus(id: $id, status: OPEN) { status } }', ['id' => $idea->id])->assertJsonPath('data.setIdeaStatus.status', 'OPEN');
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Neu']])->assertJsonMissingPath('errors');
+    }
+
+    public function test_the_project_changes_only_to_one_the_person_sees(): void
+    {
+        $idea = $this->idea('member');
+        $foreign = Project::factory()->create();
+
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['projectId' => $foreign->id]])->assertGraphQLValidationKeys(['input.projectId']);
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['projectId' => $this->project->id]])->assertJsonPath('data.updateIdea.project.id', (string) $this->project->id);
+    }
+
+    public function test_an_idea_shown_to_the_project_is_read_by_its_members_but_not_changed(): void
+    {
+        $shared = $this->idea('member', ['title' => 'Offen', 'project_id' => $this->project->id, 'visible_to_project' => true]);
+        $this->idea('member', ['title' => 'Privat', 'project_id' => $this->project->id]);
+
+        $this->assertSame(['Offen'], $this->titles('manager'));
+        $this->assertSame([], $this->titles('lesend'));
+        $this->assertUnauthorized($this->as('manager')->gql(self::UPDATE, ['id' => $shared->id, 'in' => ['title' => 'Fremd']]));
+    }
+
+    public function test_sharing_needs_a_project_and_ends_with_it(): void
+    {
+        $idea = $this->idea('member');
+
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['visibleToProject' => true]])->assertGraphQLValidationKeys(['input.visibleToProject']);
+
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['projectId' => $this->project->id, 'visibleToProject' => true]])->assertJsonPath('data.updateIdea.visibleToProject', true);
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['projectId' => null]])->assertJsonPath('data.updateIdea.visibleToProject', false);
+    }
+
+    public function test_the_list_filters_by_projects_and_without_a_project(): void
+    {
+        $other = Project::factory()->withMember($this->users['member'], ProjectRole::MEMBER)->create();
+        $this->idea('member', ['title' => 'A', 'project_id' => $this->project->id]);
+        $this->idea('member', ['title' => 'B', 'project_id' => $other->id]);
+        $this->idea('member', ['title' => 'C']);
+
+        $this->assertEqualsCanonicalizing(['A'], $this->titles('member', ['project' => $this->project->id]));
+        $this->assertEqualsCanonicalizing(['A', 'B'], collect($this->as('member')->gql(self::FILTER, ['ids' => [$this->project->id, $other->id]])->json('data.ideas.data'))->pluck('title')->all());
+        $this->assertEqualsCanonicalizing(['A', 'C'], collect($this->as('member')->gql(self::FILTER, ['ids' => [$this->project->id], 'none' => true])->json('data.ideas.data'))->pluck('title')->all());
+        $this->assertEqualsCanonicalizing(['C'], collect($this->as('member')->gql(self::FILTER, ['none' => true])->json('data.ideas.data'))->pluck('title')->all());
+    }
+
+    public function test_the_filter_options_list_only_projects_with_ideas_the_person_reads(): void
+    {
+        $this->idea('member', ['project_id' => $this->project->id]);
+        $this->idea('member');
+        $this->idea('manager', ['project_id' => $this->project->id]);
+
+        $this->as('member')->gql('{ ideaFilterOptions { projects { project { id } count } withoutProjectCount } }')
+            ->assertJsonPath('data.ideaFilterOptions.projects.0.project.id', (string) $this->project->id)
+            ->assertJsonPath('data.ideaFilterOptions.projects.0.count', 1)
+            ->assertJsonCount(1, 'data.ideaFilterOptions.projects')
+            ->assertJsonPath('data.ideaFilterOptions.withoutProjectCount', 1);
+    }
+
+    public function test_the_project_counts_its_open_ideas_the_person_reads(): void
+    {
+        $this->idea('member', ['project_id' => $this->project->id, 'visible_to_project' => true]);
+        $this->idea('member', ['project_id' => $this->project->id, 'visible_to_project' => true, 'status' => 'discarded']);
+        $this->idea('member', ['project_id' => $this->project->id]);
+
+        $this->as('manager')->gql('query ($id: ID!) { project(id: $id) { openIdeasCount } }', ['id' => $this->project->id])->assertJsonPath('data.project.openIdeasCount', 1);
+        $this->as('member')->gql('query ($id: ID!) { project(id: $id) { openIdeasCount } }', ['id' => $this->project->id])->assertJsonPath('data.project.openIdeasCount', 2);
+    }
+
+    public function test_the_project_counts_its_tasks_with_the_status_idea(): void
+    {
+        $todo = Todo::factory()->create(['project_id' => $this->project->id]);
+        Task::factory()->for($this->todo)->count(2)->create(['status' => TaskStatus::IDEA]);
+        Task::factory()->for($this->todo)->create(['status' => TaskStatus::OPEN]);
+
+        $this->as('member')->gql('query ($id: ID!) { project(id: $id) { ideaTasksCount } }', ['id' => $this->project->id])->assertJsonPath('data.project.ideaTasksCount', 2);
+    }
+
+    public function test_a_stale_if_updated_at_saves_nothing(): void
+    {
+        $idea = $this->idea('member', ['title' => 'Vorher']);
+        $seen = $idea->fresh()->updated_at->toIso8601String();
+
+        $this->travel(5)->seconds();
+        $this->as('admin')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Vom Admin']])->assertJsonMissingPath('errors');
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Von mir', 'ifUpdatedAt' => $seen]])->assertGraphQLValidationKeys(['input.ifUpdatedAt']);
+        $this->assertSame('Vom Admin', $idea->fresh()->title);
+
+        $current = $idea->fresh()->updated_at->toIso8601String();
+        $this->as('member')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Von mir', 'ifUpdatedAt' => $current]])->assertJsonMissingPath('errors');
+        $this->assertSame('Von mir', $idea->fresh()->title);
+    }
+
+    public function test_a_change_is_logged_with_channel_and_account_but_without_values(): void
+    {
+        Log::spy();
+        $idea = $this->idea('member');
+
+        $this->as('admin')->gql(self::UPDATE, ['id' => $idea->id, 'in' => ['title' => 'Geheim geändert']])->assertJsonMissingPath('errors');
+
+        Log::shouldHaveReceived('info')->withArgs(fn (string $message, array $context): bool => $message === 'idea.updated'
+            && $context['channel'] === 'ui' && $context['user_id'] === $this->users['admin']->id && $context['idea_id'] === $idea->id
+            && in_array('title', $context['fields'], true) && ! str_contains(json_encode($context), 'Geheim'))->once();
     }
 }

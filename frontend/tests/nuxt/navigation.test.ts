@@ -127,10 +127,16 @@ describe('ProjectTabs', () => {
       ['Milestones', '/projects/7'],
       ['ToDo', '/projects/7/todos'],
       ['Tasks', '/projects/7/kanban'],
+      ['Ideen', '/projects/7/ideas'],
       ['Dokumente', '/projects/7/documents'],
       ['Mitglieder', '/projects/7/members'],
       ['Statistik', '/projects/7/statistics']
     ])
+
+    // The number of open ideas is a pill at «Ideen» (Auftrag 90).
+    await tabs.setProps({ ideasCount: 3 })
+
+    expect(tabs.findAll('a')[3]!.text()).toBe('Ideen, 3')
 
     await tabs.setProps({ withSettings: true })
 

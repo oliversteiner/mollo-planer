@@ -57,6 +57,33 @@ const columns = ref<Column[]>([])
 const HIDDEN_BY_DEFAULT = ['IDEA', 'PLANNED']
 const showIdeas = useStoredSwitch('mollo.kanban.showIdeas')
 
+// A link from «Ideen» of the project (?ideas=1) shows the tasks with the status idea.
+if (route.query.ideas === '1') {
+  showIdeas.value = true
+}
+
+/** What the switch hides: the number makes the idea and the plan visible without knowing the switch (Auftrag 90). */
+const hiddenCounts = computed(() => {
+  const count = (status: string) => columns.value.find(column => column.status === status)?.tasks.length ?? 0
+
+  return { ideas: count('IDEA'), planned: count('PLANNED') }
+})
+const hiddenHint = computed(() => {
+  const { ideas, planned } = hiddenCounts.value
+
+  if (showIdeas.value || ideas + planned === 0) {
+    return null
+  }
+
+  const parts = {
+    ideas: t('kanban.hiddenIdeasCount', { count: ideas }, ideas),
+    planned: t('kanban.hiddenPlannedCount', { count: planned }, planned)
+  }
+  const list = ideas && planned ? t('kanban.hiddenJoin', parts) : ideas ? parts.ideas : parts.planned
+
+  return t('kanban.hiddenSentence', { list })
+})
+
 const visibleColumns = computed(() => columns.value.filter(column => showIdeas.value || !HIDDEN_BY_DEFAULT.includes(column.status)))
 
 watch(() => result.value?.kanban, (kanban) => {
@@ -245,6 +272,23 @@ const abilities = computed(() => ({
       </wa-button>
     </Teleport>
 
+    <p
+      v-if="hiddenHint"
+      class="kanban-hidden"
+      data-zen="hide"
+      data-help="kanban-hidden-hint"
+    >
+      {{ hiddenHint }}
+      <wa-button
+        size="small"
+        appearance="plain"
+        variant="brand"
+        @click="showIdeas = true"
+      >
+        {{ t('kanban.hiddenShow') }}
+      </wa-button>
+    </p>
+
     <FormSwitch
       v-model="showIdeas"
       :label="t('kanban.showIdeas')"
@@ -386,5 +430,9 @@ const abilities = computed(() => ({
 
 .kanban-ghost {
   opacity: 0.4;
+}
+.kanban-hidden {
+  margin-block: 0 var(--wa-space-s);
+  color: var(--wa-color-text-quiet);
 }
 </style>

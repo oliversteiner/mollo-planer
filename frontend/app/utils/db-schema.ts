@@ -306,6 +306,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'user_id', type: 'bigint', references: 'users' },
       { name: 'addressed_to_user_id', type: 'bigint', nullable: true, references: 'users' },
       { name: 'project_id', type: 'bigint', nullable: true, references: 'projects' },
+      { name: 'visible_to_project', type: 'boolean', default: 'false' },
       { name: 'title', type: 'varchar' },
       { name: 'description', type: 'json', nullable: true },
       { name: 'draft', type: 'longtext', nullable: true },

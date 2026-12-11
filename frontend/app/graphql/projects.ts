@@ -28,6 +28,8 @@ export const projectHeaderQuery = graphql(`
       archivedAt
       viewerRole { key names { de en } }
       viewerRights
+      openIdeasCount
+      ideaTasksCount
       labels { id name category color position }
     }
   }
