@@ -24,7 +24,6 @@ page /help/[id]
 page /ideas
 page /invitation
 page /label-sets
-page /login
 page /my-tasks
 page /oauth/authorize
 page /oauth/consent
@@ -47,8 +46,6 @@ page /system/db
 page /system/db
 page /system/db/[table]
 page /system/rechte
-page /system/status
-page /system/version
 page /templates
 page /trash
 page /verify-email
@@ -128,10 +125,8 @@ command page-profile
 command page-projects
 command page-roles
 command page-settings
-command page-status
 command page-templates
 command page-trash
-command page-version
 command project-assistant
 command projects-create
 command roles-create
@@ -151,4 +146,3 @@ tool list_ideas
 tool list_templates
 tool list_users
 tool reorder
-tool whoami
