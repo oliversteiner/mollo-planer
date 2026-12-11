@@ -22,7 +22,7 @@ class CreateAdminCommandTest extends TestCase
     public function test_creates_an_admin_and_sends_an_invitation_in_the_app_language(): void
     {
         Notification::fake();
-        config(['app.locale' => 'de']);
+        config(['app.default_locale' => 'de']);
 
         $this->artisan('app:create-admin', ['name' => 'Anna Admin', 'email' => self::EMAIL])
             ->assertSuccessful();

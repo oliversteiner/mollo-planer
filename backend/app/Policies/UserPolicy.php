@@ -15,7 +15,7 @@ use App\Support\Rights;
 class UserPolicy
 {
     /** Rights that somebody must always keep, so the settings stay reachable. */
-    private const PROTECTED_RIGHTS = [Right::USERS_MANAGE, Right::ROLES_MANAGE];
+    public const PROTECTED_RIGHTS = [Right::USERS_MANAGE, Right::ROLES_MANAGE];
 
     public function viewAny(User $user): bool
     {

@@ -67,6 +67,8 @@ APP_KEY=                       # erzeugen: php artisan key:generate --show
 APP_DEBUG=false
 APP_URL=https://<api-domain>
 APP_LOCALE=de
+# Sprache der Ausgabe der artisan-Befehle (en oder de), unabhängig von APP_LOCALE; ohne Angabe en
+CONSOLE_LOCALE=en
 APP_FALLBACK_LOCALE=en
 LOG_LEVEL=error
 

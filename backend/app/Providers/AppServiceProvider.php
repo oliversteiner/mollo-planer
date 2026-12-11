@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\ConsoleLocale;
 use App\Planer\PlanerRevision;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoicePdfRenderer;
@@ -11,6 +12,7 @@ use App\Support\DeploymentEnvironment;
 use App\Support\PasswordPolicy;
 use App\Support\Rights;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\Eloquent\Model;
@@ -68,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
         // Escape Markdown links and HTML in values echoed into mails, so a
         // task title like "[Click](https://evil.example)" stays plain text.
         Markdown::withSecuredEncoding();
+
+        // The output of every artisan command is in CONSOLE_LOCALE (English by default), not in APP_LOCALE.
+        Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(ConsoleLocale::class)->starting($event));
 
         // A queue worker lives longer than a request: read the rights anew
         // for every job, so a change in the settings reaches it.

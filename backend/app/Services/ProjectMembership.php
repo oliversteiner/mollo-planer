@@ -33,6 +33,8 @@ use Illuminate\Validation\ValidationException;
  *   assertRoleFits(); where the role is not chosen but implied (default role
  *   of a new member), roleFor() picks the fitting one.
  *
+ * The actor is null for the server console: then the right is not asked, the other rules stay.
+ *
  * Call inside a transaction: changes lock the project row, so two changes
  * to the same project (for example two owners demoting each other) run
  * one after the other and the last-owner check stays correct.
@@ -43,7 +45,7 @@ class ProjectMembership
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function set(User $actor, Project $project, User $user, Role $role): void
+    public function set(?User $actor, Project $project, User $user, Role $role): void
     {
         $this->lockProject($project);
 
@@ -73,7 +75,7 @@ class ProjectMembership
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function remove(User $actor, Project $project, User $user): void
+    public function remove(?User $actor, Project $project, User $user): void
     {
         $this->lockProject($project);
 
@@ -176,9 +178,11 @@ class ProjectMembership
     /**
      * @throws AuthorizationException
      */
-    private function authorize(User $actor, Project $project, ?Role $current, ?Role $new): void
+    private function authorize(?User $actor, Project $project, ?Role $current, ?Role $new): void
     {
-        if (! Rights::canChangeMembership($actor, $project, $current, $new)) {
+        // No actor: the server console (app:project-member). Whoever has a shell on the server may do what an owner
+        // may; every other rule (last holder, agent role, member room) still holds.
+        if ($actor !== null && ! Rights::canChangeMembership($actor, $project, $current, $new)) {
             throw new AuthorizationException;
         }
     }
