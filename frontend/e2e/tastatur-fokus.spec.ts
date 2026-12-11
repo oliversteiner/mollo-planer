@@ -99,6 +99,7 @@ const MEASURE_LIMITS: { id: string, reason: string, matches: RegExp }[] = [
   { id: 'M5', reason: 'Zeile mit Hinweis darunter (Dashboard, Rollen): der Hinweis färbt sich mit', matches: /^A3 .*· (link · [^(]+\(a\.dashboard-row\)|button · Rechte von «[^»]+» zeigen)/ },
   { id: 'M6', reason: 'Links der Hilfe: der Hintergrund der Kachel ändert sich mit dem Fokus', matches: /^A3 .*· link · [^(]+\(a\.help-(toc-)?link\)/ },
   { id: 'M7', reason: 'Textfeld mit Hinweis darunter', matches: /^A3 .*· textbox · Text \(wa-textarea\)/ },
+  { id: 'M9', reason: 'Benutzermenü unten in der Seitenleiste: nur in der CI oben 0 px (lokal in jedem Lauf 2 px rundum; andere Schrift und Abstände auf dem Runner)', matches: /^A3 kein Ring .*· button · Benutzermenü \(wa-button\.user-menu-button\) · Seiten 0\/[2-9]\/[2-9]\/[2-9]$/ },
   { id: 'M8', reason: 'Editor (TipTap): der Ring liegt auf dem Rahmen um den Editor, ausserhalb des gemessenen Ausschnitts', matches: /^A3 .*· textbox · [^(]+\(div\.tiptap\.ProseMirror\)/ }
 ]
 

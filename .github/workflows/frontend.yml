@@ -82,7 +82,7 @@ jobs:
   # Auftrag 98 (k-265): keyboard, focus and contrast on every page, light and dark, in a real browser. Only this spec of
   # frontend/e2e runs here; the others stay local (docs/entwicklung.md, «Browser-Tests»). The backend of the tests is its
   # own: a throwaway SQLite file, mails to the Mailpit service below. Findings wait as test.fixme (T1 …).
-  # The pages are spread over four runners (--shard), each with its own backend: one runner alone needs well over three
+  # The pages are spread over four runners (--shard, with --fully-parallel: else a file stays whole), each with its own backend: one runner alone needs well over three
   # minutes for about 60 checks with pictures in light and dark.
   keyboard:
     name: 'Frontend: Tastatur und Fokus (Browser ${{ matrix.shard }}/4)'
@@ -148,4 +148,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Keyboard, focus and contrast
-        run: npx playwright test e2e/tastatur-fokus.spec.ts --reporter=list --shard=${{ matrix.shard }}/4
+        run: npx playwright test e2e/tastatur-fokus.spec.ts --reporter=list --fully-parallel --shard=${{ matrix.shard }}/4
