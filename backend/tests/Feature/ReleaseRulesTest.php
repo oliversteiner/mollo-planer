@@ -143,9 +143,10 @@ class ReleaseRulesTest extends TestCase
         $this->refusedWith(fn () => $task->update(['todo_id' => $this->todo->id]), 'status');
     }
 
-    public function test_commit_is_a_lower_case_hash_or_none_and_none_is_only_for_done(): void
+    public function test_commit_is_a_hash_or_none_stored_in_lower_case_and_none_is_only_for_done(): void
     {
-        $this->refusedWith(fn () => Task::factory()->for($this->todo)->create(['commit' => 'ABC1234']), 'input.commit');
+        // A hash in capitals is taken as typed and stored in lower case (Auftrag 87).
+        $this->assertSame('abc1234', Task::factory()->for($this->todo)->create(['commit' => 'ABC1234'])->commit);
         $this->refusedWith(fn () => Task::factory()->for($this->todo)->create(['commit' => 'abc']), 'input.commit');
         $this->refusedWith(fn () => Task::factory()->for($this->todo)->create(['status' => TaskStatus::OPEN, 'commit' => 'none']), 'input.commit');
 

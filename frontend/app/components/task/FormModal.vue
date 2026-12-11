@@ -16,6 +16,8 @@ export interface TaskFormTarget {
     userStory?: { role: string, goal: string, benefit: string } | null
     /** Only present when the caller loaded the commit; without it the commit is left as it is. */
     commit?: string | null
+    /** The status, to offer «Ohne Commit» for a done task only; without it the button is not shown. */
+    status?: string
   }
 }
 
@@ -214,12 +216,10 @@ async function submit(): Promise<void> {
         />
       </section>
 
-      <FormInput
+      <TaskCommitField
         v-if="commitEditable"
         v-model="state.commit"
-        name="commit"
-        :label="t('task.commit.label')"
-        :hint="t('task.commit.hint')"
+        :can-none="props.target?.task?.status === 'DONE'"
         :error="errors.commit"
       />
 

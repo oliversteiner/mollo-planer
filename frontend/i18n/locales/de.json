@@ -531,7 +531,9 @@
     },
     "commit": {
       "label": "Commit",
-      "hint": "Hash der Umsetzung oder „none“ für erledigte Tasks ohne Commit. Leer lassen, solange es keinen gibt."
+      "hint": "Hash der Umsetzung. Leer lassen, solange es keinen gibt.",
+      "hintDone": "Hash der Umsetzung. Gab es keinen, wähle «Ohne Commit».",
+      "none": "Ohne Commit"
     },
     "assigneeGroups": {
       "members": "Mitglieder",

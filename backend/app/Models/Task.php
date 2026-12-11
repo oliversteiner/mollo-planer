@@ -9,10 +9,12 @@ use App\Models\Concerns\RecordsCreator;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Contracts\BelongsToProject;
 use App\Observers\TaskObserver;
+use App\Support\CommitValue;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +56,16 @@ class Task extends Model implements BelongsToProject
             'position' => 'integer',
             'user_story' => 'array',
         ];
+    }
+
+    /**
+     * «None» and a hash in capitals are stored as `none` and a lower-case hash (Auftrag 87).
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function commit(): Attribute
+    {
+        return Attribute::set(fn (?string $value): ?string => CommitValue::normalize($value));
     }
 
     /**

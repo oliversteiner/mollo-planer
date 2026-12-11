@@ -531,7 +531,9 @@
     },
     "commit": {
       "label": "Commit",
-      "hint": "Hash of the implementation, or “none” for done tasks without a commit. Leave empty while there is none."
+      "hint": "Hash of the implementation. Leave empty while there is none.",
+      "hintDone": "Hash of the implementation. If there was none, choose “No commit”.",
+      "none": "No commit"
     },
     "assigneeGroups": {
       "members": "Members",
