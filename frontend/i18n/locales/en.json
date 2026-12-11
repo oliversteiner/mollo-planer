@@ -293,7 +293,8 @@
       "members": "Members",
       "statistics": "Statistics",
       "settings": "Settings",
-      "trash": "Trash"
+      "trash": "Trash",
+      "ideas": "Ideas"
     },
     "noMilestones": "No milestones yet",
     "noMilestonesHint": "Create the first milestone, for example “Design approved”.",
@@ -482,7 +483,12 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "moveTo": "Move to “{column}”",
-    "comments": "comments"
+    "comments": "comments",
+    "hiddenShow": "Show",
+    "hiddenIdeasCount": "{count} idea | {count} ideas",
+    "hiddenPlannedCount": "{count} planned task | {count} planned tasks",
+    "hiddenJoin": "{ideas} and {planned}",
+    "hiddenSentence": "{list} hidden."
   },
   "task": {
     "create": "New task",
@@ -2180,6 +2186,10 @@
         "deletion_id": {
           "label": "Deletion",
           "description": "Shared number of all elements that went to the trash with one deletion."
+        },
+        "visible_to_project": {
+          "label": "Visible to the project",
+          "description": "Whether all members of the project see the idea. Only with a project, otherwise it stays private."
         }
       }
     }
@@ -2619,7 +2629,22 @@
       "rolesPlan": "What is marked in the preview is added.",
       "confirmProject": "Create project",
       "confirmPlan": "Add"
-    }
+    },
+    "introProject": "Ideas for this project: your own, and those members show to the project.",
+    "filterProjects": "Projects",
+    "filterProjectsAll": "All projects",
+    "filterWithout": "No project",
+    "fieldProject": "Project",
+    "fieldProjectNone": "No project",
+    "fieldShared": "Visible to the project",
+    "fieldSharedHint": "All members of the project see the idea under «Ideas». Without a project it stays private.",
+    "fieldStatus": "Status",
+    "shared": "Visible to the project",
+    "conflict": "Somebody changed this idea since you opened it. Your entries stay. Select Save to overwrite the change.",
+    "emptyExplain": "An idea is a thought that is not a task yet: a hunch, a draft, a question. You can plan it with the assistant later.",
+    "capture": "Capture an idea",
+    "ideaTasks": "Tasks with status Idea ({count})",
+    "menuCount": "Ideas, {count} open"
   },
   "aiContext": {
     "title": "AI context",

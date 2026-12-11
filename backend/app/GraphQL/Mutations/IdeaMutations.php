@@ -10,7 +10,9 @@ use App\Models\Project;
 use App\Models\User;
 use App\Planer\IdeaDraft;
 use App\Services\Deletion;
+use App\Services\IdeaChangeLog;
 use App\Services\IdeaProposals;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -49,6 +51,7 @@ class IdeaMutations
         $idea = new Idea(['title' => trim($input['title']), 'description' => $input['description'] ?? null, 'draft' => IdeaDraft::normalize($input['draft'] ?? null)]);
         $idea->user_id = $viewer->getKey();
         $idea->project_id = $this->projectId($viewer, $input['projectId'] ?? null);
+        $idea->visible_to_project = $this->sharedFlag($idea->project_id, $input['visibleToProject'] ?? false);
 
         if ($email === '') {
             $idea->save();
@@ -83,6 +86,11 @@ class IdeaMutations
         $idea = Idea::query()->findOrFail($args['id']);
         $input = $args['input'];
 
+        // Somebody else saved in the meantime: nothing is overwritten unseen; the message names the current state.
+        if (isset($input['ifUpdatedAt']) && $idea->updated_at !== null && ! $idea->updated_at->equalTo(Carbon::parse($input['ifUpdatedAt']))) {
+            throw ValidationException::withMessages(['input.ifUpdatedAt' => __('ideas.conflict', ['at' => $idea->updated_at->toIso8601String()])]);
+        }
+
         if (array_key_exists('title', $input)) {
             $idea->title = trim((string) $input['title']);
         }
@@ -99,6 +107,11 @@ class IdeaMutations
             $idea->project_id = $this->projectId($this->viewer($context), $input['projectId']);
         }
 
+        if (array_key_exists('visibleToProject', $input) || $idea->isDirty('project_id')) {
+            // Without a project the idea is private again; asking for «shown» without one is an error.
+            $idea->visible_to_project = $this->sharedFlag($idea->project_id, array_key_exists('visibleToProject', $input) ? $input['visibleToProject'] : ($idea->project_id !== null && $idea->visible_to_project));
+        }
+
         // A proposal stays one that its recipient can adopt (Auftrag 83).
         if ($idea->isProposal() && $idea->isDirty(['draft', 'project_id', 'title']) && $idea->kind !== null && $idea->addressedTo !== null) {
             $project = $idea->project_id === null ? null : Project::query()->find($idea->project_id);
@@ -110,7 +123,9 @@ class IdeaMutations
             $this->assertDraft($idea, $idea->kind, $project, $idea->addressedTo);
         }
 
+        $fields = array_keys($idea->getDirty());
         $idea->save();
+        IdeaChangeLog::record($idea, $this->viewer($context), $fields);
 
         return $idea;
     }
@@ -118,14 +133,16 @@ class IdeaMutations
     /**
      * @param  array{id: int|string, status: string}  $args
      */
-    public function setStatus(mixed $root, array $args): Idea
+    public function setStatus(mixed $root, array $args, GraphQLContext $context): Idea
     {
         $idea = Idea::query()->findOrFail($args['id']);
         $state = IdeaState::from($args['status']);
 
         $idea->status = $state;
         $idea->adopted_at = $state === IdeaState::ADOPTED ? ($idea->adopted_at ?? now()) : null;
+        $fields = array_keys($idea->getDirty());
         $idea->save();
+        IdeaChangeLog::record($idea, $this->viewer($context), $fields);
 
         return $idea;
     }
@@ -180,6 +197,24 @@ class IdeaMutations
         if ($problems !== []) {
             throw ValidationException::withMessages(['input.draft' => $problems]);
         }
+    }
+
+    /**
+     * «Shown to the project» needs a project; without one it is off.
+     *
+     * @throws ValidationException
+     */
+    private function sharedFlag(int|string|null $projectId, mixed $wanted): bool
+    {
+        if (! (bool) $wanted) {
+            return false;
+        }
+
+        if ($projectId === null) {
+            throw ValidationException::withMessages(['input.visibleToProject' => __('ideas.visible_needs_project')]);
+        }
+
+        return true;
     }
 
     /**

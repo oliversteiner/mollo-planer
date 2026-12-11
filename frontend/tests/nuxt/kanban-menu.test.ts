@@ -70,3 +70,27 @@ describe('Kanban card menu', () => {
     expect(foreign?.some(item => item.label === 'Löschen')).toBe(false)
   })
 })
+
+describe('Kanban: hidden ideas and planned tasks (Auftrag 90)', () => {
+  it('says how many ideas and planned tasks the switch hides, and shows them with «Anzeigen»', async () => {
+    localStorage.removeItem('mollo.kanban.showIdeas')
+    answer.value = {
+      kanban: [
+        { status: 'IDEA', tasks: [card('5', true), card('6', true), card('7', true)] },
+        { status: 'PLANNED', tasks: Array.from({ length: 5 }, (_, index) => card(String(index + 10), true)) },
+        { status: 'OPEN', tasks: [card('1', true)] }
+      ],
+      project: { id: '1', members: [] },
+      todos: []
+    }
+    const page = await mountSuspended(KanbanPage, { global: { stubs: { TaskDetail: true, TaskFormModal: true, Teleport: true } } })
+    await flushPromises()
+
+    expect(page.find('[data-help="kanban-hidden-hint"]').text()).toContain('3 Ideen und 5 geplante Tasks ausgeblendet.')
+
+    await page.find('[data-help="kanban-hidden-hint"] wa-button').trigger('click')
+    await flushPromises()
+
+    expect(page.find('[data-help="kanban-hidden-hint"]').exists()).toBe(false)
+  })
+})

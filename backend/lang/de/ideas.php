@@ -2,6 +2,9 @@
 
 return [
     'project_unknown' => 'Dieses Projekt gibt es nicht, oder du siehst es nicht.',
+    'adopted_locked' => 'Diese Idee ist angenommen und lässt sich nicht mehr ändern. Öffne sie wieder, um sie zu bearbeiten.',
+    'conflict' => 'Die Idee hat sich seit deiner Ansicht geändert (Stand :at). Lade neu, oder speichere noch einmal, um zu überschreiben.',
+    'visible_needs_project' => '«Für das Projekt sichtbar» gibt es nur bei einer Idee mit Projekt.',
     'status_proposal' => 'Einen Vorschlag nimmst du an oder verwirfst du; den Status setzt du nicht selbst.',
     'proposal' => [
         'kind_required' => 'Gib an, was der Vorschlag ist: ein neues Projekt (project) oder eine Ergänzung (plan).',

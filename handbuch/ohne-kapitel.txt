@@ -34,6 +34,7 @@ page /projects/[id]
 page /projects/[id]/documents
 page /projects/[id]/documents/[docId]
 page /projects/[id]/documents/[docId]/history
+page /projects/[id]/ideas
 page /projects/[id]/members
 page /projects/[id]/settings
 page /projects/[id]/statistics
@@ -139,6 +140,7 @@ command users-invite
 command zen-leave
 command zen-start
 tool create_idea
+tool get_idea
 tool get_project_ai_context
 tool get_project_statistics
 tool list_comments
@@ -146,3 +148,4 @@ tool list_ideas
 tool list_templates
 tool list_users
 tool reorder
+tool update_idea

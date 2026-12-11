@@ -275,6 +275,8 @@ input CreateIdeaInput {
  "Ein Projekt, das die Person sieht"
  projectId: ID
  title: String!
+ "Mit Projekt: für alle Mitglieder des Projekts sichtbar (Standard: nein, die Idee bleibt privat)"
+ visibleToProject: Boolean
 }
 input CreateMilestoneInput {
  description: RichText
@@ -509,12 +511,20 @@ type Idea {
  title: String!
  "Die ToDos, die aus dieser Idee entstanden sind"
  todos: [Todo!]!
+ updatedAt: DateTime!
  "Darf die angemeldete Person den Vorschlag annehmen (nur die Person, an die er geht, solange er offen ist)?"
  viewerCanAdopt: Boolean!
  "Darf die angemeldete Person den Vorschlag verwerfen (Empfänger oder Autorin, solange er offen ist)?"
  viewerCanDiscard: Boolean!
  "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
  viewerCanUpdate: Boolean!
+ "Alle Mitglieder des Projekts sehen die Idee (Menüpunkt «Ideen» im Projekt)"
+ visibleToProject: Boolean!
+}
+"Auswahl des Projektfilters der Ideen"
+type IdeaFilterOptions {
+ projects: [IdeaProjectCount!]!
+ withoutProjectCount: Int!
 }
 "Was das Annehmen eines Vorschlags macht: ein neues Projekt oder eine Ergänzung im Projekt der Idee. Eine private Idee hat keine Art."
 enum IdeaKind {
@@ -527,6 +537,11 @@ type IdeaPaginator {
  data: [Idea!]!
  "Pagination information about the list of items."
  paginatorInfo: PaginatorInfo!
+}
+"Ein Projekt im Filter der Ideen, mit der Zahl der sichtbaren Ideen"
+type IdeaProjectCount {
+ count: Int!
+ project: Project!
 }
 "Wo eine Idee steht. Nicht der Status IDEA eines Tasks: der gehört zu einem Projekt."
 enum IdeaStatus {
@@ -1321,6 +1336,8 @@ type Project {
  "Name eines Font-Awesome-Icons (Stil fest im Frontend), z. B. `rocket`. Wird in der Seitenleiste gezeigt."
  icon: String
  id: ID!
+ "Tasks mit dem Status Idee in diesem Projekt (sie bleiben bei den Tasks; Verweis im Menüpunkt «Ideen»)"
+ ideaTasksCount: Int!
  "Die Labels dieses Projekts in ihrer Reihenfolge"
  labels: [Label!]!
  "Sprache der Benachrichtigungsmails dieses Projekts"
@@ -1328,6 +1345,8 @@ type Project {
  members: [ProjectMember!]!
  milestones: [Milestone!]!
  name: String!
+ "Offene Ideen dieses Projekts, die du sehen darfst (Menüpunkt «Ideen»)"
+ openIdeasCount: Int!
  "Zählt jede Änderung an der Planer-Datei (wird in S3c gezählt, bis dahin 0)"
  planerRevision: Int!
  "Erledigte Tasks im Verhältnis zu allen Tasks des Projekts"
@@ -1471,6 +1490,8 @@ type Query {
  ): String!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
+ "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt."
+ ideaFilterOptions: IdeaFilterOptions!
  "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
  ideas(
  authorId: ID
@@ -1480,7 +1501,11 @@ type Query {
  "The offset from which items are returned."
  page: Int
  projectId: ID
+ "Nur Ideen dieser Projekte (Filter der Ideen-Ansicht)"
+ projectIds: [ID!]
  status: IdeaStatus
+ "Auch (oder nur) Ideen ohne Projekt"
+ withoutProject: Boolean
  ): IdeaPaginator!
  invoice(id: ID!): Invoice
  invoiceTotals: InvoiceTotals!
@@ -1879,8 +1904,12 @@ input UpdateDocumentInput {
 input UpdateIdeaInput {
  description: RichText
  draft: String
+ "Stand, den du gesehen hast (updatedAt). Hat jemand die Idee seither geändert, wird nichts gespeichert und die Meldung nennt den aktuellen Stand."
+ ifUpdatedAt: DateTime
  projectId: ID
  title: String
+ "Für alle Mitglieder des Projekts sichtbar (nur mit Projekt)"
+ visibleToProject: Boolean
 }
 input UpdateMilestoneInput {
  description: RichText

@@ -67,6 +67,10 @@ type NewApiToken {
 type Project {
   id: ID!
   name: String!
+  "Offene Ideen dieses Projekts, die du sehen darfst (Menüpunkt «Ideen»)"
+  openIdeasCount: Int! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@openInProject")
+  "Tasks mit dem Status Idee in diesem Projekt (sie bleiben bei den Tasks; Verweis im Menüpunkt «Ideen»)"
+  ideaTasksCount: Int! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@ideaTasks")
   "Formatierter Text, gleiche Regeln wie bei Milestones"
   description: RichText
   "Name eines Font-Awesome-Icons (Stil fest im Frontend), z. B. `rocket`. Wird in der Seitenleiste gezeigt."
@@ -587,6 +591,18 @@ type WebhookTestResult {
   message: String!
 }
 
+"Ein Projekt im Filter der Ideen, mit der Zahl der sichtbaren Ideen"
+type IdeaProjectCount {
+  project: Project!
+  count: Int!
+}
+
+"Auswahl des Projektfilters der Ideen"
+type IdeaFilterOptions {
+  projects: [IdeaProjectCount!]!
+  withoutProjectCount: Int!
+}
+
 "Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
   id: ID!
@@ -597,6 +613,9 @@ type Idea {
   author: User! @belongsTo(relation: "author")
   "Das Projekt, zu dem die Idee gehört, oder null"
   project: Project @belongsTo
+  "Alle Mitglieder des Projekts sehen die Idee (Menüpunkt «Ideen» im Projekt)"
+  visibleToProject: Boolean! @rename(attribute: "visible_to_project")
+  updatedAt: DateTime! @rename(attribute: "updated_at")
   status: IdeaStatus!
   "Entwurf: ein planer-v2-Ausschnitt als kanonischer Text, oder null"
   draft: String

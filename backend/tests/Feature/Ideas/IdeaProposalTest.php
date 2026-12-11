@@ -156,7 +156,7 @@ class IdeaProposalTest extends GraphQLTestCase
 
         $this->as('projektleitung')->gql(self::READ, ['id' => $idea->id])
             ->assertJsonPath('data.idea.viewerCanAdopt', true)
-            ->assertJsonPath('data.idea.viewerCanUpdate', false)
+            ->assertJsonPath('data.idea.viewerCanUpdate', true) // the person it is addressed to may change it (Auftrag 90)
             ->assertJsonPath('data.idea.isDraftValid', true)
             ->assertJsonPath('data.idea.draftProblems', []);
     }
