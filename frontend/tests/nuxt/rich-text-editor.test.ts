@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { Editor } from '@tiptap/vue-3'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Editor_ from '~/components/rich-text/Editor.vue'
@@ -83,15 +83,21 @@ describe('RichTextEditor', () => {
   it('makes the selected text bold with the button', async () => {
     const { value, component } = host(text)
     const wrapper = await mountSuspended(component)
-    await settle()
+
+    // Wait for the editor and its toolbar instead of a fixed pause: the first mount can be slow on a busy machine.
+    await vi.waitFor(() => {
+      expect(wrapper.find('.ProseMirror').text()).toBe('Erster Kommentar')
+      expect(wrapper.find('wa-button[aria-label="Fett"]').exists()).toBe(true)
+    })
 
     const editor = (wrapper.findComponent({ name: 'EditorContent' }).props('editor')) as Editor
     editor.commands.selectAll()
     await wrapper.find('wa-button[aria-label="Fett"]').trigger('click')
-    await settle()
 
-    expect(JSON.stringify(value.value)).toContain('"type":"bold"')
-    expect(wrapper.find('wa-button[aria-label="Fett"]').attributes('aria-pressed')).toBe('true')
+    await vi.waitFor(() => {
+      expect(JSON.stringify(value.value)).toContain('"type":"bold"')
+      expect(wrapper.find('wa-button[aria-label="Fett"]').attributes('aria-pressed')).toBe('true')
+    })
   })
 })
 

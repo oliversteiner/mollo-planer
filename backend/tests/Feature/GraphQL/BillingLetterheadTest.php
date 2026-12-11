@@ -108,7 +108,9 @@ class BillingLetterheadTest extends GraphQLTestCase
     private static function templatesPerPage(string $pdf): array
     {
         $stream = function (string $id) use ($pdf): string {
-            preg_match('/\n'.$id.' 0 obj\s*<<(.*?)>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $object);
+            // FPDF writes "stream\n<data>\nendstream". Take exactly that one newline: a lazy "\r?" before endstream also eats
+            // a last data byte of 0x0d (about 1 in 256 compressed streams) and gzuncompress() fails with "data error".
+            preg_match('/\n'.$id.' 0 obj\s*<<(.*?)>>\s*stream\n(.*?)\nendstream/s', $pdf, $object);
 
             return str_contains($object[1], 'FlateDecode') ? (string) gzuncompress($object[2]) : $object[2];
         };
