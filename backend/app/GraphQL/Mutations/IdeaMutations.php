@@ -33,7 +33,7 @@ class IdeaMutations
     public function __construct(private readonly Deletion $deletion, private readonly IdeaProposals $proposals) {}
 
     /**
-     * @param  array{input: array{title: string, description?: array<string, mixed>|null, projectId?: int|string|null, draft?: string|null, addressedToEmail?: string|null, kind?: string|null}}  $args
+     * @param  array{input: array{title: string, description?: array<string, mixed>|null, projectId?: int|string|null, visibleToProject?: bool|null, draft?: string|null, addressedToEmail?: string|null, kind?: string|null}}  $args
      *
      * @throws ValidationException
      */

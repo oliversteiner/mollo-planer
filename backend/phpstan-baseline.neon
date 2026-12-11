@@ -68,12 +68,6 @@ parameters:
 			path: app/Assistant/PlanChoices.php
 
 		-
-			message: '#^Parameter \#1 \$user of static method App\\Support\\Rights\:\:allows\(\) expects App\\Models\\User\|null, Illuminate\\Contracts\\Auth\\Authenticatable\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/GraphQL/Builders/IdeaBuilder.php
-
-		-
 			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\Relation\<Illuminate\\Database\\Eloquent\\Model\> in PHPDoc tag @param for parameter \$builder does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\Relation\: TRelatedModel, TDeclaringModel, TResult$#'
 			identifier: generics.lessTypes
 			count: 1

@@ -4,8 +4,10 @@ namespace App\GraphQL\Builders;
 
 use App\Enums\Right;
 use App\Models\Idea;
+use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Builder;
 use Nuwave\Lighthouse\Execution\ResolveInfo;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -26,6 +28,11 @@ class IdeaBuilder
     public function visible(mixed $root, array $args, GraphQLContext $context, ResolveInfo $resolveInfo): Builder
     {
         $viewer = $context->user();
+
+        if (! $viewer instanceof User) {
+            throw new AuthenticationException;
+        }
+
         $all = Rights::allows($viewer, Right::IDEAS_VIEW_ANY);
         $projectIds = array_values(array_filter(array_map('intval', $args['projectIds'] ?? [])));
         $withoutProject = (bool) ($args['withoutProject'] ?? false);
