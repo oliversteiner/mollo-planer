@@ -20,13 +20,34 @@ php artisan app:user-2fa <Nutzer> reset         # Gerät verloren: alles zurück
 php artisan app:user-2fa <Nutzer> authenticator # nur die Authenticator-App samt Wiederherstellungscodes
 php artisan app:user-2fa <Nutzer> passkeys [--id=<ID>]  # alle Passkeys oder einen
 php artisan app:user-2fa <Nutzer> recovery-codes        # neue Wiederherstellungscodes (einmal angezeigt)
+php artisan app:create-user <Name> <E-Mail> [--role=mitglied] [--password [--verified]] [--locale=de]  # Konto anlegen
+php artisan app:project-member <Projekt>                  # Mitglieder des Projekts anzeigen (Projekt: ID oder genauer Name)
+php artisan app:project-member <Projekt> <Nutzer> [<Projektrolle>]   # hinzufügen oder Rolle ändern (ohne Rolle: Auswahl)
+php artisan app:project-member <Projekt> <Nutzer> --remove           # aus dem Projekt nehmen
+php artisan app:user-delete <Nutzer> [--force]            # Konto löschen (fragt die E-Mail-Adresse zur Bestätigung)
+php artisan planer:user                                   # Menü: alle Konten, neues Konto, Projekt zuweisen, löschen
 ```
 
 Was die Befehle tun und lassen:
 
+- **Sprache der Ausgabe:** Die Befehle sprechen Englisch (Open-Source-App). `CONSOLE_LOCALE=de` in der `.env` stellt sie auf Deutsch; es gilt für alle artisan-Befehle und ist unabhängig von `APP_LOCALE`. Der Queue-Worker und der Zeitplan bleiben in der Sprache der Anwendung. `--locale` bei `app:create-admin` und `app:create-user` ist die Sprache der **Einladungsmail** (Standard `APP_LOCALE`), nicht die der Ausgabe.
 - **Passwort** nie als Parameter, nur im Terminal. Danach sind alle Zugänge des Nutzers beendet: Zugänge für Claude, „angemeldet bleiben“ und, wenn die Sitzungen in der Datenbank liegen (Produktion), die Sitzungen. Der zweite Faktor bleibt.
 - **E-Mail:** Eine geänderte Adresse gilt als bestätigt (auf dem Server handelt ein Admin); `--unverified` verlangt die Bestätigung neu. Solange die Adresse nicht bestätigt ist, bleibt die API für das Konto gesperrt, und nicht freigegebene, unbestätigte Konten löscht `app:prune-unverified-users` täglich nach 7 Tagen. Der Befehl verschickt keine Mail und beendet keine Zugänge.
 - **Zweiter Faktor:** Zweifaktor-Anmeldung ist Pflicht, es gibt keine Ausnahme je Nutzer. Wird der letzte Faktor entfernt, muss die Person beim nächsten Login einen neuen einrichten, und ihre Zugänge und Sitzungen enden. Bleibt ein Faktor, ändert sich nur der entfernte Teil.
-- Jeder Befehl, der schreibt, fragt vorher nach. Mit `--no-interaction` wird nichts geschrieben (nur `status` und die Anzeige von `app:user-email` gehen ohne Terminal).
+- **Konto anlegen** (`app:create-user`): Standard ist die Systemrolle `mitglied` und eine Einladungsmail (die Person setzt ihr Passwort selbst). Mit `--password` fragt der Befehl das Passwort versteckt ab, nie aus der Befehlszeile. Mit `--password --verified` gilt die Adresse als bestätigt und das Konto als freigegeben: für Testkonten mit Adressen, die keine Mail empfangen. Ohne `--verified` wartet das Konto wie bei einer Selbstanmeldung auf die Bestätigungsmail und die Freigabe (`app:user-approve`). `--role=admin` geht mit einer Warnzeile; Agent-Konten legt nur `app:create-agent` an, und Namen wie `<Name>@agent.invalid` lehnt der Befehl ab.
+- **Projekt zuweisen** (`app:project-member`): dieselben Regeln wie in der Oberfläche (nur gültige Projektrollen, das Projekt behält immer eine Person, die es löschen darf, ein Agent-Konto nur als Agent und eine Person nie). Das Recht, Mitglieder zu verwalten, wird nicht geprüft: wer auf dem Server arbeitet, darf, was ein Owner darf. Sind alle Argumente angegeben, fragt der Befehl nicht nach; es geht auch mit `--no-interaction`. Beim Entfernen werden die Tasks der Person in diesem Projekt freigegeben.
+- **Konto löschen** (`app:user-delete`): zeigt Konto, Rolle und was mitgeht (Mitgliedschaften, Kommentare und Ideen werden gelöscht, zugewiesene Tasks freigegeben), dann tippst du zur Bestätigung die E-Mail-Adresse. `--force` ersetzt die Frage, nötig ohne Terminal. Es gelten die Regeln der Oberfläche: die letzte Person mit „Nutzer verwalten“ oder „Rollen verwalten“ und die einzige Person mit „Projekt löschen“ in einem Projekt bleiben, ein Agent-Konto wird hier nicht gelöscht.
+- Jeder Befehl, der schreibt, fragt vorher nach (Ausnahmen: `app:create-user` und `app:project-member`, deren Argumente die Entscheidung sind, und `app:user-delete --force`). Mit `--no-interaction` wird nichts geschrieben (nur `status`, die Anzeige von `app:user-email`, `app:create-user` ohne `--password`, `app:project-member` mit allen Argumenten und `app:user-delete --force` gehen ohne Terminal).
 - Je Eingriff steht eine Zeile im Log (`storage/logs`), mit Nutzer-ID, Befehl und Aktion, ohne Passwort, Hash oder Adresse.
+
+**Testkonto für eine Sichtprüfung** (ein Konto, das nur für eine Prüfung gebraucht wird):
+
+```bash
+# AUF DEM SERVER, im Ordner backend/
+php artisan app:create-user "Tina Test" tina.test@example.com --password --verified   # Passwort zweimal eingeben
+php artisan app:user-2fa tina.test@example.com                                         # nur wenn die Prüfung den zweiten Faktor braucht
+php artisan app:project-member "Spielprojekt" tina.test@example.com member             # dem Prüfprojekt zuweisen
+# … anmelden und prüfen …
+php artisan app:user-delete tina.test@example.com                                      # danach wieder löschen
+```
 

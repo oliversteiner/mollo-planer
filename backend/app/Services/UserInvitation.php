@@ -38,9 +38,9 @@ class UserInvitation
 
     /**
      * Create the user with a password chosen right away (no mail). Created by
-     * an admin, so the account is verified and approved at once.
+     * an admin, so the account is verified and approved at once (unless $verified is false).
      */
-    public function create(string $name, string $email, ?Role $role, string $password, ?UserActivity $activity = null, ?Locale $locale = null): User
+    public function create(string $name, string $email, ?Role $role, string $password, ?UserActivity $activity = null, ?Locale $locale = null, bool $verified = true): User
     {
         $user = User::create([
             'name' => $name,
@@ -50,8 +50,25 @@ class UserInvitation
             'password' => $password,
         ]);
 
-        // An admin created the account: no registration checks apply.
-        $user->forceFill(['email_verified_at' => now(), 'approved_at' => now(), 'locale' => $locale?->value])->save();
+        // An admin created the account: no registration checks apply, unless the caller wants to test them
+        // ($verified false: the account waits for the mail and the release like a self-registered one).
+        $user->forceFill([
+            'email_verified_at' => $verified ? now() : null,
+            'approved_at' => $verified ? now() : null,
+            'locale' => $locale?->value,
+        ])->save();
+
+        if (! $verified) {
+            // In the language of the person's mail, not the one of the console that creates the account.
+            $previous = app()->getLocale();
+            app()->setLocale(($locale ?? Locale::from((string) config('app.default_locale')))->value);
+
+            try {
+                $user->sendEmailVerificationNotification();
+            } finally {
+                app()->setLocale($previous);
+            }
+        }
 
         return $user;
     }

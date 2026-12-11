@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -25,6 +27,8 @@ class PlanerUserCommandTest extends TestCase
             'email' => __('console.planer_user.actions.email'),
             'approve' => __('console.planer_user.actions.approve'),
             'two_factor' => __('console.planer_user.actions.two_factor'),
+            'project' => __('console.planer_user.actions.project'),
+            'delete' => __('console.planer_user.actions.delete'),
             'back' => __('console.planer_user.back'),
         ];
     }
@@ -49,6 +53,7 @@ class PlanerUserCommandTest extends TestCase
             ->expectsChoice(__('console.planer_user.choose'), 'quit', [
                 (string) $admin->id => 'Anna Keller <anna@example.com> ('.__('console.planer_user.admin').')',
                 (string) $bruno->id => 'Bruno Weber <bruno@example.com>',
+                'new' => __('console.planer_user.new'),
                 'quit' => __('console.planer_user.quit'),
             ])
             ->assertSuccessful();
@@ -62,12 +67,14 @@ class PlanerUserCommandTest extends TestCase
         $this->artisan('planer:user')
             ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, [
                 (string) $user->id => $label,
+                'new' => __('console.planer_user.new'),
                 'quit' => __('console.planer_user.quit'),
             ])
             ->expectsChoice(__('console.planer_user.action', ['name' => 'Anna Keller']), 'status', $this->actions())
             ->expectsOutputToContain('anna@example.com')
             ->expectsChoice(__('console.planer_user.choose'), 'quit', [
                 (string) $user->id => $label,
+                'new' => __('console.planer_user.new'),
                 'quit' => __('console.planer_user.quit'),
             ])
             ->assertSuccessful();
@@ -82,6 +89,7 @@ class PlanerUserCommandTest extends TestCase
         $this->artisan('planer:user')
             ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, [
                 (string) $user->id => 'Anna Keller <anna@example.com>',
+                'new' => __('console.planer_user.new'),
                 'quit' => __('console.planer_user.quit'),
             ])
             ->expectsChoice(__('console.planer_user.action', ['name' => 'Anna Keller']), 'email', $this->actions())
@@ -94,10 +102,61 @@ class PlanerUserCommandTest extends TestCase
             ->expectsConfirmation(__('console.user_email.confirm', ['name' => 'Anna Keller']), 'yes')
             ->expectsChoice(__('console.planer_user.choose'), 'quit', [
                 (string) $user->id => 'Anna Keller <neu@example.com>',
+                'new' => __('console.planer_user.new'),
                 'quit' => __('console.planer_user.quit'),
             ])
             ->assertSuccessful();
 
         $this->assertSame('neu@example.com', $user->fresh()->email);
+    }
+
+    public function test_the_menu_makes_a_new_account_with_the_create_user_command(): void
+    {
+        $user = $this->user(['approved_at' => now()]);
+        $list = [(string) $user->id => 'Anna Keller <anna@example.com>', 'new' => __('console.planer_user.new'), 'quit' => __('console.planer_user.quit')];
+        $roles = collect(Role::ofScope(Role::SCOPE_SYSTEM))->mapWithKeys(fn (Role $role): array => [$role->key => $role->name()])->all();
+
+        $this->artisan('planer:user')
+            ->expectsChoice(__('console.planer_user.choose'), 'new', $list)
+            ->expectsQuestion(__('console.create_user.name'), 'Tina Test')
+            ->expectsQuestion(__('console.create_user.email'), 'tina@example.com')
+            ->expectsChoice(__('console.planer_user.new_role'), 'lesend', $roles)
+            ->expectsChoice(__('console.planer_user.new_how'), 'verified', [
+                'invite' => __('console.planer_user.new_invite'),
+                'verified' => __('console.planer_user.new_verified'),
+                'password' => __('console.planer_user.new_password'),
+            ])
+            ->expectsQuestion(__('console.create_user.password'), 'correct-horse-battery-staple')
+            ->expectsQuestion(__('console.create_user.password_confirmation'), 'correct-horse-battery-staple')
+            ->expectsChoice(__('console.planer_user.choose'), 'quit', [(string) $user->id => 'Anna Keller <anna@example.com>', (string) ($user->id + 1) => 'Tina Test <tina@example.com>', 'new' => __('console.planer_user.new'), 'quit' => __('console.planer_user.quit')])
+            ->assertSuccessful();
+
+        $tina = User::where('email', 'tina@example.com')->firstOrFail();
+        $this->assertSame('lesend', $tina->role?->key);
+        $this->assertNotNull($tina->approved_at);
+    }
+
+    public function test_the_menu_assigns_to_a_project_and_deletes_through_the_commands(): void
+    {
+        $this->user(['approved_at' => now(), 'role' => 'admin', 'email' => 'admin@example.com', 'name' => 'Ada Admin']);
+        $user = $this->user(['approved_at' => now(), 'role' => 'mitglied']);
+        $project = Project::factory()->create(['name' => 'Spielprojekt']);
+        $label = fn (): array => User::query()->orderBy('name')->orderBy('id')->get()
+            ->mapWithKeys(fn (User $one): array => [(string) $one->id => $one->name.' <'.$one->email.'>'.($one->role?->key === 'admin' ? ' ('.__('console.planer_user.admin').')' : '')])
+            ->put('new', __('console.planer_user.new'))->put('quit', __('console.planer_user.quit'))->all();
+
+        $this->artisan('planer:user')
+            ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, $label())
+            ->expectsChoice(__('console.planer_user.action', ['name' => 'Anna Keller']), 'project', $this->actions())
+            ->expectsChoice(__('console.planer_user.project_choose'), (string) $project->id, [(string) $project->id => 'Spielprojekt (#'.$project->id.')'])
+            ->expectsChoice(__('console.planer_user.project_mode', ['name' => 'Anna Keller']), 'set', ['set' => __('console.planer_user.project_set'), 'remove' => __('console.planer_user.project_remove')])
+            ->expectsChoice(__('console.project_member.choose', ['name' => 'Anna Keller', 'project' => 'Spielprojekt']), 'member', collect(Role::ofScope(Role::SCOPE_PROJECT))->pluck('key')->all())
+            ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, $label())
+            ->expectsChoice(__('console.planer_user.action', ['name' => 'Anna Keller']), 'delete', $this->actions())
+            ->expectsQuestion(__('console.user_delete.confirm', ['email' => 'anna@example.com']), 'anna@example.com')
+            ->expectsChoice(__('console.planer_user.choose'), 'quit', User::query()->orderBy('name')->get()->mapWithKeys(fn (User $one): array => [(string) $one->id => $one->name.' <'.$one->email.'>'.($one->role?->key === 'admin' ? ' ('.__('console.planer_user.admin').')' : '')])->filter(fn ($v, $k) => (int) $k !== $user->id)->put('new', __('console.planer_user.new'))->put('quit', __('console.planer_user.quit'))->all())
+            ->assertSuccessful();
+
+        $this->assertNull(User::find($user->id));
     }
 }
