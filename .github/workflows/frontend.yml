@@ -78,3 +78,74 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Auftrag 98 (k-265): keyboard, focus and contrast on every page, light and dark, in a real browser. Only this spec of
+  # frontend/e2e runs here; the others stay local (docs/entwicklung.md, «Browser-Tests»). The backend of the tests is its
+  # own: a throwaway SQLite file, mails to the Mailpit service below. Findings wait as test.fixme (T1 …).
+  # The pages are spread over four runners (--shard), each with its own backend: one runner alone needs well over three
+  # minutes for about 60 checks with pictures in light and dark.
+  keyboard:
+    name: 'Frontend: Tastatur und Fokus (Browser ${{ matrix.shard }}/4)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      PRO_ASSETS_TOKEN: ${{ secrets.PRO_ASSETS_TOKEN }}
+
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, gd
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v5
+        with:
+          path: backend/vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Backend dependencies and key
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --no-suggest
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Install node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Web Awesome Pro and the Font Awesome Pro icons as in the job above (never in a cache or an artifact).
+      - name: Web Awesome Pro (private repository)
+        run: npm run webawesome:fetch
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Font Awesome Pro icons (private repository)
+        if: env.PRO_ASSETS_TOKEN != ''
+        run: npm run icons:fetch
+
+      - name: Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Keyboard, focus and contrast
+        run: npx playwright test e2e/tastatur-fokus.spec.ts --reporter=list --shard=${{ matrix.shard }}/4
