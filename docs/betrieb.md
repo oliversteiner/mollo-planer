@@ -78,3 +78,46 @@ php artisan up
 * **Output:** accounts, tokens, OAuth clients (redirect hosts on the old host marked), webhooks, projects (test projects marked), the 2FA setting, the next invoice number and the list of what is left to do by hand. Never a secret.
 * **Only once:** `--execute` runs only with `APP_ENV=production` (or `--allow-env=<name>`) and marks the database (`app_settings.moved_from_test_at`). A second `--execute` is refused, because on a running installation it would sign everybody out and remove every second factor; only `--again-i-know-what-this-deletes` overrides that. The dry run works any time.
 * **Afterwards by hand:** admins sign in with their password and set up 2FA or a passkey again; enter the new webhook secrets in the project settings and at the other side; point agents and connectors to the new address.
+
+## All commands at a glance
+
+All custom Artisan commands defined by Mollo Planer (`backend/app/Console/Commands/`). Run them via SSH in `backend/` (PHP 8.5 is the default in the SSH session).
+
+| Command | Purpose | Changes data |
+|---|---|---|
+| `app:create-admin {name} {email} {--password} {--locale=}` | Creates an admin user and sends an invitation mail, or sets the password interactively with `--password`. | yes |
+| `app:create-agent {name} {email?}` | Creates an agent account with no browser login, verified and approved immediately, for connector token access only. | yes |
+| `app:create-user {name} {email} {--role=mitglied} {--password} {--verified} {--locale=}` | Creates a user account (`mitglied` by default) by invitation mail or with an interactively entered password. | yes |
+| `app:mcp-usage {--days=7}` | Sums up AI client tool calls and characters per tool and per account from `mcp_tool_calls` over the last days. | no |
+| `app:project-member {project} {user?} {role?} {--remove}` | Lists the members of a project, adds a user or changes their project role, or removes them with `--remove`. | yes (no without `user`) |
+| `app:prune-unverified-users {--days=7}` | Deletes self-registered accounts whose e-mail address was not confirmed within the given number of days. | yes |
+| `app:user-2fa {user} {action?} {--id=}` | Shows or changes a user's second factor (`status`, `reset`, `authenticator`, `passkeys`, or `recovery-codes`). | yes (no with `status`) |
+| `app:user-approve {user}` | Releases a self-registered account that is waiting for approval and sends the approval mail. | yes |
+| `app:user-delete {user} {--force}` | Deletes a user account after showing what goes with it and asking for the e-mail address (skipped with `--force`). | yes |
+| `app:user-email {user} {email?} {--verified} {--unverified}` | Shows or changes a user's e-mail address and whether it counts as confirmed. | yes (no without `email` or options) |
+| `app:user-password {user}` | Changes a user's password interactively and revokes their active sessions and tokens while keeping 2FA. | yes |
+| `app:user-role {user} {role?}` | Shows the current system role and sets a new system role for a user. | yes |
+| `app:user-token {user} {name=Claude} {--revoke}` | Creates a connector access token (shown once) for an agent account, or revokes all its tokens with `--revoke`. | yes |
+| `assistant:ping` | Sends a small real request with the real answer schema to the Claude API (requires `ANTHROPIC_API_KEY`). | no |
+| `permissions:sync-defaults {--check} {--add-missing}` | Writes the standard roles and rights from `config/permissions.php` into the database (resets them without options; `--add-missing` only adds new entries; `--check` only lists what is missing). | yes (no with `--check`) |
+| `planer:after-move {--execute} {--force} {--allow-env=} {--old-host=} {--again-i-know-what-this-deletes}` | Counts (dry run) or removes environment-specific data (queue, 2FA, passkeys, sessions, caches, OAuth tokens) and rotates webhook secrets after restoring another environment's database. | yes (no without `--execute`) |
+| `planer:check-limits` | Lists every project whose existing data breaks a limit of the planer file (counts, description length) without changing data. | no |
+| `planer:sync-templates` | Writes the built-in templates (`spec/templates/*.planer.json`) into the database. | yes |
+| `planer:user` | Opens an interactive menu that lists all users (with admins marked) and runs the user and project-member commands on them. | yes (via called commands) |
+
+Examples:
+
+```bash
+# ON THE SERVER, in backend/
+php artisan permissions:sync-defaults --check
+php artisan permissions:sync-defaults --add-missing
+php artisan planer:check-limits
+php artisan planer:sync-templates
+php artisan assistant:ping
+php artisan app:mcp-usage --days=14
+php artisan app:create-user "Alice Test" alice.test@example.com --role=mitglied --password --verified
+php artisan app:user-2fa alice.test@example.com status
+php artisan app:project-member 1 alice.test@example.com member
+php artisan app:user-delete alice.test@example.com
+php artisan app:prune-unverified-users --days=7
+```

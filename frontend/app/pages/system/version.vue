@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import data from '~/data/versions.json'
 import StepTimeline, { type TimelineEntry } from '~/components/StepTimeline.vue'
+import { buildLabel, builtAtLabel, environmentLabel } from '~/utils/build-info'
 import { CHANGE_KINDS, type AppVersion, type ChangeKind, currentVersion, formatReleaseDate, groupChanges, isReleased, paragraphs, sortVersions, type VersionFile, versionNumber } from '~/utils/versions'
 
 /**
@@ -17,6 +18,15 @@ const locale = computed(() => localeProperties.value.language ?? 'de-CH')
 const versions = sortVersions((data as VersionFile).versions)
 const current = currentVersion(versions)
 const currentNumber = current ? versionNumber(current) : null
+
+/** This installation (Auftrag 109): version, build and commit, build date, environment; the identifier can be copied. */
+const { info: buildInfo, load: loadBuildInfo, copyIdentifier } = useBuildInfo()
+const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, locale.value, t))
+const buildEnvironment = computed(() => environmentLabel(buildInfo.value?.environment))
+const copyButtonId = useId()
+onMounted(() => {
+  void loadBuildInfo()
+})
 
 /** Planned versions are off by default: the page shows what is released. */
 const showPlanned = ref(false)
@@ -67,6 +77,42 @@ const KIND_VARIANT: Record<ChangeKind, 'success' | 'brand' | 'warning'> = {
     :breadcrumbs="[{ label: t('nav.admin') }, { label: t('nav.version') }]"
     :description="t('systemVersion.subtitle')"
   >
+    <wa-card class="installation">
+      <div class="wa-cluster wa-gap-m wa-align-items-center wa-justify-content-between">
+        <div class="wa-stack wa-gap-3xs">
+          <span class="installation__title">{{ t('build.installation') }}</span>
+          <template v-if="buildInfo">
+            <span>{{ t('systemVersion.label') }} {{ currentNumber ?? buildInfo.version }}</span>
+            <span class="installation__detail">{{ buildLabel(buildInfo, t('build.word')) }}</span>
+            <span class="installation__detail">{{ buildDate }}</span>
+            <span
+              v-if="buildEnvironment"
+              class="installation__detail"
+            >{{ buildEnvironment }}</span>
+          </template>
+          <span
+            v-else
+            class="installation__detail"
+          >{{ t('systemStatus.noBuild') }}</span>
+        </div>
+        <template v-if="buildInfo">
+          <wa-button
+            :id="copyButtonId"
+            appearance="plain"
+            variant="neutral"
+            data-help="system.copyBuild"
+            :aria-label="t('build.copy')"
+            @click="copyIdentifier"
+          >
+            <wa-icon name="copy"></wa-icon>
+          </wa-button>
+          <wa-tooltip :for="copyButtonId">
+            {{ t('build.copy') }}
+          </wa-tooltip>
+        </template>
+      </div>
+    </wa-card>
+
     <div class="version-filter">
       <wa-switch
         :checked="showPlanned"
@@ -162,6 +208,20 @@ const KIND_VARIANT: Record<ChangeKind, 'success' | 'brand' | 'warning'> = {
 </template>
 
 <style scoped>
+.installation {
+  margin-block-end: var(--wa-space-l);
+}
+
+.installation__title {
+  font-weight: var(--wa-font-weight-semibold);
+}
+
+.installation__detail {
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-s);
+  font-variant-numeric: tabular-nums;
+}
+
 .version-filter {
   margin-block-end: var(--wa-space-m);
 }

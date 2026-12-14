@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildIdentifier, buildLabel, buildsDiffer, parseBuildInfo } from '../../app/utils/build-info'
+import { buildIdentifier, buildLabel, builtAtLabel, buildsDiffer, environmentLabel, parseBuildInfo } from '../../app/utils/build-info'
 // @ts-expect-error plain ESM script without types
 import { buildInfo, currentVersionNumber } from '../../scripts/build-info.mjs'
 
@@ -56,5 +56,18 @@ describe('build identifier', () => {
     expect(buildsDiffer(info, { ...info, shortSha: 'ffffff0' })).toBe(true)
     expect(buildsDiffer(info, null)).toBe(false)
     expect(buildsDiffer({ ...info, shortSha: 'a1b2c3d-dirty' }, info)).toBe(false)
+  })
+
+  it('shows the environment only when it is not production', () => {
+    expect(environmentLabel('production')).toBeNull()
+    expect(environmentLabel(null)).toBeNull()
+    expect(environmentLabel('test')).toBe('TEST')
+  })
+
+  it('formats the build date, with a fallback for a missing or invalid date', () => {
+    const t = (key: string, values?: Record<string, unknown>) => `${key}:${values?.date ?? ''}`
+    expect(builtAtLabel(null, 'de-CH', t)).toBe('build.unknownDate:')
+    expect(builtAtLabel('nonsense', 'de-CH', t)).toBe('build.unknownDate:')
+    expect(builtAtLabel('2026-12-10T08:00:00Z', 'de-CH', t)).toMatch(/^build\.builtAt:.*2026/)
   })
 })

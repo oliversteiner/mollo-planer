@@ -171,7 +171,7 @@ function statusKey(status: string) {
                   @click.stop
                   @change="emit('toggle', task.id)"
                 ></wa-checkbox>
-                <wa-icon name="square-check"></wa-icon>
+                <wa-icon name="list-check"></wa-icon>
                 <span
                   class="planer-title"
                   :data-struck="isStruck(task.id) ? '' : undefined"

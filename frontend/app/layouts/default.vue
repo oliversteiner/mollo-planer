@@ -5,8 +5,8 @@ import { proposalsForMeQuery } from '~/graphql/ideas'
 import { trashQuery } from '~/graphql/trash'
 import versionData from '~/data/versions.json'
 import { routeRight } from '~/utils/route-rights'
-import { currentVersion, type VersionFile } from '~/utils/versions'
-import { buildLabel } from '~/utils/build-info'
+import { currentVersion, type VersionFile, versionNumber } from '~/utils/versions'
+import { buildLabel, builtAtLabel, environmentLabel } from '~/utils/build-info'
 
 /**
  * App shell on <wa-page>: the navigation is a sidebar on wide screens and a
@@ -57,18 +57,11 @@ useCommands(() => [{
 /** The current (highest released) version, shown under the user menu. */
 const appVersion = currentVersion((versionData as VersionFile).versions)
 
-// Which build runs (Auftrag 96 D): «Build 412 · a1b2c3d» under the version, copied as «1.1 · Build 412 · a1b2c3d».
-const { info: buildInfo, load: loadBuildInfo, copyIdentifier } = useBuildInfo()
-const buildTooltipId = useId()
-const buildDate = computed(() => {
-  const builtAt = buildInfo.value?.builtAt
-  if (!builtAt) return t('build.unknownDate')
-  const date = new Date(builtAt)
-
-  return Number.isNaN(date.getTime())
-    ? t('build.unknownDate')
-    : t('build.builtAt', { date: date.toLocaleString(localeProperties.value.language ?? 'de-CH', { dateStyle: 'medium', timeStyle: 'short' }) })
-})
+// Which build runs (Auftrag 109): the details sit in a tooltip on the version; copying lives on the version page.
+const { info: buildInfo, load: loadBuildInfo } = useBuildInfo()
+const versionTooltipId = useId()
+const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, localeProperties.value.language ?? 'de-CH', t))
+const buildEnvironment = computed(() => environmentLabel(buildInfo.value?.environment))
 onMounted(() => {
   void loadBuildInfo()
 })
@@ -91,7 +84,7 @@ const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 
 const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
   { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
-  { label: t('nav.myTasks'), icon: 'square-check', to: '/my-tasks' },
+  { label: t('nav.myTasks'), icon: 'list-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
   { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
   ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : [])
@@ -323,41 +316,38 @@ function skipToContent(): void {
           {{ t('auth.logout') }}
         </wa-dropdown-item>
       </wa-dropdown>
-      <NuxtLink
-        v-if="appVersion"
-        to="/system/version"
-        class="app-version"
-      >
-        <VersionBadge
-          :version="appVersion"
-          :locale="localeProperties.language ?? 'de-CH'"
-          :label="t('systemVersion.label')"
-        />
-      </NuxtLink>
       <div
-        v-if="buildInfo"
-        class="app-build"
+        v-if="appVersion"
+        class="app-meta"
       >
-        <span
-          :id="buildTooltipId"
-          class="app-build__label"
-          tabindex="0"
-        >{{ buildLabel(buildInfo, t('build.word')) }}</span>
-        <wa-tooltip :for="buildTooltipId">
-          {{ buildDate }}
-        </wa-tooltip>
-        <wa-button
-          size="small"
-          appearance="plain"
-          variant="neutral"
-          data-help="system.copyBuild"
-          :aria-label="t('build.copy')"
-          @click="copyIdentifier"
+        <NuxtLink
+          :id="versionTooltipId"
+          to="/system/version"
+          class="app-version"
         >
-          <wa-icon name="copy"></wa-icon>
-        </wa-button>
+          <VersionBadge
+            :version="appVersion"
+            :locale="localeProperties.language ?? 'de-CH'"
+            :label="t('systemVersion.label')"
+          />
+        </NuxtLink>
+        <wa-tooltip :for="versionTooltipId">
+          <span class="app-version-details">
+            <span>{{ t('systemVersion.label') }} {{ versionNumber(appVersion) }}</span>
+            <template v-if="buildInfo">
+              <span>{{ buildLabel(buildInfo, t('build.word')) }}</span>
+              <span>{{ buildDate }}</span>
+              <span v-if="buildEnvironment">{{ buildEnvironment }}</span>
+            </template>
+          </span>
+        </wa-tooltip>
+        <a
+          href="/mcp/"
+          class="app-mcp-link"
+        >MCP</a>
       </div>
       <a
+        v-else
         href="/mcp/"
         class="app-mcp-link"
       >MCP</a>
@@ -509,14 +499,24 @@ function skipToContent(): void {
   text-align: start;
 }
 
-/* Under the user menu, aligned with its text. A link to the version page. */
-.app-version {
-  display: block;
+/* One quiet line under the user menu: the version (link to the version page) left, MCP right. */
+.app-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wa-space-s);
   margin-block-start: var(--wa-space-2xs);
   padding-inline: var(--wa-space-s);
+}
+
+.app-version {
+  min-inline-size: 0;
   border-radius: var(--wa-border-radius-m);
   color: inherit;
+  overflow: hidden;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-version:hover :deep(.version-badge) {
@@ -529,31 +529,14 @@ function skipToContent(): void {
   outline-offset: var(--wa-focus-ring-offset);
 }
 
-/* Same place and voice as the version above it: quiet, small. */
-.app-build {
+.app-version-details {
   display: flex;
-  align-items: center;
-  gap: var(--wa-space-2xs);
-  padding-inline: var(--wa-space-s);
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s);
-  white-space: nowrap;
-}
-
-.app-build__label {
-  border-radius: var(--wa-border-radius-s);
+  flex-direction: column;
   font-variant-numeric: tabular-nums;
 }
 
-.app-build__label:focus-visible {
-  outline: var(--wa-focus-ring);
-  outline-offset: var(--wa-focus-ring-offset);
-}
-
 .app-mcp-link {
-  display: block;
-  margin-block-start: var(--wa-space-2xs);
-  padding-inline: var(--wa-space-s);
+  flex: none;
   border-radius: var(--wa-border-radius-m);
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-xs);
