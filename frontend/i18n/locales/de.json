@@ -3095,6 +3095,7 @@
     }
   },
   "build": {
+    "installation": "Diese Installation",
     "word": "Build",
     "copy": "Build kopieren",
     "copied": "Build kopiert.",
