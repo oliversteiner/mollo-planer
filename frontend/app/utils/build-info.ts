@@ -39,3 +39,18 @@ export function buildsDiffer(frontend: BuildInfo | null, backend: BuildInfo | nu
 
   return a !== null && b !== null && a !== b
 }
+
+/** «Gebaut am 10.12.2026, 08:00», or the translated «unknown» text when the date is missing or invalid. */
+export function builtAtLabel(builtAt: string | null | undefined, locale: string, t: (key: string, values?: Record<string, unknown>) => string): string {
+  const date = builtAt ? new Date(builtAt) : null
+  if (!date || Number.isNaN(date.getTime())) return t('build.unknownDate')
+
+  return t('build.builtAt', { date: date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })
+}
+
+/** The environment only when it is not production («TEST», «LOCAL»); null otherwise. */
+export function environmentLabel(environment: string | null | undefined): string | null {
+  if (!environment || environment === 'production') return null
+
+  return environment.toUpperCase()
+}
