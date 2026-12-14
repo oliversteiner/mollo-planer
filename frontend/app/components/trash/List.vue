@@ -28,7 +28,7 @@ const icons: Record<TrashEntry['type'], string> = {
   PROJECT: 'folder',
   MILESTONE: 'flag',
   TODO: 'list-check',
-  TASK: 'square-check',
+  TASK: 'list-check',
   COMMENT: 'comment',
   IDEA: 'lightbulb',
   DOCUMENT: 'file-lines'

@@ -189,7 +189,7 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
     ></wa-skeleton>
     <EmptyState
       v-else-if="!task"
-      icon="square-check"
+      icon="list-check"
       :title="t('task.notFound')"
     />
     <div
@@ -199,7 +199,7 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
       <div class="wa-cluster wa-gap-s wa-align-items-center">
         <ItemIcon
           :name="task.icon"
-          fallback="square-check"
+          fallback="list-check"
           class="task-big-icon"
         />
         <DueDate

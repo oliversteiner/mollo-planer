@@ -51,7 +51,7 @@ const { t } = useI18n()
     </span>
     <ItemIcon
       :name="task.icon"
-      fallback="square-check"
+      fallback="list-check"
       class="task-icon"
     />
     <div class="task-text">
