@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -168,5 +169,38 @@ class PlanerAfterMoveCommandTest extends TestCase
             ->doesntExpectOutputToContain(self::OLD_SECRET)
             ->doesntExpectOutputToContain('cipher-of-test')
             ->assertSuccessful();
+    }
+
+    public function test_tokens_expiring_within_30_days_are_warned(): void
+    {
+        $soon = User::factory()->create(['is_agent' => true]);
+        $later = User::factory()->create(['is_agent' => true]);
+        $soon->createToken('mcp', ['*'], now()->addDays(10));
+        $later->createToken('mcp', ['*'], now()->addDays(60));
+
+        $this->artisan('planer:after-move', ['--allow-env' => 'testing'])
+            ->expectsOutputToContain(now()->addDays(10)->toDateString())
+            ->expectsOutputToContain(now()->addDays(60)->toDateString())
+            ->expectsOutputToContain(__('console.after_move.tokens_warning', ['count' => 1]))
+            ->assertSuccessful();
+    }
+
+    public function test_deleted_and_archived_projects_are_marked(): void
+    {
+        Project::factory()->create(['name' => 'Gone project', 'deleted_at' => now()]);
+        Project::factory()->create(['name' => 'Old project', 'archived_at' => now()]);
+
+        $output = $this->reportOutput();
+
+        $this->assertMatchesRegularExpression('/Gone project\s*\|[^|]*\|[^|]*\|\s*yes\s*\|\s*no\s*\|/', $output);
+        $this->assertMatchesRegularExpression('/Old project\s*\|[^|]*\|[^|]*\|\s*no\s*\|\s*yes\s*\|/', $output);
+        $this->assertMatchesRegularExpression('/Real project\s*\|[^|]*\|[^|]*\|\s*no\s*\|\s*no\s*\|/', $output);
+    }
+
+    private function reportOutput(): string
+    {
+        Artisan::call('planer:after-move', ['--allow-env' => 'testing', '--no-interaction' => true]);
+
+        return Artisan::output();
     }
 }

@@ -7,6 +7,7 @@ use App\Support\Billing\InvoiceNumber;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -218,7 +219,28 @@ class PlanerAfterMove extends Command
             ->first();
         $this->components->twoColumnDetail(__('console.after_move.tokens_agents'), (string) (int) ($tokens->agents ?? 0));
         $this->components->twoColumnDetail(__('console.after_move.tokens_others'), (string) (int) ($tokens->others ?? 0));
-        $this->components->twoColumnDetail(__('console.after_move.tokens_expiring'), (string) (int) ($tokens->expiring ?? 0));
+        $soon = now()->addDays(30);
+        $rows = DB::table('personal_access_tokens')
+            ->leftJoin('users', 'users.id', '=', 'personal_access_tokens.tokenable_id')
+            ->orderBy('personal_access_tokens.tokenable_id')
+            ->get(['personal_access_tokens.tokenable_id', 'users.is_agent', 'personal_access_tokens.expires_at']);
+        $expiring = 0;
+        $this->table(['account', 'agent', 'expires', ''], $rows->map(function ($token) use ($soon, &$expiring): array {
+            $expires = $token->expires_at === null ? null : Carbon::parse((string) $token->expires_at);
+            $warning = $expires !== null && $expires->lessThanOrEqualTo($soon);
+            $expiring += $warning ? 1 : 0;
+
+            return [
+                $token->tokenable_id,
+                $token->is_agent ? 'yes' : 'no',
+                $expires?->toDateString() ?? '-',
+                $warning ? '<fg=yellow>'.($expires->isPast() ? __('console.after_move.token_expired') : __('console.after_move.token_expires_soon')).'</>' : '',
+            ];
+        })->all());
+
+        if ($expiring > 0) {
+            $this->components->warn(__('console.after_move.tokens_warning', ['count' => $expiring]));
+        }
 
         $this->section(__('console.after_move.oauth_clients'));
         $this->table(['id', 'name', 'revoked', 'redirect hosts'], DB::table('oauth_clients')->orderBy('created_at')->get(['id', 'name', 'revoked', 'redirect_uris'])
@@ -241,12 +263,14 @@ class PlanerAfterMove extends Command
         $this->section(__('console.after_move.projects'));
         $tasks = DB::table('tasks')->join('todos', 'todos.id', '=', 'tasks.todo_id')->join('milestones', 'milestones.id', '=', 'todos.milestone_id')
             ->selectRaw('milestones.project_id as project_id, count(*) as n')->groupBy('milestones.project_id')->pluck('n', 'project_id');
-        $this->table(['id', 'name', 'tasks', 'changed', ''], DB::table('projects')->orderBy('id')->get(['id', 'name', 'updated_at'])
+        $this->table(['id', 'name', 'tasks', 'changed', 'deleted', 'archived', ''], DB::table('projects')->orderBy('id')->get(['id', 'name', 'updated_at', 'deleted_at', 'archived_at'])
             ->map(fn ($project): array => [
                 $project->id,
                 $project->name,
                 (int) ($tasks[$project->id] ?? 0),
                 substr((string) $project->updated_at, 0, 10),
+                $project->deleted_at !== null ? 'yes' : 'no',
+                $project->archived_at !== null ? 'yes' : 'no',
                 preg_match('/test|abnahme|acceptance/i', (string) $project->name) === 1 ? '<fg=yellow>'.__('console.after_move.play_project').'</>' : '',
             ])->all());
 
