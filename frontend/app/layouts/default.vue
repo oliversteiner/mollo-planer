@@ -84,7 +84,7 @@ const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 
 const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
   { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
-  { label: t('nav.myTasks'), icon: 'square-check', to: '/my-tasks' },
+  { label: t('nav.myTasks'), icon: 'list-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
   { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
   ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : [])

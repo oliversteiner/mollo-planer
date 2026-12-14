@@ -154,7 +154,7 @@ async function submit(): Promise<void> {
         >
           <IconPicker
             v-model="state.icon"
-            fallback="square-check"
+            fallback="list-check"
           />
         </FormField>
         <FormInput

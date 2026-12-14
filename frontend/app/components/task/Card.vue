@@ -64,7 +64,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
     <div class="task-card-head">
       <ItemIcon
         :name="task.icon"
-        fallback="square-check"
+        fallback="list-check"
         class="task-card-icon"
       />
       <button

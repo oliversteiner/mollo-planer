@@ -119,7 +119,7 @@ const greeting = computed(() => {
         ></wa-skeleton>
         <EmptyState
           v-else-if="!myOpenTasks.length"
-          icon="square-check"
+          icon="list-check"
           :description="t('dashboard.noOpenTasks')"
           size="sm"
           bare
@@ -138,7 +138,7 @@ const greeting = computed(() => {
             >
               <ItemIcon
                 :name="task.icon"
-                fallback="square-check"
+                fallback="list-check"
                 class="dashboard-icon"
               />
               <span class="dashboard-text">
