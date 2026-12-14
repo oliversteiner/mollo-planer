@@ -284,20 +284,25 @@
             "$ref": "#/$defs/label-key"
           }
         },
+        "commits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{7,40}|none)$"
+          },
+          "description": "Commits der Umsetzung, in ihrer Reihenfolge: Hashes (7 bis 40 Zeichen, Kleinbuchstaben), jeder nur einmal. [\"none\"] allein heisst: erledigt ohne Commit. Leer oder fehlend: kein Commit eingetragen. Die Regeln zu \"none\" und zur Commit-Pflicht prüft der Validator."
+        },
         "commit": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "const": "none"
-            },
-            {
               "type": "string",
-              "pattern": "^[0-9a-f]{7,40}$"
+              "pattern": "^(none|[0-9a-f]{7,40}( *, *[0-9a-f]{7,40})*)$"
             }
           ],
-          "description": "Hash (7 bis 40 Zeichen, Kleinbuchstaben), \"none\" für erledigte Tasks im Altbestand, oder null (kein Commit eingetragen). Die Regeln zu \"none\" und zur Commit-Pflicht prüft der Validator."
+          "description": "Veraltet, nur noch beim Import gelesen (Auftrag 48): ein Hash, mehrere mit Komma (\"a, b\"), \"none\" oder null. Steht auch commits da, gilt commits."
         },
         "userStory": {
           "$ref": "#/$defs/userStory"

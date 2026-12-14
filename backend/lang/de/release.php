@@ -14,5 +14,6 @@ return [
     'task_not_done' => 'Der Task gehört zu einer veröffentlichten Version und muss erledigt sein.',
     'commit_format' => 'Gib einen Hash mit 7 bis 40 Zeichen ein (Ziffern und Buchstaben a bis f) oder wähle „Ohne Commit“ (none).',
     'none_only_done' => '„Ohne Commit“ (none) gilt nur für erledigte Tasks.',
+    'none_with_commits' => '„Ohne Commit“ (none) geht nicht zusammen mit einem Hash. Entferne die Hashes oder „Ohne Commit“.',
     'date_only_released' => 'Ein Veröffentlichungsdatum gibt es nur bei einer veröffentlichten Version.',
 ];

@@ -197,8 +197,12 @@ type Task {
   "Name eines Font-Awesome-Pro-Icons ohne Stil, zum Beispiel rocket. Der Stil ist fest Duotone Light. null = Standard-Icon des Frontends."
   icon: String
   status: TaskStatus!
-  "Commit der Umsetzung: Hash (7 bis 40 Zeichen), none (ohne Commit, nur bei erledigten Tasks) oder null"
+  "Veraltet (Auftrag 48): die Commits als Text, mehrere mit Komma («a1b2c3d, e4f5a6b»), none oder null. Neu: commits und withoutCommit."
   commit: String
+  "Commits der Umsetzung (Hashes, 7 bis 40 Zeichen), in ihrer Reihenfolge"
+  commits: [String!]! @method(name: "commitHashes")
+  "Erledigt ohne Commit (none), nur bei erledigten Tasks"
+  withoutCommit: Boolean! @rename(attribute: "without_commit")
   "Reihenfolge innerhalb der Kanban-Spalte, beginnt bei 0"
   boardPosition: Int! @rename(attribute: "board_position")
   "Reihenfolge im ToDo, von 0 an. Die Tasks eines ToDos kommen in dieser Reihenfolge (Zeitachse, Planer-Datei)."
@@ -562,7 +566,8 @@ type ImportError {
 type ImportWarning {
   "Stelle in der Datei, zum Beispiel milestones[0].todos[1].tasks[2]"
   path: String!
-  email: String!
+  "Bei einer Zuweisung die E-Mail, sonst null"
+  email: String
   message: String!
 }
 

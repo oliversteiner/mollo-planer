@@ -43,6 +43,7 @@ export const DB_TABLE_NAMES = [
   'templates',
   'labels',
   'label_task',
+  'task_commits',
   'project_webhooks',
   'project_ai_contexts',
   'ideas',
@@ -190,6 +191,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'status', type: 'varchar', default: 'open', values: ['idea', 'planned', 'open', 'in_progress', 'review', 'done'] },
       { name: 'done_at', type: 'timestamp', nullable: true },
       { name: 'commit', type: 'varchar', nullable: true },
+      { name: 'without_commit', type: 'boolean', default: '0' },
       { name: 'board_position', type: 'int', default: '0' },
       { name: 'position', type: 'int', default: '0' },
       { name: 'due_date', type: 'date', nullable: true },
@@ -338,6 +340,19 @@ const TABLES: Record<DbTableName, DbTable> = {
     ],
     indexes: [
       { kind: 'index', columns: ['task_id'] }
+    ]
+  },
+  task_commits: {
+    name: 'task_commits',
+    columns: [
+      { name: 'id', type: 'bigint', primary: true },
+      { name: 'task_id', type: 'bigint', references: 'tasks' },
+      { name: 'sha', type: 'varchar' },
+      { name: 'position', type: 'int', default: '0' },
+      { name: 'created_at', type: 'timestamp', nullable: true }
+    ],
+    indexes: [
+      { kind: 'unique', columns: ['task_id', 'sha'] }
     ]
   },
   roles: {

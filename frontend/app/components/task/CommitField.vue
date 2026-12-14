@@ -8,6 +8,10 @@
 const props = defineProps<{
   modelValue: string
   error?: string
+  /** Defaults to «Commit». */
+  label?: string
+  /** Defaults to the hint of the single commit field. */
+  hint?: string
   /** none is allowed only for done tasks (UX rule 3: otherwise the button is not shown). */
   canNone: boolean
 }>()
@@ -36,8 +40,8 @@ function chooseNone() {
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
-      :label="t('task.commit.label')"
-      :hint="canNone ? t('task.commit.hintDone') : t('task.commit.hint')"
+      :label="label ?? t('task.commit.label')"
+      :hint="hint ?? (canNone ? t('task.commit.hintDone') : t('task.commit.hint'))"
       :error="error"
       @update:model-value="emit('update:modelValue', $event)"
       @change="(event: Event) => emit('change', (event.target as HTMLInputElement).value)"

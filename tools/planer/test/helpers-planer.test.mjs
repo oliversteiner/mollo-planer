@@ -168,7 +168,7 @@ test('status done mit Commit in veröffentlichter Version wird angenommen', () =
   // k-004 wird in einer geplanten Version erledigt, in m-001 dagegen darf nichts offen sein.
   const result = run(['status', 'k-004', 'done', '--commit', '1234abc']);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(plan().milestones[1].todos[0].tasks[0].commit, '1234abc');
+  assert.deepEqual(plan().milestones[1].todos[0].tasks[0].commits, ['1234abc']);
 });
 
 test('status: „none“ als Commit ist nur bei done erlaubt', () => {

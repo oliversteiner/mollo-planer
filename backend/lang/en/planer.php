@@ -41,6 +41,7 @@ return [
         'assignee_not_member' => ':email is not a member of the project.',
         'label_unknown' => ':key is not a label of the project.',
         'commit_none' => '“none” is only allowed for tasks that are done.',
+        'commit_none_with_hashes' => '“none” stands alone, not next to a hash.',
         'commit_missing' => 'A done task in the released version :version needs a hash or “none”.',
         'release_open' => 'The version :version is released but has :count tasks that are not done.',
         'release_date_missing' => 'The version :version is released but has no date (release.date).',
@@ -54,6 +55,7 @@ return [
     'import' => [
         'draft_invalid' => 'The draft is not valid: :message',
         'invalid' => 'The file is not valid: :message',
+        'commit_and_commits' => 'Both commit and commits are given. commits counts, commit is not read.',
         'assignee_unknown_warning' => ':email is not a member of the project or does not exist. The assignment is not taken over.',
         'label_not_in_project' => '“:key” is not a label of the project. It has: :labels.',
         'excerpt' => 'The file is an excerpt of the plan (excerpt). In mode full, everything it lacks would be deleted. Import it in mode partial, or export the whole plan.',

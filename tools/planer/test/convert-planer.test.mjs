@@ -68,14 +68,14 @@ test('v1 → v2: Art wird Label, Erledigt wird done, Commit bleibt', () => {
   const v1 = '## v1.0 Start\n\n### Arbeit\n\n- [x] [bug] Erledigt\n  Commit abc1234\n\n- [ ] [feature] Offen\n';
   const plan = planerFromV1(v1, { name: 'Demo' });
   const [done, open] = plan.milestones[0].todos[0].tasks;
-  assert.deepEqual(done, { id: 'k-new-1', title: 'Erledigt', status: 'done', labels: ['bug'], commit: 'abc1234' });
+  assert.deepEqual(done, { id: 'k-new-1', title: 'Erledigt', status: 'done', labels: ['bug'], commits: ['abc1234'] });
   assert.deepEqual(open, { id: 'k-new-2', title: 'Offen', status: 'open', labels: ['feature'] });
 });
 
-test('v1 → v2: „Ohne Commit“ wird zu commit „ohne“', () => {
+test('v1 → v2: „Ohne Commit“ wird zu commits [„none“]', () => {
   const v1 = '## v1.0 Start\n\n### Arbeit\n\n- [x] [feature] Alt\n  Ohne Commit\n';
   const plan = planerFromV1(v1, { name: 'Demo' });
-  assert.equal(plan.milestones[0].todos[0].tasks[0].commit, 'none');
+  assert.deepEqual(plan.milestones[0].todos[0].tasks[0].commits, ['none']);
 });
 
 test('v1 → v2 → Markdown → v2: derselbe Stand', () => {
@@ -259,14 +259,12 @@ test('convert: ein gekürzter Titel mit Beschreibung behält sie hinter dem Orig
   assert.throws(() => planerFromV1(v1(huge), { name: 'Demo' }), /länger als 5000 Zeichen/);
 });
 
-test('convert: mehrere Commits in einer Zeile: der letzte ist der commit, die übrigen stehen in der Beschreibung, mit Hinweis', () => {
-  const notes = {};
-  const plan = planerFromV1(v1(`- [x] [feature] Viele\n  Commit 6ccf763, 83258dd, 9c45cb9\n  Eine Zeile Beschreibung.`), { name: 'Demo', notes });
+test('convert: mehrere Commits in einer Zeile kommen alle in commits, die Beschreibung bleibt (Auftrag 48)', () => {
+  const plan = planerFromV1(v1(`- [x] [feature] Viele\n  Commit 6ccf763, 83258dd, 9c45cb9\n  Eine Zeile Beschreibung.`), { name: 'Demo' });
   const task = plan.milestones[0].todos[0].tasks[0];
 
-  assert.equal(task.commit, '9c45cb9');
-  assert.equal(task.description, 'Eine Zeile Beschreibung.\n\nWeitere Commits: 6ccf763, 83258dd');
-  assert.deepEqual(notes.multipleCommits.map((entry) => entry.title), ['Viele']);
+  assert.deepEqual(task.commits, ['6ccf763', '83258dd', '9c45cb9']);
+  assert.equal(task.description, 'Eine Zeile Beschreibung.');
   assert.deepEqual(errorsOf(JSON.stringify(plan)), []);
 });
 
@@ -284,8 +282,9 @@ test('CLI convert: die Hinweise stehen am Ende, mit Zahlen; stdout bleibt die Da
 
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).format, 'planer-v2');
+    assert.deepEqual(JSON.parse(result.stdout).milestones[0].todos[0].tasks[1].commits, ['aaa1111', 'bbb2222']);
     assert.match(result.stderr, /Hinweis, Zeile 9: Task-Titel gekürzt\n {2}alt: Kurz: x x/);
-    assert.match(result.stderr, /Zusammenfassung: 1 Titel gekürzt, 1 neue Labels \(fix\), 1 veröffentlichte Milestones ohne Datum \(mit --release-dates setzen\), 1 Tasks mit mehreren Commits\./);
+    assert.match(result.stderr, /Zusammenfassung: 1 Titel gekürzt, 1 neue Labels \(fix\), 1 veröffentlichte Milestones ohne Datum \(mit --release-dates setzen\)\./);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

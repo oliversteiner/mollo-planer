@@ -113,9 +113,18 @@ export function setStatus(plan, id, status, commit) {
   const previous = found.node.status;
   found.node.status = status;
   if (commit !== undefined) {
-    found.node.commit = commit;
+    setCommits(found.node, commit);
   }
   return previous;
+}
+
+/**
+ * Schreibt die Commits eines Tasks aus dem Wert von --commit (Auftrag 48): ein Hash, mehrere mit Komma oder «none»;
+ * ersetzt die Liste, das alte Feld commit fällt weg.
+ */
+export function setCommits(task, value) {
+  delete task.commit;
+  task.commits = String(value).split(/[\s,]+/).filter((entry) => entry !== '').map((entry) => entry.toLowerCase());
 }
 
 /** Eine Zeile je Element, ohne Beschreibungen. */

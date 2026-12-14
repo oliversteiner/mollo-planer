@@ -3,17 +3,18 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\CommitValue;
 use App\Tools\Support\GraphQLRunner;
 
 /**
- * Sets status, commit, assignee, title and labels of several tasks at once, as a person (task 34): the most common work of an agent,
+ * Sets status, commits, assignee, title and labels of several tasks at once, as a person (task 34): the most common work of an agent,
  * and the same work the assistant does later. It adds no rules of its own. The change goes through the export and
  * the import (mode partial) of the plan, so the rights, the commit duty, the release rule and the membership of an
  * assignee are those of the app, and all of it is one transaction.
  */
 class PlanTaskUpdates
 {
-    private const FIELDS = ['status', 'commit', 'assigneeEmail', 'title', 'labels'];
+    private const FIELDS = ['status', 'assigneeEmail', 'title', 'labels'];
 
     private const EXPORT = 'query ($id: ID!) { exportPlan(projectId: $id) }';
 
@@ -34,7 +35,7 @@ class PlanTaskUpdates
      * by somebody else in the meantime is no reason to refuse; only if the plan changes between reading and writing the
      * call tries again (up to three times).
      *
-     * @param  list<array<string, mixed>>  $updates  { id, status?, commit?, assigneeEmail? } per task
+     * @param  list<array<string, mixed>>  $updates  { id, status?, commits?, add_commit?, commit?, assigneeEmail?, title?, labels? } per task
      * @return array{ok: true, dry_run?: true, revision: int, changed: list<array<string, mixed>>, unchanged?: int}
      *
      * @throws PlanTaskUpdatesRefused with the sentence or the errors (JSON) the AI client reads
@@ -100,6 +101,13 @@ class PlanTaskUpdates
                 if (array_key_exists($field, $update)) {
                     $current[$field] = $update[$field];
                 }
+            }
+
+            $commits = $this->commitsAfter($current, $update);
+
+            if ($commits !== null) {
+                unset($current['commit']);
+                $current['commits'] = $commits;
             }
 
             $changes[$mi][$ti][$ki] = $current;
@@ -206,12 +214,40 @@ class PlanTaskUpdates
     }
 
     /**
+     * The commits after an update (Auftrag 48), or null when it names none: commits replaces the list, add_commit appends
+     * one hash (one that is there already changes nothing; it takes the place of «none»), the old field commit replaces
+     * the list by its value («a, b» split, null clears).
+     *
      * @param  array<string, mixed>  $task
-     * @return array{status: mixed, commit: mixed, assigneeEmail: mixed, title: mixed, labels: list<string>}
+     * @param  array<string, mixed>  $update
+     * @return list<string>|null
+     */
+    private function commitsAfter(array $task, array $update): ?array
+    {
+        if (array_key_exists('commits', $update)) {
+            return CommitValue::list(is_array($update['commits']) ? $update['commits'] : []);
+        }
+
+        if (isset($update['add_commit']) && is_string($update['add_commit'])) {
+            $current = array_values(array_filter($task['commits'] ?? [], fn (string $entry): bool => $entry !== 'none'));
+
+            return CommitValue::list([...$current, $update['add_commit']]);
+        }
+
+        if (array_key_exists('commit', $update)) {
+            return CommitValue::list(is_string($update['commit']) ? $update['commit'] : null);
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $task
+     * @return array{status: mixed, commits: list<string>, assigneeEmail: mixed, title: mixed, labels: list<string>}
      */
     private function fieldsOf(array $task): array
     {
-        return ['status' => $task['status'] ?? null, 'commit' => $task['commit'] ?? null, 'assigneeEmail' => $task['assigneeEmail'] ?? null, 'title' => $task['title'] ?? null, 'labels' => array_values($task['labels'] ?? [])];
+        return ['status' => $task['status'] ?? null, 'commits' => array_values($task['commits'] ?? []), 'assigneeEmail' => $task['assigneeEmail'] ?? null, 'title' => $task['title'] ?? null, 'labels' => array_values($task['labels'] ?? [])];
     }
 
     private function taskId(mixed $id): string

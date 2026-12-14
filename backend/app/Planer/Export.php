@@ -97,7 +97,7 @@ final class Export
         $milestones = Milestone::query()
             ->where('project_id', $project->getKey())
             ->orderBy('position')->orderBy('id')
-            ->with(['todos.tasks' => fn ($tasks) => $tasks->with(['labels', 'assignee'])])
+            ->with(['todos.tasks' => fn ($tasks) => $tasks->with(['labels', 'assignee', 'commitRows'])])
             ->get();
 
         if ($filter?->active() === true) {
@@ -141,7 +141,7 @@ final class Export
                 ->sortBy(fn (string $key): int => $labelOrder[$key])
                 ->values()
                 ->all(),
-            'commit' => $task->commit,
+            'commits' => $task->commitEntries() ?: null,
             'userStory' => $task->user_story === null ? null : [
                 'role' => $task->user_story['role'],
                 'goal' => $task->user_story['goal'],

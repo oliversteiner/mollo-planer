@@ -191,6 +191,8 @@ class ArchivedProjectMutationsTest extends GraphQLTestCase
             'applyTemplateLabels' => ['mutation ($p: ID!, $t: ID!) { applyTemplateLabels(projectId: $p, templateId: $t, mode: APPEND) { id } }', fn (self $test) => ['p' => $test->project->id, 't' => Template::factory()->create()->id]],
             'setProjectMember' => ['mutation ($p: ID!, $u: ID!) { setProjectMember(projectId: $p, userId: $u, role: "member") { id } }', fn (self $test) => ['p' => $test->project->id, 'u' => $test->users['stranger']->id]],
             'setTaskLabels' => ['mutation ($t: ID!) { setTaskLabels(taskId: $t, labelIds: []) { id } }', fn (self $test) => ['t' => $test->task->id]],
+            'addTaskCommit' => ['mutation ($t: ID!) { addTaskCommit(id: $t, sha: "abc1234") { id } }', fn (self $test) => ['t' => $test->task->id]],
+            'removeTaskCommit' => ['mutation ($t: ID!) { removeTaskCommit(id: $t, sha: "abc1234") { id } }', fn (self $test) => ['t' => $test->task->id]],
             'updateComment' => ['mutation ($id: ID!, $b: RichText!) { updateComment(id: $id, input: {body: $b}) { id } }', fn (self $test) => ['id' => $test->comment->id, 'b' => $test->doc('Neu')]],
             'updateMilestone' => ['mutation ($id: ID!) { updateMilestone(id: $id, input: {title: "Neu"}) { id } }', $milestone],
             'updateProject' => ['mutation ($id: ID!) { updateProject(id: $id, input: {name: "Neu"}) { id } }', $project],

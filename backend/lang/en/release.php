@@ -14,5 +14,6 @@ return [
     'task_not_done' => 'The task belongs to a released version and must be done.',
     'commit_format' => 'Enter a hash of 7 to 40 characters (digits and letters a to f), or choose “No commit” (none).',
     'none_only_done' => '“No commit” (none) is only for done tasks.',
+    'none_with_commits' => '“No commit” (none) cannot stand next to a hash. Remove the hashes or “No commit”.',
     'date_only_released' => 'Only a released version has a release date.',
 ];

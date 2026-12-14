@@ -108,9 +108,6 @@ function hintLines(notes) {
   for (const cut of notes.shortenedTitles ?? []) {
     lines.push(`Hinweis, Zeile ${cut.line}: ${cut.what}-Titel gekürzt\n  alt: ${cut.old}\n  neu: ${cut.new}`);
   }
-  for (const entry of notes.multipleCommits ?? []) {
-    lines.push(`Hinweis, Zeile ${entry.line}: mehrere Commits, der letzte ist der commit, die übrigen stehen in der Beschreibung („Weitere Commits: …“): ${entry.title}`);
-  }
   if (notes.datesNotUsed?.length > 0) {
     lines.push(`Hinweis: ${notes.datesNotUsed.length} Daten nicht übernommen, die Versionen sind nur geplant: ${notes.datesNotUsed.map((version) => `v${version}`).join(', ')}.`);
   }
@@ -121,7 +118,6 @@ function hintLines(notes) {
   if (notes.shortenedTitles?.length > 0) summary.push(`${notes.shortenedTitles.length} Titel gekürzt`);
   if (notes.newLabels?.length > 0) summary.push(`${notes.newLabels.length} neue Labels (${notes.newLabels.join(', ')})`);
   if (notes.releasedWithoutDate?.length > 0) summary.push(`${notes.releasedWithoutDate.length} veröffentlichte Milestones ohne Datum (mit --release-dates setzen)`);
-  if (notes.multipleCommits?.length > 0) summary.push(`${notes.multipleCommits.length} Tasks mit mehreren Commits`);
   if (summary.length > 0) lines.push(`Zusammenfassung: ${summary.join(', ')}.`);
   if (lines.length === 0) return '';
   return `${lines.join('\n')}\n`;

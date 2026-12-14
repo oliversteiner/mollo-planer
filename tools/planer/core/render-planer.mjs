@@ -3,6 +3,7 @@
  * spec/format-v2.md, Abschnitt 7. Der Renderer erzeugt nur Text. Die Datei bleibt die Quelle.
  */
 import { LANGUAGES, WORDS } from './planer-words.mjs';
+import { commitsOf } from './commits.mjs';
 
 const MARKS = { idea: 'i', planned: 'p', open: ' ', in_progress: '~', review: '?', done: 'x' };
 
@@ -127,8 +128,9 @@ function taskChunks(task, { words, names, lang }) {
   if (task.labels && task.labels.length > 0) {
     meta.push(`${words.labels}: ${task.labels.map((key) => names.get(key)).join(', ')}`);
   }
-  if (task.commit) {
-    meta.push(`${words.commit}: ${task.commit === 'none' ? words.noCommit : task.commit}`);
+  const commits = commitsOf(task);
+  if (commits.length > 0) {
+    meta.push(`${words.commit}: ${commits.includes('none') ? words.noCommit : commits.join(', ')}`);
   }
   if (meta.length > 0) {
     chunks.push(meta.map((line) => `  - ${line}`).join('\n'));

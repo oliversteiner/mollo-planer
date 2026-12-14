@@ -622,7 +622,7 @@
     },
     {
         "name": "update_tasks",
-        "description": "Sets status, commit, assigneeEmail, title, labels of tasks, atomically, no export needed. Omitted fields stay, null clears. Optional base_revision: abort if the plan changed since.",
+        "description": "Sets status, commits, assigneeEmail, title, labels of tasks, atomically, no export needed. Omitted fields stay, null clears. Optional base_revision: abort if the plan changed since.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -654,9 +654,20 @@
                                     "done"
                                 ]
                             },
+                            "add_commit": {
+                                "type": "string",
+                                "description": "Append a hash (task done)."
+                            },
+                            "commits": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Replace the list; [\"none\"]: done without one."
+                            },
                             "commit": {
                                 "type": "string",
-                                "description": "Hash, \"none\" or null to clear."
+                                "description": "Deprecated, use add_commit."
                             },
                             "assigneeEmail": {
                                 "type": "string",

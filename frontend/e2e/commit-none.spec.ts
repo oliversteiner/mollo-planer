@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Commit of a task (Auftrag 87): «None» is accepted and stored as none, the button «Ohne Commit» sets it, and the
- * field is not capitalised or corrected. Screenshots for the review (R1) go to next-work/abnahme/87, never into Git.
+ * Commit of a task (Auftrag 87, list since Auftrag 48): «None» is accepted and stored as none, the button «Ohne Commit»
+ * sets it, and the field is not capitalised or corrected. Screenshots for the review (R1) go to next-work/abnahme/87, never into Git.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '87')
 
@@ -44,8 +44,9 @@ test('commit: «None» is taken, the button sets «none», the field is not auto
   await expect(inner).toHaveAttribute('spellcheck', 'false')
   await inner.fill('None')
   await inner.blur()
+  const noneItem = () => page.locator('.commit-item:visible', { hasText: 'Ohne Commit' })
+  await expect(noneItem()).toBeVisible()
   await expect(page.locator('[data-commit-none]:visible')).toHaveCount(0)
-  await expect(commit()).toHaveJSProperty('value', 'none')
   await screenshot(page, 'de-none-eingegeben')
   await page.keyboard.press('Escape')
 
@@ -54,7 +55,7 @@ test('commit: «None» is taken, the button sets «none», the field is not auto
   await expect(page.locator('[data-commit-none]:visible')).toBeVisible()
   await screenshot(page, 'de-taste-ohne-commit')
   await page.locator('[data-commit-none]:visible').click()
-  await expect(commit()).toHaveJSProperty('value', 'none')
+  await expect(noneItem()).toBeVisible()
   await expect(page.locator('[data-commit-none]:visible')).toHaveCount(0)
   await page.keyboard.press('Escape')
 

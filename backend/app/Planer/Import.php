@@ -434,7 +434,7 @@ final class Import
         $projectId = $this->project->getKey();
         $this->milestones = Milestone::query()->with('project')->where('project_id', $projectId)->orderBy('position')->orderBy('id')->get()->keyBy('id');
         $this->todos = Todo::query()->with('project')->where('project_id', $projectId)->orderBy('position')->orderBy('id')->get()->keyBy('id');
-        $this->tasks = Task::query()->where('project_id', $projectId)->with(['project', 'labels', 'assignee'])->orderBy('position')->orderBy('id')->get()->keyBy('id');
+        $this->tasks = Task::query()->where('project_id', $projectId)->with(['project', 'labels', 'assignee', 'commitRows'])->orderBy('position')->orderBy('id')->get()->keyBy('id');
 
         $this->before['milestones'] = $this->milestones->keys()->all();
 
@@ -834,12 +834,19 @@ final class Import
             }
         }
 
-        if ($this->present($entry, 'commit')) {
-            $commit = $entry['commit'] ?? null;
+        // commits (a list), or the old field commit as text, «a, b» split (Auftrag 48). With both, commits counts.
+        if ($this->present($entry, 'commits') || $this->present($entry, 'commit')) {
+            $hasCommits = array_key_exists('commits', $entry);
 
-            if ($isNew ? $commit !== null : $commit !== $model->commit) {
-                $values['commit'] = $commit;
-                $fields[] = 'commit';
+            if ($hasCommits && array_key_exists('commit', $entry)) {
+                $this->warnings[] = ['path' => "{$path}.commit", 'email' => null, 'message' => __('planer.import.commit_and_commits')];
+            }
+
+            $commits = CommitValue::list($hasCommits ? ($entry['commits'] ?? []) : ($entry['commit'] ?? null));
+
+            if ($isNew ? $commits !== [] : ! $model instanceof Task || $commits !== $model->commitEntries()) {
+                $values['commit'] = $commits === [] ? null : implode(', ', $commits);
+                $fields[] = 'commits';
             }
         }
 
@@ -1268,7 +1275,7 @@ final class Import
 
         // The touched tasks in chunks, with the release status of their milestones read together (not one query each).
         foreach (array_chunk(array_keys($this->touchedTasks), 500) as $ids) {
-            $tasks = Task::query()->whereKey($ids)->get();
+            $tasks = Task::query()->whereKey($ids)->with('commitRows')->get();
             $statuses = DB::table('todos')->join('milestones', 'milestones.id', '=', 'todos.milestone_id')
                 ->whereIn('todos.id', $tasks->pluck('todo_id')->unique()->all())->pluck('milestones.release_status', 'todos.id');
 
@@ -1458,7 +1465,7 @@ final class Import
     {
         // Something that exists and did not change needs no save: its events (the project of the parent, the release
         // rules) ask the database again for every element. The result is checked as a whole afterwards (checkResult).
-        if ($model->exists && ! $model->isDirty()) {
+        if ($model->exists && ! $model->isDirty() && ! ($model instanceof Task && $model->hasPendingCommits())) {
             return;
         }
 

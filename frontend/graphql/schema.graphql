@@ -602,7 +602,8 @@ type ImportResult {
  warnings: [ImportWarning!]!
 }
 type ImportWarning {
- email: String!
+ "Bei einer Zuweisung die E-Mail, sonst null"
+ email: String
  message: String!
  "Stelle in der Datei, zum Beispiel milestones[0].todos[1].tasks[2]"
  path: String!
@@ -848,6 +849,8 @@ type MilestoneVersionOrderPlan {
 }
 type Mutation {
  addComment(input: AddCommentInput!): Comment!
+ "Hängt einen Commit an den Task an (Hash, 7 bis 40 Zeichen). Einer, der schon da ist, ändert nichts; «Ohne Commit» fällt weg."
+ addTaskCommit(id: ID!, sha: String!): Task!
  "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner, die Autorin Mitglied (ein Agent mit der Rolle Agent). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
  adoptIdea(
  dryRun: Boolean = false
@@ -1002,6 +1005,8 @@ type Mutation {
  removeProjectMember(projectId: ID!, userId: ID!): Project!
  "Entfernt die Benachrichtigung (project.update)"
  removeProjectWebhook(projectId: ID!): Project!
+ "Entfernt einen Commit vom Task. Ein unbekannter ändert nichts."
+ removeTaskCommit(id: ID!, sha: String!): Task!
  "Ordnet die Geschwister einer Ebene neu: MILESTONES (Milestones des Projekts), TODOS (parentId = Milestone), TASKS (parentId = ToDo). ids enthält alle Geschwister genau einmal. Nichts wechselt das ToDo oder den Milestone. Rechte wie beim Verschieben."
  reorderSiblings(dryRun: Boolean = false, expectedRevision: Int, ids: [ID!]!, level: OrderLevel!, parentId: ID, projectId: ID!): OrderResult!
  "Setzt eine mitgelieferte Vorlage auf die Auslieferung zurück. Eigene: Fehler TEMPLATE_NOT_BUILTIN."
@@ -1690,8 +1695,10 @@ type Task {
  commentCount: Int!
  "Kommentare, älteste zuerst (die Relation im Model sortiert nach id)"
  comments: [Comment!]!
- "Commit der Umsetzung: Hash (7 bis 40 Zeichen), none (ohne Commit, nur bei erledigten Tasks) oder null"
+ "Veraltet (Auftrag 48): die Commits als Text, mehrere mit Komma («a1b2c3d, e4f5a6b»), none oder null. Neu: commits und withoutCommit."
  commit: String
+ "Commits der Umsetzung (Hashes, 7 bis 40 Zeichen), in ihrer Reihenfolge"
+ commits: [String!]!
  createdAt: DateTime!
  createdBy: User
  "Vorgang im Papierkorb (nach dem Löschen gesetzt, sonst null). „Rückgängig“ gibt ihn an restoreFromTrash."
@@ -1719,6 +1726,8 @@ type Task {
  viewerCanDelete: Boolean!
  "Darf die angemeldete Person den Task ändern? Auch mit task.updateOwn beim selbst angelegten Task."
  viewerCanUpdate: Boolean!
+ "Erledigt ohne Commit (none), nur bei erledigten Tasks"
+ withoutCommit: Boolean!
 }
 "Offene Tasks: überfällig, fällig in den nächsten 7 Tagen (heute eingeschlossen) und ohne Datum"
 type TaskDueCounts {
