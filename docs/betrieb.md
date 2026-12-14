@@ -51,3 +51,30 @@ php artisan app:project-member "Spielprojekt" tina.test@example.com member      
 php artisan app:user-delete tina.test@example.com                                      # danach wieder löschen
 ```
 
+
+## Moving an environment (restore the data of another one)
+
+When the data of one environment moves to another (e.g. the planning from TEST to PROD), the restored database still holds what belongs to the old environment: its queue, second factors encrypted with its `APP_KEY`, passkeys bound to its domain, sessions, caches and OAuth tokens signed with its key. `planer:after-move` removes that. Both environments must run the same build.
+
+```bash
+# ON THE OLD SERVER, in the app folder: final backup
+deploy/db-backup.sh deploy final-state
+deploy/files-backup.sh deploy final-state
+
+# ON THE NEW SERVER, in the app folder (cron entries of the new environment still off)
+deploy/db-restore.sh <path to the dump>        # asks for the value of APP_ENV
+deploy/files-restore.sh <path to the archive>
+cd backend
+php artisan down
+php artisan planer:after-move --old-host=<old host>             # dry run: counts, changes nothing
+php artisan planer:after-move --execute --old-host=<old host>   # asks for the name of the environment
+php artisan config:cache && php artisan route:cache && php artisan event:cache
+php artisan up
+# only now: cron entries (schedule:run, daily backup)
+```
+
+* **What it does** (one transaction, no notification): empties `jobs`, `job_batches`, `failed_jobs` first, then `passkeys`, `sessions`, `password_reset_tokens`, `cache`, `cache_locks` and the OAuth tokens and codes; sets the second factor and `remember_token` of every account to `NULL` (passwords stay); writes a new secret for every webhook with the own `APP_KEY`.
+* **What stays:** all planning data, invoices, comments, ideas, e-mail addresses, personal access tokens (agents keep working), OAuth clients.
+* **Output:** accounts, tokens, OAuth clients (redirect hosts on the old host marked), webhooks, projects (test projects marked), the 2FA setting, the next invoice number and the list of what is left to do by hand. Never a secret.
+* **Only once:** `--execute` runs only with `APP_ENV=production` (or `--allow-env=<name>`) and marks the database (`app_settings.moved_from_test_at`). A second `--execute` is refused, because on a running installation it would sign everybody out and remove every second factor; only `--again-i-know-what-this-deletes` overrides that. The dry run works any time.
+* **Afterwards by hand:** admins sign in with their password and set up 2FA or a passkey again; enter the new webhook secrets in the project settings and at the other side; point agents and connectors to the new address.
