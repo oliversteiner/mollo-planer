@@ -115,9 +115,9 @@ php artisan planer:check-limits
 php artisan planer:sync-templates
 php artisan assistant:ping
 php artisan app:mcp-usage --days=14
-php artisan app:create-user "Alice Test" alice.test@mollo.ch --role=mitglied --password --verified
-php artisan app:user-2fa alice.test@mollo.ch status
-php artisan app:project-member 1 alice.test@mollo.ch member
-php artisan app:user-delete alice.test@mollo.ch
+php artisan app:create-user "Alice Test" alice.test@example.com --role=mitglied --password --verified
+php artisan app:user-2fa alice.test@example.com status
+php artisan app:project-member 1 alice.test@example.com member
+php artisan app:user-delete alice.test@example.com
 php artisan app:prune-unverified-users --days=7
 ```
