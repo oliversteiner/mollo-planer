@@ -28,6 +28,7 @@ use App\Services\ReleaseRules;
 use App\Services\TaskLabels;
 use App\Services\TaskNotifier;
 use App\Support\AppSettings;
+use App\Support\CommitValue;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -174,6 +175,9 @@ final class Import
         if ($mode === ImportMode::Partial && ($document['project'] ?? null) === []) {
             unset($document['project']);
         }
+
+        // «None» and a hash in capitals are accepted as `none` and a lower-case hash (Auftrag 87).
+        $document = CommitValue::inDocument($document);
 
         foreach (Validator::validate($document, $mode === ImportMode::Partial) as $issue) {
             if (($issue['code'] ?? null) === 'assignee_not_member') {

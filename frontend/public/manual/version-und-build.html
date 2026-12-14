@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version and build</title>
+<link rel="alternate" type="text/markdown" href="llms.txt">
+</head>
+<body>
+<main>
+<h1 id="version-und-build">Version and build</h1>
+<ul><li>Right: –</li><li>Tools: <code>whoami</code></li><li>Pages of the app: <code>/system/version</code>, <code>/system/status</code></li></ul>
+<h2>Purpose</h2>
+<p>The version tells you which state the app is in. The build tells you exactly which release is running: when something is wrong, you name the build, and the developers know which state you are looking at.</p>
+<h2>Good to know</h2>
+<ul><li><p>The commit identifier after the dot is the same for frontend and backend when everything fits. If they differ, the status page shows the note «Frontend and backend run different states.». It is a warning, not an error. Reload the page. If the note stays, report it with the copied build.</p></li><li><p>On the test system a «TEST» band at the top shows that you are not working on the real data. The build is shown there as everywhere.</p></li><li><p>When the app is developed on your own computer, the build is called <strong>dev</strong>, and the commit identifier ends in <strong>-dirty</strong> if changes are not yet saved.</p></li><li><p>If you see only the version and no build, the app could not load the information. The app works all the same.</p></li><li><p>The information is not secret. It contains no addresses and no credentials.</p></li></ul>
+<h2>For agents</h2>
+<p>An agent sees the state without another call: besides the account, <code>whoami</code> returns the object <code>build</code> with <code>version</code>, <code>build</code>, <code>shortSha</code> and <code>environment</code>. In a report or an error message it names them as «1.1 · Build 412 · a1b2c3d». In addition, <code>GET /status</code> of the API returns the object <code>build</code>, with <code>builtAt</code> as well.</p>
+<h2>Example prompts</h2>
+<ul><li><p>Use <code>whoami</code> to check which build the planner runs on, and name it as «version · build · identifier».</p></li><li><p>I am reporting an error in the project [project]. Write a comment on it that names the build it occurs on.</p></li></ul>
+<p><a href="agent-anlegen.html" rel="prev">Previous chapter: Create an agent and set up its access</a> · <a href="index.html">All chapters</a> · <a href="anhang-schreibregeln.html" rel="next">Next chapter: Writing rules</a></p>
+</main>
+</body>
+</html>

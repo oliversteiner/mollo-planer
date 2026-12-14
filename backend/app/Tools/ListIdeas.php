@@ -2,7 +2,6 @@
 
 namespace App\Tools;
 
-use App\Enums\Right;
 use App\Models\Idea;
 use App\Models\User;
 use App\Planer\RichText\TiptapToMarkdown;
@@ -68,10 +67,9 @@ class ListIdeas extends Tool
             return ToolResult::error('Use idea_id to retrieve a later description chunk.');
         }
 
-        $canViewAll = Rights::allows($actor, Right::IDEAS_VIEW_ANY);
         $ideas = Idea::query()
             ->with(['project:id,name', 'adoptedProject:id,name', 'addressedTo:id,email'])
-            ->when(! $canViewAll, fn (Builder $query) => $query->where(fn (Builder $own) => $own->where('user_id', $actor->getKey())->orWhere('addressed_to_user_id', $actor->getKey())))
+            ->visibleTo($actor)
             ->when((bool) ($validated['mine'] ?? false), fn (Builder $query) => $query->where('user_id', $actor->getKey()))
             ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', $validated['status']))
             ->when(! isset($validated['status']) && ! isset($validated['idea_id']), fn (Builder $query) => $query->where('status', 'open'))

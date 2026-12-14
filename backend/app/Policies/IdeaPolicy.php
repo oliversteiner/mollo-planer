@@ -2,14 +2,18 @@
 
 namespace App\Policies;
 
+use App\Enums\IdeaState;
 use App\Enums\Right;
 use App\Models\Idea;
 use App\Models\User;
 use App\Support\Rights;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Ideas are private (docs/auftrag-m6.md §2.2): the author reads and changes them; with ideas.viewAny others
- * may read, never change. Creating needs ideas.create.
+ * Ideas are private (docs/auftrag-m6.md §2.2): the author reads and changes them. With ideas.viewAny (admins) others
+ * read and, since Auftrag 90, change them too. An idea shown to its project (visible_to_project) is read by the members.
+ * Creating needs ideas.create.
  *
  * A proposal (Auftrag 83) is also seen by the person it is addressed to. Only that person adopts it; that person or the
  * author discards it. The author changes it only while it is open; its status changes only by adopting or discarding.
@@ -23,18 +27,30 @@ class IdeaPolicy
 
     public function view(User $user, Idea $idea): bool
     {
-        return $this->isAuthor($user, $idea) || $this->isRecipient($user, $idea) || Rights::allows($user, Right::IDEAS_VIEW_ANY);
+        return $this->isAuthor($user, $idea) || $this->isRecipient($user, $idea) || Rights::allows($user, Right::IDEAS_VIEW_ANY) || $this->isSharedWithProject($user, $idea);
     }
 
-    public function update(User $user, Idea $idea): bool
+    /**
+     * Auftrag 90: the author, an admin (ideas.viewAny) and, for a proposal, the person it is addressed to change an
+     * idea. An adopted idea is locked, with a message; a proposal changes only while it is open.
+     */
+    public function update(User $user, Idea $idea): Response
     {
-        return $this->isAuthor($user, $idea) && (! $idea->isProposal() || $idea->isOpen());
+        if (! $this->isAuthor($user, $idea) && ! Rights::allows($user, Right::IDEAS_VIEW_ANY) && ! $this->isRecipient($user, $idea)) {
+            return Response::deny();
+        }
+
+        if ($idea->status === IdeaState::ADOPTED) {
+            return Response::deny(__('ideas.adopted_locked'));
+        }
+
+        return ! $idea->isProposal() || $idea->isOpen() ? Response::allow() : Response::deny();
     }
 
-    /** setIdeaStatus: a private idea only; a proposal is adopted or discarded. */
+    /** setIdeaStatus: a private idea only, by its author or an admin; a proposal is adopted or discarded. */
     public function setStatus(User $user, Idea $idea): bool
     {
-        return $this->isAuthor($user, $idea) && ! $idea->isProposal();
+        return ($this->isAuthor($user, $idea) || Rights::allows($user, Right::IDEAS_VIEW_ANY)) && ! $idea->isProposal();
     }
 
     /**
@@ -58,7 +74,7 @@ class IdeaPolicy
 
     public function delete(User $user, Idea $idea): bool
     {
-        return $this->update($user, $idea);
+        return $this->isAuthor($user, $idea) && (! $idea->isProposal() || $idea->isOpen());
     }
 
     public function restore(User $user, Idea $idea): bool
@@ -74,6 +90,13 @@ class IdeaPolicy
     private function isAuthor(User $user, Idea $idea): bool
     {
         return (int) $idea->user_id === (int) $user->getKey();
+    }
+
+    /** The idea belongs to a project, is shown to it, and the person is a member. */
+    private function isSharedWithProject(User $user, Idea $idea): bool
+    {
+        return $idea->visible_to_project && $idea->project_id !== null
+            && DB::table('project_user')->where('project_id', $idea->project_id)->where('user_id', $user->getKey())->exists();
     }
 
     private function isRecipient(User $user, Idea $idea): bool

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version und Build</title>
+<link rel="alternate" type="text/markdown" href="llms.txt">
+</head>
+<body>
+<main>
+<h1 id="version-und-build">Version und Build</h1>
+<ul><li>Recht: –</li><li>Werkzeuge: <code>whoami</code></li><li>Seiten der App: <code>/system/version</code>, <code>/system/status</code></li></ul>
+<h2>Wozu</h2>
+<p>Die Version sagt, welchen Stand die App hat. Der Build sagt genau, welche Ausgabe gerade läuft: Wenn etwas nicht stimmt, nennst du den Build, und die Entwicklung weiss, welchen Stand du siehst.</p>
+<h2>Gut zu wissen</h2>
+<ul><li><p>Die Commit-Kennung nach dem Punkt ist bei Frontend und Backend gleich, wenn alles zusammenpasst. Weichen sie ab, zeigt die Statusseite den Hinweis «Frontend und Backend laufen auf verschiedenen Ständen.». Das ist eine Warnung, kein Fehler. Lade die Seite neu. Bleibt der Hinweis, melde ihn mit dem kopierten Build.</p></li><li><p>Auf dem Testsystem zeigt ein Band «TEST» oben an, dass du nicht auf den echten Daten arbeitest. Der Build steht dort wie überall.</p></li><li><p>Wird die App auf deinem eigenen Rechner entwickelt, heisst der Build <strong>dev</strong>, und die Commit-Kennung endet auf <strong>-dirty</strong>, wenn Änderungen noch nicht gespeichert sind.</p></li><li><p>Siehst du keinen Build, sondern nur die Version, konnte die App die Angabe nicht laden. Die App funktioniert trotzdem.</p></li><li><p>Die Angaben sind nicht geheim. Sie enthalten keine Adressen und keine Zugangsdaten.</p></li></ul>
+<h2>Für Agenten</h2>
+<p>Der Agent sieht den Stand ohne weiteren Aufruf: <code>whoami</code> liefert zusätzlich zum Konto das Objekt <code>build</code> mit <code>version</code>, <code>build</code>, <code>shortSha</code> und <code>environment</code>. In einem Bericht oder einer Fehlermeldung nennt er sie als «1.1 · Build 412 · a1b2c3d». Ausserdem gibt <code>GET /status</code> der API das Objekt <code>build</code> aus, dazu <code>builtAt</code>.</p>
+<h2>Beispielprompts</h2>
+<ul><li><p>Prüfe mit <code>whoami</code>, auf welchem Build der Planer läuft, und nenne ihn als «Version · Build · Kennung».</p></li><li><p>Ich melde einen Fehler im Projekt [Projekt]. Schreibe dazu einen Kommentar, der den Build nennt, auf dem er auftritt.</p></li></ul>
+<p><a href="agent-anlegen.html" rel="prev">Vorheriges Kapitel: Agent anlegen und Zugang einrichten</a> · <a href="index.html">Alle Kapitel</a> · <a href="anhang-schreibregeln.html" rel="next">Nächstes Kapitel: Schreibregeln</a></p>
+</main>
+</body>
+</html>

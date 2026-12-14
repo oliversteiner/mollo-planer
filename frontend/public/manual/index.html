@@ -10,7 +10,16 @@
 <main>
 <h1>Mollo Planer manual for agents</h1>
 <p>What each function does, its limits, the tools of the MCP server and prompts to hand it over. Without the steps for people (those are in the help of the app).</p>
-<ul><li><a href="task-anlegen.html">Create and edit a task</a> (<a href="task-anlegen.md">Markdown</a>)</li><li><a href="tasks-ueber-mcp.html">Change tasks over MCP</a> (<a href="tasks-ueber-mcp.md">Markdown</a>)</li><li><a href="agent-anlegen.html">Create an agent and set up its access</a> (<a href="agent-anlegen.md">Markdown</a>)</li><li><a href="anhang-schreibregeln.html">Writing rules</a> (<a href="anhang-schreibregeln.md">Markdown</a>)</li></ul>
+<ul><li><a href="anmelden.html">Sign in and stay signed in</a> (<a href="anmelden.md">Markdown</a>)</li><li><a href="task-anlegen.html">Create and edit a task</a> (<a href="task-anlegen.md">Markdown</a>)</li><li><a href="tasks-ueber-mcp.html">Change tasks over MCP</a> (<a href="tasks-ueber-mcp.md">Markdown</a>)</li><li><a href="agent-anlegen.html">Create an agent and set up its access</a> (<a href="agent-anlegen.md">Markdown</a>)</li><li><a href="version-und-build.html">Version and build</a> (<a href="version-und-build.md">Markdown</a>)</li><li><a href="anhang-schreibregeln.html">Writing rules</a> (<a href="anhang-schreibregeln.md">Markdown</a>)</li></ul>
+<h2 id="anmelden">Sign in and stay signed in</h2>
+<ul><li>Right: –</li><li>Tools: –</li><li>Pages of the app: <code>/login</code></li></ul>
+<p>This task is done by people in the app. The steps are in the help of the app (Help).</p>
+<h3>Purpose</h3>
+<p>You sign in once and stay signed in as long as you use the app. A link someone sends you takes you straight to the page they meant, right after you sign in.</p>
+<h3>Good to know</h3>
+<ul><li><p><strong>Seven days without use:</strong> You stay signed in as long as you use the app at least once every seven days. Every use starts the period again. A night, a weekend or a week of holiday does not sign you out.</p></li><li><p><strong>After 30 days at most:</strong> Even if you use the app every day, you sign in again after 30 days. This protects you if someone gets hold of a session. The period counts from your last sign-in.</p></li><li><p>When either period is over, the app takes you to the sign-in page by itself. Afterwards the page you were on opens again.</p></li><li><p>A shared link also works when you are already signed in and when you reload the page: you stay on the page. An address that does not exist shows an error page after sign-in.</p></li><li><p>The period applies to the device and browser you signed in with. When you sign out, the session ends at once, whatever the periods say.</p></li></ul>
+<h3>Example prompts</h3>
+<ul><li><p>Explain to me how long one stays signed in to the planner and when one has to sign in again.</p></li></ul>
 <h2 id="task-anlegen">Create and edit a task</h2>
 <ul><li>Right: <code>task.create</code></li><li>Tools: <code>list_tasks</code>, <code>update_tasks</code>, <code>import_plan</code></li><li>Pages of the app: <code>/projects/[id]/kanban</code></li></ul>
 <h3>Purpose</h3>
@@ -40,6 +49,16 @@
 <ul><li><p>The access is a secret. It belongs in a password manager or an environment variable, never in a file under version control or in a chat.</p></li><li><p>If you lost the access, revoke it in the same dialog and create a new one.</p></li><li><p>Without a project the agent sees nothing. What it may do in the project depends on its role there.</p></li><li><p>An agent has the role «Agent» in every project, no other. Its identifier, shown in the same dialog, is what you assign tasks to (planer file, MCP).</p></li><li><p>The address of the MCP server and a guide for the connector are in the same dialog.</p></li></ul>
 <h3>Example prompts</h3>
 <ul><li><p>Connect to the MCP server of Mollo Planer with the variable [VARIABLE] and show me the projects you see.</p></li><li><p>Check with <code>list_projects</code> which role you have in the project [project] and what you may change there.</p></li></ul>
+<h2 id="version-und-build">Version and build</h2>
+<ul><li>Right: –</li><li>Tools: <code>whoami</code></li><li>Pages of the app: <code>/system/version</code>, <code>/system/status</code></li></ul>
+<h3>Purpose</h3>
+<p>The version tells you which state the app is in. The build tells you exactly which release is running: when something is wrong, you name the build, and the developers know which state you are looking at.</p>
+<h3>Good to know</h3>
+<ul><li><p>The commit identifier after the dot is the same for frontend and backend when everything fits. If they differ, the status page shows the note «Frontend and backend run different states.». It is a warning, not an error. Reload the page. If the note stays, report it with the copied build.</p></li><li><p>On the test system a «TEST» band at the top shows that you are not working on the real data. The build is shown there as everywhere.</p></li><li><p>When the app is developed on your own computer, the build is called <strong>dev</strong>, and the commit identifier ends in <strong>-dirty</strong> if changes are not yet saved.</p></li><li><p>If you see only the version and no build, the app could not load the information. The app works all the same.</p></li><li><p>The information is not secret. It contains no addresses and no credentials.</p></li></ul>
+<h3>For agents</h3>
+<p>An agent sees the state without another call: besides the account, <code>whoami</code> returns the object <code>build</code> with <code>version</code>, <code>build</code>, <code>shortSha</code> and <code>environment</code>. In a report or an error message it names them as «1.1 · Build 412 · a1b2c3d». In addition, <code>GET /status</code> of the API returns the object <code>build</code>, with <code>builtAt</code> as well.</p>
+<h3>Example prompts</h3>
+<ul><li><p>Use <code>whoami</code> to check which build the planner runs on, and name it as «version · build · identifier».</p></li><li><p>I am reporting an error in the project [project]. Write a comment on it that names the build it occurs on.</p></li></ul>
 <h2 id="anhang-schreibregeln">Writing rules</h2>
 <p>This chapter is to follow. It describes how the texts of the app and the manual are written.</p>
 <h3>Status</h3>

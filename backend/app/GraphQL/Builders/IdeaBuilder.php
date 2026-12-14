@@ -4,8 +4,10 @@ namespace App\GraphQL\Builders;
 
 use App\Enums\Right;
 use App\Models\Idea;
+use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Builder;
 use Nuwave\Lighthouse\Execution\ResolveInfo;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -18,7 +20,7 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 class IdeaBuilder
 {
     /**
-     * @param  array{status?: string|null, projectId?: int|string|null, authorId?: int|string|null, forMe?: bool|null}  $args
+     * @param  array{status?: string|null, projectId?: int|string|null, projectIds?: list<int|string>|null, withoutProject?: bool|null, authorId?: int|string|null, forMe?: bool|null}  $args
      * @return Builder<Idea>
      *
      * @throws AuthorizationException
@@ -26,7 +28,14 @@ class IdeaBuilder
     public function visible(mixed $root, array $args, GraphQLContext $context, ResolveInfo $resolveInfo): Builder
     {
         $viewer = $context->user();
+
+        if (! $viewer instanceof User) {
+            throw new AuthenticationException;
+        }
+
         $all = Rights::allows($viewer, Right::IDEAS_VIEW_ANY);
+        $projectIds = array_values(array_filter(array_map('intval', $args['projectIds'] ?? [])));
+        $withoutProject = (bool) ($args['withoutProject'] ?? false);
         $authorId = $args['authorId'] ?? null;
 
         if ($authorId !== null && ! $all && (int) $authorId !== (int) $viewer->getKey()) {
@@ -34,11 +43,15 @@ class IdeaBuilder
         }
 
         return Idea::query()
-            ->when(! $all, fn (Builder $query) => $query->where(fn (Builder $own) => $own->where('user_id', $viewer->getKey())->orWhere('addressed_to_user_id', $viewer->getKey())))
+            ->visibleTo($viewer)
             ->when($args['forMe'] ?? false, fn (Builder $query) => $query->where('addressed_to_user_id', $viewer->getKey()))
             ->when($authorId !== null, fn (Builder $query) => $query->where('user_id', $authorId))
             ->when(isset($args['status']), fn (Builder $query) => $query->where('status', $args['status']))
             ->when(isset($args['projectId']), fn (Builder $query) => $query->where('project_id', $args['projectId']))
+            // Projects chosen in the filter, with or without «no project» (Auftrag 90).
+            ->when($projectIds !== [] || $withoutProject, fn (Builder $query) => $query->where(fn (Builder $any) => $any
+                ->when($projectIds !== [], fn (Builder $in) => $in->whereIn('project_id', $projectIds))
+                ->when($withoutProject, fn (Builder $none) => $none->orWhereNull('project_id'))))
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }

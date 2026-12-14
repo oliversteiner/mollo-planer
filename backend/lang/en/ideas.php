@@ -2,6 +2,9 @@
 
 return [
     'project_unknown' => 'This project does not exist, or you cannot see it.',
+    'adopted_locked' => 'This idea is adopted and can no longer be changed. Reopen it to edit it.',
+    'conflict' => 'The idea has changed since you opened it (state :at). Reload, or save again to overwrite.',
+    'visible_needs_project' => '«Visible to the project» only applies to an idea with a project.',
     'status_proposal' => 'A proposal is adopted or discarded; you do not set its status yourself.',
     'proposal' => [
         'kind_required' => 'Say what the proposal is: a new project (project) or an addition (plan).',

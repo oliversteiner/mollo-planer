@@ -268,15 +268,13 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
           <StatusBadge :status="task.status" />
         </FormField>
 
-        <FormInput
+        <TaskCommitField
           v-if="may.update"
           :model-value="task.commit ?? ''"
-          name="commit"
-          :label="t('task.commit.label')"
-          :hint="t('task.commit.hint')"
+          :can-none="task.status === 'DONE'"
           :error="commitErrors.commit"
           data-zen="hide"
-          @change="(event: Event) => changeCommit((event.target as HTMLInputElement).value)"
+          @change="changeCommit"
         />
 
         <FormPersonSelect

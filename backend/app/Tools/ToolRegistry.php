@@ -25,6 +25,8 @@ final class ToolRegistry
         ListComments::class,
         CreateIdea::class,
         ListIdeas::class,
+        GetIdea::class,
+        UpdateIdea::class,
         GetProjectAiContext::class,
         GetProjectStatistics::class,
         GetAgentLaunchConfig::class,

@@ -2,11 +2,14 @@ import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import Ideas from '~/pages/ideas.vue'
+import IdeaList from '~/components/idea/List.vue'
 
 const queryVariables = vi.hoisted(() => [] as unknown[])
-const data = vi.hoisted(() => ({ ideas: [] as Record<string, unknown>[], forMeAny: 0, total: null as number | null, secondPage: [] as Record<string, unknown>[], pageCalls: [] as unknown[] }))
+const data = vi.hoisted(() => ({ options: { projects: [] as { project: { id: string, name: string }, count: number }[], withoutProjectCount: 0 }, ideas: [] as Record<string, unknown>[], forMeAny: 0, total: null as number | null, secondPage: [] as Record<string, unknown>[], pageCalls: [] as unknown[] }))
 
-const base = { description: null, draft: null, createdAt: '2026-11-18T10:00:00+00:00', adoptedAt: null, viewerCanUpdate: false, viewerCanAdopt: false, viewerCanDiscard: false, kind: null, discardReason: null, discardedAt: null, isDraftValid: null, draftProblems: [], project: null, addressedTo: null, adoptedBy: null, adoptedProject: null, discardedBy: null, todos: [] }
+const base = { updatedAt: '2026-11-18T10:00:00+00:00', visibleToProject: false, description: null, draft: null, createdAt: '2026-11-18T10:00:00+00:00', adoptedAt: null, viewerCanUpdate: false, viewerCanAdopt: false, viewerCanDiscard: false, kind: null, discardReason: null, discardedAt: null, isDraftValid: null, draftProblems: [], project: null, addressedTo: null, adoptedBy: null, adoptedProject: null, discardedBy: null, todos: [] }
+/** The variables of the list query (the one with `first`), not of the counts or other queries. */
+const listVariables = () => (queryVariables as (() => Record<string, unknown>)[]).filter(entry => typeof entry === 'function' && 'first' in entry()).at(-1)!
 const total = (value: number) => ({ paginatorInfo: { total: value } })
 
 vi.mock('@vue/apollo-composable', async (original) => {
@@ -28,7 +31,9 @@ vi.mock('@vue/apollo-composable', async (original) => {
           countAdopted: total(data.total ?? 1),
           countDiscarded: total(1),
           forMeOpen: total(2),
-          forMeAny: total(data.forMeAny)
+          forMeAny: total(data.forMeAny),
+          ideaFilterOptions: data.options,
+          projects: []
         })
       }
     },
@@ -54,6 +59,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  data.options = { projects: [], withoutProjectCount: 0 }
   data.forMeAny = 0
   data.total = null
   data.secondPage = []
@@ -79,7 +85,7 @@ describe('ideas page', () => {
 
   it('filters by status: "Offen" is the start, the buttons switch', async () => {
     const page = await mountSuspended(Ideas)
-    const variables = queryVariables.at(-1) as () => { status: string | null, forMe: boolean }
+    const variables = listVariables() as () => { status: string | null, forMe: boolean }
 
     expect(variables().status).toBe('OPEN')
     expect(variables().forMe).toBe(false)
@@ -113,7 +119,7 @@ describe('ideas page', () => {
     useState('viewer').value = { id: '1', name: 'Ich', openProposalsForMe: 2 }
     data.forMeAny = 2
     await mountSuspended(Ideas)
-    const variables = queryVariables.at(-1) as () => { status: string | null, forMe: boolean }
+    const variables = listVariables() as () => { status: string | null, forMe: boolean }
 
     expect(variables().forMe).toBe(true)
     expect(variables().status).toBeNull()
@@ -182,6 +188,72 @@ describe('ideas page', () => {
     expect(card.text()).toContain('Prüfen')
     expect(card.text()).toContain('Lea ist kein Mitglied')
     expect(adopt.element.hasAttribute('disabled') || (adopt.element as unknown as { disabled?: boolean }).disabled).toBe(true)
+  })
+
+  describe('project filter (Auftrag 90)', () => {
+    const options = (count: number) => Array.from({ length: count }, (_, index) => ({ project: { id: String(index + 1), name: `Projekt ${index + 1}` }, count: index + 1 }))
+
+    it('shows no filter when there is no project with ideas', async () => {
+      const page = await mountSuspended(Ideas)
+
+      expect(page.find('.ideas-projects').exists()).toBe(false)
+    })
+
+    it('offers checkboxes below eight projects, with «Ohne Projekt»', async () => {
+      data.options = { projects: options(7), withoutProjectCount: 2 }
+      const page = await mountSuspended(Ideas)
+
+      expect(page.findAll('.ideas-projects wa-checkbox')).toHaveLength(8)
+      expect(page.find('.ideas-projects wa-select').exists()).toBe(false)
+      expect(page.find('.ideas-projects').text()).toContain('Projekt 3 (3)')
+      expect(page.find('.ideas-projects').text()).toContain('Ohne Projekt (2)')
+    })
+
+    it('offers a dropdown with several choices from eight projects on', async () => {
+      data.options = { projects: options(8), withoutProjectCount: 0 }
+      const page = await mountSuspended(Ideas)
+
+      expect(page.find('.ideas-projects wa-select').exists()).toBe(true)
+      expect(page.find('.ideas-projects wa-checkbox').exists()).toBe(false)
+    })
+
+    it('passes the chosen projects to the list and keeps them in the address', async () => {
+      data.options = { projects: options(3), withoutProjectCount: 1 }
+      const page = await mountSuspended(Ideas)
+      const variables = listVariables() as () => { projectIds: string[] | null, withoutProject: boolean | null }
+
+      expect(variables().projectIds).toBeNull()
+
+      const boxes = page.findAll('.ideas-projects wa-checkbox')
+      Object.defineProperty(boxes[1]!.element, 'checked', { value: true, configurable: true })
+      await boxes[1]!.trigger('change')
+      Object.defineProperty(boxes[3]!.element, 'checked', { value: true, configurable: true })
+      await boxes[3]!.trigger('change')
+
+      await vi.waitFor(() => expect(useRoute().query.projects).toBe('2'))
+      expect(variables().projectIds).toEqual(['2'])
+      expect(variables().withoutProject).toBe(true)
+      expect(useRoute().query.none).toBe('1')
+    })
+
+    it('has no filter in a project and asks for that project only', async () => {
+      data.options = { projects: options(3), withoutProjectCount: 1 }
+      const page = await mountSuspended(IdeaList, { props: { projectId: '4' } })
+      const variables = listVariables() as () => { projectIds: string[] | null }
+
+      expect(page.find('.ideas-projects').exists()).toBe(false)
+      expect(variables().projectIds).toEqual(['4'])
+    })
+  })
+
+  it('«Für mich» offers «Weitere laden» by the number of all proposals, not only the open ones (k-3080)', async () => {
+    useState('viewer').value = { id: '1', name: 'Ich', openProposalsForMe: 2 }
+    data.forMeAny = 12
+    data.ideas = Array.from({ length: 10 }, (_, index) => ({ ...proposal, id: String(index + 1), title: `Vorschlag ${index + 1}`, status: index < 8 ? 'ADOPTED' : 'OPEN' }))
+    const page = await mountSuspended(Ideas)
+
+    expect(page.find('[data-load-more]').exists()).toBe(true)
+    expect(page.text()).toContain('10 von 12')
   })
 
   describe('loading more', () => {
