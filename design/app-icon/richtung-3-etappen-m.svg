@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Richtung 3: Etappen-M (skulpturales M aus vier optisch ausgeglichenen Etappen-Segmenten) -->
+  <!-- Reine Vektor-Geometrie mit echten 12-14 px Trennfugen, 1024x1024, 80-%-Sicherheitskreis -->
+  <g transform="translate(512,534) rotate(-5)" fill="#12141A">
+    <!-- Linker Pfeiler: Basis-Etappe, in zwei Bloecke geteilt (12 px Trennfuge) -->
+    <path d="M -270,-166 Q -270,-188 -248,-188 L -188,-188 Q -166,-188 -166,-166 L -166,52 L -270,52 Z"/>
+    <path d="M -270,64 L -166,64 L -166,222 Q -166,244 -188,244 L -248,244 Q -270,244 -270,222 Z"/>
+
+    <!-- Absteigendes Band (symmetrisches Zentrum bei y = -22 bis +128, 14 px Fugen) -->
+    <polygon points="-152,-176 -152,-26 -7,128 -7,-22"/>
+
+    <!-- Aufsteigendes Band (symmetrisches Zentrum bei y = -22 bis +128, steiler zur Ziel-Etappe) -->
+    <polygon points="7,-22 7,128 152,-94 152,-244"/>
+
+    <!-- Rechter Pfeiler: hoechste Etappe mit abgesetztem Meilenstein-Kopf (12 px Fuge) -->
+    <path d="M 166,-244 Q 166,-266 188,-266 L 248,-266 Q 270,-266 270,-244 L 270,-144 L 166,-144 Z"/>
+    <path d="M 166,-132 L 270,-132 L 270,222 Q 270,244 248,244 L 188,244 Q 166,244 166,222 Z"/>
+  </g>
+</svg>

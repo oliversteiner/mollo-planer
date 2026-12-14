@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Vereinfachte Tab-Fassung (16/32 px) fuer Richtung 3: Etappen-M auf flachem Violett -->
+  <style>
+    .bg { fill: #624c92; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #7f69b0; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <!-- Kraeftiges, aufsteigendes M mit hoeherem rechten Meilenstein-Pfeiler -->
+  <g fill="#ffffff">
+    <rect x="6" y="10" width="4" height="15" rx="1.2"/>
+    <polygon points="10,10 10,15.5 16,21.5 16,16"/>
+    <polygon points="16,16 16,21.5 22,12.5 22,7"/>
+    <rect x="22" y="7" width="4" height="18" rx="1.2"/>
+  </g>
+</svg>
