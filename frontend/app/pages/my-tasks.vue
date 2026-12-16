@@ -99,7 +99,7 @@ const shareTasks = computed<ShareTask[]>(() => tasks.value.map(task => ({
     ></wa-skeleton>
     <EmptyState
       v-else-if="!tasks.length"
-      icon="square-check"
+      icon="list-check"
       :title="t('myTasks.none')"
     />
     <ul
@@ -116,7 +116,7 @@ const shareTasks = computed<ShareTask[]>(() => tasks.value.map(task => ({
         >
           <ItemIcon
             :name="task.icon"
-            fallback="square-check"
+            fallback="list-check"
             class="my-tasks-icon"
           />
           <span class="my-tasks-text">

@@ -41,7 +41,7 @@ interface PageEntry {
 export function pageCommands(t: (key: string) => string, go: (to: string) => void | Promise<void>): Command[] {
   const pages: PageEntry[] = [
     { id: 'page-dashboard', to: '/', label: t('nav.dashboard'), icon: 'gauge-high' },
-    { id: 'page-my-tasks', to: '/my-tasks', label: t('nav.myTasks'), icon: 'square-check' },
+    { id: 'page-my-tasks', to: '/my-tasks', label: t('nav.myTasks'), icon: 'list-check' },
     { id: 'page-assistant', to: '/assistant', label: t('nav.assistant'), icon: 'wand-magic-sparkles' },
     { id: 'page-ideas', to: '/ideas', label: t('nav.ideas'), icon: 'lightbulb' },
     { id: 'page-projects', to: '/projects', label: t('nav.projects'), icon: 'folder' },
