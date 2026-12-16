@@ -10,6 +10,8 @@ const props = defineProps<{
   withSettings?: boolean
   /** Show "Trash" (only with trash.restore or trash.purge). */
   withTrash?: boolean
+  /** Open ideas the viewer reads in this project: the number at «Ideen». */
+  ideasCount?: number
 }>()
 
 const { t } = useI18n()
@@ -22,6 +24,7 @@ const tabs = computed(() => {
     { label: t('project.tabs.milestones'), to: base, exact: true },
     { label: t('project.tabs.todos'), to: `${base}/todos` },
     { label: t('project.tabs.tasks'), to: `${base}/kanban` },
+    { label: t('project.tabs.ideas'), to: `${base}/ideas`, count: props.ideasCount ?? 0 },
     { label: t('project.tabs.documents'), to: `${base}/documents` },
     { label: t('project.tabs.members'), to: `${base}/members` },
     { label: t('project.tabs.statistics'), to: `${base}/statistics` },
@@ -47,7 +50,14 @@ function isCurrent(tab: { to: string, exact?: boolean }): boolean {
       class="project-tab"
       :aria-current="isCurrent(tab) ? 'page' : undefined"
     >
-      {{ tab.label }}
+      <TabLabel
+        v-if="tab.count"
+        :label="tab.label"
+        :count="tab.count"
+      />
+      <template v-else>
+        {{ tab.label }}
+      </template>
     </NuxtLink>
   </nav>
 </template>

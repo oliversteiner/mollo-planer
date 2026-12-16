@@ -518,6 +518,240 @@
     "prompts": []
   },
   {
+    "right": "",
+    "pages": [
+      "/login"
+    ],
+    "tools": [],
+    "commands": [],
+    "id": "anmelden",
+    "title": "Sign in and stay signed in",
+    "area": "first-steps",
+    "scope": "core",
+    "since": "1.4",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "You sign in once and stay signed in as long as you use the app. A link someone sends you takes you straight to the page they meant, right after you sign in.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Open the address of the planner or a link you received. If you are not signed in, you see the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Sign in",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " page.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sign in with your password and ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Sign in",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", or with ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Sign in with a passkey",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "After signing in, the page you originally wanted opens, for example the project from the link. Without a link you see the dashboard.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Seven days without use:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " You stay signed in as long as you use the app at least once every seven days. Every use starts the period again. A night, a weekend or a week of holiday does not sign you out.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "After 30 days at most:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " Even if you use the app every day, you sign in again after 30 days. This protects you if someone gets hold of a session. The period counts from your last sign-in.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "When either period is over, the app takes you to the sign-in page by itself. Afterwards the page you were on opens again.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A shared link also works when you are already signed in and when you reload the page: you stay on the page. An address that does not exist shows an error page after sign-in.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The period applies to the device and browser you signed in with. When you sign out, the session ends at once, whatever the periods say.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Explain to me how long one stays signed in to the planner and when one has to sign in again."
+    ]
+  },
+  {
     "right": "task.create",
     "pages": [
       "/projects/[id]/kanban"
@@ -1046,6 +1280,335 @@
       "With list_tasks, show me my tasks in the project [project] that are «In progress» or «Review».",
       "With update_tasks, set the task [k-123] to «Review» and enter the commit [hash]. Then write a short report on the task with add_comment.",
       "In the milestone [milestone] of the project [project], create a task «[title]»: export only this milestone, add the task and import with mode: \"partial\", as a dry run first."
+    ]
+  },
+  {
+    "right": "",
+    "pages": [
+      "/system/version",
+      "/system/status"
+    ],
+    "tools": [
+      "whoami"
+    ],
+    "commands": [
+      "page-status",
+      "page-version"
+    ],
+    "id": "version-und-build",
+    "title": "Version and build",
+    "area": "admin",
+    "scope": "core",
+    "since": "1.4",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The version tells you which state the app is in. The build tells you exactly which release is running: when something is wrong, you name the build, and the developers know which state you are looking at.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Look in the sidebar below the user menu. The version is there, and below it the build, for example ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Build 412 · a1b2c3d",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Point at the build with the pointer, or move to it with the Tab key. A hint shows when it was built.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To put the build into an error report, choose the button with the copy icon right next to the build (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Copy build",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). The app copies the whole identifier, for example «1.1 · Build 412 · a1b2c3d», and confirms it briefly. Paste it into your report.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To see earlier versions and what they brought, open ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Administration → Version",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To check that everything runs the same state, open ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Administration → Status",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". The rows ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Frontend",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " and ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Backend (Laravel)",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " each show the build and the commit identifier.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The commit identifier after the dot is the same for frontend and backend when everything fits. If they differ, the status page shows the note «Frontend and backend run different states.». It is a warning, not an error. Reload the page. If the note stays, report it with the copied build.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "On the test system a «TEST» band at the top shows that you are not working on the real data. The build is shown there as everywhere.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "When the app is developed on your own computer, the build is called ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "dev",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", and the commit identifier ends in ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "-dirty",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " if changes are not yet saved.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "If you see only the version and no build, the app could not load the information. The app works all the same.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The information is not secret. It contains no addresses and no credentials.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Use whoami to check which build the planner runs on, and name it as «version · build · identifier».",
+      "I am reporting an error in the project [project]. Write a comment on it that names the build it occurs on."
     ]
   }
 ]

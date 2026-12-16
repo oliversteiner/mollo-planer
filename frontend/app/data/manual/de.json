@@ -518,6 +518,240 @@
     "prompts": []
   },
   {
+    "right": "",
+    "pages": [
+      "/login"
+    ],
+    "tools": [],
+    "commands": [],
+    "id": "anmelden",
+    "title": "Anmelden und angemeldet bleiben",
+    "area": "first-steps",
+    "scope": "core",
+    "since": "1.4",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Du meldest dich einmal an und bleibst angemeldet, solange du die App nutzt. Ein Link, den dir jemand schickt, führt nach der Anmeldung direkt auf die gemeinte Seite.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Öffne die Adresse des Planers oder einen Link, den du erhalten hast. Bist du nicht angemeldet, siehst du die Seite ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Anmelden",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Melde dich an, mit Passwort und ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Anmelden",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " oder mit ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Mit Passkey anmelden",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nach der Anmeldung öffnet sich die Seite, die du ursprünglich aufrufen wolltest, zum Beispiel das Projekt aus dem Link. Hattest du keinen Link, siehst du das Dashboard.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Sieben Tage ohne Nutzung:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " Du bleibst angemeldet, solange du die App mindestens alle sieben Tage benutzt. Jede Nutzung verlängert die Frist neu. Eine Nacht, ein Wochenende oder ein Urlaub von einer Woche genügen nicht, um dich abzumelden.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Spätestens nach 30 Tagen:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " Auch wenn du die App täglich nutzt, meldest du dich nach 30 Tagen neu an. Das schützt dich, falls jemand Zugriff auf eine Sitzung erhalten hat. Die Frist läuft ab deiner letzten Anmeldung.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Nach Ablauf einer der beiden Fristen führt dich die App von selbst zur Anmeldung. Danach öffnet sich wieder die Seite, auf der du warst.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Ein geteilter Link funktioniert auch angemeldet und beim Neuladen der Seite: Du bleibst auf der Seite. Eine Adresse, die es nicht gibt, zeigt nach der Anmeldung eine Fehlerseite.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Die Dauer gilt für das Gerät und den Browser, in dem du dich angemeldet hast. Wenn du dich abmeldest, endet die Anmeldung sofort, unabhängig von den Fristen.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Erkläre mir, wie lange man im Planer angemeldet bleibt und wann man sich neu anmelden muss."
+    ]
+  },
+  {
     "right": "task.create",
     "pages": [
       "/projects/[id]/kanban"
@@ -1046,6 +1280,335 @@
       "Zeige mir mit list_tasks meine Tasks im Projekt [Projekt], die «In Arbeit» oder «Review» sind.",
       "Setze mit update_tasks den Task [k-123] auf «Review» und trage den Commit [Hash] ein. Schreibe danach mit add_comment einen kurzen Bericht an den Task.",
       "Lege im Milestone [Milestone] des Projekts [Projekt] einen Task «[Titel]» an: exportiere nur diesen Milestone, ergänze den Task und importiere mit mode: \"partial\", zuerst als Trockenlauf."
+    ]
+  },
+  {
+    "right": "",
+    "pages": [
+      "/system/version",
+      "/system/status"
+    ],
+    "tools": [
+      "whoami"
+    ],
+    "commands": [
+      "page-status",
+      "page-version"
+    ],
+    "id": "version-und-build",
+    "title": "Version und Build",
+    "area": "admin",
+    "scope": "core",
+    "since": "1.4",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Die Version sagt, welchen Stand die App hat. Der Build sagt genau, welche Ausgabe gerade läuft: Wenn etwas nicht stimmt, nennst du den Build, und die Entwicklung weiss, welchen Stand du siehst.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Schau in der Seitenleiste unter das Benutzermenü. Dort stehen die Version und darunter der Build, zum Beispiel ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Build 412 · a1b2c3d",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Zeige mit dem Mauszeiger auf den Build oder gehe mit der Tabulatortaste darauf. Ein Hinweis zeigt, wann er gebaut wurde.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um den Build in eine Fehlermeldung zu übernehmen, wähle die Taste mit dem Kopier-Symbol rechts neben dem Build (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Build kopieren",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). Die App kopiert die ganze Kennung, zum Beispiel «1.1 · Build 412 · a1b2c3d», und bestätigt es kurz. Füge sie in deine Meldung ein.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um frühere Versionen und ihre Neuerungen zu sehen, öffne ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Administration → Version",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um zu prüfen, dass alles auf demselben Stand läuft, öffne ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Administration → Status",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Die Zeilen ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Frontend",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " und ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Backend (Laravel)",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " zeigen je den Build und die Commit-Kennung.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Die Commit-Kennung nach dem Punkt ist bei Frontend und Backend gleich, wenn alles zusammenpasst. Weichen sie ab, zeigt die Statusseite den Hinweis «Frontend und Backend laufen auf verschiedenen Ständen.». Das ist eine Warnung, kein Fehler. Lade die Seite neu. Bleibt der Hinweis, melde ihn mit dem kopierten Build.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Auf dem Testsystem zeigt ein Band «TEST» oben an, dass du nicht auf den echten Daten arbeitest. Der Build steht dort wie überall.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Wird die App auf deinem eigenen Rechner entwickelt, heisst der Build ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "dev",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", und die Commit-Kennung endet auf ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "-dirty",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", wenn Änderungen noch nicht gespeichert sind.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Siehst du keinen Build, sondern nur die Version, konnte die App die Angabe nicht laden. Die App funktioniert trotzdem.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Die Angaben sind nicht geheim. Sie enthalten keine Adressen und keine Zugangsdaten.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Prüfe mit whoami, auf welchem Build der Planer läuft, und nenne ihn als «Version · Build · Kennung».",
+      "Ich melde einen Fehler im Projekt [Projekt]. Schreibe dazu einen Kommentar, der den Build nennt, auf dem er auftritt."
     ]
   }
 ]

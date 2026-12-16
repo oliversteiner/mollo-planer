@@ -33,7 +33,7 @@ class CreateAdmin extends Command implements PromptsForMissingInput
 {
     public function handle(UserInvitation $invitation): int
     {
-        $locale = Locale::tryFrom((string) ($this->option('locale') ?? config('app.locale')));
+        $locale = Locale::tryFrom((string) ($this->option('locale') ?? config('app.default_locale')));
 
         if ($locale === null) {
             $this->components->error(__('console.create_admin.invalid_locale'));

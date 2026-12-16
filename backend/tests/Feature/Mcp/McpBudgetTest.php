@@ -26,8 +26,9 @@ class McpBudgetTest extends McpTestCase
      * import_plan, and two more lines in the instructions (about 200 tokens).
      * 14000 with Auftrag 83: for and kind in create_idea, mine in list_ideas, and the line "Propose a project" in the
      * instructions (about 160 tokens): the one way for an agent to get a project (Okay: Stuard, PR).
+     * 15000 with Auftrag 90: the tools get_idea and update_idea and a few words in the instructions (about 250 tokens).
      */
-    private const FIXED_CEILING = 14000;
+    private const FIXED_CEILING = 15000;
 
     private const OUTLINE_CEILING = 6000;
 

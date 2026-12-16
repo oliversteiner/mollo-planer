@@ -5,13 +5,17 @@ namespace App\Models;
 use App\Casts\RichTextCast;
 use App\Enums\IdeaKind;
 use App\Enums\IdeaState;
+use App\Enums\Right;
+use App\Support\Rights;
 use Database\Factories\IdeaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A private idea (docs/auftrag-m6.md §2): title, description, optionally a project and a draft (a planer-v2
@@ -24,6 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, mixed>|null $description
  * @property IdeaState $status
  * @property IdeaKind|null $kind
+ * @property bool $visible_to_project
  */
 #[Fillable(['title', 'description', 'draft'])]
 class Idea extends Model
@@ -45,6 +50,7 @@ class Idea extends Model
      */
     protected $attributes = [
         'status' => 'open',
+        'visible_to_project' => false,
     ];
 
     /**
@@ -56,6 +62,7 @@ class Idea extends Model
             'description' => RichTextCast::class,
             'status' => IdeaState::class,
             'kind' => IdeaKind::class,
+            'visible_to_project' => 'boolean',
             'adopted_at' => 'datetime',
             'discarded_at' => 'datetime',
         ];
@@ -103,6 +110,32 @@ class Idea extends Model
     public function adoptedProject(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'adopted_project_id');
+    }
+
+    /**
+     * The ideas a person may read (Auftrag 90): their own, proposals to them, those of the project they are
+     * a member of that are shown to the project, and all with ideas.viewAny.
+     *
+     * @param  Builder<Idea>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $viewer): void
+    {
+        if (Rights::allows($viewer, Right::IDEAS_VIEW_ANY)) {
+            return;
+        }
+
+        $query->where(fn (Builder $own) => $own
+            ->where('ideas.user_id', $viewer->getKey())
+            ->orWhere('ideas.addressed_to_user_id', $viewer->getKey())
+            ->orWhere(fn (Builder $shared) => $shared
+                ->where('ideas.visible_to_project', true)
+                ->whereIn('ideas.project_id', $this->memberProjectIds($viewer))));
+    }
+
+    /** @return \Illuminate\Database\Query\Builder */
+    private function memberProjectIds(User $viewer)
+    {
+        return DB::table('project_user')->where('user_id', $viewer->getKey())->select('project_id');
     }
 
     /** Addressed to a person (Auftrag 83), not a private idea. */

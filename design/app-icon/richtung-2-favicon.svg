@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Vereinfachte Tab-Fassung (16/32 px) fuer Richtung 2: Meilenstein-Faehnchen auf flachem Violett -->
+  <style>
+    .bg { fill: #624c92; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #7f69b0; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <!-- Kraeftiger Schaft (mit abgerundetem Kopf, ohne Mikro-Fugen) + klarer Wimpel fuer scharfe 16-px-Lesbarkeit -->
+  <g transform="translate(14.5,16.5) rotate(16)" fill="#ffffff">
+    <path d="M -2.2,-10.0 A 2.2,2.2 0 0 1 2.2,-10.0 L 1.6,7.0 L 0,11.6 L -1.6,7.0 Z"/>
+    <path d="M 3.6,-9.4 C 6.8,-10.6 9.6,-8.2 13.4,-9.4 L 11.2,-3.8 L 13.4,1.8 C 9.6,3.0 6.8,0.6 3.6,1.8 Z"/>
+  </g>
+</svg>

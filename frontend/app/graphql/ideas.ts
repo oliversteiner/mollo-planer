@@ -2,8 +2,8 @@ import { graphql } from '~/graphql/generated'
 
 /** The ideas of the list (the numbers of the filters come from IdeaCounts). */
 export const ideasQuery = graphql(`
-  query Ideas($status: IdeaStatus, $forMe: Boolean, $first: Int!, $page: Int) {
-    ideas(status: $status, forMe: $forMe, first: $first, page: $page) {
+  query Ideas($status: IdeaStatus, $forMe: Boolean, $projectIds: [ID!], $withoutProject: Boolean, $first: Int!, $page: Int) {
+    ideas(status: $status, forMe: $forMe, projectIds: $projectIds, withoutProject: $withoutProject, first: $first, page: $page) {
       data {
         id
         title
@@ -11,6 +11,8 @@ export const ideasQuery = graphql(`
         status
         draft
         createdAt
+        updatedAt
+        visibleToProject
         adoptedAt
         viewerCanUpdate
         viewerCanAdopt
@@ -38,13 +40,23 @@ export const ideasQuery = graphql(`
  * One request for all of them: with the list the query would pass the complexity limit of the API.
  */
 export const ideaCountsQuery = graphql(`
-  query IdeaCounts {
-    countAll: ideas(first: 1) { paginatorInfo { total } }
-    countOpen: ideas(status: OPEN, first: 1) { paginatorInfo { total } }
-    countAdopted: ideas(status: ADOPTED, first: 1) { paginatorInfo { total } }
-    countDiscarded: ideas(status: DISCARDED, first: 1) { paginatorInfo { total } }
-    forMeOpen: ideas(forMe: true, status: OPEN, first: 1) { paginatorInfo { total } }
-    forMeAny: ideas(forMe: true, first: 1) { paginatorInfo { total } }
+  query IdeaCounts($projectIds: [ID!], $withoutProject: Boolean) {
+    countAll: ideas(projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+    countOpen: ideas(status: OPEN, projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+    countAdopted: ideas(status: ADOPTED, projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+    countDiscarded: ideas(status: DISCARDED, projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+    forMeOpen: ideas(forMe: true, status: OPEN, projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+    forMeAny: ideas(forMe: true, projectIds: $projectIds, withoutProject: $withoutProject, first: 1) { paginatorInfo { total } }
+  }
+`)
+
+/** The choice of the project filter: only projects in which the viewer reads ideas, with the number (Auftrag 90). */
+export const ideaFilterOptionsQuery = graphql(`
+  query IdeaFilterOptions {
+    ideaFilterOptions {
+      withoutProjectCount
+      projects { count project { id name } }
+    }
   }
 `)
 
@@ -83,7 +95,7 @@ export const createIdeaMutation = graphql(`
 
 export const updateIdeaMutation = graphql(`
   mutation UpdateIdea($id: ID!, $input: UpdateIdeaInput!) {
-    updateIdea(id: $id, input: $input) { id title description status draft project { id name } }
+    updateIdea(id: $id, input: $input) { id title description status draft updatedAt visibleToProject project { id name } }
   }
 `)
 

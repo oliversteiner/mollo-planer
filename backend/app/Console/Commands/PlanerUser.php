@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Project;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -13,7 +15,7 @@ use function Laravel\Prompts\text;
 
 /**
  * An interactive menu for the accounts: lists all users (admins marked) and runs the app:user-* commands on the one
- * chosen. Nothing is written here itself: every entry calls the command it stands for, with its questions and its
+ * chosen, and makes a new account. Nothing is written here itself: every entry calls the command it stands for, with its questions and its
  * log line, so the rules stay in one place.
  */
 #[Signature('planer:user')]
@@ -39,6 +41,7 @@ class PlanerUser extends Command
             $choice = (string) select(
                 label: __('console.planer_user.choose'),
                 options: $users->mapWithKeys(fn (User $user): array => [(string) $user->getKey() => $this->label($user)])
+                    ->put('new', __('console.planer_user.new'))
                     ->put('quit', __('console.planer_user.quit'))
                     ->all(),
                 scroll: 15,
@@ -46,6 +49,12 @@ class PlanerUser extends Command
 
             if ($choice === 'quit') {
                 return self::SUCCESS;
+            }
+
+            if ($choice === 'new') {
+                $this->newAccount();
+
+                continue;
             }
 
             $user = $users->firstWhere('id', (int) $choice);
@@ -90,6 +99,8 @@ class PlanerUser extends Command
             'email' => __('console.planer_user.actions.email'),
             'approve' => __('console.planer_user.actions.approve'),
             'two_factor' => __('console.planer_user.actions.two_factor'),
+            'project' => __('console.planer_user.actions.project'),
+            'delete' => __('console.planer_user.actions.delete'),
         ];
 
         if ($user->isAgent()) {
@@ -111,6 +122,8 @@ class PlanerUser extends Command
             'email' => $this->changeEmail($user),
             'approve' => $this->callUserCommand('app:user-approve', $user),
             'two_factor' => $this->callUserCommand('app:user-2fa', $user),
+            'project' => $this->project($user),
+            'delete' => $this->callUserCommand('app:user-delete', $user),
             'token' => $this->token($user),
             default => null,
         };
@@ -161,6 +174,54 @@ class PlanerUser extends Command
         }
 
         $this->callUserCommand('app:user-email', $user, $options);
+    }
+
+    /** A new account: asks for what app:create-user needs and calls it. */
+    private function newAccount(): void
+    {
+        $name = trim(text(label: __('console.create_user.name'), required: true));
+        $email = trim(text(label: __('console.create_user.email'), required: true));
+        $role = (string) select(
+            label: __('console.planer_user.new_role'),
+            options: collect(Role::ofScope(Role::SCOPE_SYSTEM))->mapWithKeys(fn (Role $role): array => [$role->key => $role->name()])->all(),
+            default: 'mitglied',
+        );
+        $how = (string) select(
+            label: __('console.planer_user.new_how'),
+            options: [
+                'invite' => __('console.planer_user.new_invite'),
+                'verified' => __('console.planer_user.new_verified'),
+                'password' => __('console.planer_user.new_password'),
+            ],
+        );
+
+        $this->call('app:create-user', ['name' => $name, 'email' => $email, '--role' => $role]
+            + ($how === 'invite' ? [] : ['--password' => true])
+            + ($how === 'verified' ? ['--verified' => true] : []));
+    }
+
+    /** Add the account to a project, change the role or take it out: asks for the project and calls app:project-member. */
+    private function project(User $user): void
+    {
+        $projects = Project::query()->orderBy('name')->orderBy('id')->get();
+
+        if ($projects->isEmpty()) {
+            $this->components->info(__('console.planer_user.no_projects'));
+
+            return;
+        }
+
+        $project = (string) select(
+            label: __('console.planer_user.project_choose'),
+            options: $projects->mapWithKeys(fn (Project $project): array => [(string) $project->getKey() => $project->name.' (#'.$project->getKey().')'])->all(),
+            scroll: 15,
+        );
+        $mode = (string) select(
+            label: __('console.planer_user.project_mode', ['name' => $user->name]),
+            options: ['set' => __('console.planer_user.project_set'), 'remove' => __('console.planer_user.project_remove')],
+        );
+
+        $this->call('app:project-member', ['project' => $project, 'user' => (string) $user->getKey()] + ($mode === 'remove' ? ['--remove' => true] : []));
     }
 
     private function token(User $user): void

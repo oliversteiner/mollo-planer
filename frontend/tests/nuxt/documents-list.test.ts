@@ -99,7 +99,7 @@ describe('documents list (task 17 D6)', () => {
   it('has the tab "Dokumente" after "Tasks" and before "Mitglieder"', async () => {
     const tabs = await mountSuspended(ProjectTabs, { props: { projectId: '7' } })
 
-    expect(tabs.findAll('a').map(link => link.text()).slice(2, 5)).toEqual(['Tasks', 'Dokumente', 'Mitglieder'])
-    expect(tabs.findAll('a')[3]!.attributes('href')).toBe('/projects/7/documents')
+    expect(tabs.findAll('a').map(link => link.text()).slice(3, 6)).toEqual(['Ideen', 'Dokumente', 'Mitglieder'])
+    expect(tabs.findAll('a')[4]!.attributes('href')).toBe('/projects/7/documents')
   })
 })

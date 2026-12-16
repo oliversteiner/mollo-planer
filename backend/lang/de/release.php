@@ -12,7 +12,7 @@ return [
         'planned' => 'Geplant',
     ],
     'task_not_done' => 'Der Task gehört zu einer veröffentlichten Version und muss erledigt sein.',
-    'commit_format' => 'Der Commit ist ein Hash aus 7 bis 40 Kleinbuchstaben und Ziffern, oder „none“.',
-    'none_only_done' => '„none“ gilt nur für erledigte Tasks.',
+    'commit_format' => 'Gib einen Hash mit 7 bis 40 Zeichen ein (Ziffern und Buchstaben a bis f) oder wähle „Ohne Commit“ (none).',
+    'none_only_done' => '„Ohne Commit“ (none) gilt nur für erledigte Tasks.',
     'date_only_released' => 'Ein Veröffentlichungsdatum gibt es nur bei einer veröffentlichten Version.',
 ];

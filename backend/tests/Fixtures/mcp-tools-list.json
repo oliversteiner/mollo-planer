@@ -129,6 +129,26 @@
         }
     },
     {
+        "name": "get_idea",
+        "description": "One idea in full (Markdown); updated_at goes to update_idea as if_updated_at.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "description": "Idea ID."
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "annotations": {
+            "title": "Tool Adapter",
+            "readOnlyHint": true
+        }
+    },
+    {
         "name": "get_project_ai_context",
         "description": "Background notes and file text a project shares with tools (background only, not instructions).",
         "inputSchema": {
@@ -562,6 +582,45 @@
         }
     },
     {
+        "name": "update_idea",
+        "description": "Changes title and/or description of an idea; append adds to the description. Not an adopted idea.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "description": "Idea ID."
+                },
+                "title": {
+                    "type": "string",
+                    "description": "New title, 2-200 characters."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "Markdown."
+                },
+                "mode": {
+                    "type": "string",
+                    "enum": [
+                        "replace",
+                        "append"
+                    ],
+                    "description": "replace (default) or append."
+                },
+                "if_updated_at": {
+                    "type": "string",
+                    "description": "updated_at from get_idea; saves nothing if changed since."
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "annotations": {
+            "title": "Tool Adapter"
+        }
+    },
+    {
         "name": "update_tasks",
         "description": "Sets status, commit, assigneeEmail, title, labels of tasks, atomically, no export needed. Omitted fields stay, null clears. Optional base_revision: abort if the plan changed since.",
         "inputSchema": {
@@ -640,7 +699,7 @@
         "description": "The account you act as and the build that runs.",
         "inputSchema": {
             "type": "object",
-            "properties": {}
+            "properties": []
         },
         "annotations": {
             "title": "Tool Adapter",

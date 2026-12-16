@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Vereinfachte Tab-Fassung (16/32 px) fuer Richtung 1: Plantafel auf flachem Violett -->
+  <style>
+    .bg { fill: #624c92; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #7f69b0; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <!-- Drei klare, pixelgenaue Kanban-Spalten (3 / 2 / 1 gestaffelt) -->
+  <rect x="6" y="7" width="5" height="18" rx="1.5" fill="#ffffff"/>
+  <rect x="13.5" y="7" width="5" height="13" rx="1.5" fill="#ffffff"/>
+  <rect x="21" y="7" width="5" height="8" rx="1.5" fill="#ffffff"/>
+</svg>

@@ -93,6 +93,12 @@ return [
     */
     'default_locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    | The language of the output of artisan commands (CONSOLE_LOCALE), independent of APP_LOCALE. English by default
+    | (open-source app); de for a server that wants German output. Not the language of mails (see default_locale).
+    */
+    'console_locale' => env('CONSOLE_LOCALE', 'en'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

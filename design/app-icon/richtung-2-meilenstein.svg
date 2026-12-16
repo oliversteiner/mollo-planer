@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Richtung 2: Meilenstein-Faehnchen (schraege Markiernadel auf der Tischkante) -->
+  <!-- Reine Vektor-Geometrie mit gleichmaessigen Trennfugen (9-12 px), 1024x1024, 80-%-Sicherheitskreis -->
+  <g transform="translate(450,534) rotate(21)" fill="#12141A">
+    <!-- Knauf oben (10 px Trennfuge zum Schaft) -->
+    <circle cx="0" cy="-330" r="32"/>
+
+    <!-- Oberer Schaft (Traeger des Wimpels) -->
+    <path d="M -21,-288 L 21,-288 L 19,28 L -19,28 Z"/>
+
+    <!-- Mittleres Schaft-Segment (9 px Trennfuge oben und unten, Familien-Echo zum Fueller) -->
+    <path d="M -18.5,37 L 18.5,37 L 16,138 L -16,138 Z"/>
+
+    <!-- Nadelspitze (verjuengt sich praezise bis auf die Tischkante) -->
+    <path d="M -15.5,147 L 15.5,147 L 11,226 L 0,322 L -11,226 Z"/>
+
+    <!-- Etappen-Wimpel in drei mathematisch parallelen Streifen (konstante 12 px Trennfugen) -->
+    <!-- Grundwelle: M 34,y C 134,y-36 226,y+30 344,y-4 -->
+    <!-- Oberer Streifen: y = -274 bis -190 (Hoehe 84) -->
+    <path d="M 34,-274
+             C 134,-310 226,-244 344,-278
+             Q 358,-282 352,-266
+             L 322,-194
+             C 220,-164 134,-226 34,-190 Z"/>
+
+    <!-- Mittlerer Streifen: y = -178 bis -94 (12 px Fuge oben, Hoehe 84) -->
+    <path d="M 34,-178
+             C 134,-214 220,-152 317,-182
+             L 298,-136
+             L 317,-90
+             C 220,-60 134,-122 34,-86 Z"/>
+
+    <!-- Unterer Streifen: y = -74 bis +10 (12 px Fuge oben, Hoehe 84) -->
+    <path d="M 34,-74
+             C 134,-110 220,-48 322,-78
+             L 352,-6
+             Q 358,10 344,6
+             C 226,40 134,-26 34,10 Z"/>
+  </g>
+</svg>

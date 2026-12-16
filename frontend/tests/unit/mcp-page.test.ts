@@ -111,7 +111,7 @@ describe('MCP documentation for agents', () => {
   })
 
   it('says the right number of tools', () => {
-    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'] }
+    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'], 16: ['sixteen', 'sechzehn'], 17: ['seventeen', 'siebzehn'] }
     const [en, de] = words[toolNames.length] ?? ['', '']
 
     expect(en, 'extend the table of number words').not.toBe('')

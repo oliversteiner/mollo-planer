@@ -31,6 +31,18 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // Icons, manifest and bar colour (Auftrag 108). Static here, so they are in the HTML before the app starts (login page,
+      // «Add to Home Screen»). Source: design/app-icon/README.md.
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' }
+      ],
+      meta: [
+        { name: 'theme-color', content: '#f4f3f4', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#1f1d22', media: '(prefers-color-scheme: dark)' }
+      ],
       script: [
         {
           // Dark or light before the app starts (same rule as
