@@ -228,10 +228,9 @@ const originId = useId()
       />
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !agent"
-      class="agent-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!agent"
       icon="robot"
@@ -448,10 +447,6 @@ const originId = useId()
 <style scoped>
 .agent-page {
   max-inline-size: 48rem;
-}
-
-.agent-skeleton {
-  block-size: 12rem;
 }
 
 .agent-meta {

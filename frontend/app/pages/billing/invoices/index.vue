@@ -118,11 +118,9 @@ function money(cents: number): string {
       />
     </div>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="invoices-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="invoices.length === 0"
       icon="file-invoice-dollar"
@@ -222,10 +220,6 @@ function money(cents: number): string {
 
 .invoices-total-value[data-alert] {
   color: var(--wa-color-danger-on-quiet);
-}
-
-.invoices-skeleton {
-  block-size: 6rem;
 }
 
 .invoices-frame {

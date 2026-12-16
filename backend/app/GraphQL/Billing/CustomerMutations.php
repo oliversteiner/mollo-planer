@@ -64,6 +64,17 @@ class CustomerMutations
     }
 
     /**
+     * @param  array{projectId: string, showPrices: bool}  $args
+     */
+    public function setProjectShowPrices(mixed $root, array $args): Project
+    {
+        $project = Project::query()->findOrFail($args['projectId']);
+        $project->forceFill(['show_prices' => $args['showPrices']])->save();
+
+        return $project;
+    }
+
+    /**
      * @param  array{milestoneId: string, priceCents?: int|null}  $args
      */
     public function setMilestonePrice(mixed $root, array $args): Milestone

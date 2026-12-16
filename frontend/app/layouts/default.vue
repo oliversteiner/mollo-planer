@@ -86,8 +86,7 @@ const mainItems = computed<NavItem[]>(() => [
   { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
   { label: t('nav.myTasks'), icon: 'list-check', to: '/my-tasks' },
   { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
-  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) },
-  ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : [])
+  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) }
 ].filter(allowed))
 
 /**
@@ -110,6 +109,8 @@ const adminItems = computed<NavItem[]>(() => [
   { label: t('nav.agents'), icon: 'robot', to: '/admin/agents' },
   { label: t('nav.roles'), icon: 'user-shield', to: '/admin/roles' },
   { label: t('nav.templates'), icon: 'copy', to: '/templates' },
+  // Auftrag 114: the trash lives in "Administration"; who sees it is unchanged (withTrash).
+  ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : []),
   { label: t('nav.appSettings'), icon: 'sliders', to: '/admin/settings' },
   { label: t('nav.oauthClients'), icon: 'key', to: '/admin/oauth-clients' }
 ].filter(allowed))

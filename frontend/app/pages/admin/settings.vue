@@ -55,11 +55,9 @@ async function setTwoFactor(enabled: boolean): Promise<void> {
         {{ t('admin.settings.twoFactorTitle') }}
       </h2>
 
-      <wa-skeleton
+      <LoadingState
         v-if="!settings"
-        effect="sheen"
-        class="admin-settings-skeleton"
-      ></wa-skeleton>
+      />
       <div
         v-else
         class="wa-stack wa-gap-m"
@@ -92,11 +90,9 @@ async function setTwoFactor(enabled: boolean): Promise<void> {
         {{ t('admin.settings.creatorRoleTitle') }}
       </h2>
 
-      <wa-skeleton
+      <LoadingState
         v-if="!settings"
-        effect="sheen"
-        class="admin-settings-skeleton"
-      ></wa-skeleton>
+      />
       <FormSelect
         v-else
         v-model="creatorRoleKey"
@@ -112,9 +108,5 @@ async function setTwoFactor(enabled: boolean): Promise<void> {
 <style scoped>
 .admin-settings-card {
   max-inline-size: 42rem;
-}
-
-.admin-settings-skeleton {
-  block-size: 3rem;
 }
 </style>

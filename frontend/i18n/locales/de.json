@@ -276,6 +276,9 @@
     "overdue": "überfällig"
   },
   "common": {
+    "loading": "Wird geladen …",
+    "loadError": "Das Laden hat nicht geklappt.",
+    "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "edit": "Ändern",
@@ -329,7 +332,6 @@
       "oldestFirst": "Älteste oben",
       "sortNewestHint": "Zeigt die neueste Version oben. Wähle die Taste, um die älteste oben zu zeigen.",
       "sortOldestHint": "Zeigt die älteste Version oben. Wähle die Taste, um die neueste oben zu zeigen.",
-      "showPrices": "Preise anzeigen",
       "orderByVersion": "Nach Version ordnen",
       "order": {
         "title": "Milestones nach Version ordnen",
@@ -1559,6 +1561,10 @@
         "planer_revision": {
           "label": "Revision",
           "description": "Zählt jede Änderung an der Planer-Datei. Nur die App erhöht sie."
+        },
+        "show_prices": {
+          "label": "Preise anzeigen",
+          "description": "Ob die Zeitachse des Projekts die Preise der Milestones zeigt. Nur die Anzeige; sehen darf einen Preis nur, wer Abrechnung verwalten darf."
         },
         "template_id": {
           "label": "Vorlage",
@@ -3121,6 +3127,8 @@
       "noCustomer": "Kein Kunde",
       "customerHint": "Erledigte Meilensteine mit Preis werden diesem Kunden verrechnet.",
       "saved": "Kunde gespeichert.",
+      "showPrices": "Preise anzeigen",
+      "showPricesHint": "Zeigt die Preise der Milestones in der Zeitachse dieses Projekts. Standard: aus.",
       "manage": "Kunden verwalten"
     },
     "milestone": {

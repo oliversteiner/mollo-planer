@@ -112,11 +112,9 @@ async function adopt() {
         {{ t('ideas.adopt.target', { project: idea.project?.name ?? '' }) }}
       </p>
 
-      <wa-skeleton
+      <LoadingState
         v-if="checking"
-        effect="sheen"
-        class="adopt-skeleton"
-      ></wa-skeleton>
+      />
 
       <AppCallout
         v-if="errors.length"
@@ -194,10 +192,6 @@ async function adopt() {
 .adopt-quiet {
   margin: 0;
   color: var(--wa-color-text-quiet);
-}
-
-.adopt-skeleton {
-  block-size: 6rem;
 }
 
 .adopt-preview {

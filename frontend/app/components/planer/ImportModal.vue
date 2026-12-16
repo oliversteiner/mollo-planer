@@ -221,11 +221,9 @@ function submit(): Promise<void> | void {
         :hint="mode === 'FULL' ? t('planer.import.modeFullHint') : t('planer.import.modePartialHint')"
       />
 
-      <wa-skeleton
+      <LoadingState
         v-if="checking"
-        effect="sheen"
-        class="import-skeleton"
-      ></wa-skeleton>
+      />
 
       <template v-else-if="document && result">
         <AppCallout
@@ -321,10 +319,6 @@ function submit(): Promise<void> | void {
 .import-file {
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-s);
-}
-
-.import-skeleton {
-  block-size: 6rem;
 }
 
 .import-errors {

@@ -30,11 +30,9 @@ function share(part: number, whole: number): number {
 
 <template>
   <div class="wa-stack wa-gap-l statistics-page">
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !stats"
-      effect="sheen"
-      class="statistics-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="isEmpty"
       icon="chart-simple"
@@ -338,10 +336,6 @@ function share(part: number, whole: number): number {
 <style scoped>
 .statistics-page {
   max-inline-size: 72rem;
-}
-
-.statistics-skeleton {
-  block-size: 8rem;
 }
 
 .statistics-kpis {

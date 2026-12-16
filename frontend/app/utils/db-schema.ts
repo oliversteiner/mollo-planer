@@ -99,6 +99,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'locale', type: 'varchar', default: 'de' },
       { name: 'customer_id', type: 'bigint', nullable: true, references: 'customers' },
       { name: 'planer_revision', type: 'int', default: '0' },
+      { name: 'show_prices', type: 'boolean', default: 'false' },
       { name: 'created_at', type: 'timestamp', nullable: true },
       { name: 'updated_at', type: 'timestamp', nullable: true },
       { name: 'archived_at', type: 'timestamp', nullable: true },

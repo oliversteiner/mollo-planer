@@ -115,11 +115,9 @@ function changed(document: (typeof documents.value)[number]): string {
       </wa-button>
     </Teleport>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="documents-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!documents.length"
       icon="file-lines"
@@ -196,10 +194,6 @@ function changed(document: (typeof documents.value)[number]): string {
 
 .documents-search {
   inline-size: 16rem;
-}
-
-.documents-skeleton {
-  block-size: 10rem;
 }
 
 .documents-list {

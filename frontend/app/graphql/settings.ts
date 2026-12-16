@@ -8,6 +8,7 @@ export const projectSettingsQuery = graphql(`
       description
       icon
       locale
+      showPrices
       customer { id company name }
       members {
         role { key names { de en } }

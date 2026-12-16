@@ -77,6 +77,8 @@ type Project {
   icon: String
   "Sprache der Benachrichtigungsmails dieses Projekts"
   locale: Locale!
+  "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
+  showPrices: Boolean! @rename(attribute: "show_prices")
   "Die Labels dieses Projekts in ihrer Reihenfolge"
   labels: [Label!]! @hasMany
   "Die Vorlage, aus der das Projekt angelegt wurde (nur zur Anzeige; null: ohne Vorlage oder Vorlage gelöscht)"

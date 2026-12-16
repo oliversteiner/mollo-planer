@@ -190,6 +190,12 @@ export const setProjectCustomerMutation = graphql(`
   }
 `)
 
+export const setProjectShowPricesMutation = graphql(`
+  mutation SetProjectShowPrices($projectId: ID!, $showPrices: Boolean!) {
+    setProjectShowPrices(projectId: $projectId, showPrices: $showPrices) { id showPrices }
+  }
+`)
+
 export const setMilestonePriceMutation = graphql(`
   mutation SetMilestonePrice($milestoneId: ID!, $priceCents: Int) {
     setMilestonePrice(milestoneId: $milestoneId, priceCents: $priceCents) { id priceCents }

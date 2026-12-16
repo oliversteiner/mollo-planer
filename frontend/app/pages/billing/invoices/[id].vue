@@ -240,11 +240,9 @@ const address = computed(() => {
       </template>
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !invoice"
-      effect="sheen"
-      class="invoice-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!invoice"
       icon="file-invoice-dollar"
@@ -467,10 +465,6 @@ const address = computed(() => {
 </template>
 
 <style scoped>
-.invoice-skeleton {
-  block-size: 12rem;
-}
-
 .invoice-grid {
   display: grid;
   grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);

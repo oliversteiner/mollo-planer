@@ -282,17 +282,7 @@ const headerAction = computed(() => (tab.value === 'agents' ? 'agent' : tab.valu
 
       <wa-tab-panel name="agents">
         <template v-if="tab === 'agents'">
-          <div
-            v-if="agentsLoading && !agents.length"
-            class="wa-stack wa-gap-s"
-            :aria-busy="true"
-          >
-            <wa-skeleton
-              v-for="n in 3"
-              :key="n"
-              class="agents-skeleton"
-            ></wa-skeleton>
-          </div>
+          <LoadingState v-if="agentsLoading && !agents.length" />
           <AppCallout
             v-else-if="agentsError && !agents.length"
             variant="danger"
@@ -458,10 +448,6 @@ const headerAction = computed(() => (tab.value === 'agents' ? 'agent' : tab.valu
 </template>
 
 <style scoped>
-.agents-skeleton {
-  block-size: 4rem;
-}
-
 .agents-quiet {
   margin: 0;
   color: var(--wa-color-text-quiet);
