@@ -1,12 +1,5 @@
-# Was noch in keinem Kapitel des Handbuchs vorkommt (Auftrag 54): Seiten der App, Rechte, Einträge der Befehlspalette
-# und Werkzeuge des MCP-Servers. Ein Test (frontend/tests/unit/manual.test.ts) hält die Liste genau: Sie wird nur kürzer.
-# Neu erzeugen: node scripts/manual-inventory.mjs (im Ordner frontend/).
-
 page /
 page /account-pending
-page /admin/agents
-page /admin/agents/[id]
-page /admin/agents/templates/[id]
 page /admin/oauth-clients
 page /admin/roles
 page /admin/settings
@@ -21,7 +14,6 @@ page /billing/settings
 page /forgot-password
 page /help
 page /help/[id]
-page /ideas
 page /invitation
 page /label-sets
 page /my-tasks
@@ -50,7 +42,6 @@ page /system/rechte
 page /templates
 page /trash
 page /verify-email
-right agents.manage
 right aiContext.update
 right assistant.use
 right billing.manage
@@ -60,7 +51,6 @@ right database.view
 right document.create
 right document.manageAny
 right document.update
-right ideas.create
 right ideas.viewAny
 right members.manage
 right milestone.create
@@ -90,11 +80,7 @@ right todo.delete
 right todo.update
 right trash.purge
 right trash.restore
-command agent-copy-launch
-command agent-create-token
-command agents-launch
-command agents-rules
-command agents-template-create
+right users.manage
 command document-edit
 command document-export-markdown
 command document-export-pdf
@@ -115,12 +101,10 @@ command milestones-expand
 command milestones-order-by-version
 command mood
 command my-tasks-ideas
-command page-agents
 command page-assistant
 command page-dashboard
 command page-database
 command page-help
-command page-ideas
 command page-my-tasks
 command page-profile
 command page-projects
@@ -139,13 +123,9 @@ command trash-empty
 command users-invite
 command zen-leave
 command zen-start
-tool create_idea
-tool get_idea
 tool get_project_ai_context
 tool get_project_statistics
 tool list_comments
-tool list_ideas
 tool list_templates
 tool list_users
 tool reorder
-tool update_idea

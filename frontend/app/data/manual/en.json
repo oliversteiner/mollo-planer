@@ -1,19 +1,28 @@
 [
   {
-    "right": "users.manage",
+    "right": "agents.manage",
     "pages": [
+      "/admin/agents",
+      "/admin/agents/[id]",
+      "/admin/agents/templates/[id]",
       "/admin/users"
     ],
     "tools": [],
     "commands": [
+      "page-agents",
       "page-users",
-      "agents-create"
+      "agents-create",
+      "agents-template-create",
+      "agents-rules",
+      "agents-launch",
+      "agent-copy-launch",
+      "agent-create-token"
     ],
-    "id": "agent-anlegen",
-    "title": "Create an agent and set up its access",
-    "area": "admin",
+    "id": "agenten",
+    "title": "Use an agent",
+    "area": "agents",
     "scope": "core",
-    "since": "1.6",
+    "since": "1.9",
     "type": "chapter",
     "body": null,
     "purpose": {
@@ -24,7 +33,21 @@
           "content": [
             {
               "type": "text",
-              "text": "An agent is an account of its own for Claude or an assistant. It does not sign in in the browser but works through the connector (MCP) with an access, and it may do exactly what its role in the project allows.",
+              "text": "An agent is an account of its own for Claude. It works through the connector (MCP) in the projects you assign it to, with its persona and the shared rules. You create it in the planner and start it on your own computer with the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "mollo-planer",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " program.",
               "marks": []
             }
           ]
@@ -46,7 +69,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Administration → Users",
+                  "text": "Administration → Agents",
                   "marks": [
                     {
                       "type": "bold"
@@ -55,14 +78,33 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " and choose the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Templates",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " tab. The cards show the templates, for example «Coordinator», «Coder», «UX/UI» and «Docs».",
                   "marks": []
                 }
               ]
             }
           ]
         },
-        "images": []
+        "images": [
+          {
+            "src": "/help-images/agenten/vorlagen.en.090e4fecfb.webp",
+            "alt": "The «Templates» tab with the four built-in templates"
+          }
+        ]
       },
       {
         "doc": {
@@ -73,7 +115,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Choose ",
+                  "text": "On the card of the template that fits, choose ",
                   "marks": []
                 },
                 {
@@ -87,7 +129,21 @@
                 },
                 {
                   "type": "text",
-                  "text": " at the top right.",
+                  "text": ". The ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Create agent",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " dialog opens with the template at the top.",
                   "marks": []
                 }
               ]
@@ -105,7 +161,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In the field ",
+                  "text": "Enter a name in the ",
                   "marks": []
                 },
                 {
@@ -119,21 +175,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ", enter a name. Mollo Planer makes the agent's identifier from it, for example ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "claude-club-db@agent.invalid",
-                  "marks": [
-                    {
-                      "type": "code"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ". No mail is ever sent to an agent.",
+                  "text": " field.",
                   "marks": []
                 }
               ]
@@ -141,158 +183,6 @@
           ]
         },
         "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Choose ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Create",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ". The dialog closes, and the row of the new agent is highlighted.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": [
-          {
-            "src": "/help-images/agent-anlegen/neue-zeile.en.6795a63f09.webp",
-            "alt": "The row of the new agent with the button «Set up access»"
-          }
-        ]
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "In its row, choose ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Set up access",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ".",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "In the field ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Name of the access",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ", keep the suggested name or change it. Choose ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Create access",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ". If the dialog asks for your password, enter it in the same dialog.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Choose the button with the copy symbol to the right of the field with the access, and keep the access in your password manager at once. It is shown only once. Then choose ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Stored",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ".",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": [
-          {
-            "src": "/help-images/agent-anlegen/zugang.en.dc18073106.webp",
-            "alt": "The dialog with the new access and the button to copy it"
-          }
-        ]
       },
       {
         "doc": {
@@ -317,21 +207,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ", in the field ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Assign project (role Agent)",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ", select the project. The agent is in the project at once, with the role «Agent»; the project appears in its list.",
+                  "text": ", turn on the projects the agent is to work in.",
                   "marks": []
                 }
               ]
@@ -349,12 +225,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Choose ",
+                  "text": "Under ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Done",
+                  "text": "Default model",
                   "marks": [
                     {
                       "type": "bold"
@@ -363,7 +239,395 @@
                 },
                 {
                   "type": "text",
-                  "text": " at the bottom right.",
+                  "text": ", keep the template's model or select another one.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/agenten/dialog.en.4f7001700f.webp",
+            "alt": "The «Create agent» dialog with name, projects and default model"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Create",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". The dialog closes, and the agent is listed on the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agents",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " tab.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To adjust its instructions, choose its name in the list. The agent's page opens with the sections ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Persona",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projects",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " and ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Access",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Change what you need and choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Save persona",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Open ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Administration → Agents",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " again and choose the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Use an agent",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " tab. The page shows the commands for your computer, each with a button with the copy icon (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Copy command",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ").",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/agenten/einsetzen.en.8794a82541.webp",
+            "alt": "The «Use an agent» tab with the steps and commands"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "On your computer, once: copy the command under ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Install",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " and run it in the terminal. Afterwards the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " command exists. It needs Node 20 or newer.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "On your computer, once per planner: copy the command under ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Sign in",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " and run it. Enter your personal access (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Profile → Access for Claude",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). The input stays hidden, and the access goes into the keychain.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "On your computer, once per agent: under ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Set up agent",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", select the agent in the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agent",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " field, copy the command and run it. Enter your planner password and the working folder the agent is to work in. The agent's access goes into the keychain.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To work: run the command under ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Start",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", for example ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer agent [identifier]",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". On the first start you confirm once that instructions may come from this planner. Claude Code starts in the working folder, and the agent sees its tasks in the planner. Without an identifier, ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer agent",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " asks for agent, folder and model in turn.",
                   "marks": []
                 }
               ]
@@ -387,7 +651,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "The access is a secret. It belongs in a password manager or an environment variable, never in a file under version control or in a chat.",
+                      "text": "An agent made from a template gets a copy of its instructions. If you change the template later, the agent stays as it is; if you change the agent, the template stays as it is.",
                       "marks": []
                     }
                   ]
@@ -402,7 +666,21 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "If you lost the access, revoke it in the same dialog and create a new one.",
+                      "text": "What applies to all agents is on the ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Shared rules",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " tab. Every agent gets these rules first when it starts, then its persona. Adjust them before you start the first agent.",
                       "marks": []
                     }
                   ]
@@ -417,7 +695,21 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Without a project the agent sees nothing. What it may do in the project depends on its role there.",
+                      "text": "Without a project the agent sees nothing. You assign projects in the dialog or later on the agent's page under ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Projects",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Only projects in which you may manage members are listed there.",
                       "marks": []
                     }
                   ]
@@ -432,7 +724,35 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "An agent has the role «Agent» in every project, no other. Its identifier, shown in the same dialog, is what you assign tasks to (planer file, MCP).",
+                      "text": "An agent's access is a secret. ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " keeps it in the keychain, never in a file. Create an access to copy on the agent's page under ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Access",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " only for a connector without the start command, for example Claude Desktop. It is shown only once.",
                       "marks": []
                     }
                   ]
@@ -447,7 +767,140 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "The address of the MCP server and a guide for the connector are in the same dialog.",
+                      "text": "If ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " reports that the agent is not set up yet, step 11 is missing on this computer.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "When you no longer need an agent: its page, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Deactivate agent",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". All its accesses are revoked; its tasks and comments stay with it. You can reactivate it later.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Administration → Users",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " lists only people. You create and manage agents here under ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Agents",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "; the users page points to it.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "mollo-planer",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " runs on macOS (keychain) and Linux (Secret Service). ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent --alias",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " sets up the short command ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "agent",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ".",
                       "marks": []
                     }
                   ]
@@ -459,8 +912,9 @@
       ]
     },
     "prompts": [
-      "Connect to the MCP server of Mollo Planer with the variable [VARIABLE] and show me the projects you see.",
-      "Check with list_projects which role you have in the project [project] and what you may change there."
+      "Check with whoami who you work as, and name the projects you see with list_projects.",
+      "Read your open tasks in the project [Project] with list_tasks (assignee «me») and tell me which one you would start with and why. Change nothing yet.",
+      "Set the task [Identifier] to «in_progress», work through it and write a short report as a comment on the task at the end."
     ]
   },
   {
@@ -819,7 +1273,7 @@
         },
         "images": [
           {
-            "src": "/help-images/task-anlegen/board.en.03ba4e0da3.webp",
+            "src": "/help-images/task-anlegen/board.en.230cda596b.webp",
             "alt": "The board of a project with a column for each status"
           }
         ]
@@ -920,7 +1374,7 @@
         },
         "images": [
           {
-            "src": "/help-images/task-anlegen/formular.en.61ea7e380c.webp",
+            "src": "/help-images/task-anlegen/formular.en.eb73f90db4.webp",
             "alt": "The form for a new task with todo and title"
           }
         ]
@@ -1327,12 +1781,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Look in the sidebar below the user menu. The version is there, and below it the build, for example ",
+                  "text": "Look in the sidebar below the user menu. The version is there, and next to it on the right ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Build 412 · a1b2c3d",
+                  "text": "MCP",
                   "marks": [
                     {
                       "type": "bold"
@@ -1359,7 +1813,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Point at the build with the pointer, or move to it with the Tab key. A hint shows when it was built.",
+                  "text": "Point at the version with the pointer, or move to it with the Tab key. A hint shows the version, the build, when it was built and, except on the live system, the environment (for example «TEST»).",
                   "marks": []
                 }
               ]
@@ -1377,7 +1831,53 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "To put the build into an error report, choose the button with the copy icon right next to the build (",
+                  "text": "Choose the version. The ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Version",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " page opens. At the top, under ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "This installation",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", you see the version, the build, the date and, except on the live system, the environment.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To put the build into an error report, choose the button with the copy icon to the right of it (",
                   "marks": []
                 },
                 {
@@ -1391,30 +1891,12 @@
                 },
                 {
                   "type": "text",
-                  "text": "). The app copies the whole identifier, for example «1.1 · Build 412 · a1b2c3d», and confirms it briefly. Paste it into your report.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "To see earlier versions and what they brought, open ",
+                  "text": "). The app copies the whole identifier, for example «1.1 · Build 412 · a1b2c3d», and confirms it briefly. Paste it into your report. Below are the earlier versions and what they brought; turn on ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Administration → Version",
+                  "text": "Show planned versions",
                   "marks": [
                     {
                       "type": "bold"
@@ -1423,7 +1905,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " to see the planned ones too.",
                   "marks": []
                 }
               ]
@@ -1609,6 +2091,505 @@
     "prompts": [
       "Use whoami to check which build the planner runs on, and name it as «version · build · identifier».",
       "I am reporting an error in the project [project]. Write a comment on it that names the build it occurs on."
+    ]
+  },
+  {
+    "right": "ideas.create",
+    "pages": [
+      "/ideas"
+    ],
+    "tools": [
+      "create_idea",
+      "list_ideas",
+      "get_idea",
+      "update_idea"
+    ],
+    "commands": [
+      "page-ideas"
+    ],
+    "id": "vorschlaege-annehmen",
+    "title": "Accept proposals from agents",
+    "area": "agents",
+    "scope": "app",
+    "since": "1.9",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Agents do not create projects. They propose a new project, or an addition to a project, to you as an idea, with a finished draft. You decide: accept, adjust or discard.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Open ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Ideas",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". If a proposal is waiting for you, the menu entry shows a number and the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "For me",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " filter is already chosen. Otherwise choose it.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read the proposal. The card shows at the top right whether it is a ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "New project",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " or an addition to a project, below that which agent it comes from, and what the draft contains.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/vorschlaege-annehmen/karte.en.9ed0c4e2f6.webp",
+            "alt": "A proposal from an agent for a new project, with the buttons to accept, adjust and discard"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To accept the proposal, choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Create as project",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " (for an addition ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Add to project",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). A dialog shows the draft as a preview and who becomes a member.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/vorschlaege-annehmen/annehmen.en.0144a0dc55.webp",
+            "alt": "The dialog «Create proposal as project» with project name and preview"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "If needed, change the name in the ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Project name",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " field and choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Create project",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " (for an addition ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Add",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). A message confirms it; ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Open",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " takes you to the project. The card now shows ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Adopted",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To change the draft first, choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Adjust in the assistant",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". The assistant opens with the draft. What you take over there counts as accepted.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "To turn the proposal down, choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Discard",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". The field ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Reason (optional)",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " appears in the card. Enter a reason if you like, and choose ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Discard proposal",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". The card shows ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Discarded",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "When you accept a new project, you become its owner. The agent that proposed it becomes a member with the role Agent.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "You can only take over an addition if you may take over plans in the target project. Otherwise the button is locked and the reason is shown next to it.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "If the draft no longer fits (for example because the target project has been archived in the meantime), the card shows ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Check",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " with the messages. Accepting is locked then. Adjust the draft in the assistant or discard the proposal.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "The agent reads the reason you give when discarding. A short sentence helps it make the next proposal better.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Accepted and discarded proposals are under the filters ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Adopted",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " and ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Discarded",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ".",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Propose a new project «[Name]» to me with create_idea (for: [Email], kind: project). As the draft, create two milestones with two or three todos and tasks each. Do not create a project yourself.",
+      "Propose a new todo «[Title]» with its tasks for the project [Project] to me with create_idea (kind: plan). Change nothing in the project itself.",
+      "Check with list_ideas which of your proposals were accepted or discarded, and sum up the reasons of the discarded ones."
     ]
   }
 ]
