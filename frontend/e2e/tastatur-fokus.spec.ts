@@ -51,7 +51,7 @@ const FINDINGS: Finding[] = [
   {
     id: 'T2',
     title: 'Reiter des Projekts: der Fokusring wird oben und unten abgeschnitten',
-    matches: /^A3 .*· link · (Milestones|ToDo|Tasks|Dokumente|Mitglieder|Statistik|Einstellungen|Papierkorb) \(a\./,
+    matches: /^A3 .*· link · (Milestones|ToDo|Tasks|Dokumente|Mitglieder|Statistik|Ideen|Einstellungen|Papierkorb) \(a\./,
     pages: ['*']
   },
   {
