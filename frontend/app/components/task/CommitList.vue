@@ -31,7 +31,7 @@ const localError = ref('')
 const confirming = ref<string | null>(null)
 const rows = ref<HTMLElement | null>(null)
 
-watch(() => [props.commits.length, props.withoutCommit], () => {
+watch([() => props.commits.length, () => props.withoutCommit], () => {
   draft.value = ''
 })
 
@@ -83,6 +83,15 @@ async function cancel(entry: string): Promise<void> {
   await focusButton(`[data-remove="${entry}"]`)
 }
 
+/** Escape in the question only cancels the question: the drawer around it must stay open (its own Escape is the default action). */
+function onEscape(entry: string, event: KeyboardEvent): void {
+  if (confirming.value !== entry) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  void cancel(entry)
+}
+
 function confirm(entry: string): void {
   confirming.value = null
   emit('remove', entry)
@@ -113,7 +122,7 @@ function confirm(entry: string): void {
         v-for="entry in [...(withoutCommit ? ['none'] : []), ...commits]"
         :key="entry"
         class="commit-item"
-        @keydown.escape="confirming === entry && (cancel(entry), $event.stopPropagation())"
+        @keydown.escape="onEscape(entry, $event)"
       >
         <template v-if="confirming === entry">
           <span class="commit-question">{{ t('task.commit.confirmRemove') }}</span>
@@ -210,7 +219,13 @@ function confirm(entry: string): void {
   font-size: var(--wa-font-size-s);
 }
 
+.commit-item:has(.commit-question) {
+  flex-wrap: wrap;
+}
+
+/* The question takes the line, the two buttons stand below it (the column is narrow, also in the details at 390 px). */
 .commit-item:has(.commit-question) .commit-question {
+  flex-basis: 100%;
   font-weight: var(--wa-font-weight-semibold);
 }
 </style>

@@ -74,6 +74,38 @@ describe('task commit list', () => {
     expect(list.findComponent({ name: 'TaskCommitField' }).props('modelValue')).toBe('83258dd0aa11ffee')
   })
 
+  it('keeps the message and what is typed when the task is loaded again with the same commits (a new array, same hashes)', async () => {
+    const list = await mountSuspended(CommitList, { props })
+    const input = list.find('wa-input')
+
+    ;(input.element as unknown as HTMLInputElement).value = '9c45cb9'
+    await input.trigger('input')
+    await input.trigger('change')
+    expect(list.text()).toContain('Dieser Commit ist schon angefügt.')
+
+    await list.setProps({ commits: [...props.commits] })
+    expect(list.text()).toContain('Dieser Commit ist schon angefügt.')
+    expect(list.findComponent({ name: 'TaskCommitField' }).props('modelValue')).toBe('9c45cb9')
+  })
+
+  it('takes Escape in the question for itself, so that the drawer around it stays open', async () => {
+    const list = await mountSuspended(CommitList, { props })
+
+    await list.find('wa-button[data-remove="9c45cb9"]').trigger('click')
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    list.findAll('.commit-item')[1]!.element.dispatchEvent(event)
+    await nextTick()
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(list.text()).not.toContain('Commit entfernen?')
+
+    // Without a question open, Escape is not ours: the drawer may close.
+    const other = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    list.findAll('.commit-item')[0]!.element.dispatchEvent(other)
+    expect(other.defaultPrevented).toBe(false)
+  })
+
   it('adds what is typed when the field is left and offers «Ohne Commit» only without hashes', async () => {
     const list = await mountSuspended(CommitList, { props })
     expect(list.find('[data-commit-none]').exists()).toBe(false)
