@@ -658,6 +658,19 @@ export async function setScheme(page: Page, scheme: 'light' | 'dark'): Promise<v
       }
     }
   }, scheme === 'dark')
+
+  // A transition inside a shadow root can start a frame later (once seen in wa-select, dark): finish those too.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const animation of document.getAnimations({ subtree: true } as GetAnimationsOptions)) {
+      try {
+        animation.finish()
+      } catch {
+        // endless (a spinner)
+      }
+    }
+
+    resolve()
+  }))))
 }
 
 export interface TabWalk {

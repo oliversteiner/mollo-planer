@@ -83,6 +83,12 @@ const FINDINGS: Finding[] = [
     title: 'Versteckte Dateiauswahl ohne Beschriftung (label)',
     matches: /^C label /,
     pages: ['project-settings', 'billing-settings', 'templates']
+  },
+  {
+    id: 'T8',
+    title: '«… anlegen»-Dialoge: der Fokus liegt nach dem Öffnen auf dem Dialog, nicht im ersten Feld (k-1297)',
+    matches: /^B erstes Feld /,
+    pages: ['projekt-anlegen', 'milestone-anlegen', 'task-anlegen', 'todo-anlegen', 'dokument-anlegen', 'kunde-anlegen', 'idee-anlegen', 'agent-anlegen'].map(id => `dialog-${id}`)
   }
 ]
 
@@ -393,17 +399,20 @@ interface OverlayCase {
   id: string
   url: (ids: Ids) => string
   trigger: (page: Page) => Locator
+  /** Create dialogs: the first field (title or name) must have the focus once the dialog is open (k-1297). */
+  firstField?: RegExp
 }
 
 const DIALOGS: OverlayCase[] = [
-  { id: 'projekt-anlegen', url: () => '/projects', trigger: page => page.locator('main').getByRole('button', { name: 'Projekt anlegen' }).first() },
-  { id: 'milestone-anlegen', url: ids => `/projects/${ids.project}`, trigger: page => page.getByRole('button', { name: 'Milestone anlegen' }).first() },
-  { id: 'task-anlegen', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.getByRole('button', { name: 'Task anlegen' }).first() },
+  { id: 'projekt-anlegen', url: () => '/projects', trigger: page => page.locator('main').getByRole('button', { name: 'Projekt anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'milestone-anlegen', url: ids => `/projects/${ids.project}`, trigger: page => page.getByRole('button', { name: 'Milestone anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'task-anlegen', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.getByRole('button', { name: 'Task anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'todo-anlegen', url: ids => `/projects/${ids.project}/todos`, trigger: page => page.locator('main').getByRole('button', { name: 'ToDo anlegen', exact: true }).first(), firstField: /^(Titel|Name)/ },
   { id: 'task-details', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.getByRole('button', { name: 'Symbol wählen', exact: true }).first() },
-  { id: 'dokument-anlegen', url: ids => `/projects/${ids.project}/documents`, trigger: page => page.getByRole('button', { name: 'Dokument anlegen' }).first() },
-  { id: 'kunde-anlegen', url: () => '/billing/customers', trigger: page => page.getByRole('button', { name: 'Kunde anlegen' }).first() },
-  { id: 'idee-anlegen', url: () => '/ideas', trigger: page => page.getByRole('button', { name: 'Neue Idee' }).first() },
-  { id: 'agent-anlegen', url: () => '/admin/agents', trigger: page => page.getByRole('button', { name: 'Agent anlegen' }).first() },
+  { id: 'dokument-anlegen', url: ids => `/projects/${ids.project}/documents`, trigger: page => page.getByRole('button', { name: 'Dokument anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'kunde-anlegen', url: () => '/billing/customers', trigger: page => page.getByRole('button', { name: 'Kunde anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'idee-anlegen', url: () => '/ideas', trigger: page => page.getByRole('button', { name: 'Neue Idee' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'agent-anlegen', url: () => '/admin/agents', trigger: page => page.getByRole('button', { name: 'Agent anlegen' }).first(), firstField: /^(Titel|Name)/ },
   { id: 'suche', url: () => '/', trigger: page => page.locator('wa-button[aria-label="Suche öffnen"]').first() },
   { id: 'mitglied-entfernen', url: ids => `/projects/${ids.project}/members`, trigger: page => page.locator('wa-button[aria-label="Mia Member entfernen"]').first() }
 ]
@@ -433,6 +442,14 @@ async function checkDialog(page: Page, dialog: OverlayCase): Promise<{ focusAt: 
 
   if (!await focusInside(page, OVERLAY)) {
     problems.push(`B Fokus nicht im Dialog · nach dem Öffnen auf ${focusAt}`)
+  }
+
+  if (dialog.firstField) {
+    const stop = await focused(page)
+
+    if (!stop || !['textbox', 'combobox'].includes(stop.role) || !dialog.firstField.test(stop.name)) {
+      problems.push(`B erstes Feld · nach dem Öffnen liegt der Fokus auf ${focusAt}, nicht im ersten Feld`)
+    }
   }
 
   let inside = true
