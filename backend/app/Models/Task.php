@@ -55,17 +55,137 @@ class Task extends Model implements BelongsToProject
             'board_position' => 'integer',
             'position' => 'integer',
             'user_story' => 'array',
+            'without_commit' => 'boolean',
         ];
     }
 
     /**
-     * «None» and a hash in capitals are stored as `none` and a lower-case hash (Auftrag 87).
+     * Hashes set but not yet written to task_commits; null = the stored list holds (Auftrag 48).
+     *
+     * @var list<string>|null
+     */
+    private ?array $pendingCommits = null;
+
+    /**
+     * The old single field, kept for GraphQL and forms (Auftrag 48): reads `none`, the hashes as «a, b» or null; a
+     * written value replaces the whole list («a, b» is split, «None» and capitals are normalised, Auftrag 87). The
+     * column of the same name is no longer read or written.
      *
      * @return Attribute<string|null, string|null>
      */
     protected function commit(): Attribute
     {
-        return Attribute::set(fn (?string $value): ?string => CommitValue::normalize($value));
+        return Attribute::make(
+            get: function (): ?string {
+                $entries = $this->commitEntries();
+
+                return $entries === [] ? null : implode(', ', $entries);
+            },
+            set: function (?string $value): array {
+                $this->setCommitList(CommitValue::list($value));
+
+                return ['without_commit' => $this->attributes['without_commit'] ?? false];
+            },
+        );
+    }
+
+    /**
+     * The commits, in their order. Read them through commitHashes(), which knows the ones not yet saved.
+     *
+     * @return HasMany<TaskCommit, $this>
+     */
+    public function commitRows(): HasMany
+    {
+        return $this->hasMany(TaskCommit::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * The hashes of the task, also the ones set but not yet saved.
+     *
+     * @return list<string>
+     */
+    public function commitHashes(): array
+    {
+        if ($this->pendingCommits !== null) {
+            return $this->pendingCommits;
+        }
+
+        if (! $this->exists) {
+            return [];
+        }
+
+        $rows = $this->relationLoaded('commitRows') ? $this->commitRows : $this->commitRows()->get(['sha']);
+
+        return array_values($rows->pluck('sha')->all());
+    }
+
+    /**
+     * The commits as the plan file and the tools write them: ['none'] for a task on purpose without a commit, else the
+     * hashes (maybe none).
+     *
+     * @return list<string>
+     */
+    public function commitEntries(): array
+    {
+        $hashes = $this->commitHashes();
+
+        return $this->without_commit && $hashes === [] ? ['none'] : $hashes;
+    }
+
+    /** At least one commit, or `none`: what a done task in a released version needs. */
+    public function hasCommitOrNone(): bool
+    {
+        return $this->without_commit || $this->commitHashes() !== [];
+    }
+
+    /**
+     * Replaces the list. `none` (alone) marks the task as done without a commit; with hashes next to it, the rules of the
+     * task refuse it on save. The list is written when the task is saved (TaskObserver).
+     *
+     * @param  list<string>  $entries  normalised (CommitValue::list)
+     */
+    public function setCommitList(array $entries): void
+    {
+        $none = in_array('none', $entries, true);
+        $hashes = array_values(array_filter($entries, fn (string $entry): bool => $entry !== 'none'));
+
+        $this->attributes['without_commit'] = $none;
+        $this->pendingCommits = $none && $hashes === [] ? [] : ($none ? [...$hashes, 'none'] : $hashes);
+    }
+
+    /** Adds one hash at the end; one that is there already changes nothing. */
+    public function addCommit(string $sha): void
+    {
+        $hashes = $this->commitHashes();
+
+        if (! in_array($sha, $hashes, true)) {
+            $this->setCommitList([...$hashes, $sha]);
+        }
+    }
+
+    /** Removes one hash; an unknown one changes nothing. */
+    public function removeCommit(string $sha): void
+    {
+        $this->setCommitList(array_values(array_filter($this->commitEntries(), fn (string $entry): bool => $entry !== $sha)));
+    }
+
+    /** A list set but not yet written: a save is needed even when no column changed. */
+    public function hasPendingCommits(): bool
+    {
+        return $this->pendingCommits !== null;
+    }
+
+    /**
+     * The list waiting to be written, or null (TaskObserver takes it once).
+     *
+     * @return list<string>|null
+     */
+    public function takePendingCommits(): ?array
+    {
+        $pending = $this->pendingCommits;
+        $this->pendingCommits = null;
+
+        return $pending;
     }
 
     /**

@@ -121,7 +121,7 @@
                 <div><code>list_tasks</code><span>Tasks finden, flach und knapp; eine Task mit Detail</span></div>
                 <div><code>get_project_statistics</code><span>Die Zahlen eines Projekts, ohne den Plan zu lesen</span></div>
                 <div><code>import_plan</code><span>Planänderungen nach Rechteprüfung eintragen</span></div>
-                <div><code>update_tasks</code><span>Status, Commit oder Zuweisung pflegen</span></div>
+                <div><code>update_tasks</code><span>Status, Commits oder Zuweisung pflegen</span></div>
                 <div><code>reorder</code><span>Geschwister ordnen, oder Milestones nach Version</span></div>
                 <div><code>add_comment</code> <code>list_comments</code><span>Kommentare schreiben und lesen</span></div>
                 <div><code>create_idea</code> <code>list_ideas</code> <code>get_idea</code> <code>update_idea</code><span>Ideen erfassen, ansehen und ändern, Projekte oder Ergänzungen vorschlagen</span></div>
@@ -134,7 +134,7 @@
               <ol class="workflow">
                 <li><span>1</span><p><strong>Überblick.</strong> <code>whoami</code> (welches Konto), <code>list_projects</code> (IDs, Revision), dann <code>get_project_statistics</code> oder <code>export_plan</code> mit <code>view: "outline"</code> (rund 1 000 Tokens).</p></li>
                 <li><span>2</span><p><strong>Arbeit finden.</strong> <code>list_tasks</code> mit <code>assignee: "me"</code> und <code>status: ["open", "in_progress"]</code>; eingrenzen mit <code>todo_ids</code> oder <code>labels</code>. Eine Task mit allem: <code>list_tasks</code> mit <code>ids</code> und <code>include: ["description", "comments"]</code>.</p></li>
-                <li><span>3</span><p><strong>Fortschritt melden.</strong> <code>update_tasks</code> direkt (Status, Commit, Zuweisung, Titel, Labels): kein Export, kein Trockenlauf vorher. <code>base_revision</code> ist optional.</p></li>
+                <li><span>3</span><p><strong>Fortschritt melden.</strong> <code>update_tasks</code> direkt (Status, Commits, Zuweisung, Titel, Labels): kein Export, kein Trockenlauf vorher. Ist ein Task erledigt, hänge seinen Hash mit <code>add_commit</code> an; <code>commits</code> ersetzt nur die ganze Liste, <code>commit</code> ist veraltet. <code>base_revision</code> ist optional.</p></li>
                 <li><span>4</span><p><strong>Task oder ToDo anlegen.</strong> <code>import_plan</code> mit <code>mode: "partial"</code> und <code>append_only: true</code>: nur die IDs von Milestone und ToDo plus die neuen Einträge, kein Export, zuerst <code>dry_run</code>. <strong>Struktur ändern.</strong> <code>export_plan</code> für einen Milestone, bearbeiten, <code>import_plan</code> mit <code>mode: "partial"</code>. Den ganzen Export nur, um den ganzen Plan umzubauen.</p></li>
                 <li><span>5</span><p><strong>Ordnen.</strong> <code>partial</code> ordnet nicht im ganzen Projekt um. <code>reorder</code> ordnet Geschwister (alle IDs eines Elternteils: Milestones, die ToDos eines Milestones, die Tasks eines ToDos); <code>reorder</code> mit <code>by: "version"</code> ordnet die Milestones nach Version (zuerst <code>dry_run: true</code>). In ein anderes ToDo oder einen anderen Milestone verschieben bleibt bei <code>import_plan</code>.</p></li>
               </ol>
@@ -154,7 +154,7 @@
                 <span class="callout-symbol">!</span>
                 <p><strong>Status nie direkt setzen:</strong> Milestone- und ToDo-Status werden aus Tasks abgeleitet. Schreibe nur Task-Status wie <code>idea</code>, <code>planned</code>, <code>open</code>, <code>in_progress</code>, <code>review</code> oder <code>done</code>.</p>
               </div>
-              <p><code>update_tasks</code> ändert nur angegebene Felder; <code>commit: null</code> und <code>assigneeEmail: null</code> leeren die Werte. <code>partial</code> ergänzt oder ändert, löscht aber nichts. Ein Titel (Milestone, ToDo, Task) hat 2 bis 160 Zeichen; ein längerer wird abgelehnt. Unbekannte Felder in einem Dokument werden ebenfalls abgelehnt, mit Pfad und Vorschlag; die Form beschreibt das <a href="/mcp/format-v2.schema.json">JSON-Schema</a> (auch in den Anweisungen verlinkt, die der Server mitschickt). Der Trockenlauf ersetzt keine Rechteprüfung: der Server kontrolliert jedes konkrete Feld und jede Aktion erneut. Benachrichtigungen an Zugewiesene bleiben standardmässig aus; aktiviere sie nur, wenn der Auftrag es verlangt.</p>
+              <p><code>update_tasks</code> ändert nur angegebene Felder; <code>commits: []</code> und <code>assigneeEmail: null</code> leeren die Werte. <code>partial</code> ergänzt oder ändert, löscht aber nichts. Ein Titel (Milestone, ToDo, Task) hat 2 bis 160 Zeichen; ein längerer wird abgelehnt. Unbekannte Felder in einem Dokument werden ebenfalls abgelehnt, mit Pfad und Vorschlag; die Form beschreibt das <a href="/mcp/format-v2.schema.json">JSON-Schema</a> (auch in den Anweisungen verlinkt, die der Server mitschickt). Der Trockenlauf ersetzt keine Rechteprüfung: der Server kontrolliert jedes konkrete Feld und jede Aktion erneut. Benachrichtigungen an Zugewiesene bleiben standardmässig aus; aktiviere sie nur, wenn der Auftrag es verlangt.</p>
             </section>
 
             <section id="hilfe" class="guide-section">

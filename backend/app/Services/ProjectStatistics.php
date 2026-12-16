@@ -57,7 +57,7 @@ class ProjectStatistics
             'due' => $this->due($id),
             'perMilestone' => $this->perMilestone($id, $milestones, $todosByMilestone),
             'doneByWeek' => $this->doneByWeek($id),
-            'withCommit' => Task::query()->inProject($id)->whereNotNull('commit')->where('commit', '!=', self::NO_COMMIT)->count(),
+            'withCommit' => Task::query()->inProject($id)->whereHas('commitRows')->count(),
             'comments' => Comment::query()->whereIn('task_id', Task::query()->inProject($id)->select('tasks.id'))->count(),
         ];
     }

@@ -109,7 +109,9 @@
               "dueDate": "2026-12-20",
               "status": "done",
               "assigneeEmail": "chiara.rossi@example.ch",
-              "commit": "none"
+              "commits": [
+                "none"
+              ]
             },
             {
               "id": "k-new-3",
@@ -117,7 +119,9 @@
               "dueDate": "2027-01-05",
               "status": "done",
               "assigneeEmail": "chiara.rossi@example.ch",
-              "commit": "b7e4c21"
+              "commits": [
+                "b7e4c21"
+              ]
             }
           ]
         }

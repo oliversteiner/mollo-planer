@@ -17,7 +17,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | get an overview | `export_plan` `view: "outline"`, or `get_project_statistics` (numbers) | ~1k |
 | open work | `list_tasks` `assignee: "me"`, `status`, `todo_ids`, `labels` | ~2k |
 | one task | `list_tasks` `ids`, `include: ["description","comments"]` | small |
-| status, commit, title, labels | `update_tasks {tasks: [{id: "k-123", status: "done", commit: "abc1234"}]}`. No export, no dry run | small |
+| status, commits, title, labels | `update_tasks {tasks: [{id: "k-123", status: "done", add_commit: "abc1234"}]}`. No export, no dry run | small |
 | new task or todo | `import_plan` `mode: "partial"`, `append_only`, only the ids of milestone and todo plus `k-new-1`, `dry_run` first | ~0.2k |
 | other changes | `export_plan` for one milestone, edit, `import_plan` partial; `base_revision` guards | 2k |
 | re-order | `reorder` (all sibling ids, or `by: "version"`); to another parent: `import_plan` | small |
@@ -52,7 +52,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | get_idea | one idea in full | read |
 | get_project_ai_context | background notes | read |
 | import_plan | write a plan (full or partial) | write |
-| update_tasks | status, commit, assignee of tasks | write |
+| update_tasks | status, add_commit, assignee | write |
 | reorder | order siblings, milestones by version | write |
 | add_comment | comment on a task | write |
 | create_idea | private idea or proposal (`for`, `kind`) | write |

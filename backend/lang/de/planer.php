@@ -41,6 +41,7 @@ return [
         'assignee_not_member' => ':email ist kein Mitglied des Projekts.',
         'label_unknown' => ':key ist kein Label des Projekts.',
         'commit_none' => '„none“ ist nur bei erledigten Tasks erlaubt.',
+        'commit_none_with_hashes' => '„none“ steht allein, nicht neben einem Hash.',
         'commit_missing' => 'Ein erledigter Task in der veröffentlichten Version :version braucht einen Hash oder „none“.',
         'release_open' => 'Die Version :version ist veröffentlicht, hat aber :count nicht erledigte Tasks.',
         'release_date_missing' => 'Die Version :version ist veröffentlicht, hat aber kein Datum (release.date).',
@@ -54,6 +55,7 @@ return [
     'import' => [
         'draft_invalid' => 'Der Entwurf ist ungültig: :message',
         'invalid' => 'Die Datei ist ungültig: :message',
+        'commit_and_commits' => 'commit und commits stehen beide da. Es gilt commits, commit wird nicht gelesen.',
         'assignee_unknown_warning' => ':email ist nicht Mitglied des Projekts oder existiert nicht. Die Zuweisung wird nicht übernommen.',
         'label_not_in_project' => '«:key» ist kein Label des Projekts. Vorhanden: :labels.',
         'excerpt' => 'Die Datei ist ein Ausschnitt des Plans (excerpt). Im Modus full würde alles, was sie nicht enthält, gelöscht. Trage sie im Modus partial ein oder exportiere den ganzen Plan.',

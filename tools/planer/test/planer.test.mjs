@@ -38,9 +38,9 @@ test('ungültige Fixture: genau die fünf erwarteten Fehler, mit Pfad', () => {
   assert.deepEqual(
     issues.map((issue) => [issue.severity, issue.path]),
     [
-      ['error', 'milestones[0].todos[0].tasks[0].commit'],
+      ['error', 'milestones[0].todos[0].tasks[0].commits'],
       ['error', 'milestones[0]'],
-      ['error', 'milestones[1].todos[0].tasks[0].commit'],
+      ['error', 'milestones[1].todos[0].tasks[0].commits'],
       ['error', 'milestones[1].todos[0].tasks[1].id'],
       ['error', 'milestones[1].todos[0].tasks[2].assigneeEmail'],
     ],
@@ -99,15 +99,24 @@ test('Semantik: Commit „none“ nur bei erledigten Tasks', () => {
 });
 
 test('Semantik: erledigter Task ohne Commit ist in geplanter Version erlaubt, in veröffentlichter nicht', () => {
-  assert.deepEqual(errorPaths((d) => { d.milestones[0].release.status = 'planned'; delete d.milestones[0].release.date; d.milestones[0].todos[0].tasks[0].commit = null; }), []);
-  assert.deepEqual(errorPaths((d) => { d.milestones[0].todos[0].tasks[0].commit = null; }), ['milestones[0].todos[0].tasks[0].commit']);
+  assert.deepEqual(errorPaths((d) => { d.milestones[0].release.status = 'planned'; delete d.milestones[0].release.date; d.milestones[0].todos[0].tasks[0].commits = []; }), []);
+  assert.deepEqual(errorPaths((d) => { d.milestones[0].todos[0].tasks[0].commits = []; }), ['milestones[0].todos[0].tasks[0].commits']);
+  // The old field commit is still read (Auftrag 48), with its own path.
+  assert.deepEqual(errorPaths((d) => { delete d.milestones[0].todos[0].tasks[0].commits; d.milestones[0].todos[0].tasks[0].commit = null; }), ['milestones[0].todos[0].tasks[0].commit']);
 });
 
-test('Semantik: fehlendes commit-Feld zählt wie null', () => {
+test('Semantik: fehlendes commits-Feld zählt wie kein Commit', () => {
   const data = baseDocument();
-  delete data.milestones[0].todos[0].tasks[0].commit;
+  delete data.milestones[0].todos[0].tasks[0].commits;
   const issues = errors(JSON.stringify(data, null, 2) + '\n');
-  assert.deepEqual(issues.map((issue) => issue.path), ['milestones[0].todos[0].tasks[0].commit']);
+  assert.deepEqual(issues.map((issue) => issue.path), ['milestones[0].todos[0].tasks[0].commits']);
+});
+
+test('Semantik: mehrere Commits, altes Feld als Text, «none» nur allein (Auftrag 48)', () => {
+  assert.deepEqual(errorPaths((d) => { d.milestones[0].todos[0].tasks[0].commits = ['abc1234', 'def5678']; }), []);
+  assert.deepEqual(errorPaths((d) => { delete d.milestones[0].todos[0].tasks[0].commits; d.milestones[0].todos[0].tasks[0].commit = 'abc1234, def5678'; }), []);
+  assert.deepEqual(errorPaths((d) => { d.milestones[0].todos[0].tasks[0].commits = ['none', 'abc1234']; }), ['milestones[0].todos[0].tasks[0].commits']);
+  assert.deepEqual(errorPaths((d) => { d.milestones[0].todos[0].tasks[0].commits = ['abc1234', 'xyz']; }), ['milestones[0].todos[0].tasks[0].commits[1]']);
 });
 
 test('Semantik: Mitglied als Zuständiger, Groß- und Kleinschreibung egal', () => {
@@ -159,7 +168,7 @@ test('CLI validate: gültige Planer-Datei endet mit Code 0', () => {
 test('CLI validate: ungültige Planer-Datei endet mit Code 1 und nennt Pfade', () => {
   const result = run(['validate', fileFixture('planer-invalid.planer.json')]);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /planer-invalid\.planer\.json:milestones\[0\]\.todos\[0\]\.tasks\[0\]\.commit {2}FEHLER/);
+  assert.match(result.stdout, /planer-invalid\.planer\.json:milestones\[0\]\.todos\[0\]\.tasks\[0\]\.commits {2}FEHLER/);
   assert.match(result.stdout, /5 Fehler/);
 });
 

@@ -59,7 +59,7 @@ class UpdateTasksToolTest extends GraphQLTestCase
         ]])
             ->assertOk()
             ->assertSee('"status":["open","done"]')
-            ->assertSee('"commit":[null,"abc1234"]')
+            ->assertSee('"commits":[[],["abc1234"]]')
             ->assertSee('"status":["open","in_progress"]')
             ->assertDontSee('"before"')
             ->assertDontSee('"unchanged"');

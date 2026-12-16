@@ -313,6 +313,14 @@ type Mutation @guard {
   updateTask(id: ID!, input: UpdateTaskInput! @spread): Task!
     @can(ability: "update", find: "id")
     @update
+  "Hängt einen Commit an den Task an (Hash, 7 bis 40 Zeichen). Einer, der schon da ist, ändert nichts; «Ohne Commit» fällt weg."
+  addTaskCommit(id: ID!, sha: String! @rules(apply: ["max:40"])): Task!
+    @can(ability: "update", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\TaskCommits@add")
+  "Entfernt einen Commit vom Task. Ein unbekannter ändert nichts."
+  removeTaskCommit(id: ID!, sha: String!): Task!
+    @can(ability: "update", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\TaskCommits@remove")
   "Weist einen Task zu. Ohne assigneeId wird die Zuweisung aufgehoben."
   assignTask(id: ID!, assigneeId: ID): Task!
     @can(ability: "assign", find: "id")

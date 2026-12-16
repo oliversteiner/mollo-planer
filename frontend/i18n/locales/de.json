@@ -533,7 +533,14 @@
       "label": "Commit",
       "hint": "Hash der Umsetzung. Leer lassen, solange es keinen gibt.",
       "hintDone": "Hash der Umsetzung. Gab es keinen, wähle «Ohne Commit».",
-      "none": "Ohne Commit"
+      "none": "Ohne Commit",
+      "listLabel": "Commits",
+      "add": "Commit hinzufügen",
+      "remove": "Commit {sha} entfernen",
+      "removeNone": "«Ohne Commit» entfernen",
+      "empty": "Kein Commit",
+      "addHint": "Hash eines Commits. Er kommt ans Ende der Liste.",
+      "addHintDone": "Hash eines Commits. Er kommt ans Ende der Liste. Gab es keinen, wähle «Ohne Commit»."
     },
     "assigneeGroups": {
       "members": "Mitglieder",
@@ -1384,6 +1391,10 @@
         "title": "Task-Labels",
         "description": "Zuordnung: welche Labels an einem Task hängen."
       },
+      "task_commits": {
+        "title": "Task-Commits",
+        "description": "Die Commits eines Tasks, in ihrer Reihenfolge (Auftrag 48). «Ohne Commit» steht nicht hier, sondern in tasks.without_commit."
+      },
       "project_webhooks": {
         "title": "Webhooks",
         "description": "Pro Projekt eine Benachrichtigung bei Änderungen der Planer-Datei: GitHub oder eine Adresse. Das Geheimnis ist verschlüsselt gespeichert."
@@ -1783,7 +1794,11 @@
         },
         "commit": {
           "label": "Commit",
-          "description": "Hash der Umsetzung (7 bis 40 Zeichen), none für erledigte Tasks ohne Commit, leer wenn noch keiner eingetragen ist."
+          "description": "Veraltet (Auftrag 48): früher der Commit des Tasks. Wird nicht mehr gelesen oder geschrieben, die Commits stehen in task_commits."
+        },
+        "without_commit": {
+          "label": "Ohne Commit",
+          "description": "Erledigt ohne Commit (none). Nur bei erledigten Tasks, nie zusammen mit Einträgen in task_commits."
         },
         "done_at": {
           "label": "Erledigt am",
@@ -1878,6 +1893,28 @@
         "task_id": {
           "label": "Task",
           "description": "Der Task, an dem das Label hängt."
+        }
+      },
+      "task_commits": {
+        "id": {
+          "label": "ID",
+          "description": "Eindeutige Nummer des Eintrags."
+        },
+        "task_id": {
+          "label": "Task",
+          "description": "Der Task, zu dem der Commit gehört."
+        },
+        "sha": {
+          "label": "Hash",
+          "description": "Hash des Commits, 7 bis 40 Zeichen, klein geschrieben. Je Task nur einmal."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Reihenfolge in der Liste des Tasks, von 0 an."
+        },
+        "created_at": {
+          "label": "Angelegt",
+          "description": "Wann der Commit eingetragen wurde."
         }
       },
       "project_webhooks": {

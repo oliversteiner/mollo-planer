@@ -349,7 +349,7 @@ function readTask(reader) {
     task.labelNames = meta.labelNames;
     task.labelNamesLine = meta.labelNamesLine;
   }
-  if (meta.commit !== undefined) task.commit = meta.commit;
+  if (meta.commit !== undefined) task.commits = meta.commit.split(/[\s,]+/).filter((entry) => entry !== '');
   reader.skipBlank();
 
   const block = [];

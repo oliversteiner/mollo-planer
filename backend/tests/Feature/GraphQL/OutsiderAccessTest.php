@@ -185,6 +185,8 @@ class OutsiderAccessTest extends GraphQLTestCase
             'updateProjectLabels (member)' => ['member', 'mutation ($p: ID!) { updateProjectLabels(projectId: $p, labels: []) { id } }', fn (self $test) => ['p' => $test->project->id]],
             'applyTemplateLabels (member)' => ['member', 'mutation ($p: ID!, $t: ID!) { applyTemplateLabels(projectId: $p, templateId: $t, mode: APPEND) { id } }', fn (self $test) => ['p' => $test->project->id, 't' => Template::factory()->create()->id]],
             'setTaskLabels (member)' => ['member', 'mutation ($t: ID!) { setTaskLabels(taskId: $t, labelIds: []) { id } }', fn (self $test) => ['t' => $test->task->id]],
+            'addTaskCommit (member)' => ['member', 'mutation ($t: ID!) { addTaskCommit(id: $t, sha: "abc1234") { id } }', fn (self $test) => ['t' => $test->task->id]],
+            'removeTaskCommit (member)' => ['member', 'mutation ($t: ID!) { removeTaskCommit(id: $t, sha: "abc1234") { id } }', fn (self $test) => ['t' => $test->task->id]],
             'createRole' => ['owner', 'mutation { createRole(input: {scope: PROJECT, names: {de: "Hack", en: "Hack"}, functionIds: []}) { id } }', fn (self $test) => []],
             'updateRole' => ['owner', 'mutation ($id: ID!) { updateRole(id: $id, input: {names: {de: "Hack", en: "Hack"}}) { id } }', $anyRole],
             'duplicateRole' => ['owner', 'mutation ($id: ID!) { duplicateRole(id: $id) { id } }', $anyRole],

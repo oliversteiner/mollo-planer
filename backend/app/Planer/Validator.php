@@ -6,6 +6,7 @@ use App\Planer\RichText\InvalidMarkdown;
 use App\Planer\RichText\MarkdownToTiptap;
 use App\Planer\RichText\Mode;
 use App\Support\ClosestName;
+use App\Support\CommitValue;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator as SchemaValidator;
@@ -336,14 +337,21 @@ final class Validator
                         }
                     }
 
-                    $commit = $task['commit'] ?? null;
+                    // commits, or the old field commit as «a, b» (Auftrag 48); with both, commits counts.
+                    $commitPath = array_key_exists('commits', $task) || ! array_key_exists('commit', $task) ? "{$kp}.commits" : "{$kp}.commit";
+                    $commits = CommitValue::list(is_array($task['commits'] ?? null) ? $task['commits'] : (is_string($task['commit'] ?? null) ? $task['commit'] : null));
+                    $none = in_array('none', $commits, true);
 
-                    if ($commit === 'none' && $status !== null && $status !== 'done') {
-                        $add("{$kp}.commit", __('planer.validation.commit_none'));
+                    if ($none && count($commits) > 1) {
+                        $add($commitPath, __('planer.validation.commit_none_with_hashes'));
                     }
 
-                    if ($released && $status === 'done' && $commit === null) {
-                        $add("{$kp}.commit", __('planer.validation.commit_missing', ['version' => $milestone['release']['version']]));
+                    if ($none && $status !== null && $status !== 'done') {
+                        $add($commitPath, __('planer.validation.commit_none'));
+                    }
+
+                    if ($released && $status === 'done' && $commits === []) {
+                        $add($commitPath, __('planer.validation.commit_missing', ['version' => $milestone['release']['version']]));
                     }
                 }
             }

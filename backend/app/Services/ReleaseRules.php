@@ -123,7 +123,8 @@ final class ReleaseRules
             ->where('todos.milestone_id', $milestone->getKey())
             ->orderBy('todos.position')
             ->orderBy('tasks.id')
-            ->get(['tasks.title', 'tasks.status', 'tasks.commit']);
+            ->with('commitRows')
+            ->get(['tasks.id', 'tasks.title', 'tasks.status', 'tasks.without_commit']);
 
         $messages = [];
 
@@ -135,7 +136,7 @@ final class ReleaseRules
             $messages[] = __('release.not_done', ['tasks' => self::listOf($open->values()->all())]);
         }
 
-        $withoutCommit = $tasks->filter(fn (Task $task): bool => $task->status === TaskStatus::DONE && $task->commit === null)
+        $withoutCommit = $tasks->filter(fn (Task $task): bool => $task->status === TaskStatus::DONE && ! $task->hasCommitOrNone())
             ->map(fn (Task $task): string => $task->title);
         if ($withoutCommit->isNotEmpty()) {
             $messages[] = __('release.commit_missing_tasks', ['tasks' => self::listOf($withoutCommit->values()->all())]);
@@ -167,13 +168,15 @@ final class ReleaseRules
         }
 
         $errors = [];
-        $commit = $task->commit;
+        $hashes = $task->commitHashes();
 
-        if ($commit !== null && $commit !== 'none' && preg_match(self::HASH, $commit) !== 1) {
+        if (in_array('none', $hashes, true)) {
+            $errors['input.commit'] = __('release.none_with_commits');
+        } elseif (array_filter($hashes, fn (string $hash): bool => preg_match(self::HASH, $hash) !== 1) !== []) {
             $errors['input.commit'] = __('release.commit_format');
         }
 
-        if ($commit === 'none' && $task->status !== TaskStatus::DONE) {
+        if ($task->without_commit && $task->status !== TaskStatus::DONE) {
             $errors['input.commit'] = __('release.none_only_done');
         }
 
@@ -186,7 +189,7 @@ final class ReleaseRules
         if ($milestoneStatus === ReleaseStatus::RELEASED->value) {
             if ($task->status !== TaskStatus::DONE) {
                 $errors['status'] = __('release.task_not_done');
-            } elseif ($commit === null) {
+            } elseif (! $task->hasCommitOrNone()) {
                 $errors['input.commit'] = __('release.commit_missing');
             }
         }

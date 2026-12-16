@@ -15,7 +15,7 @@ const ORDER = {
   milestone: ['id', 'title', 'description', 'dueDate', 'release', 'todos'],
   release: ['version', 'status', 'date'],
   todo: ['id', 'title', 'description', 'dueDate', 'tasks'],
-  task: ['id', 'title', 'description', 'dueDate', 'status', 'assigneeEmail', 'labels', 'commit', 'userStory'],
+  task: ['id', 'title', 'description', 'dueDate', 'status', 'assigneeEmail', 'labels', 'commits', 'commit', 'userStory'],
   story: ['role', 'goal', 'benefit'],
 };
 

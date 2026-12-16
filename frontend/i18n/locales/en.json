@@ -533,7 +533,14 @@
       "label": "Commit",
       "hint": "Hash of the implementation. Leave empty while there is none.",
       "hintDone": "Hash of the implementation. If there was none, choose “No commit”.",
-      "none": "No commit"
+      "none": "No commit",
+      "listLabel": "Commits",
+      "add": "Add commit",
+      "remove": "Remove commit {sha}",
+      "removeNone": "Remove “No commit”",
+      "empty": "No commit",
+      "addHint": "Hash of a commit. It goes to the end of the list.",
+      "addHintDone": "Hash of a commit. It goes to the end of the list. If there was none, choose “No commit”."
     },
     "assigneeGroups": {
       "members": "Members",
@@ -1384,6 +1391,10 @@
         "title": "Task labels",
         "description": "Assignment: which labels are on a task."
       },
+      "task_commits": {
+        "title": "Task commits",
+        "description": "The commits of a task, in their order (Auftrag 48). “No commit” is not here but in tasks.without_commit."
+      },
       "project_webhooks": {
         "title": "Webhooks",
         "description": "One notification per project when the planer file changes: GitHub or an address. The secret is stored encrypted."
@@ -1783,7 +1794,11 @@
         },
         "commit": {
           "label": "Commit",
-          "description": "Hash of the implementation (7 to 40 characters), none for done tasks without a commit, empty when none is recorded yet."
+          "description": "Deprecated (Auftrag 48): formerly the commit of the task. No longer read or written; the commits are in task_commits."
+        },
+        "without_commit": {
+          "label": "Without commit",
+          "description": "Done without a commit (none). Only for done tasks, never together with rows in task_commits."
         },
         "done_at": {
           "label": "Done at",
@@ -1878,6 +1893,28 @@
         "task_id": {
           "label": "Task",
           "description": "Der Task, an dem das Label hängt."
+        }
+      },
+      "task_commits": {
+        "id": {
+          "label": "ID",
+          "description": "Unique number of the row."
+        },
+        "task_id": {
+          "label": "Task",
+          "description": "The task the commit belongs to."
+        },
+        "sha": {
+          "label": "Hash",
+          "description": "Hash of the commit, 7 to 40 characters, lower case. Once per task."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Order in the list of the task, from 0."
+        },
+        "created_at": {
+          "label": "Created",
+          "description": "When the commit was added."
         }
       },
       "project_webhooks": {
