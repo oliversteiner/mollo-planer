@@ -538,6 +538,12 @@
       "add": "Add commit",
       "remove": "Remove commit {sha}",
       "removeNone": "Remove “No commit”",
+      "openOnGithub": "Open on GitHub",
+      "openOnGithubFor": "Open commit {sha} on GitHub",
+      "removeTitle": "Remove",
+      "confirmRemove": "Remove commit?",
+      "confirmYes": "Yes, remove",
+      "duplicate": "This commit is already added.",
       "empty": "No commit",
       "addHint": "Hash of a commit. It goes to the end of the list.",
       "addHintDone": "Hash of a commit. It goes to the end of the list. If there was none, choose “No commit”."
