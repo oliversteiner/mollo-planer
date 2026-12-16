@@ -13,6 +13,7 @@ use App\Planer\ImportMode;
 use App\Services\Deletion;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Tests\Feature\GraphQL\GraphQLTestCase;
 use Tests\McpTools;
 
@@ -191,6 +192,46 @@ class TaskCommitsTest extends GraphQLTestCase
             ->assertGraphQLErrorMessage('You are not allowed to do this.');
 
         $this->assertSame(['def5678'], $this->shas($this->task));
+    }
+
+    public function test_a_hash_must_be_hex_but_an_old_value_that_is_not_does_not_block_the_task(): void
+    {
+        // New entries: letters beyond f are refused on every way in, nothing is stored.
+        $this->as('manager')->gql('mutation ($id: ID!) { addTaskCommit(id: $id, sha: "xyz12xy") { commits } }', ['id' => $this->task->id])
+            ->assertGraphQLValidationKeys(['input.commit']);
+        $this->assertFalse($this->import($this->excerpt(['commits' => ['xyz12xy']]))->ok());
+        $this->updateTasks([['id' => "k-{$this->task->id}", 'add_commit' => 'xyz12xy']])->assertHasErrors();
+        $this->assertSame([], $this->shas($this->task));
+
+        // An old value on PROD (written when a-z was allowed) stays; changing status or title does not check it again.
+        TaskCommit::query()->create(['task_id' => $this->task->id, 'sha' => 'xyz12xy', 'position' => 0]);
+        $task = Task::query()->findOrFail($this->task->id);
+        $task->forceFill(['status' => TaskStatus::REVIEW, 'title' => 'New title'])->save();
+        $this->assertSame(['xyz12xy'], $this->shas($this->task));
+
+        // A new entry next to it is checked, the old one still is not.
+        $task = Task::query()->findOrFail($this->task->id);
+        $task->addCommit('abc1234');
+        $task->save();
+        $this->assertSame(['xyz12xy', 'abc1234'], $this->shas($this->task));
+
+        $task = Task::query()->findOrFail($this->task->id);
+        $task->addCommit('xyz98xy');
+        $this->expectException(ValidationException::class);
+        $task->save();
+    }
+
+    public function test_the_short_and_the_long_form_of_a_hash_are_one_commit(): void
+    {
+        $gql = 'mutation ($id: ID!, $sha: String!) { addTaskCommit(id: $id, sha: $sha) { commits } }';
+
+        $this->as('manager')->gql($gql, ['id' => $this->task->id, 'sha' => '8340d98']);
+        $this->as('manager')->gql($gql, ['id' => $this->task->id, 'sha' => '8340d98']);
+        $this->as('manager')->gql($gql, ['id' => $this->task->id, 'sha' => '8340d98aabbccdd'])
+            ->assertJsonPath('data.addTaskCommit.commits', ['8340d98']);
+        $this->updateTasks([['id' => "k-{$this->task->id}", 'add_commit' => '8340D98AABB']])->assertOk();
+
+        $this->assertSame(['8340d98'], $this->shas($this->task));
     }
 
     public function test_a_task_keeps_its_commits_through_the_trash_and_loses_them_when_purged(): void

@@ -43,12 +43,18 @@ final class CommitValue
         foreach ($parts ?: [] as $part) {
             $normalized = self::normalize($part);
 
-            if ($normalized !== null && $normalized !== '' && ! in_array($normalized, $list, true)) {
+            if ($normalized !== null && $normalized !== '' && array_filter($list, fn (string $entry): bool => self::sameCommit($entry, $normalized)) === []) {
                 $list[] = $normalized;
             }
         }
 
         return $list;
+    }
+
+    /** The same commit: equal, or one is the abbreviation (the start) of the other, as git shortens hashes. */
+    public static function sameCommit(string $a, string $b): bool
+    {
+        return $a === $b || (self::isHash($a) && self::isHash($b) && (str_starts_with($a, $b) || str_starts_with($b, $a)));
     }
 
     /** A hash as stored: 7 to 40 lower-case hex characters. */
