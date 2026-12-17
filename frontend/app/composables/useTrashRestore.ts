@@ -16,7 +16,11 @@ export function useTrashRestore() {
   const { mutate } = useProjectMutation(restoreFromTrashMutation)
   const { errors, run } = useGraphqlForm()
 
-  return async function restore(deletionId: string): Promise<boolean> {
+  /**
+   * With `named` (the trash pages) the message names what came back and, for an idea or a project, says where to find it
+   * with «Zeigen»; the undo message after a delete keeps the short one (Auftrag 121 D3).
+   */
+  return async function restore(deletionId: string, named = false): Promise<boolean> {
     const result = await run(() => mutate({ deletionId }))
 
     if (!result?.data) {
@@ -31,7 +35,19 @@ export function useTrashRestore() {
       evictProjectLists(resolveClient().cache)
     }
 
-    toast.add({ title: t('trash.restored'), color: 'success' })
+    const entry = result.data.restoreFromTrash
+
+    if (named && (entry.type === 'IDEA' || entry.type === 'PROJECT')) {
+      const idea = entry.type === 'IDEA'
+
+      toast.add({
+        title: t(idea ? 'trash.restoredIdea' : 'trash.restoredProject', { title: entry.title }),
+        color: 'success',
+        action: { label: t('trash.show'), run: () => navigateTo(idea ? { path: '/ideas', query: { filter: 'all', highlight: entry.id } } : `/projects/${entry.id}`) }
+      })
+    } else {
+      toast.add({ title: t('trash.restored'), color: 'success' })
+    }
 
     return true
   }

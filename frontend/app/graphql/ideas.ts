@@ -50,10 +50,10 @@ export const ideaCountsQuery = graphql(`
   }
 `)
 
-/** The choice of the project filter: only projects in which the viewer reads ideas, with the number (Auftrag 90). */
+/** The choice of the project filter: only projects in which the viewer reads ideas, with the number of the chosen status (Auftrag 90, 121 D1). */
 export const ideaFilterOptionsQuery = graphql(`
-  query IdeaFilterOptions {
-    ideaFilterOptions {
+  query IdeaFilterOptions($status: IdeaStatus, $forMe: Boolean) {
+    ideaFilterOptions(status: $status, forMe: $forMe) {
       withoutProjectCount
       projects { count project { id name } }
     }
@@ -100,8 +100,8 @@ export const updateIdeaMutation = graphql(`
 `)
 
 export const setIdeaStatusMutation = graphql(`
-  mutation SetIdeaStatus($id: ID!, $status: IdeaStatus!) {
-    setIdeaStatus(id: $id, status: $status) { id status adoptedAt }
+  mutation SetIdeaStatus($id: ID!, $status: IdeaStatus!, $reason: String) {
+    setIdeaStatus(id: $id, status: $status, reason: $reason) { id status adoptedAt discardReason }
   }
 `)
 
