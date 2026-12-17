@@ -12,6 +12,7 @@ use App\Planer\IdeaDraft;
 use App\Services\Deletion;
 use App\Services\IdeaChangeLog;
 use App\Services\IdeaProposals;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -148,16 +149,22 @@ class IdeaMutations
     }
 
     /**
-     * adoptIdea: the policy (adopt) has let the recipient through. With dryRun the preview of the dialog.
+     * adoptIdea: the policy (adopt) has let the recipient through. With dryRun the preview of the dialog. With
+     * projectId a proposal for a new project goes into that existing project instead (Auftrag 121 I-1); the project
+     * must be one the viewer sees.
      *
-     * @param  array{id: int|string, projectName?: string|null, dryRun?: bool|null}  $args
+     * @param  array{id: int|string, projectId?: int|string|null, projectName?: string|null, dryRun?: bool|null}  $args
      * @return array<string, mixed>
      */
     public function adopt(mixed $root, array $args, GraphQLContext $context): array
     {
+        $viewer = $this->viewer($context);
         $idea = Idea::query()->findOrFail($args['id']);
+        $into = isset($args['projectId'])
+            ? Project::query()->visibleTo($viewer)->find($args['projectId']) ?? throw new AuthorizationException
+            : null;
 
-        return $this->proposals->adopt($idea, $this->viewer($context), $args['projectName'] ?? null, (bool) ($args['dryRun'] ?? false))->forGraphQL();
+        return $this->proposals->adopt($idea, $viewer, $args['projectName'] ?? null, (bool) ($args['dryRun'] ?? false), $into)->forGraphQL();
     }
 
     /**

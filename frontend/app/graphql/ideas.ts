@@ -69,8 +69,8 @@ export const proposalsForMeQuery = graphql(`
 
 /** Adopt a proposal; with dryRun the preview of the dialog (nothing is written). */
 export const adoptIdeaMutation = graphql(`
-  mutation AdoptIdea($id: ID!, $projectName: String, $dryRun: Boolean!) {
-    adoptIdea(id: $id, projectName: $projectName, dryRun: $dryRun) {
+  mutation AdoptIdea($id: ID!, $projectId: ID, $projectName: String, $dryRun: Boolean!) {
+    adoptIdea(id: $id, projectId: $projectId, projectName: $projectName, dryRun: $dryRun) {
       ok
       dryRun
       projectId

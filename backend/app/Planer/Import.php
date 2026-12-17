@@ -165,9 +165,11 @@ final class Import
             $this->error('', 'denied', __('planer.import.denied', ['what' => __('planer.import.what.idea')]));
         }
 
-        // A proposal goes where its kind says (Auftrag 83): a new project, or the idea's own project.
+        // A plan proposal goes only into the idea's own project (Auftrag 83). A proposal for a new project may also go
+        // into an existing project when the person it is addressed to chooses so (Auftrag 121 I-1). No field key in
+        // the path: the message says what to do (UX 21).
         if ($idea !== null && $idea->isProposal() && ! $this->fitsProposal($idea, $project)) {
-            $this->error('project', 'idea_target', __('planer.import.idea_target_'.$idea->kind?->value, ['project' => (string) $idea->project?->name]));
+            $this->error('', 'idea_target', __('planer.import.idea_target_plan', ['project' => (string) $idea->project?->name]));
         }
 
         // `project: {}` arrives as an empty PHP array (JSON-RPC and GraphQL decode it so) and would read as a list: in an
@@ -1327,11 +1329,11 @@ final class Import
         return $id === null ? null : ($this->titles[$id] ?? null);
     }
 
-    /** A proposal of kind project makes a new project; of kind plan, it goes into the idea's project. */
+    /** A proposal of kind project makes a new project or goes into one the recipient chose; of kind plan, only into the idea's project. */
     private function fitsProposal(Idea $idea, ?Project $project): bool
     {
         return match ($idea->kind) {
-            IdeaKind::PROJECT => $project === null,
+            IdeaKind::PROJECT => true,
             IdeaKind::PLAN => $project !== null && (int) $project->getKey() === (int) $idea->project_id,
             null => true,
         };

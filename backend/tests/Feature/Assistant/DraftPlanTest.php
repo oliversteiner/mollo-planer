@@ -314,6 +314,25 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame('SHOW_ALL', end($kinds));
     }
 
+    /** Auftrag 121 A-3: with too many buttons the existing milestones are shortened, the ways out stay. */
+    public function test_with_too_many_choices_the_ways_out_stay_and_the_recommended_milestone_too(): void
+    {
+        $milestones = Milestone::factory()->for($this->project)->count(3)->create();
+        $choices = [
+            ...$milestones->map(fn (Milestone $milestone, int $i): array => ['kind' => 'MILESTONE', 'label' => "M{$i}", 'detail' => null, 'value' => 'm-'.$milestone->id, 'recommended' => $i === 2])->all(),
+            ['kind' => 'MILESTONE', 'label' => 'M3', 'detail' => null, 'value' => 'm-'.$this->milestone->id, 'recommended' => false],
+            ['kind' => 'NEW_MILESTONE', 'label' => 'Neuer Milestone', 'detail' => null, 'value' => null, 'recommended' => false],
+            ['kind' => 'CUSTOM_MILESTONE', 'label' => 'Eigener Milestone', 'detail' => null, 'value' => null, 'recommended' => false],
+            ['kind' => 'IDEA', 'label' => 'Als Idee behalten', 'detail' => null, 'value' => null, 'recommended' => false],
+        ];
+        $this->claude($this->answer(null, $choices));
+
+        $result = $this->draft('manager', ['p' => $this->project->id])->json('data.draftPlan.choices');
+
+        $this->assertSame(['M0', 'M2', 'Neuer Milestone', 'Eigener Milestone', 'Als Idee behalten', __('assistant.show_all')], array_column($result, 'label'));
+        $this->assertTrue($result[1]['recommended']);
+    }
+
     public function test_a_member_may_only_assign_to_themselves_and_stays_without_the_right_to_create_todos_otherwise(): void
     {
         $other = $this->users['manager']->email;
@@ -345,6 +364,7 @@ class DraftPlanTest extends GraphQLTestCase
             $this->draft('manager', ['p' => $this->project->id, 'kind' => $kind])->assertJsonMissingPath('errors');
 
             $this->assertStringContainsString("The selected target kind is {$kind}.", $this->sent['system']);
+            $this->assertStringContainsString('never refuse a button you offered', $this->sent['system'], 'A-13: a button that was offered is accepted.');
             $this->assertStringNotContainsString('NEW_MILESTONE', $this->sent['system']);
             $this->assertStringNotContainsString('CUSTOM_MILESTONE', $this->sent['system']);
             if ($kind === 'TODO') {

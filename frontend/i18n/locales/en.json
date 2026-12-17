@@ -2673,6 +2673,7 @@
     "adjust": "Adjust in the assistant",
     "adoptLocked": "Adopting is locked until the draft fits again.",
     "adopted": "Project {name} created.",
+    "adoptedAdded": "Proposal added to {name}.",
     "discarded": "Proposal discarded.",
     "open": "Open",
     "dashboard": "A proposal from agents is waiting for you. | {count} proposals from agents are waiting for you.",
@@ -2680,6 +2681,9 @@
     "adopt": {
       "titleProject": "Create proposal as project",
       "titlePlan": "Add proposal to project",
+      "newProject": "New project",
+      "targetLabel": "Project",
+      "targetHint": "Choose an existing project to add the proposal to it.",
       "name": "Project name",
       "nameHint": "You can change it later.",
       "target": "The proposal adds to the project {project}.",

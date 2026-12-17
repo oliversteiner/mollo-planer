@@ -85,6 +85,8 @@ class AssistantPrompt
 
         {$targetInstructions} Existing milestones and todos may be used as anchors, but do not add items of another kind when a target kind was selected.
 
+        Every button you offer must work when it is pressed; never refuse a button you offered. A button may lead to another kind than the selected one (APPEND_TO_TODO adds a task, MILESTONE puts a todo into it): when the person presses it, the app sets the target kind to match, so plan what the button says. Offer such a button only when it is clearly the better place, and say so in one short sentence, for example "You chose todo; should I add it as a task to «Text» instead, or create a new todo?". Never ask the person to change the target kind themselves.
+
         Plan rules:
         {$planRules}
         - New tasks have status planned; use idea only when the person only wants to note something.

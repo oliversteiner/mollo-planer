@@ -8,7 +8,7 @@ import { assistantIdeaQuery, draftPlanMutation } from '~/graphql/assistant'
 import { createIdeaMutation } from '~/graphql/ideas'
 import { importPlanMutation } from '~/graphql/planer'
 import { classifyApolloError } from '~/utils/api'
-import { countsText, ideaTitle, newCounts, planText, readPlan, textDocument, withoutStruck } from '~/utils/assistant'
+import { countsText, ideaTitle, newCounts, planText, readPlan, targetForChoice, textDocument, withoutStruck } from '~/utils/assistant'
 import { assistantStorageKey } from '~/utils/assistant-storage'
 
 /**
@@ -213,6 +213,9 @@ function choose(choice: ChatChoice) {
   } else if (choice.kind === 'NO_TEMPLATE') {
     templateId.value = null
   }
+
+  // The button the person pressed wins over the selected target kind (A-13): the selection follows it.
+  targetKind.value = targetForChoice(choice.kind, targetKind.value)
 
   const text = choice.kind === 'SHOW_ALL'
     ? t('assistant.chat.showAll')
