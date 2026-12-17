@@ -33,8 +33,14 @@ function recognitionClass(): SpeechRecognitionConstructor | null {
   return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition ?? null
 }
 
-/** Who recognizes the speech for this browser: Apple (Safari), Microsoft (Edge), Google (Chrome); else unknown (Auftrag 121 A-19). */
-export function speechProvider(userAgent: string): 'Apple' | 'Microsoft' | 'Google' | null {
+/** Who recognizes the speech for this browser: Apple (Safari, every browser on iPhone and iPad), Microsoft (Edge), Google (Chrome); else unknown (Auftrag 121 A-19). */
+export function speechProvider(userAgent: string, touchPoints = 0): 'Apple' | 'Microsoft' | 'Google' | null {
+  // On iPhone and iPad every browser is WebKit: Apple recognizes the speech, whatever the browser says (Auftrag 121 H2).
+  // An iPad in desktop mode says "Macintosh" but has a touch screen.
+  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) {
+    return 'Apple'
+  }
+
   if (/Edg(e|A|iOS)?\//.test(userAgent)) {
     return 'Microsoft'
   }
@@ -62,7 +68,7 @@ export function useSpeechInput(language: () => string, onText: (text: string) =>
 
   onMounted(() => {
     supported.value = recognitionClass() !== null
-    provider.value = speechProvider(navigator.userAgent)
+    provider.value = speechProvider(navigator.userAgent, navigator.maxTouchPoints)
   })
 
   function start() {

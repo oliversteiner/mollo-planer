@@ -57,7 +57,7 @@ final class PlanChoices
 
             $valid[] = [
                 'kind' => $kind,
-                'label' => mb_substr(self::fixedLabel($kind) ?? Glossary::apply($label), 0, 160),
+                'label' => mb_substr(self::fixedLabel($kind) ?? self::elementName($kind, $value, $viewer, $project) ?? Glossary::apply($label), 0, 160),
                 'detail' => self::detail($kind, $value, $choice['detail'] ?? null, $viewer, $project),
                 'value' => $value,
                 'recommended' => (bool) ($choice['recommended'] ?? false),
@@ -97,6 +97,22 @@ final class PlanChoices
             'CUSTOM_MILESTONE' => __('assistant.custom_milestone'),
             'NEW_PROJECT' => __('assistant.new_project'),
             'NO_TEMPLATE' => __('assistant.no_template'),
+            default => null,
+        };
+    }
+
+    /**
+     * The name of an existing element is its real title from the server: the glossary must not rewrite a milestone
+     * "Timeline überarbeiten" or a project "Todo-App" (Auftrag 121 Nachtrag H1). Null when the kind has no element or it
+     * cannot be found; then the label of Claude stays as it is.
+     */
+    private static function elementName(string $kind, ?string $value, User $viewer, ?Project $project): ?string
+    {
+        return match ($kind) {
+            'MILESTONE' => $project !== null && ($id = self::numericId($value, 'm')) !== null ? Milestone::query()->where('project_id', $project->getKey())->find($id)?->title : null,
+            'APPEND_TO_TODO' => $project !== null && ($id = self::numericId($value, 't')) !== null ? Todo::query()->where('project_id', $project->getKey())->find($id)?->title : null,
+            'PROJECT' => $value === null ? null : Project::query()->visibleTo($viewer)->find($value)?->name,
+            'TEMPLATE' => $value === null ? null : Template::query()->find($value)?->displayName(),
             default => null,
         };
     }
