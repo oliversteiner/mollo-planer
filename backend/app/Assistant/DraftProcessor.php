@@ -65,7 +65,7 @@ class DraftProcessor
         $this->anchors = [];
         $this->targets = [];
 
-        $reply = Str::limit(trim((string) ($answer['reply'] ?? '')), 4000);
+        $reply = Glossary::apply(PlanChoices::localizeDates(Str::limit(trim((string) ($answer['reply'] ?? '')), 4000)));
         $choices = PlanChoices::clean((array) ($answer['choices'] ?? []), $request->viewer, $request->project, $request->targetKind);
         $template = $this->template($request);
         $result = ['reply' => $reply, 'choices' => $choices, 'plan' => null, 'projectId' => $request->project?->getKey(), 'templateId' => $template?->getKey(), 'preview' => null, 'hints' => []];
@@ -342,7 +342,8 @@ class DraftProcessor
 
     private function title(mixed $title): string
     {
-        $title = trim((string) $title);
+        // Titles say "und", not "&" (Auftrag 121 C7).
+        $title = trim((string) preg_replace('/\s&\s/u', app()->getLocale() === 'de' ? ' und ' : ' and ', (string) $title));
 
         return mb_strlen($title) < 2 ? str_pad($title, 2, '.') : Str::limit($title, 160, '');
     }

@@ -2,15 +2,18 @@
 
 namespace App\Assistant;
 
+use App\Enums\Right;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Rights;
 use App\Support\TextSearch;
 
 /**
  * The project the person named in the first message of a chat (Auftrag 121 B1, A-17): when the assistant starts on
  * "Automatisch" and exactly one project the person may plan in is named by its whole name (without case and accents),
  * the chat goes on in it. Only the first message counts, so a later button such as "Neues Projekt" is not overridden
- * by a name said before.
+ * by a name said before. The project must be one the person may import into (planer.import), the same as the field
+ * "Projekt" lists (Auftrag 121 C9).
  */
 final class NamedProject
 {
@@ -42,6 +45,7 @@ final class NamedProject
 
         $project = $named->first();
 
-        return PlanChoices::mayPlanIn($viewer, $project, $targetKind) ? $project : null;
+        // The field "Projekt" lists the projects with planer.import: the server takes a named project only under the same right.
+        return Rights::allows($viewer, Right::PLANER_IMPORT, $project) && PlanChoices::mayPlanIn($viewer, $project, $targetKind) ? $project : null;
     }
 }

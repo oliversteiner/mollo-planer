@@ -5,6 +5,7 @@ namespace Tests\Feature\Assistant;
 use App\Assistant\AssistantError;
 use App\Assistant\AssistantSchema;
 use App\Assistant\ClaudeClient;
+use App\Assistant\Glossary;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Idea;
@@ -54,9 +55,9 @@ class DraftPlanTest extends GraphQLTestCase
     }
 
     /** @return array<string, mixed> */
-    private function answer(?array $plan = null, array $choices = []): array
+    private function answer(?array $plan = null, array $choices = [], string $reply = 'Erledigt.'): array
     {
-        return ['reply' => 'Erledigt.', 'choices' => $choices, 'plan' => $plan];
+        return ['reply' => $reply, 'choices' => $choices, 'plan' => $plan];
     }
 
     /** @return array<string, mixed> */
@@ -88,15 +89,16 @@ class DraftPlanTest extends GraphQLTestCase
         ];
     }
 
-    private function giveManagerOnlyProjectRight(Right $right): void
+    private function giveManagerOnlyProjectRight(Right $right, Right ...$more): void
     {
-        $key = 'assistant-test-'.str_replace('.', '-', $right->value);
+        $rights = [$right, ...$more];
+        $key = 'assistant-test-'.implode('-', array_map(fn (Right $one): string => str_replace('.', '-', $one->value), $rights));
         $functionId = DB::table('functions')->insertGetId([
             'scope' => Role::SCOPE_PROJECT,
             'key' => $key,
             'names' => json_encode(['de' => 'Test', 'en' => 'Test'], JSON_THROW_ON_ERROR),
         ]);
-        DB::table('function_rights')->insert(['function_id' => $functionId, 'right' => $right->value]);
+        DB::table('function_rights')->insert(array_map(fn (Right $one): array => ['function_id' => $functionId, 'right' => $one->value], $rights));
 
         $role = Role::create(['scope' => Role::SCOPE_PROJECT, 'key' => $key, 'names' => ['de' => 'Test', 'en' => 'Test']]);
         DB::table('role_functions')->insert(['role_id' => $role->id, 'function_id' => $functionId]);
@@ -329,7 +331,7 @@ class DraftPlanTest extends GraphQLTestCase
 
         $result = $this->draft('manager', ['p' => $this->project->id])->json('data.draftPlan.choices');
 
-        $this->assertSame(['M0', 'M2', 'Neuer Milestone', 'Eigener Milestone', 'Als Idee behalten', __('assistant.show_all')], array_column($result, 'label'));
+        $this->assertSame([$milestones[0]->title, $milestones[2]->title, __('assistant.new_milestone'), __('assistant.custom_milestone'), __('assistant.keep_as_idea'), __('assistant.show_all')], array_column($result, 'label'));
         $this->assertTrue($result[1]['recommended']);
     }
 
@@ -522,10 +524,54 @@ class DraftPlanTest extends GraphQLTestCase
         $later = $this->as('manager')->gql('mutation { draftPlan(messages: [{role: USER, content: "Mollo Planer"}, {role: ASSISTANT, content: "Welches Projekt?"}, {role: USER, content: "Ich wähle: Neues Projekt"}]) { projectId } }');
         $this->assertNull($later->json('data.draftPlan.projectId'));
 
-        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE);
         $draft = fn (string $kind) => $this->as('manager')->gql('mutation ($k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: "Mollo Planer"}], targetKind: $k) { projectId } }', ['k' => $kind])->assertJsonMissingPath('errors')->json('data.draftPlan.projectId');
+
+        // Without planer.import the field "Projekt" does not list the project: the server does not take it either (Auftrag 121 C9).
+        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE);
+        $this->assertNull($draft('TASK'), 'no planer.import');
+
+        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE, Right::PLANER_IMPORT);
         $this->assertNull($draft('MILESTONE'), 'only tasks may be added there');
         $this->assertSame((string) $this->project->id, $draft('TASK'));
+    }
+
+    /** Auftrag 121 Nachtrag H1: the glossary never rewrites the name of an existing element. */
+    public function test_buttons_for_existing_elements_keep_their_real_names(): void
+    {
+        $this->milestone->forceFill(['title' => 'Timeline überarbeiten'])->save();
+        $this->project->forceFill(['name' => 'Todo-App'])->save();
+        $this->claude($this->answer(null, [
+            ['kind' => 'MILESTONE', 'label' => 'Zeitachse überarbeiten', 'detail' => null, 'value' => "m-{$this->milestone->id}", 'recommended' => true],
+        ]));
+        $locale = app()->getLocale();
+        app()->setLocale('de');
+
+        $choices = $this->draft('manager', ['p' => $this->project->id])->json('data.draftPlan.choices');
+        app()->setLocale($locale);
+
+        $this->assertSame('Timeline überarbeiten', $choices[0]['label']);
+    }
+
+    /** Auftrag 121 C2, C3, C1: fixed labels, a way out in the template question, dates and words of the app in the reply. */
+    public function test_fixed_labels_the_idea_way_out_and_the_words_and_dates_of_the_reply(): void
+    {
+        $template = Template::factory()->create();
+        $this->claude($this->answer(null, [
+            ['kind' => 'TEMPLATE', 'label' => 'Event', 'detail' => null, 'value' => (string) $template->id, 'recommended' => true],
+            ['kind' => 'NO_TEMPLATE', 'label' => 'Ohne alles', 'detail' => null, 'value' => null, 'recommended' => false],
+        ], 'Der Meilenstein endet am 2027-01-31, klicke «Jetzt eintragen». Todos kommen in die Timeline.'));
+
+        $result = $this->as('manager')->gql('mutation { draftPlan(messages: [{role: USER, content: "Neues Projekt"}]) { reply choices { kind label } } }')->json('data.draftPlan');
+
+        $this->assertSame(['TEMPLATE', 'NO_TEMPLATE', 'IDEA'], array_column($result['choices'], 'kind'));
+        $this->assertSame([$template->displayName(), __('assistant.no_template'), __('assistant.keep_as_idea')], array_column($result['choices'], 'label'));
+        $this->assertStringNotContainsString('2027-01-31', $result['reply']);
+        $this->assertStringContainsString('2027', $result['reply']);
+
+        $locale = app()->getLocale();
+        app()->setLocale('de');
+        $this->assertSame('Der Milestone endet. Wähle «Jetzt eintragen». ToDos in die Zeitachse, drei Milestones.', Glossary::apply('Der Meilenstein endet. Klicke «Jetzt eintragen». Todos in die Timeline, drei Meilensteine.'));
+        app()->setLocale($locale);
     }
 
     public function test_the_detail_of_buttons_is_built_by_the_server_without_ids_or_iso_dates(): void

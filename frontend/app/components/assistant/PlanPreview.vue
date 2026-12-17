@@ -20,6 +20,8 @@ const props = defineProps<{
   busy?: boolean
   checking?: boolean
   error?: string | null
+  /** People by e-mail for the assignees (A-8) */
+  people?: ReadonlyMap<string, { name: string, avatarUrl?: string | null, isAgent?: boolean | null }>
 }>()
 
 const emit = defineEmits<{
@@ -108,6 +110,7 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
       v-if="document"
       class="plan-tree"
       :document="document"
+      :people="people"
       :changes="preview?.changes ?? []"
       strikable
       :struck="struck"
