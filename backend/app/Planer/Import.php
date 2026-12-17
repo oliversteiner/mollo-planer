@@ -227,7 +227,7 @@ final class Import
             $this->checkAppendOnly();
 
             if ($idea !== null && $this->errors === [] && ! $dryRun) {
-                $this->adopt($idea);
+                $this->adopt($idea, $document);
             }
 
             if ($this->errors === [] && $this->changes !== []) {
@@ -1343,10 +1343,16 @@ final class Import
      * The idea is put into the project: adopted, its new todos know it, the project is set if it had none, who adopted
      * it and where are kept. The author of a proposal that became a new project joins it (Auftrag 83): an agent with
      * the role Agent, a person with the default role (ProjectMembership::roleFor). Same transaction as the import.
+     * The draft becomes what was put in (Auftrag 121 C5a): the card of the adopted idea then counts what is there, not
+     * what was planned before the person struck something out or added to it.
+     *
+     * @param  array<string, mixed>  $document  The file as imported
      */
-    private function adopt(Idea $idea): void
+    private function adopt(Idea $idea, array $document): void
     {
         Todo::query()->whereIn('id', $this->createdTodoIds)->update(['idea_id' => $idea->getKey()]);
+
+        $idea->draft = Canonical::text($document);
 
         $idea->status = IdeaState::ADOPTED;
         $idea->adopted_at = now();

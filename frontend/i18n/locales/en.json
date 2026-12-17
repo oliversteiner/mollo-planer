@@ -1113,7 +1113,6 @@
       "emptyTitle": "What should be added or planned?",
       "emptyDescription": "Describe a task, a to-do or a whole project. Where something is unclear the assistant asks. Nothing is saved until “Add now”.",
       "targetKind": "What would you like to plan?",
-      "targetHint": "Automatic lets the assistant plan suitable milestones, todos and tasks. This choice applies to a new chat.",
       "targetAutomatic": "Automatic",
       "targetMilestone": "Milestones",
       "targetTodo": "Todo",
@@ -1134,7 +1133,21 @@
       "chose": "I choose: {label}",
       "showAll": "Show me all options.",
       "planIdea": "Plan this idea.",
-      "otherProject": "Another project"
+      "project": "Project",
+      "projectAutomatic": "Automatic",
+      "projectHintAutomatic": "The assistant takes the project you name in your message, or asks.",
+      "projectHint": "The assistant adds to this project.",
+      "projectNamed": "Taken from your message.",
+      "targetHints": {
+        "AUTOMATIC": "The assistant plans suitable milestones, todos and tasks.",
+        "MILESTONE": "The assistant plans new milestones only.",
+        "TODO": "The assistant plans new todos in an existing milestone.",
+        "TASK": "The assistant adds tasks to an existing todo.",
+        "IDEA": "Nothing goes into a project: the text is kept as an idea."
+      },
+      "locked": "Applies until you start over.",
+      "ideaDraft": "The saved draft of the idea is in the preview. Check it and choose “Add now”, or tell me what to change.",
+      "ideaDraftChanged": "The project has changed since the draft: {list} Tell me whether I should adapt the draft."
     },
     "preview": {
       "title": "Preview",
@@ -1160,7 +1173,6 @@
       "importFailed": "Not created"
     },
     "ideaSaved": "Saved to ideas.",
-    "addingTo": "Adding to: {name}",
     "plan": {
       "title": "Preview",
       "counts": "New: {list}",

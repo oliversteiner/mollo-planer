@@ -22,9 +22,9 @@ export const draftPlanMutation = graphql(`
   }
 `)
 
-/** Projects the person may add to, for the choice of the project. */
-export const assistantProjectQuery = graphql(`
-  query AssistantProject($id: ID!) {
-    project(id: $id) { id name archivedAt }
+/** The idea the assistant is opened with: its saved draft goes straight into the preview (Auftrag 121 C5a). */
+export const assistantIdeaQuery = graphql(`
+  query AssistantIdea($id: ID!) {
+    idea(id: $id) { id draft project { id } }
   }
 `)

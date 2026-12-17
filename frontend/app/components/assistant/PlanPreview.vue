@@ -41,7 +41,7 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
 </script>
 
 <template>
-  <div class="wa-stack wa-gap-m">
+  <div class="wa-stack wa-gap-l">
     <div
       v-if="document"
       class="wa-stack wa-gap-2xs"
@@ -106,6 +106,7 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
 
     <PlanerTree
       v-if="document"
+      class="plan-tree"
       :document="document"
       :changes="preview?.changes ?? []"
       strikable
@@ -168,6 +169,11 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
   margin: 0;
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-s);
+}
+
+/* More air between the rows of the tree in the assistant (A-10). */
+.plan-tree :deep(.planer-row) {
+  padding-block: var(--wa-space-2xs);
 }
 
 .plan-list {

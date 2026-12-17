@@ -501,6 +501,33 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertNull($this->draft('manager', ['p' => $this->project->id, 'text' => "Event in m-{$this->milestone->id}"])->json('data.draftPlan.templateId'));
     }
 
+    public function test_a_project_named_in_the_first_message_is_taken_on_automatic_and_returned(): void
+    {
+        Project::factory()->withMember($this->users['manager'], ProjectRole::MANAGER)->create(['name' => 'Sommerfest']);
+        Project::factory()->create(['name' => 'Geheim']);
+        $this->claude($this->answer(null));
+        $draft = fn (string $text, array $more = []) => $this->as('manager')->gql('mutation ($t: String!, $k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: $t}], targetKind: $k) { projectId } }', ['t' => $text, ...$more])->json('data.draftPlan.projectId');
+
+        $this->assertSame((string) $this->project->id, $draft('Ein ToDo im mollo planer, bitte'));
+        $this->assertStringContainsString("m-{$this->milestone->id}", $this->sent['system']);
+        $this->assertNull($draft('Etwas für Mollo Planer und Sommerfest'));
+        $this->assertNull($draft('Etwas für Geheim'), 'a project the person does not see is never taken');
+        $this->assertNull($draft('Mollo Planerei'));
+        $this->assertNull($draft('Eine Idee zu Mollo Planer', ['k' => 'IDEA']));
+    }
+
+    public function test_a_named_project_counts_only_in_the_first_message_and_needs_the_right(): void
+    {
+        $this->claude($this->answer(null));
+        $later = $this->as('manager')->gql('mutation { draftPlan(messages: [{role: USER, content: "Mollo Planer"}, {role: ASSISTANT, content: "Welches Projekt?"}, {role: USER, content: "Ich wähle: Neues Projekt"}]) { projectId } }');
+        $this->assertNull($later->json('data.draftPlan.projectId'));
+
+        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE);
+        $draft = fn (string $kind) => $this->as('manager')->gql('mutation ($k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: "Mollo Planer"}], targetKind: $k) { projectId } }', ['k' => $kind])->assertJsonMissingPath('errors')->json('data.draftPlan.projectId');
+        $this->assertNull($draft('MILESTONE'), 'only tasks may be added there');
+        $this->assertSame((string) $this->project->id, $draft('TASK'));
+    }
+
     public function test_the_detail_of_buttons_is_built_by_the_server_without_ids_or_iso_dates(): void
     {
         $this->milestone->forceFill(['due_date' => '2027-01-29'])->save();
