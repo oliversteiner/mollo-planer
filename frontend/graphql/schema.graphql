@@ -1035,8 +1035,8 @@ type Mutation {
  setDefaultRole(id: ID!): Role!
  "Stufe für alle Mitglieder und Freigaben je Person (Stufe MANAGE). Nur Projektmitglieder. Die Revision ändert sich nicht."
  setDocumentSharing(id: ID!, input: DocumentSharingInput!): Document!
- "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen)"
- setIdeaStatus(id: ID!, status: IdeaStatus!): Idea!
+ "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen). Beim Verwerfen kann ein Grund mitgehen (optional)."
+ setIdeaStatus(id: ID!, reason: String, status: IdeaStatus!): Idea!
  "Fixpreis des Meilensteins in Rappen setzen oder (null) entfernen. 0 bis 999 999 999 (Grenze der QR-Rechnung)."
  setMilestonePrice(milestoneId: ID!, priceCents: Int): Milestone!
  "Setzt Text und Freigabe des KI-Kontexts (aiContext.update). Text und Datei zusammen höchstens 20 000 Zeichen. Zählt nicht als Änderung am Plan."
@@ -1501,8 +1501,8 @@ type Query {
  ): String!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
- "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt."
- ideaFilterOptions: IdeaFilterOptions!
+ "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
+ ideaFilterOptions(forMe: Boolean, status: IdeaStatus): IdeaFilterOptions!
  "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
  ideas(
  authorId: ID
@@ -1563,7 +1563,7 @@ type Query {
  todo(id: ID!): Todo
  "ToDos eines Projekts, optional gefiltert (Seite ToDo-Liste)"
  todos(milestoneId: ID, projectId: ID!, status: ItemStatus): [Todo!]!
- "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), älteste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
+ "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), neueste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
  trash(projectId: ID): [TrashItem!]!
  "Alle Benutzer. Nur für Benutzerverwaltung (Rolle Admin)."
  users: [User!]!

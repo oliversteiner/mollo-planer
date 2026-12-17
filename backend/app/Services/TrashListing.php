@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * What the trash shows (GraphQL TrashItem): one entry per deletion, the
  * element it started with, how many others went with it, and what the
- * viewer may do with it (policies restore and forceDelete). Oldest first.
+ * viewer may do with it (policies restore and forceDelete). Newest first.
  *
  * The rows are read per type in one query each, with the relations the
  * policies need set by hand, so the number of queries stays the same
@@ -81,7 +81,7 @@ final class TrashListing
      */
     public function ownIdeas(User $viewer): array
     {
-        return $this->items(Idea::onlyTrashed()->where('user_id', $viewer->getKey())->whereNotNull('deletion_id')->get(), $viewer);
+        return $this->items(Idea::onlyTrashed()->with('project')->where('user_id', $viewer->getKey())->whereNotNull('deletion_id')->get(), $viewer);
     }
 
     /**
@@ -135,7 +135,6 @@ final class TrashListing
                     'project' => match (true) {
                         $top instanceof Project => $top,
                         $top instanceof Comment => $top->task->project,
-                        $top instanceof Idea => null,
                         default => $top->project,
                     },
                     'deletedBy' => $deletedBy->get($top->deleted_by),
@@ -150,7 +149,7 @@ final class TrashListing
                     'viewerCanPurge' => Gate::forUser($viewer)->allows('forceDelete', $top),
                 ];
             })
-            ->sortBy([['deletedAt', 'asc'], ['deletionId', 'asc']])
+            ->sortBy([['deletedAt', 'desc'], ['deletionId', 'desc']])
             ->values()
             ->all();
     }

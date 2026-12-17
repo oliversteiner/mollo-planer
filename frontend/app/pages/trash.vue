@@ -46,7 +46,8 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
       <TrashList
         v-else
         :items="items"
-        @restore="entry => restore(entry.deletionId)"
+        with-project
+        @restore="entry => restore(entry.deletionId, true)"
         @purge="entry => purging.ask(entry)"
       />
     </div>

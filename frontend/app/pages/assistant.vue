@@ -369,7 +369,15 @@ const ideaOpen = ref(false)
 const ideaTitleText = ref('')
 const ideaDescription = ref<Record<string, unknown> | null>(null)
 const ideaProjectId = ref<string | null>(null)
+const ideaShared = ref(false)
 const ideaErrors = ref<Record<string, string>>({})
+
+/** The focus goes to the title when the dialog has opened (Web Awesome would leave it on the dialog; 121 D6). */
+function focusTitle(event: Event) {
+  if (event.target === event.currentTarget) {
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-idea-title]')?.focus()
+  }
+}
 
 function toIdeas() {
   const firstUser = messages.value.find(message => message.role === 'USER')?.content ?? ''
@@ -377,6 +385,7 @@ function toIdeas() {
   ideaTitleText.value = ideaTitle(readPlan(plan.value), projectId.value === null, firstUser)
   ideaDescription.value = textDocument(firstUser)
   ideaProjectId.value = projectId.value
+  ideaShared.value = false
   ideaErrors.value = {}
   importError.value = null
   ideaOpen.value = true
@@ -386,7 +395,7 @@ async function saveIdea() {
   ideaErrors.value = {}
 
   try {
-    await createIdea({ input: { title: ideaTitleText.value.trim(), description: ideaDescription.value, projectId: ideaProjectId.value, draft: currentPlanText() } })
+    await createIdea({ input: { title: ideaTitleText.value.trim(), description: ideaDescription.value, projectId: ideaProjectId.value, visibleToProject: ideaProjectId.value ? ideaShared.value : false, draft: currentPlanText() } })
     ideaOpen.value = false
     toast.add({ title: t('assistant.ideaSaved'), color: 'success' })
     reset()
@@ -558,6 +567,7 @@ watch(plan, (current, previous) => {
     <AppDialog
       v-model:open="ideaOpen"
       :label="t('ideas.new')"
+      @wa-after-show="focusTitle"
     >
       <form
         class="wa-stack wa-gap-m"
@@ -565,6 +575,7 @@ watch(plan, (current, previous) => {
       >
         <FormInput
           v-model="ideaTitleText"
+          data-idea-title
           :label="t('ideas.fieldTitle')"
           :error="ideaErrors.title"
           required
@@ -586,6 +597,12 @@ watch(plan, (current, previous) => {
         >
           {{ t('assistant.ideaProject', { name: projectName }) }}
         </p>
+        <FormSwitch
+          v-if="ideaProjectId"
+          v-model="ideaShared"
+          :label="t('ideas.fieldShared')"
+          :hint="ideaErrors.visibleToProject || t('ideas.fieldSharedHint')"
+        />
       </form>
       <template #footer>
         <wa-button

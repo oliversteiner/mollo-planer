@@ -80,7 +80,11 @@ const scope = computed(() => props.projectId
   ? { projectIds: [props.projectId], withoutProject: null }
   : { projectIds: selectedProjects.value.length ? selectedProjects.value : null, withoutProject: withoutProject.value || null })
 
-const { result: optionsResult } = useQuery(ideaFilterOptionsQuery, null, { fetchPolicy: 'cache-and-network', enabled: !props.projectId })
+// The numbers of the project filter follow the chosen status, so they add up to the number of that pill (121 D1).
+const { result: optionsResult } = useQuery(ideaFilterOptionsQuery, () => ({
+  status: filter.value === 'ALL' || filter.value === 'FOR_ME' ? null : filter.value,
+  forMe: filter.value === 'FOR_ME'
+}), { fetchPolicy: 'cache-and-network', enabled: !props.projectId })
 const projectOptions = computed(() => optionsResult.value?.ideaFilterOptions.projects ?? [])
 const withoutCount = computed(() => optionsResult.value?.ideaFilterOptions.withoutProjectCount ?? 0)
 const useDropdown = computed(() => projectOptions.value.length >= DROPDOWN_FROM)
@@ -179,6 +183,9 @@ const counts = computed<Record<Filter, number | null>>(() => ({
 const total = computed(() => filter.value === 'FOR_ME' ? (numbers.value?.forMeAny.paginatorInfo.total ?? 0) : (counts.value[filter.value] ?? 0))
 const hasMore = computed(() => ideas.value.length < total.value)
 
+/** A status filter without hits while other ideas exist: say so and offer «Alle zeigen» (121 D4). */
+const filteredEmpty = computed(() => ['OPEN', 'ADOPTED', 'DISCARDED'].includes(filter.value) && (counts.value.ALL ?? 0) > 0)
+
 /** «Für mich» shows once the person has been sent a proposal, or while it is the chosen filter. */
 const filters = computed<Filter[]>(() => [
   ...((numbers.value?.forMeAny.paginatorInfo.total ?? 0) > 0 || filter.value === 'FOR_ME' ? ['FOR_ME' as const] : []),
@@ -188,7 +195,7 @@ const filters = computed<Filter[]>(() => [
   'ALL'
 ])
 
-const silent = { context: { silentErrors: true }, refetchQueries: ['Ideas', 'IdeaCounts', 'ProposalsForMe'] }
+const silent = { context: { silentErrors: true }, refetchQueries: ['Ideas', 'IdeaCounts', 'IdeaFilterOptions', 'ProposalsForMe', 'ProjectHeader'] }
 const { mutate: createIdea } = useMutation(createIdeaMutation, silent)
 const { mutate: updateIdea } = useMutation(updateIdeaMutation, silent)
 const { mutate: setStatus } = useMutation(setIdeaStatusMutation, silent)
@@ -238,6 +245,13 @@ function openDialog(idea: Idea | null = null) {
   dialogOpen.value = true
 }
 
+/** The focus goes to the title when the dialog has opened (Web Awesome would leave it on the dialog; 121 D6). */
+function focusTitle(event: Event) {
+  if (event.target === event.currentTarget) {
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-idea-title]')?.focus()
+  }
+}
+
 async function save() {
   const target = editing.value
   const input = {
@@ -270,9 +284,49 @@ async function save() {
   toast.add({ title: t(target ? 'ideas.saved' : 'ideas.created'), color: 'success' })
 }
 
-async function changeStatus(idea: Idea, status: 'OPEN' | 'DISCARDED') {
-  await run(() => setStatus({ id: idea.id, status }))
+/**
+ * An idea that leaves the shown list by an action (reopen, discard) does not just vanish: a message says where it is now,
+ * with «Zeigen» (changes the filter and marks the card; 121 D3).
+ */
+async function changeStatus(idea: Idea, status: 'OPEN' | 'DISCARDED', why: string | null = null) {
+  const done = await run(() => setStatus({ id: idea.id, status, reason: why }))
+
+  if (done) {
+    discarding.value = null
+    toast.add({
+      title: t(status === 'OPEN' ? 'ideas.reopened' : 'ideas.discardedIdea', { title: idea.title }),
+      color: 'success',
+      ...(filter.value !== 'ALL' ? { action: { label: t('ideas.show'), run: () => show(idea.id, status) } } : {})
+    })
+  }
 }
+
+/** Shows an idea in the list: the filter of its status, the card marked and scrolled into view. */
+const highlighted = ref<string | null>(typeof route.query.highlight === 'string' ? route.query.highlight : null)
+
+function show(id: string, status: Filter) {
+  highlighted.value = id
+  if (filter.value !== status) {
+    choose(status)
+  }
+}
+
+watch(() => route.query.highlight, (value) => {
+  highlighted.value = typeof value === 'string' ? value : null
+})
+watch([highlighted, ideas], async ([id]) => {
+  if (!id || !ideas.value.some(idea => idea.id === id)) {
+    return
+  }
+
+  await nextTick()
+  document.getElementById(`idea-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  setTimeout(() => {
+    if (highlighted.value === id) {
+      highlighted.value = null
+    }
+  }, 4000)
+})
 
 function planWith(idea: Idea) {
   return navigateTo({ path: '/assistant', query: { idea: idea.id, ...(idea.project ? { project: idea.project.id } : {}) } })
@@ -317,7 +371,7 @@ function adopted(outcome: { projectId: string | null, name: string, created: boo
 }
 
 function refreshAfterAdopt() {
-  void $apollo.refetchQueries({ include: ['Ideas', 'IdeaCounts', 'ProposalsForMe', 'SidebarProjects'] })
+  void $apollo.refetchQueries({ include: ['Ideas', 'IdeaCounts', 'IdeaFilterOptions', 'ProposalsForMe', 'ProjectHeader', 'SidebarProjects'] })
 }
 
 // Discarding: in the card, no dialog: a field for an optional reason, then «Vorschlag verwerfen».
@@ -336,8 +390,17 @@ async function confirmDiscard(idea: Idea) {
 
   if (done) {
     discarding.value = null
-    toast.add({ title: t('ideas.discarded'), color: 'success' })
+    toast.add({
+      title: t('ideas.discarded'),
+      color: 'success',
+      ...(filter.value !== 'ALL' && filter.value !== 'DISCARDED' ? { action: { label: t('ideas.show'), run: () => show(idea.id, 'DISCARDED') } } : {})
+    })
   }
+}
+
+/** Discarding an own idea: the same field for an optional reason as for a proposal, no dialog (Auftrag 121 D8). */
+function confirmDiscardOwn(idea: Idea) {
+  return changeStatus(idea, 'DISCARDED', reason.value.trim() || null)
 }
 
 function proposalTarget(idea: Idea): ProposalToAdopt {
@@ -445,6 +508,19 @@ defineExpose({ openDialog, filter })
         v-if="loading && !result"
       />
       <EmptyState
+        v-else-if="!ideas.length && filteredEmpty"
+        icon="lightbulb"
+        :title="t(`ideas.emptyFiltered.${filter}`)"
+      >
+        <wa-button
+          variant="neutral"
+          appearance="outlined"
+          @click="choose('ALL')"
+        >
+          {{ t('ideas.showAll') }}
+        </wa-button>
+      </EmptyState>
+      <EmptyState
         v-else-if="!ideas.length"
         icon="lightbulb"
         :title="filter === 'FOR_ME' ? t('ideas.forMeEmpty') : t('ideas.empty')"
@@ -465,8 +541,10 @@ defineExpose({ openDialog, filter })
 
       <wa-card
         v-for="idea in ideas"
+        :id="`idea-${idea.id}`"
         :key="idea.id"
         class="idea"
+        :class="{ 'idea-highlight': highlighted === idea.id }"
       >
         <div class="wa-stack wa-gap-s">
           <div class="wa-split wa-gap-s">
@@ -591,6 +669,13 @@ defineExpose({ openDialog, filter })
             {{ draftSummary(idea) }}
           </p>
 
+          <p
+            v-if="!isProposal(idea) && idea.status === 'DISCARDED' && idea.discardReason"
+            class="idea-meta"
+          >
+            {{ t('ideas.reason', { reason: idea.discardReason }) }}
+          </p>
+
           <RichTextView :content="descriptionOf(idea)" />
 
           <p
@@ -687,6 +772,38 @@ defineExpose({ openDialog, filter })
           </p>
         </div>
         <div
+          v-else-if="idea.viewerCanUpdate && discarding === idea.id"
+          slot="footer"
+          class="wa-stack wa-gap-xs"
+        >
+          <FormTextarea
+            v-model="reason"
+            data-reason-field
+            :label="t('ideas.reasonLabel')"
+            :error="errors.reason"
+            rows="2"
+            maxlength="500"
+          />
+          <div class="wa-cluster wa-gap-xs">
+            <wa-button
+              size="small"
+              variant="neutral"
+              :loading="pending"
+              @click="confirmDiscardOwn(idea)"
+            >
+              {{ t('ideas.discard') }}
+            </wa-button>
+            <wa-button
+              size="small"
+              appearance="plain"
+              variant="neutral"
+              @click="discarding = null"
+            >
+              {{ t('common.cancel') }}
+            </wa-button>
+          </div>
+        </div>
+        <div
           v-else-if="idea.viewerCanUpdate"
           slot="footer"
           class="wa-cluster wa-gap-xs"
@@ -717,7 +834,7 @@ defineExpose({ openDialog, filter })
             size="small"
             appearance="plain"
             variant="neutral"
-            @click="changeStatus(idea, 'DISCARDED')"
+            @click="startDiscard(idea)"
           >
             {{ t('ideas.discard') }}
           </wa-button>
@@ -786,6 +903,7 @@ defineExpose({ openDialog, filter })
     <AppDialog
       v-model:open="dialogOpen"
       :label="editing ? t('ideas.edit') : t('ideas.new')"
+      @wa-after-show="focusTitle"
     >
       <form
         class="wa-stack wa-gap-m"
@@ -795,8 +913,8 @@ defineExpose({ openDialog, filter })
           v-model="title"
           :label="t('ideas.fieldTitle')"
           :error="errors.title"
+          data-idea-title
           required
-          autofocus
         />
         <div class="wa-stack wa-gap-2xs">
           <span class="wa-caption-m">{{ t('ideas.fieldDescription') }}</span>
@@ -883,6 +1001,11 @@ defineExpose({ openDialog, filter })
 
 .idea {
   inline-size: 100%;
+}
+
+.idea-highlight {
+  outline: var(--wa-focus-ring);
+  outline-offset: var(--wa-space-3xs);
 }
 
 .idea-problems {

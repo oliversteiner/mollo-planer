@@ -2467,7 +2467,7 @@
     "restored": "Restored",
     "restoreFailed": "Cannot restore",
     "projectsTitle": "Trash",
-    "projectsHint": "Deleted projects you may restore.",
+    "projectsHint": "Deleted projects and ideas you may restore.",
     "hint": "What was deleted stays here until someone deletes it for good. Restored items go to the end of their list.",
     "empty": "The trash is empty.",
     "restore": "Restore",
@@ -2502,7 +2502,10 @@
       "COMMENT": "{count} comment | {count} comments",
       "IDEA": "{count} idea | {count} ideas",
       "DOCUMENT": "{count} document | {count} documents"
-    }
+    },
+    "restoredIdea": "Idea “{title}” restored.",
+    "restoredProject": "Project “{title}” restored.",
+    "show": "Show"
   },
   "planer": {
     "tree": "Plan",
@@ -2622,7 +2625,7 @@
   },
   "ideas": {
     "title": "Ideas",
-    "intro": "Your private ideas. Plan them later with the assistant or keep drafts here.",
+    "intro": "Your own ideas and those members show to their projects. Plan them later with the assistant or keep drafts here.",
     "new": "New idea",
     "loadMore": "Load more",
     "shownOf": "{shown} of {total}",
@@ -2712,7 +2715,16 @@
     "emptyExplain": "An idea is a thought that is not a task yet: a hunch, a draft, a question. You can plan it with the assistant later.",
     "capture": "Capture an idea",
     "ideaTasks": "Tasks with status Idea ({count})",
-    "menuCount": "Ideas, {count} open"
+    "menuCount": "Ideas, {count} open",
+    "reopened": "Idea “{title}” reopened.",
+    "discardedIdea": "Idea “{title}” discarded.",
+    "show": "Show",
+    "showAll": "Show all",
+    "emptyFiltered": {
+      "OPEN": "No open ideas",
+      "ADOPTED": "No adopted ideas",
+      "DISCARDED": "No discarded ideas"
+    }
   },
   "aiContext": {
     "title": "AI context",

@@ -186,6 +186,39 @@ class IdeaTest extends GraphQLTestCase
         $this->assertSame(['Weg'], $this->titles('member'));
     }
 
+    public function test_the_trash_names_the_project_of_an_idea_and_lists_the_newest_deletion_first(): void
+    {
+        $first = $this->idea('member', ['title' => 'Zuerst', 'project_id' => $this->project->id]);
+        $second = $this->idea('member', ['title' => 'Danach']);
+        $delete = 'mutation ($id: ID!) { deleteIdea(id: $id) { deletionId } }';
+
+        $this->as('member')->gql($delete, ['id' => $first->id]);
+        $this->travel(1)->minute();
+        $this->as('member')->gql($delete, ['id' => $second->id]);
+
+        $items = $this->as('member')->gql('query { trash { title project { id } } }')->assertJsonMissingPath('errors')->json('data.trash');
+
+        $this->assertSame(['Danach', 'Zuerst'], array_column($items, 'title'));
+        $this->assertNull($items[0]['project']);
+        $this->assertSame((string) $this->project->id, $items[1]['project']['id']);
+    }
+
+    public function test_discarding_an_own_idea_keeps_the_optional_reason_and_reopening_clears_it(): void
+    {
+        $idea = $this->idea('member');
+        $mutation = 'mutation ($id: ID!, $s: IdeaStatus!, $r: String) { setIdeaStatus(id: $id, status: $s, reason: $r) { status discardReason discardedBy { name } } }';
+
+        $this->as('member')->gql($mutation, ['id' => $idea->id, 's' => 'DISCARDED', 'r' => '  Zu gross  '])
+            ->assertJsonMissingPath('errors')
+            ->assertJsonPath('data.setIdeaStatus.discardReason', 'Zu gross')
+            ->assertJsonPath('data.setIdeaStatus.discardedBy.name', $this->users['member']->name);
+        $this->as('member')->gql($mutation, ['id' => $idea->id, 's' => 'OPEN'])
+            ->assertJsonPath('data.setIdeaStatus.discardReason', null)
+            ->assertJsonPath('data.setIdeaStatus.discardedBy', null);
+        $this->as('member')->gql($mutation, ['id' => $idea->id, 's' => 'DISCARDED'])->assertJsonPath('data.setIdeaStatus.discardReason', null);
+        $this->as('member')->gql($mutation, ['id' => $idea->id, 's' => 'DISCARDED', 'r' => str_repeat('x', 501)])->assertJsonPath('errors.0.message', fn ($m) => $m !== '');
+    }
+
     public function test_the_author_can_remove_an_idea_for_good(): void
     {
         $idea = $this->idea('member');
@@ -275,6 +308,25 @@ class IdeaTest extends GraphQLTestCase
             ->assertJsonPath('data.ideaFilterOptions.projects.0.project.id', (string) $this->project->id)
             ->assertJsonPath('data.ideaFilterOptions.projects.0.count', 1)
             ->assertJsonCount(1, 'data.ideaFilterOptions.projects')
+            ->assertJsonPath('data.ideaFilterOptions.withoutProjectCount', 1);
+    }
+
+    public function test_the_filter_options_count_what_the_chosen_status_shows(): void
+    {
+        $this->idea('member', ['project_id' => $this->project->id]);
+        $this->idea('member', ['project_id' => $this->project->id, 'status' => 'discarded']);
+        $this->idea('member', ['status' => 'discarded']);
+
+        $query = 'query ($s: IdeaStatus) { ideaFilterOptions(status: $s) { projects { count } withoutProjectCount } }';
+
+        $this->as('member')->gql($query)
+            ->assertJsonPath('data.ideaFilterOptions.projects.0.count', 2)
+            ->assertJsonPath('data.ideaFilterOptions.withoutProjectCount', 1);
+        $this->as('member')->gql($query, ['s' => 'OPEN'])
+            ->assertJsonPath('data.ideaFilterOptions.projects.0.count', 1)
+            ->assertJsonPath('data.ideaFilterOptions.withoutProjectCount', 0);
+        $this->as('member')->gql($query, ['s' => 'DISCARDED'])
+            ->assertJsonPath('data.ideaFilterOptions.projects.0.count', 1)
             ->assertJsonPath('data.ideaFilterOptions.withoutProjectCount', 1);
     }
 

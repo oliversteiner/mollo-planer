@@ -2467,7 +2467,7 @@
     "restored": "Wiederhergestellt",
     "restoreFailed": "Wiederherstellen nicht möglich",
     "projectsTitle": "Papierkorb",
-    "projectsHint": "Gelöschte Projekte, die du wiederherstellen darfst.",
+    "projectsHint": "Gelöschte Projekte und Ideen, die du wiederherstellen darfst.",
     "hint": "Gelöschtes bleibt hier, bis es jemand endgültig löscht. Wiederhergestelltes steht am Ende seiner Liste.",
     "empty": "Der Papierkorb ist leer.",
     "restore": "Wiederherstellen",
@@ -2502,7 +2502,10 @@
       "COMMENT": "{count} Kommentar | {count} Kommentare",
       "IDEA": "{count} Idee | {count} Ideen",
       "DOCUMENT": "{count} Dokument | {count} Dokumente"
-    }
+    },
+    "restoredIdea": "Idee «{title}» wiederhergestellt.",
+    "restoredProject": "Projekt «{title}» wiederhergestellt.",
+    "show": "Zeigen"
   },
   "planer": {
     "tree": "Plan",
@@ -2622,7 +2625,7 @@
   },
   "ideas": {
     "title": "Ideen",
-    "intro": "Deine privaten Ideen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
+    "intro": "Deine eigenen Ideen und die, die Mitglieder ihren Projekten zeigen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
     "new": "Neue Idee",
     "loadMore": "Weitere laden",
     "shownOf": "{shown} von {total}",
@@ -2712,7 +2715,16 @@
     "emptyExplain": "Eine Idee ist ein Einfall, der noch kein Task ist: ein Gedanke, ein Entwurf, eine Frage. Du kannst sie später mit dem Assistenten planen.",
     "capture": "Idee erfassen",
     "ideaTasks": "Tasks mit Status Idee ({count})",
-    "menuCount": "Ideen, {count} offen"
+    "menuCount": "Ideen, {count} offen",
+    "reopened": "Idee «{title}» wieder geöffnet.",
+    "discardedIdea": "Idee «{title}» verworfen.",
+    "show": "Zeigen",
+    "showAll": "Alle zeigen",
+    "emptyFiltered": {
+      "OPEN": "Keine offenen Ideen",
+      "ADOPTED": "Keine angenommenen Ideen",
+      "DISCARDED": "Keine verworfenen Ideen"
+    }
   },
   "aiContext": {
     "title": "KI-Kontext",
