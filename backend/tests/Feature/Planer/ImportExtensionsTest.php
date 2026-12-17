@@ -197,6 +197,21 @@ class ImportExtensionsTest extends GraphQLTestCase
         $this->as('manager')->gql('query ($id: ID!) { idea(id: $id) { status todos { title } } }', ['id' => $idea->id])->assertJsonPath('data.idea.todos.0.title', 'Aus der Idee');
     }
 
+    public function test_the_draft_of_an_adopted_idea_is_what_was_put_in(): void
+    {
+        $idea = $this->idea();
+        $idea->update(['draft' => json_encode(['milestones' => [['id' => 'm-new-1', 'title' => 'Alter Entwurf']]])]);
+        $document = $this->withNewTodo();
+        $document['milestones'][0]['todos'][array_key_last($document['milestones'][0]['todos'])]['tasks'][] = ['id' => 'k-new-2', 'title' => 'Dazu gekommen', 'status' => 'planned'];
+
+        $this->send($document, ['idea' => $idea->id, 'append' => true], 'manager')->assertJsonPath('data.importPlan.ok', true);
+
+        $draft = json_decode((string) $idea->fresh()->draft, true);
+        $todos = $draft['milestones'][0]['todos'];
+        $this->assertSame(['Aufgabe', 'Dazu gekommen'], array_column(end($todos)['tasks'], 'title'));
+        $this->assertStringNotContainsString('Alter Entwurf', (string) $idea->fresh()->draft);
+    }
+
     public function test_the_project_of_the_idea_stays_when_it_had_one(): void
     {
         $other = Project::factory()->create();

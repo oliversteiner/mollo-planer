@@ -1,7 +1,12 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Chat from '~/components/assistant/Chat.vue'
 import PlanPreview from '~/components/assistant/PlanPreview.vue'
+
+/** The hint of a wa-select: Vue sets it as a property of the element. */
+function hintOf(element: Element): string {
+  return String((element as unknown as { hint?: string }).hint ?? element.getAttribute('hint') ?? '')
+}
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -119,7 +124,7 @@ describe('AssistantChat choices', () => {
 
   it('starts in automatic mode and emits the chosen target kind', async () => {
     const view = await mountSuspended(Chat, { props: { messages: [] } })
-    const select = view.find('wa-select')
+    const select = view.find('[data-testid="assistant-target"]')
 
     expect((select.element as unknown as { value: string }).value).toBe('')
     expect(select.findAll('wa-option').map(option => option.text())).toEqual(['Automatisch', 'Milestones', 'ToDo', 'Tasks', 'Idee'])
@@ -138,7 +143,7 @@ describe('AssistantChat choices', () => {
         targetKindLocked: true
       }
     })
-    const select = view.find('wa-select').element as unknown as { value: string, disabled: boolean }
+    const select = view.find('[data-testid="assistant-target"]').element as unknown as { value: string, disabled: boolean }
 
     expect(select.value).toBe('TASK')
     expect(select.disabled).toBe(true)
@@ -149,12 +154,60 @@ describe('AssistantChat choices', () => {
     await i18n.setLocale('en')
     const view = await mountSuspended(Chat, { props: { messages: [] } })
 
-    expect(view.find('wa-select').text()).toContain('Automatic')
-    expect(view.find('wa-select').text()).toContain('Milestones')
-    expect(view.find('wa-select').text()).toContain('Todo')
-    expect(view.find('wa-select').text()).toContain('Tasks')
-    expect(view.find('wa-select').text()).toContain('Idea')
+    expect(view.find('[data-testid="assistant-target"]').text()).toContain('Automatic')
+    expect(view.find('[data-testid="assistant-target"]').text()).toContain('Milestones')
+    expect(view.find('[data-testid="assistant-target"]').text()).toContain('Todo')
+    expect(view.find('[data-testid="assistant-target"]').text()).toContain('Tasks')
+    expect(view.find('[data-testid="assistant-target"]').text()).toContain('Idea')
 
     await i18n.setLocale('de')
+  })
+
+  it('offers the projects after "Automatisch", emits the choice and says where it came from', async () => {
+    const projects = [{ label: 'Sommerfest', value: '7' }]
+    const view = await mountSuspended(Chat, { props: { messages: [], projects } })
+    const select = view.find('[data-testid="assistant-project"]')
+
+    expect(select.findAll('wa-option').map(option => option.text())).toEqual(['Automatisch', 'Sommerfest'])
+    expect(hintOf(select.element)).toContain('nennst')
+
+    Object.defineProperty(select.element, 'value', { value: '7', writable: true, configurable: true })
+    select.element.dispatchEvent(new Event('change'))
+    expect(view.emitted('update:projectId')).toEqual([['7']])
+
+    await view.setProps({ projectId: '7', projectNamed: true, messages: [{ role: 'USER', content: 'Sommerfest' }], targetKindLocked: true })
+    expect(hintOf(view.find('[data-testid="assistant-project"]').element)).toContain('Aus deiner Nachricht übernommen.')
+    expect((view.find('[data-testid="assistant-project"]').element as unknown as { disabled: boolean }).disabled).toBe(true)
+  })
+
+  it('describes the current target choice (A-11) and has no "Anderes Projekt" without a chat', async () => {
+    const view = await mountSuspended(Chat, { props: { messages: [], projectId: '7', projects: [{ label: 'Sommerfest', value: '7' }] } })
+
+    expect(hintOf(view.find('[data-testid="assistant-target"]').element)).toContain('passende Milestones')
+    await view.setProps({ targetKind: 'TODO' })
+    expect(hintOf(view.find('[data-testid="assistant-target"]').element)).toContain('neue ToDos in einem bestehenden Milestone')
+    expect(view.text()).not.toContain('Anderes Projekt')
+    expect(view.text()).not.toContain('Neu beginnen')
+  })
+
+  it('puts the focus on the first button of a new answer, else into the text field (G3)', async () => {
+    const focused: string[] = []
+    const record = function (this: HTMLElement) {
+      focused.push(this.tagName.toLowerCase())
+    }
+    const prototypes = ['wa-button', 'wa-textarea'].map(tag => customElements.get(tag)!.prototype as HTMLElement)
+    const spies = prototypes.map(prototype => vi.spyOn(prototype, 'focus').mockImplementation(record))
+    // The test DOM does not draw the components: they count as drawn.
+    prototypes.forEach(prototype => Object.defineProperty(prototype, 'updateComplete', { get: () => Promise.resolve(true), configurable: true }))
+    const view = await mountSuspended(Chat, { props: { messages: [{ role: 'USER', content: 'Plane' }], pending: true } })
+
+    await view.setProps({ pending: false, messages: [{ role: 'USER', content: 'Plane' }, { role: 'ASSISTANT', content: 'Wohin?' }], choices })
+    await vi.waitFor(() => expect(focused).toEqual(['wa-button']))
+
+    await view.setProps({ pending: true, choices: [] })
+    await view.setProps({ pending: false })
+    await vi.waitFor(() => expect(focused).toEqual(['wa-button', 'wa-textarea']))
+    spies.forEach(spy => spy.mockRestore())
+    prototypes.forEach(prototype => delete (prototype as { updateComplete?: unknown }).updateComplete)
   })
 })

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { useMutation, useQuery } from '@vue/apollo-composable'
+import { useApolloClient, useMutation, useQuery } from '@vue/apollo-composable'
 import type { ChatChoice, ChatMessage } from '~/components/assistant/Chat.vue'
+import type { FormSelectItem } from '~/components/form/Select.vue'
 import type { DraftPlanMutation, PlanTargetKind } from '~/graphql/generated/graphql'
-import { assistantProjectQuery, draftPlanMutation } from '~/graphql/assistant'
+import { manageableProjectsQuery } from '~/graphql/agents'
+import { assistantIdeaQuery, draftPlanMutation } from '~/graphql/assistant'
 import { createIdeaMutation } from '~/graphql/ideas'
 import { importPlanMutation } from '~/graphql/planer'
 import { classifyApolloError } from '~/utils/api'
@@ -15,6 +17,10 @@ import { assistantStorageKey } from '~/utils/assistant-storage'
  * to a project (or plans a new one). The preview shows what would be added;
  * new elements can be struck out. "Jetzt eintragen" saves, "In Ideen ablegen"
  * keeps the draft, nothing else is written.
+ *
+ * Project and target start on "Automatisch" (Auftrag 121 B1); an entry from a
+ * project or an idea sets them and then leaves the address, so a reload keeps
+ * the chat instead of starting anew (A-15).
  */
 
 type Preview = NonNullable<DraftPlanMutation['draftPlan']['preview']>
@@ -22,6 +28,8 @@ type Preview = NonNullable<DraftPlanMutation['draftPlan']['preview']>
 const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
+const router = useRouter()
+const { resolveClient } = useApolloClient()
 const { $apiErrors } = useNuxtApp()
 
 useHead({ title: () => t('assistant.title') })
@@ -36,20 +44,53 @@ const plan = ref<string | null>(null)
 const preview = ref<Preview | null>(null)
 const hints = ref<string[]>([])
 const struck = ref<Set<string>>(new Set())
-const projectId = ref<string | null>(typeof route.query.project === 'string' ? route.query.project : null)
+const projectId = ref<string | null>(null)
+/** The server took the project from the first message (A-17): the field says so. */
+const projectNamed = ref(false)
 const templateId = ref<string | null>(null)
-const ideaId = typeof route.query.idea === 'string' ? route.query.idea : null
+const ideaId = ref<string | null>(null)
 const importError = ref<string | null>(null)
 
-// The chat survives a reload of the page (this tab only), unless an idea or project opens it.
+/** The projects the person may add to: the choices of the field "Projekt". */
+const { result: projectsResult } = useQuery(manageableProjectsQuery, null, { fetchPolicy: 'cache-and-network' })
+const projects = computed(() => (projectsResult.value?.projects ?? []).filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT')))
+const projectItems = computed<FormSelectItem[]>(() => projects.value.map(project => ({ label: project.name, value: project.id })))
+const projectName = computed(() => projects.value.find(project => project.id === projectId.value)?.name ?? null)
+
+// A project the person may not add to (any more) is dropped; "Automatisch" again.
+watch([projectsResult, projectId], ([value]) => {
+  if (value && projectId.value && !projects.value.some(project => project.id === projectId.value)) {
+    projectId.value = null
+  }
+})
+
+const entryProject = typeof route.query.project === 'string' ? route.query.project : null
+const entryIdea = typeof route.query.idea === 'string' ? route.query.idea : null
+
+// The chat survives a reload of the page (this tab only). An entry from a project or an idea starts a new chat
+// instead and then leaves the address; without a chat nothing is kept, so the menu starts on "Automatisch".
 onMounted(() => {
+  if (entryProject || entryIdea) {
+    projectId.value = entryProject
+    ideaId.value = entryIdea
+    void router.replace({ query: { ...route.query, project: undefined, idea: undefined } })
+
+    if (entryIdea) {
+      void openIdea(entryIdea)
+    }
+
+    return
+  }
+
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as Record<string, unknown> | null
 
-    if (saved && !ideaId && !route.query.project) {
+    if (saved && ((saved.messages as ChatMessage[] | undefined)?.length || saved.plan)) {
       messages.value = saved.messages as ChatMessage[]
       plan.value = saved.plan as string | null
       projectId.value = saved.projectId as string | null
+      projectNamed.value = saved.projectNamed === true
+      ideaId.value = (saved.ideaId as string | null) ?? null
       templateId.value = saved.templateId as string | null
       hints.value = (saved.hints as string[]) ?? []
       preview.value = (saved.preview as Preview | null) ?? null
@@ -59,19 +100,17 @@ onMounted(() => {
   } catch {
     // No storage (private mode) or an old format: start empty.
   }
-
-  if (ideaId && messages.value.length === 0) {
-    void send(t('assistant.chat.planIdea'))
-  }
 })
 
-watch([messages, targetKind, plan, projectId, templateId, hints, preview, choices], () => {
+watch([messages, targetKind, plan, projectId, projectNamed, ideaId, templateId, hints, preview, choices], () => {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({
       messages: messages.value,
       targetKind: targetKind.value,
       plan: plan.value,
       projectId: projectId.value,
+      projectNamed: projectNamed.value,
+      ideaId: ideaId.value,
       templateId: templateId.value,
       hints: hints.value,
       preview: preview.value,
@@ -81,21 +120,6 @@ watch([messages, targetKind, plan, projectId, templateId, hints, preview, choice
     // Storage is a convenience only.
   }
 }, { deep: true })
-
-const { result: projectResult, error: projectError } = useQuery(assistantProjectQuery, () => ({ id: projectId.value ?? '' }), () => ({ enabled: projectId.value !== null, context: { silentErrors: true } }))
-const projectName = computed(() => (projectId.value ? projectResult.value?.project?.name ?? null : null))
-
-// A saved project the person does not see (or that is gone) is dropped.
-watch(projectResult, (value) => {
-  if (projectId.value && value && !value.project) {
-    projectId.value = null
-  }
-})
-watch(projectError, () => {
-  if (projectError.value) {
-    projectId.value = null
-  }
-})
 
 const silent = { context: { silentErrors: true } }
 const { mutate: draft, loading: drafting } = useMutation(draftPlanMutation, silent)
@@ -133,16 +157,22 @@ async function send(text: string, note?: string) {
 
   try {
     const response = await draft({
-      messages: messages.value.filter(message => !message.failed).map(({ role, content, note }) => ({ role, content: note ? `${content} (${note})` : content })),
+      messages: messages.value.filter(message => !message.failed && !message.local).map(({ role, content, note }) => ({ role, content: note ? `${content} (${note})` : content })),
       projectId: projectId.value,
       templateId: templateId.value,
       targetKind: targetKind.value,
       currentPlan: currentPlanText(),
-      ideaId
+      ideaId: ideaId.value
     })
     const answer = response?.data?.draftPlan
 
     if (answer) {
+      // On "Automatisch" the server may take the project named in the message (A-17).
+      if (!projectId.value && answer.projectId) {
+        projectId.value = answer.projectId
+        projectNamed.value = true
+      }
+
       messages.value.push({ role: 'ASSISTANT', content: answer.reply || t('assistant.chat.planReady') })
       choices.value = answer.choices.map(choice => ({ ...choice }))
       hints.value = [...answer.hints]
@@ -221,6 +251,51 @@ async function toggle(id: string) {
   }
 }
 
+/**
+ * "Mit dem Assistenten planen" at an idea (C5a): a saved draft goes straight into the preview, checked against the
+ * project as it is now, without asking Claude again. Where the project has changed since, the chat says what. An idea
+ * without a draft is planned by the assistant.
+ */
+async function openIdea(id: string) {
+  let draft: string | null = null
+
+  try {
+    const { data } = await resolveClient().query({ query: assistantIdeaQuery, variables: { id }, fetchPolicy: 'network-only', context: { silentErrors: true } })
+
+    draft = data?.idea?.draft ?? null
+    projectId.value = data?.idea?.project?.id ?? projectId.value
+  } catch {
+    // Not readable: the assistant plans it, and the server says what is wrong.
+  }
+
+  if (!draft) {
+    void send(t('assistant.chat.planIdea'))
+
+    return
+  }
+
+  plan.value = draft
+  checking.value = true
+
+  try {
+    const response = await importPlan({ projectId: projectId.value, document: draft, mode: 'PARTIAL', dryRun: true, appendOnly: true, ideaId: id })
+    const result = response?.data?.importPlan ?? null
+
+    preview.value = result
+    const problems = (result?.errors ?? []).map(item => item.message)
+
+    messages.value.push({
+      role: 'ASSISTANT',
+      content: problems.length ? t('assistant.chat.ideaDraftChanged', { list: problems.join(' ') }) : t('assistant.chat.ideaDraft'),
+      local: true
+    })
+  } catch (error) {
+    importError.value = failure(error)
+  } finally {
+    checking.value = false
+  }
+}
+
 async function save(notifyAssignees: boolean) {
   const text = currentPlanText()
 
@@ -240,7 +315,7 @@ async function save(notifyAssignees: boolean) {
       appendOnly: true,
       notifyAssignees,
       templateId: projectId.value ? null : templateId.value,
-      ideaId
+      ideaId: ideaId.value
     })
     const result = response?.data?.importPlan
 
@@ -300,17 +375,7 @@ async function saveIdea() {
   }
 }
 
-/** "Neu beginnen" empties the chat; without a chat it is "Anderes Projekt" and lets go of the project. */
-function startAnew() {
-  const idle = messages.value.length === 0
-
-  reset()
-
-  if (idle) {
-    projectId.value = null
-  }
-}
-
+/** "Neu beginnen", "Verwerfen" and saving empty the chat; project and target go back to "Automatisch" (A-18). */
 function reset() {
   messages.value = []
   choices.value = []
@@ -320,6 +385,10 @@ function reset() {
   struck.value = new Set()
   importError.value = null
   templateId.value = null
+  projectId.value = null
+  projectNamed.value = false
+  targetKind.value = null
+  ideaId.value = null
 }
 
 /** Side by side from "lg", stacked on small screens. */
@@ -390,7 +459,6 @@ watch(plan, (current, previous) => {
   <PageFrame
     :title="t('assistant.title')"
     :breadcrumbs="[{ label: t('nav.workspace'), to: '/' }, { label: t('assistant.title') }]"
-    :description="projectName ? t('assistant.addingTo', { name: projectName }) : undefined"
     fill
   >
     <wa-split-panel
@@ -410,11 +478,14 @@ watch(plan, (current, previous) => {
           :pending="drafting"
           :target-kind="targetKind"
           :target-kind-locked="messages.length > 0"
-          :can-reset="projectId !== null"
+          :project-id="projectId"
+          :projects="projectItems"
+          :project-named="projectNamed"
           @send="send"
           @choose="choose"
           @update:target-kind="targetKind = $event"
-          @reset="startAnew"
+          @update:project-id="projectId = $event"
+          @reset="reset"
         />
       </section>
 

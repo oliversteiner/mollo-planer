@@ -75,6 +75,26 @@ function isStruck(id: string): boolean {
   return props.struck?.has(id) ?? false
 }
 
+/**
+ * Every branch is open, so new tasks are seen without opening their todo (Auftrag 121 A-14). The attribute alone is
+ * not enough: a wa-tree-item that gets its children after it was drawn stays closed, so the branches are opened once
+ * the tree is drawn, and again for a new document.
+ */
+const tree = ref<HTMLElement | null>(null)
+
+async function expandBranches(): Promise<void> {
+  await nextTick()
+
+  for (const item of tree.value?.querySelectorAll('wa-tree-item') ?? []) {
+    if (item.querySelector(':scope > wa-tree-item')) {
+      (item as HTMLElement & { expanded: boolean }).expanded = true
+    }
+  }
+}
+
+onMounted(expandBranches)
+watch(() => props.document, expandBranches)
+
 function statusKey(status: string) {
   return status.toUpperCase() as 'IDEA' | 'PLANNED' | 'OPEN' | 'IN_PROGRESS' | 'REVIEW' | 'DONE'
 }
@@ -83,6 +103,7 @@ function statusKey(status: string) {
 <template>
   <div class="wa-stack wa-gap-s">
     <wa-tree
+      ref="tree"
       class="planer-tree"
       :aria-label="t('planer.tree')"
     >

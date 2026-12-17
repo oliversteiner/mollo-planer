@@ -1113,7 +1113,6 @@
       "emptyTitle": "Was soll ergänzt oder geplant werden?",
       "emptyDescription": "Beschreibe eine Aufgabe, ein ToDo oder ein ganzes Projekt. Wo etwas unklar ist, fragt der Assistent nach. Gespeichert wird erst mit «Jetzt eintragen».",
       "targetKind": "Was möchtest du planen?",
-      "targetHint": "Automatisch plant der Assistent passende Milestones, ToDo und Tasks. Die Auswahl gilt für einen neuen Chat.",
       "targetAutomatic": "Automatisch",
       "targetMilestone": "Milestones",
       "targetTodo": "ToDo",
@@ -1134,7 +1133,21 @@
       "chose": "Ich wähle: {label}",
       "showAll": "Zeig mir alle Möglichkeiten.",
       "planIdea": "Plane diese Idee.",
-      "otherProject": "Anderes Projekt"
+      "project": "Projekt",
+      "projectAutomatic": "Automatisch",
+      "projectHintAutomatic": "Der Assistent nimmt das Projekt, das du in der Nachricht nennst, oder fragt nach.",
+      "projectHint": "Der Assistent ergänzt dieses Projekt.",
+      "projectNamed": "Aus deiner Nachricht übernommen.",
+      "targetHints": {
+        "AUTOMATIC": "Der Assistent plant passende Milestones, ToDos und Tasks.",
+        "MILESTONE": "Der Assistent plant nur neue Milestones.",
+        "TODO": "Der Assistent plant neue ToDos in einem bestehenden Milestone.",
+        "TASK": "Der Assistent ergänzt Tasks in einem bestehenden ToDo.",
+        "IDEA": "Nichts kommt in ein Projekt: Der Text bleibt als Idee."
+      },
+      "locked": "Gilt, bis du neu beginnst.",
+      "ideaDraft": "Der gespeicherte Entwurf der Idee steht in der Vorschau. Prüfe ihn und wähle «Jetzt eintragen», oder sag mir, was ich ändern soll.",
+      "ideaDraftChanged": "Das Projekt hat sich seit dem Entwurf geändert: {list} Sag mir, ob ich den Entwurf anpassen soll."
     },
     "preview": {
       "title": "Vorschau",
@@ -1160,7 +1173,6 @@
       "importFailed": "Nicht eingetragen"
     },
     "ideaSaved": "In Ideen abgelegt.",
-    "addingTo": "Ergänzt wird: {name}",
     "plan": {
       "title": "Vorschau",
       "counts": "Neu: {list}",

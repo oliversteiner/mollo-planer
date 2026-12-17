@@ -3,6 +3,7 @@
 namespace App\GraphQL\Mutations;
 
 use App\Assistant\AssistantRequest;
+use App\Assistant\NamedProject;
 use App\Assistant\PlanAssistant;
 use App\Assistant\PlanTargetKind;
 use App\Enums\Right;
@@ -61,6 +62,11 @@ class DraftPlan
         ], $args['messages']);
 
         $targetKind = isset($args['targetKind']) ? PlanTargetKind::from($args['targetKind']) : null;
+
+        // On "Automatisch" a project named in the first message is taken (Auftrag 121 B1); the answer says which.
+        if ($project === null && ! isset($args['templateId'])) {
+            $project = NamedProject::find($viewer, $messages, $targetKind);
+        }
 
         return $this->assistant->draft(new AssistantRequest($viewer, $messages, $project, $targetKind, $template, $args['currentPlan'] ?? null, $idea, app()->getLocale()));
     }

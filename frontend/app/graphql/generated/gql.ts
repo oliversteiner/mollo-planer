@@ -54,7 +54,7 @@ type Documents = {
     "\n  mutation RemoveProjectAiContextFile($projectId: ID!) {\n    removeProjectAiContextFile(projectId: $projectId) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": typeof types.RemoveProjectAiContextFileDocument,
     "\n  mutation ClearProjectAiContext($projectId: ID!) {\n    clearProjectAiContext(projectId: $projectId) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": typeof types.ClearProjectAiContextDocument,
     "\n  mutation DraftPlan($messages: [PlanChatMessageInput!]!, $projectId: ID, $templateId: ID, $targetKind: PlanTargetKind, $currentPlan: String, $ideaId: ID) {\n    draftPlan(messages: $messages, projectId: $projectId, templateId: $templateId, targetKind: $targetKind, currentPlan: $currentPlan, ideaId: $ideaId) {\n      reply\n      plan\n      projectId\n      templateId\n      hints\n      choices { kind label detail value recommended }\n      preview {\n        ok\n        dryRun\n        projectId\n        changes { kind path id fields title }\n        errors { path kind message }\n        warnings { path email message }\n      }\n    }\n  }\n": typeof types.DraftPlanDocument,
-    "\n  query AssistantProject($id: ID!) {\n    project(id: $id) { id name archivedAt }\n  }\n": typeof types.AssistantProjectDocument,
+    "\n  query AssistantIdea($id: ID!) {\n    idea(id: $id) { id draft project { id } }\n  }\n": typeof types.AssistantIdeaDocument,
     "\n  query BillingCustomers($archived: Boolean) {\n    customers(archived: $archived) {\n      id company name street houseNumber postalCode city country email locale notes archived\n      projects { id name }\n    }\n  }\n": typeof types.BillingCustomersDocument,
     "\n  query BillingCustomer($id: ID!) {\n    customer(id: $id) {\n      id company name street houseNumber postalCode city country email locale notes archived\n      projects { id name archivedAt }\n    }\n  }\n": typeof types.BillingCustomerDocument,
     "\n  mutation CreateCustomer($input: CustomerInput!) {\n    createCustomer(input: $input) { id company name }\n  }\n": typeof types.CreateCustomerDocument,
@@ -233,7 +233,7 @@ const documents: Documents = {
     "\n  mutation RemoveProjectAiContextFile($projectId: ID!) {\n    removeProjectAiContextFile(projectId: $projectId) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": types.RemoveProjectAiContextFileDocument,
     "\n  mutation ClearProjectAiContext($projectId: ID!) {\n    clearProjectAiContext(projectId: $projectId) {\n      id\n      aiContext { text fileName fileText characters sharedWithTools updatedAt }\n    }\n  }\n": types.ClearProjectAiContextDocument,
     "\n  mutation DraftPlan($messages: [PlanChatMessageInput!]!, $projectId: ID, $templateId: ID, $targetKind: PlanTargetKind, $currentPlan: String, $ideaId: ID) {\n    draftPlan(messages: $messages, projectId: $projectId, templateId: $templateId, targetKind: $targetKind, currentPlan: $currentPlan, ideaId: $ideaId) {\n      reply\n      plan\n      projectId\n      templateId\n      hints\n      choices { kind label detail value recommended }\n      preview {\n        ok\n        dryRun\n        projectId\n        changes { kind path id fields title }\n        errors { path kind message }\n        warnings { path email message }\n      }\n    }\n  }\n": types.DraftPlanDocument,
-    "\n  query AssistantProject($id: ID!) {\n    project(id: $id) { id name archivedAt }\n  }\n": types.AssistantProjectDocument,
+    "\n  query AssistantIdea($id: ID!) {\n    idea(id: $id) { id draft project { id } }\n  }\n": types.AssistantIdeaDocument,
     "\n  query BillingCustomers($archived: Boolean) {\n    customers(archived: $archived) {\n      id company name street houseNumber postalCode city country email locale notes archived\n      projects { id name }\n    }\n  }\n": types.BillingCustomersDocument,
     "\n  query BillingCustomer($id: ID!) {\n    customer(id: $id) {\n      id company name street houseNumber postalCode city country email locale notes archived\n      projects { id name archivedAt }\n    }\n  }\n": types.BillingCustomerDocument,
     "\n  mutation CreateCustomer($input: CustomerInput!) {\n    createCustomer(input: $input) { id company name }\n  }\n": types.CreateCustomerDocument,
@@ -549,7 +549,7 @@ export function graphql(source: "\n  mutation DraftPlan($messages: [PlanChatMess
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query AssistantProject($id: ID!) {\n    project(id: $id) { id name archivedAt }\n  }\n"): (typeof documents)["\n  query AssistantProject($id: ID!) {\n    project(id: $id) { id name archivedAt }\n  }\n"];
+export function graphql(source: "\n  query AssistantIdea($id: ID!) {\n    idea(id: $id) { id draft project { id } }\n  }\n"): (typeof documents)["\n  query AssistantIdea($id: ID!) {\n    idea(id: $id) { id draft project { id } }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
