@@ -3129,6 +3129,7 @@
       "saved": "Customer saved.",
       "showPrices": "Show prices",
       "showPricesHint": "Shows the prices of the milestones in the timeline of this project. Default: off.",
+      "showPricesFailed": "The setting could not be saved.",
       "manage": "Manage customers"
     },
     "milestone": {

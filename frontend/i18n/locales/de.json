@@ -3129,6 +3129,7 @@
       "saved": "Kunde gespeichert.",
       "showPrices": "Preise anzeigen",
       "showPricesHint": "Zeigt die Preise der Milestones in der Zeitachse dieses Projekts. Standard: aus.",
+      "showPricesFailed": "Die Einstellung konnte nicht gespeichert werden.",
       "manage": "Kunden verwalten"
     },
     "milestone": {

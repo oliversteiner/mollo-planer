@@ -19,11 +19,20 @@ const { mutate: mutateShowPrices } = useMutation(setProjectShowPricesMutation)
 /** The help anchor of the switch (hilfe.md, section 2); the done event is sent after the answer, not in the handler. */
 const HELP_SHOW_PRICES = 'project-settings.show-prices'
 
+const showPricesSwitch = ref<HTMLInputElement | null>(null)
+
 async function setShowPrices(show: boolean): Promise<void> {
   const saved = await mutateShowPrices({ projectId: props.projectId, showPrices: show }).catch(() => null)
 
   if (saved?.data) {
     window.dispatchEvent(new CustomEvent('help:done', { detail: { id: HELP_SHOW_PRICES } }))
+    return
+  }
+
+  // The server did not take it: show why nothing changed and put the switch back to the saved state.
+  toast.add({ title: t('billing.project.showPricesFailed'), color: 'error' })
+  if (showPricesSwitch.value) {
+    showPricesSwitch.value.checked = props.showPrices
   }
 }
 
@@ -93,6 +102,7 @@ async function submit(): Promise<void> {
     </form>
 
     <wa-switch
+      ref="showPricesSwitch"
       class="billing-prices"
       :data-help="HELP_SHOW_PRICES"
       :checked="showPrices"
