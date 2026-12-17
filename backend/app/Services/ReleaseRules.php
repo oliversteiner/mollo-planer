@@ -6,6 +6,8 @@ use App\Enums\ReleaseStatus;
 use App\Enums\TaskStatus;
 use App\Models\Milestone;
 use App\Models\Task;
+use App\Models\TaskCommit;
+use App\Support\CommitValue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,8 +19,6 @@ use Illuminate\Validation\ValidationException;
 final class ReleaseRules
 {
     private const VERSION = '/^\d+\.\d+$/';
-
-    private const HASH = '/^[a-z0-9]{7,40}$/';
 
     /** How many task titles a message names. */
     private const LISTED = 5;
@@ -172,7 +172,7 @@ final class ReleaseRules
 
         if (in_array('none', $hashes, true)) {
             $errors['input.commit'] = __('release.none_with_commits');
-        } elseif (array_filter($hashes, fn (string $hash): bool => preg_match(self::HASH, $hash) !== 1) !== []) {
+        } elseif (self::newInvalidHashes($task, $hashes) !== []) {
             $errors['input.commit'] = __('release.commit_format');
         }
 
@@ -197,5 +197,26 @@ final class ReleaseRules
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /**
+     * The entries that are no hash and not stored yet. An old value (written when letters up to z were allowed) stays
+     * and does not block a change of status or title: only new or changed entries are checked. The stored list is read
+     * only when there is something to doubt, so a long import costs no query per task.
+     *
+     * @param  list<string>  $hashes
+     * @return list<string>
+     */
+    private static function newInvalidHashes(Task $task, array $hashes): array
+    {
+        $invalid = array_values(array_filter($hashes, fn (string $hash): bool => ! CommitValue::isHash($hash)));
+
+        if ($invalid === [] || ! $task->exists) {
+            return $invalid;
+        }
+
+        $stored = TaskCommit::query()->where('task_id', $task->getKey())->pluck('sha')->all();
+
+        return array_values(array_diff($invalid, $stored));
     }
 }

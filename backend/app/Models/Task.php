@@ -153,12 +153,12 @@ class Task extends Model implements BelongsToProject
         $this->pendingCommits = $none && $hashes === [] ? [] : ($none ? [...$hashes, 'none'] : $hashes);
     }
 
-    /** Adds one hash at the end; one that is there already changes nothing. */
+    /** Adds one hash at the end; one that is there already (also as the longer or shorter form of the same hash) changes nothing. */
     public function addCommit(string $sha): void
     {
         $hashes = $this->commitHashes();
 
-        if (! in_array($sha, $hashes, true)) {
+        if (array_filter($hashes, fn (string $hash): bool => CommitValue::sameCommit($hash, $sha)) === []) {
             $this->setCommitList([...$hashes, $sha]);
         }
     }

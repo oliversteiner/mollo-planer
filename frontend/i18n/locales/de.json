@@ -540,6 +540,12 @@
       "add": "Commit hinzufügen",
       "remove": "Commit {sha} entfernen",
       "removeNone": "«Ohne Commit» entfernen",
+      "openOnGithub": "Auf GitHub öffnen",
+      "openOnGithubFor": "Commit {sha} auf GitHub öffnen",
+      "removeTitle": "Entfernen",
+      "confirmRemove": "Commit entfernen?",
+      "confirmYes": "Ja, entfernen",
+      "duplicate": "Dieser Commit ist schon angefügt.",
       "empty": "Kein Commit",
       "addHint": "Hash eines Commits. Er kommt ans Ende der Liste.",
       "addHintDone": "Hash eines Commits. Er kommt ans Ende der Liste. Gab es keinen, wähle «Ohne Commit»."
