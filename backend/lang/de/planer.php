@@ -86,8 +86,7 @@ return [
         'template_only_new' => 'Eine Vorlage gibt es nur für ein neues Projekt.',
         'template_unknown' => 'Diese Vorlage gibt es nicht.',
         'idea_unknown' => 'Diese Idee gibt es nicht.',
-        'idea_target_project' => 'Dieser Vorschlag wird ein neues Projekt. Übernimm ihn ohne Projekt.',
-        'idea_target_plan' => 'Dieser Vorschlag gehört ins Projekt «:project».',
+        'idea_target_plan' => 'Dieser Vorschlag gehört ins Projekt «:project». Wähle dieses Projekt.',
         'idea_author_role' => ':name kann dem Projekt nicht beitreten: Es gibt keine passende Rolle.',
     ],
 ];

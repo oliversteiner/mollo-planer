@@ -86,8 +86,7 @@ return [
         'template_only_new' => 'A template is only for a new project.',
         'template_unknown' => 'This template does not exist.',
         'idea_unknown' => 'This idea does not exist.',
-        'idea_target_project' => 'This proposal becomes a new project. Adopt it without a project.',
-        'idea_target_plan' => 'This proposal belongs in the project “:project”.',
+        'idea_target_plan' => 'This proposal belongs in the project “:project”. Choose this project.',
         'idea_author_role' => ':name cannot join the project: there is no fitting role.',
     ],
 ];

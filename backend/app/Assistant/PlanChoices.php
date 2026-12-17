@@ -14,13 +14,17 @@ use Carbon\CarbonImmutable;
 /**
  * The buttons of a question of the assistant (docs/auftrag-m6.md §4.1): what Claude proposes, checked by the
  * server. A value must be something the person sees, in a project that is not archived and where they may create
- * the requested target kind; NEW_PROJECT needs projects.create, IDEA needs ideas.create. At most five proposals, then "show all".
+ * the requested target kind; NEW_PROJECT needs projects.create, IDEA needs ideas.create. At most five proposals, then "show all";
+ * the ways out stay (shorten()).
  */
 final class PlanChoices
 {
     public const KINDS = ['PROJECT', 'NEW_PROJECT', 'TEMPLATE', 'NO_TEMPLATE', 'MILESTONE', 'NEW_MILESTONE', 'CUSTOM_MILESTONE', 'APPEND_TO_TODO', 'IDEA', 'SHOW_ALL'];
 
     public const MAX = 5;
+
+    /** Buttons that are never cut when there are too many (Auftrag 121 A-3). */
+    private const WAYS_OUT = ['NEW_PROJECT', 'NO_TEMPLATE', 'NEW_MILESTONE', 'CUSTOM_MILESTONE', 'IDEA'];
 
     /**
      * @param  list<array<string, mixed>>  $choices  As Claude gave them
@@ -61,7 +65,7 @@ final class PlanChoices
         }
 
         if (count($valid) > self::MAX) {
-            $valid = array_slice($valid, 0, self::MAX);
+            $valid = self::shorten($valid);
             $showAll = true;
         }
 
@@ -80,6 +84,38 @@ final class PlanChoices
         }
 
         return $valid;
+    }
+
+    /**
+     * More than five buttons: the ways out (a new or own milestone, a new project, keeping it as an idea) never fall
+     * away; the list of existing milestones, todos, projects and templates is shortened, the recommended one kept, and
+     * "show all" brings the rest (Auftrag 121 A-3, UX rule 16).
+     *
+     * @param  list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>  $valid
+     * @return list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>
+     */
+    private static function shorten(array $valid): array
+    {
+        $kept = array_slice(array_keys(array_filter($valid, fn (array $choice): bool => in_array($choice['kind'], self::WAYS_OUT, true))), 0, self::MAX);
+        $room = self::MAX - count($kept);
+        $existing = array_filter($valid, fn (array $choice): bool => ! in_array($choice['kind'], self::WAYS_OUT, true));
+        $recommended = array_filter($existing, fn (array $choice): bool => $choice['recommended']);
+        $chosen = array_slice(array_keys($recommended), 0, min(1, $room));
+
+        foreach (array_keys($existing) as $index) {
+            if (count($chosen) >= $room) {
+                break;
+            }
+
+            if (! in_array($index, $chosen, true)) {
+                $chosen[] = $index;
+            }
+        }
+
+        $keep = [...$kept, ...$chosen];
+
+        // The order Claude gave stays.
+        return array_values(array_filter($valid, fn (int $index): bool => in_array($index, $keep, true), ARRAY_FILTER_USE_KEY));
     }
 
     /**

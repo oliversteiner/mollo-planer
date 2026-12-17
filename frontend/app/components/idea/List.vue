@@ -304,11 +304,12 @@ function startAdopt(idea: Idea) {
   adoptOpen.value = true
 }
 
-function adopted(outcome: { projectId: string | null, name: string }) {
+function adopted(outcome: { projectId: string | null, name: string, created: boolean }) {
   const projectId = outcome.projectId
 
   toast.add({
-    title: t('ideas.adopted', { name: outcome.name }),
+    // A new project says «created»; a plan or a proposal put into an existing project says where it went (I-1).
+    title: t(outcome.created ? 'ideas.adopted' : 'ideas.adoptedAdded', { name: outcome.name }),
     color: 'success',
     ...(projectId ? { action: { label: t('ideas.open'), run: () => navigateTo(`/projects/${projectId}`) } } : {})
   })
