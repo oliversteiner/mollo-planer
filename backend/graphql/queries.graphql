@@ -81,12 +81,12 @@ type Query @guard {
   "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
   idea(id: ID!): Idea @field(resolver: "App\\GraphQL\\Queries\\IdeaQuery")
 
-  "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt."
-  ideaFilterOptions: IdeaFilterOptions! @field(resolver: "App\\GraphQL\\Queries\\IdeaFilterOptions")
+  "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
+  ideaFilterOptions(status: IdeaStatus, forMe: Boolean): IdeaFilterOptions! @field(resolver: "App\\GraphQL\\Queries\\IdeaFilterOptions")
   "Einstellungen der App, zum Beispiel ob die 2FA verlangt wird"
   appSettings: AppSettings! @field(resolver: "App\\GraphQL\\Queries\\AppSettings")
 
-  "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), älteste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
+  "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), neueste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
   trash(projectId: ID): [TrashItem!]! @field(resolver: "App\\GraphQL\\Queries\\Trash")
 
   "Die Dokumente eines Projekts, die du lesen darfst, zuletzt geändert zuerst. Die Liste lädt den Inhalt nicht. search sucht in Titel und Inhalt."

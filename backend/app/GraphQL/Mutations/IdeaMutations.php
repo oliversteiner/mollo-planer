@@ -132,7 +132,7 @@ class IdeaMutations
     }
 
     /**
-     * @param  array{id: int|string, status: string}  $args
+     * @param  array{id: int|string, status: string, reason?: string|null}  $args
      */
     public function setStatus(mixed $root, array $args, GraphQLContext $context): Idea
     {
@@ -141,6 +141,18 @@ class IdeaMutations
 
         $idea->status = $state;
         $idea->adopted_at = $state === IdeaState::ADOPTED ? ($idea->adopted_at ?? now()) : null;
+
+        // The reason belongs to the discarding; reopening takes it away (Auftrag 121 D8).
+        if ($state === IdeaState::DISCARDED) {
+            $reason = trim((string) ($args['reason'] ?? ''));
+            $idea->discard_reason = $reason === '' ? null : $reason;
+            $idea->discarded_at = $idea->isDirty('status') ? now() : $idea->discarded_at;
+            $idea->discarded_by_user_id = $this->viewer($context)->getKey();
+        } else {
+            $idea->discard_reason = null;
+            $idea->discarded_at = null;
+            $idea->discarded_by_user_id = null;
+        }
         $fields = array_keys($idea->getDirty());
         $idea->save();
         IdeaChangeLog::record($idea, $this->viewer($context), $fields);
