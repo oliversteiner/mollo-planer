@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countsText, ideaTitle, isNewId, newCounts, readPlan, textDocument, withoutStruck } from '../../app/utils/assistant'
+import { countsText, ideaTitle, isNewId, newCounts, readPlan, targetForChoice, textDocument, withoutStruck } from '../../app/utils/assistant'
 
 const text = JSON.stringify({
   format: 'planer-v2',
@@ -56,5 +56,27 @@ describe('assistant plan', () => {
 
     expect(countsText({ milestones: 0, todos: 1, tasks: 2 }, name)).toBe('1 todo, 2 tasks')
     expect(countsText({ milestones: 0, todos: 0, tasks: 0 }, name)).toBeNull()
+  })
+})
+
+describe('targetForChoice (Auftrag 121 A-13)', () => {
+  it('lets the button win over the selected target kind', () => {
+    expect(targetForChoice('APPEND_TO_TODO', 'TODO')).toBe('TASK')
+    expect(targetForChoice('MILESTONE', 'MILESTONE')).toBe('TODO')
+  })
+
+  it('becomes automatic when the selected kind is finer than the button', () => {
+    expect(targetForChoice('MILESTONE', 'TASK')).toBeNull()
+    expect(targetForChoice('NEW_MILESTONE', 'TODO')).toBeNull()
+    expect(targetForChoice('CUSTOM_MILESTONE', 'TASK')).toBeNull()
+  })
+
+  it('keeps a fitting, automatic or unrelated target kind', () => {
+    expect(targetForChoice('APPEND_TO_TODO', 'TASK')).toBe('TASK')
+    expect(targetForChoice('MILESTONE', 'TODO')).toBe('TODO')
+    expect(targetForChoice('NEW_MILESTONE', 'MILESTONE')).toBe('MILESTONE')
+    expect(targetForChoice('APPEND_TO_TODO', null)).toBeNull()
+    expect(targetForChoice('PROJECT', 'TODO')).toBe('TODO')
+    expect(targetForChoice('SHOW_ALL', 'TASK')).toBe('TASK')
   })
 })

@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { useMutation } from '@vue/apollo-composable'
+import { useMutation, useQuery } from '@vue/apollo-composable'
+import type { FormSelectItem } from '~/components/form/Select.vue'
+import { manageableProjectsQuery } from '~/graphql/agents'
 import type { AdoptIdeaMutation } from '~/graphql/generated/graphql'
 import { adoptIdeaMutation } from '~/graphql/ideas'
 import { countsText, newCounts, readPlan } from '~/utils/assistant'
 
 /**
  * Adopting a proposal of an agent (docs/ux-agenten.md 14.3): one dialog with the name of the new project (kind
- * PROJECT), the preview of what comes in and who becomes what. On opening the server checks the draft once more (dry
+ * PROJECT), the preview of what comes in and who becomes what. A proposal for a new project may go into an existing
+ * project instead, where the person may import (Auftrag 121 I-1). On opening the server checks the draft once more (dry
  * run): is it no longer valid the dialog says so and "Create project" stays locked, the way out is the assistant.
  */
 type Result = AdoptIdeaMutation['adoptIdea']
@@ -22,19 +25,34 @@ export interface ProposalToAdopt {
 
 const props = defineProps<{ idea: ProposalToAdopt }>()
 const emit = defineEmits<{
-  adopted: [result: { projectId: string | null, name: string }]
+  adopted: [result: { projectId: string | null, name: string, created: boolean }]
   assistant: []
 }>()
 const open = defineModel<boolean>('open', { default: false })
 
+const NEW_PROJECT = 'new'
+
 const { t } = useI18n()
 const isProject = computed(() => props.idea.kind !== 'PLAN')
+
+/** Where a proposal for a new project goes: a new project (default) or one the person may import into. */
+const target = ref(NEW_PROJECT)
+const { result: projectsResult } = useQuery(manageableProjectsQuery, null, () => ({ enabled: open.value && isProject.value }))
+const projects = computed(() => (projectsResult.value?.projects ?? []).filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT')))
+const targetItems = computed<FormSelectItem[]>(() => [
+  { label: t('ideas.adopt.newProject'), value: NEW_PROJECT },
+  ...projects.value.map(project => ({ label: project.name, value: project.id }))
+])
+const intoProject = computed(() => (isProject.value && target.value !== NEW_PROJECT ? projects.value.find(project => project.id === target.value) ?? null : null))
+/** The proposal adds to a project that exists: a plan, or a proposal for a new project put into one. */
+const adds = computed(() => !isProject.value || intoProject.value !== null)
+const createsProject = computed(() => isProject.value && intoProject.value === null)
 const document = computed(() => readPlan(props.idea.draft))
 const counts = computed(() => (document.value ? countsText(newCounts(document.value), (kind, count) => t(`assistant.counts.${kind}`, { count }, count)) : null))
 
 /** Who becomes what: the adopting person owns a new project; the author joins it (an agent with the role Agent). */
 const roles = computed(() => {
-  if (!isProject.value) {
+  if (adds.value) {
     return t('ideas.adopt.rolesPlan')
   }
 
@@ -53,7 +71,7 @@ async function check() {
   checking.value = true
 
   try {
-    const response = await mutate({ id: props.idea.id, projectName: isProject.value ? name.value.trim() || null : null, dryRun: true })
+    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() || null : null, dryRun: true })
 
     preview.value = response?.data?.adoptIdea ?? null
   } catch {
@@ -65,24 +83,31 @@ async function check() {
 
 watch(open, (value) => {
   if (value) {
+    target.value = NEW_PROJECT
     name.value = document.value?.project.name?.trim() || props.idea.title
     void check()
   }
 }, { immediate: true })
 
+watch(target, () => {
+  if (open.value) {
+    void check()
+  }
+})
+
 const errors = computed(() => preview.value?.errors ?? [])
-const canAdopt = computed(() => !checking.value && !adopting.value && preview.value !== null && preview.value.ok && (!isProject.value || name.value.trim().length >= 2))
+const canAdopt = computed(() => !checking.value && !adopting.value && preview.value !== null && preview.value.ok && (!createsProject.value || name.value.trim().length >= 2))
 
 async function adopt() {
   failure.value = null
 
   try {
-    const response = await mutate({ id: props.idea.id, projectName: isProject.value ? name.value.trim() : null, dryRun: false })
+    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() : null, dryRun: false })
     const result = response?.data?.adoptIdea
 
     if (result?.ok) {
       open.value = false
-      emit('adopted', { projectId: result.projectId ?? props.idea.project?.id ?? null, name: isProject.value ? name.value.trim() : (props.idea.project?.name ?? '') })
+      emit('adopted', { projectId: result.projectId ?? intoProject.value?.id ?? props.idea.project?.id ?? null, name: createsProject.value ? name.value.trim() : (intoProject.value?.name ?? props.idea.project?.name ?? ''), created: createsProject.value })
     } else {
       preview.value = result ?? null
     }
@@ -95,11 +120,19 @@ async function adopt() {
 <template>
   <AppDialog
     v-model:open="open"
-    :label="isProject ? t('ideas.adopt.titleProject') : t('ideas.adopt.titlePlan')"
+    :label="createsProject ? t('ideas.adopt.titleProject') : t('ideas.adopt.titlePlan')"
   >
     <div class="wa-stack wa-gap-m adopt">
+      <FormSelect
+        v-if="isProject && projects.length"
+        v-model="target"
+        :items="targetItems"
+        :label="t('ideas.adopt.targetLabel')"
+        :hint="t('ideas.adopt.targetHint')"
+        data-testid="adopt-target"
+      />
       <FormInput
-        v-if="isProject"
+        v-if="createsProject"
         v-model="name"
         :label="t('ideas.adopt.name')"
         :hint="t('ideas.adopt.nameHint')"
@@ -109,7 +142,7 @@ async function adopt() {
         v-else
         class="adopt-quiet"
       >
-        {{ t('ideas.adopt.target', { project: idea.project?.name ?? '' }) }}
+        {{ t('ideas.adopt.target', { project: intoProject?.name ?? idea.project?.name ?? '' }) }}
       </p>
 
       <LoadingState
@@ -182,7 +215,7 @@ async function adopt() {
         :disabled="!canAdopt"
         @click="adopt"
       >
-        {{ isProject ? t('ideas.adopt.confirmProject') : t('ideas.adopt.confirmPlan') }}
+        {{ createsProject ? t('ideas.adopt.confirmProject') : t('ideas.adopt.confirmPlan') }}
       </wa-button>
     </template>
   </AppDialog>

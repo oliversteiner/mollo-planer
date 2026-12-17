@@ -2661,6 +2661,7 @@
     "adjust": "Im Assistenten anpassen",
     "adoptLocked": "Annehmen ist gesperrt, bis der Entwurf wieder passt.",
     "adopted": "Projekt {name} angelegt.",
+    "adoptedAdded": "Vorschlag in {name} übernommen.",
     "discarded": "Vorschlag verworfen.",
     "open": "Öffnen",
     "dashboard": "Ein Vorschlag von Agenten wartet auf dich. | {count} Vorschläge von Agenten warten auf dich.",
@@ -2668,6 +2669,9 @@
     "adopt": {
       "titleProject": "Vorschlag als Projekt anlegen",
       "titlePlan": "Vorschlag in Projekt übernehmen",
+      "newProject": "Neues Projekt",
+      "targetLabel": "Projekt",
+      "targetHint": "Wähle ein bestehendes Projekt, um den Vorschlag dort zu ergänzen.",
       "name": "Projektname",
       "nameHint": "Du kannst ihn später ändern.",
       "target": "Der Vorschlag ergänzt das Projekt {project}.",

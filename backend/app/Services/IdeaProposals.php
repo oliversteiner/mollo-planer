@@ -95,13 +95,14 @@ class IdeaProposals
      */
     public function problems(?string $draft, string $title, IdeaKind $kind, ?Project $project, User $recipient): array
     {
-        $problems = $this->preconditions($draft, $kind, $project);
+        $project = $kind === IdeaKind::PLAN ? $project : null;
+        $problems = $this->preconditions($draft, $kind === IdeaKind::PLAN, $project);
 
         if ($problems !== []) {
             return $problems;
         }
 
-        $result = $this->strict($this->run((string) $draft, $title, $kind, $project, $recipient, null, null, true));
+        $result = $this->strict($this->run((string) $draft, $title, $project, $recipient, null, null, true));
 
         return array_map(fn (array $error): string => $error['message'], $result->errors);
     }
@@ -129,19 +130,24 @@ class IdeaProposals
 
     /**
      * Adopt a proposal (the policy has said the actor may): import its draft as the actor, who becomes owner of a new
-     * project, or into the idea's project. On any error nothing is written and the idea stays open.
+     * project, or into the idea's project. A proposal for a new project goes into the existing project $into instead
+     * when the actor chose one (Auftrag 121 I-1); for a plan, $into must be the idea's project. On any error nothing
+     * is written and the idea stays open.
      */
-    public function adopt(Idea $idea, User $actor, ?string $projectName, bool $dryRun): ImportResult
+    public function adopt(Idea $idea, User $actor, ?string $projectName, bool $dryRun, ?Project $into = null): ImportResult
     {
         $kind = $idea->kind ?? IdeaKind::PROJECT;
-        $project = $kind === IdeaKind::PLAN ? $idea->project : null;
-        $problems = $this->preconditions($idea->draft, $kind, $project);
+        $project = $kind === IdeaKind::PLAN ? ($into ?? $idea->project) : $into;
+        $adds = $kind === IdeaKind::PLAN || $into !== null;
+        $problems = $kind === IdeaKind::PLAN && $into !== null && (int) $into->getKey() !== (int) $idea->project_id
+            ? [__('planer.import.idea_target_plan', ['project' => (string) $idea->project?->name])]
+            : $this->preconditions($idea->draft, $adds, $project);
 
-        if ($kind === IdeaKind::PROJECT && ! Rights::allows($actor, Right::PROJECTS_CREATE)) {
+        if (! $adds && ! Rights::allows($actor, Right::PROJECTS_CREATE)) {
             $problems[] = __('ideas.proposal.recipient_right_project', ['name' => $actor->name, 'project' => '']);
         }
 
-        if ($kind === IdeaKind::PLAN && $project !== null && ! Rights::allows($actor, Right::PLANER_IMPORT, $project)) {
+        if ($adds && $problems === [] && ! Rights::allows($actor, Right::PLANER_IMPORT, $project)) {
             $problems[] = __('ideas.proposal.recipient_right_plan', ['name' => $actor->name, 'project' => $project->name]);
         }
 
@@ -150,13 +156,13 @@ class IdeaProposals
         }
 
         // First the dry run, strict about people; only when it is clean, the import itself.
-        $preview = $this->strict($this->run((string) $idea->draft, $idea->title, $kind, $project, $actor, $idea, $projectName, true));
+        $preview = $this->strict($this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, true));
 
         if ($dryRun || ! $preview->ok()) {
             return $preview;
         }
 
-        return $this->run((string) $idea->draft, $idea->title, $kind, $project, $actor, $idea, $projectName, false);
+        return $this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, false);
     }
 
     public function discard(Idea $idea, User $actor, ?string $reason): Idea
@@ -183,17 +189,17 @@ class IdeaProposals
      *
      * @return list<string>
      */
-    private function preconditions(?string $draft, IdeaKind $kind, ?Project $project): array
+    private function preconditions(?string $draft, bool $adds, ?Project $project): array
     {
         if ($draft === null) {
             return [__('ideas.proposal.no_draft')];
         }
 
-        if ($kind === IdeaKind::PLAN && ($project === null || $project->trashed())) {
+        if ($adds && ($project === null || $project->trashed())) {
             return [__('ideas.proposal.project_gone')];
         }
 
-        if ($kind === IdeaKind::PLAN && $project->isArchived()) {
+        if ($adds && $project->isArchived()) {
             return [__('ideas.proposal.project_archived', ['project' => $project->name])];
         }
 
@@ -212,13 +218,14 @@ class IdeaProposals
         return new ImportResult(changes: $result->changes, errors: $errors, dryRun: true, projectId: null);
     }
 
-    private function run(string $draft, string $title, IdeaKind $kind, ?Project $project, User $actor, ?Idea $idea, ?string $projectName, bool $dryRun): ImportResult
+    /** Import the draft: as a new project when $project is null, else as an addition to $project (append only). */
+    private function run(string $draft, string $title, ?Project $project, User $actor, ?Idea $idea, ?string $projectName, bool $dryRun): ImportResult
     {
         $document = json_decode($draft, true, 512, JSON_THROW_ON_ERROR);
 
         // A new project needs a name and a language: the idea's title and the language of the person who owns it,
         // unless the draft has them; the name chosen at adopting wins.
-        if ($kind === IdeaKind::PROJECT) {
+        if ($project === null) {
             $document['project'] = is_array($document['project'] ?? null) ? $document['project'] : [];
             $name = trim((string) $projectName);
             $document['project']['name'] = $name !== '' ? $name : ($document['project']['name'] ?? $title);
@@ -229,13 +236,13 @@ class IdeaProposals
         }
 
         return app(Import::class)->run(
-            $kind === IdeaKind::PLAN ? $project : null,
+            $project,
             $document,
             ImportMode::Partial,
             $dryRun,
             false,
             $actor,
-            $kind === IdeaKind::PLAN,
+            $project !== null,
             null,
             $idea,
         );
