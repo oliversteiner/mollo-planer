@@ -47,6 +47,10 @@ Kits: **Swift** (SwiftUI, aus der iOS-App von Steve) und **Kotlin Multiplatform 
 4. **Probe:** eine zweite, kleine App entsteht aus dem Starter-Repo als SSO-Client. Erst sie zeigt, ob die Grenze stimmt.
 5. **Native:** zuerst den Vertrag schreiben. Dann zieht Steve die Basis der iOS-App in ein Swift-Kit, danach folgt Kotlin.
 
+## Landkarte und Architekturtest (Auftrag 123)
+
+Was Basis (`core`), Identität (`identity`), Fach (`app`) oder gemischt ist, steht je Klasse, Seite, Komponente, GraphQL-Typ und Sprachdatei in `docs/kit-landkarte.md`; die gemischten Einheiten sind dort nach Schritt (K2 bis K6, H1, H2) als Arbeitsliste geordnet. Die Trennregel prüft `backend/tests/Architecture/CoreBoundaryTest.php`: Code unter `App\Core` nutzt nur `App\Core` und die Klassen, die die Landkarte als Basis oder Identität einstuft (`core-basis.php`); heutige Verstösse stehen in `core-exceptions.php`, und beide Listen können nur kürzer werden. Im Frontend prüft `frontend/tests/unit/kit-boundary.test.ts` den Layer `layers/core`, sobald es ihn gibt (K4).
+
 ## Web Awesome: frei im Kit, Pro nur in der App
 
 Der Planer nutzt heute **Web Awesome Pro** (`@web.awesome.me/webawesome-pro`) und **Font Awesome Pro**, unter anderem das Theme «Matter» mit Palette «Mild». Ein öffentliches Kit kann Pro nicht mitliefern: Lizenz und privates Paket-Register mit Token.

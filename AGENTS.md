@@ -67,6 +67,7 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - Mails nur über Notifications mit `ShouldQueue` und `afterCommit`, Sprache = `project->locale`.
 - Keine Passwörter, Tokens oder `.env`-Inhalte ins Repository. **Das Repo ist öffentlich: keine Pro-Dateien committen** (Font Awesome Pro, `frontend/vendor/`, die Skills von Web Awesome Pro in `frontend/.claude/skills/webawesome*`; ein Wächter in CI und Test schlägt an). Font Awesome braucht kein npm-Token mehr, die Symbole holt `npm run icons:fetch` aus dem privaten Repo `mollo-pro-assets` (Secret `PRO_ASSETS_TOKEN`); Web Awesome Pro (Abo abgelaufen, fest 3.14.0) kommt als Tarball aus demselben privaten Repo: `npm run webawesome:fetch && npm ci --prefer-offline` in `frontend/` (Auftrag 93; kein Registry-Token mehr).
 - Oberfläche nur mit `wa-*`-Elementen von Web Awesome und den eigenen Bausteinen (`FormInput`, `AppDialog`, `ActionMenu` …), Layout mit den Hilfsklassen `wa-stack`/`wa-cluster`/… und `<style scoped>` mit Tokens (`--wa-*`). Kein Nuxt UI, kein Tailwind.
+- **Neuer Code unter `App\Core` importiert kein Fach** (nichts aus dem Planer, nur `App\Core` und was `docs/kit-landkarte.md` als Basis oder Identität führt). Der Test `backend/tests/Architecture/CoreBoundaryTest.php` zeigt es; heutige Ausnahmen stehen in `backend/tests/Architecture/core-exceptions.php` und werden nur weniger, nie mehr.
 - Enums im GraphQL-Schema mit `App\Enums` synchron halten (`tests/Unit/GraphqlEnumBindingTest.php`).
 - Rechte nie nur im Frontend prüfen.
 - RichText höchstens 20.000 Zeichen.
