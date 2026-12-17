@@ -440,11 +440,9 @@ defineExpose({ openDialog, filter })
         </fieldset>
       </div>
 
-      <wa-skeleton
+      <LoadingState
         v-if="loading && !result"
-        effect="sheen"
-        class="ideas-skeleton"
-      ></wa-skeleton>
+      />
       <EmptyState
         v-else-if="!ideas.length"
         icon="lightbulb"
@@ -880,10 +878,6 @@ defineExpose({ openDialog, filter })
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.ideas-skeleton {
-  block-size: 6rem;
 }
 
 .idea {

@@ -57,6 +57,7 @@ class ArchivedProjectMutationsTest extends GraphQLTestCase
         'removeLetterhead' => 'PDF frame, belongs to no project',
         'updatePdfFrame' => 'PDF frame, belongs to no project',
         'sampleInvoicePdf' => 'PDF frame, belongs to no project',
+        'setProjectShowPrices' => 'billing (billing.manage, not a project right): only the display of the prices, as with the customer',
         'setProjectCustomer' => 'billing (billing.manage, not a project right): a finished, archived project is still billed',
         'setMilestonePrice' => 'billing (billing.manage, not a project right): a finished, archived project is still billed',
         'revokeOAuthClient' => 'login service, belongs to no project',

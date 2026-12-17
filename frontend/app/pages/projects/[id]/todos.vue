@@ -114,11 +114,9 @@ useCommands(() => [{
       </wa-button>
     </Teleport>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="todos-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!todos.length"
       icon="list-check"
@@ -177,10 +175,6 @@ useCommands(() => [{
 
 .todos-filter {
   inline-size: 10rem;
-}
-
-.todos-skeleton {
-  block-size: 10rem;
 }
 
 .todos-list {

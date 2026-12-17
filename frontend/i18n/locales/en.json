@@ -276,6 +276,9 @@
     "overdue": "overdue"
   },
   "common": {
+    "loading": "Loading …",
+    "loadError": "Loading did not work.",
+    "retry": "Try again",
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
@@ -329,7 +332,6 @@
       "oldestFirst": "Oldest first",
       "sortNewestHint": "Shows the newest version on top. Choose the button to show the oldest on top.",
       "sortOldestHint": "Shows the oldest version on top. Choose the button to show the newest on top.",
-      "showPrices": "Show prices",
       "orderByVersion": "Order by version",
       "order": {
         "title": "Order milestones by version",
@@ -1565,6 +1567,10 @@
         "planer_revision": {
           "label": "Revision",
           "description": "Counts every change to the planer file. Only the app increases it."
+        },
+        "show_prices": {
+          "label": "Show prices",
+          "description": "Whether the timeline of the project shows the prices of the milestones. Display only; only people who may manage billing can see a price."
         },
         "template_id": {
           "label": "Template",
@@ -3127,6 +3133,9 @@
       "noCustomer": "No customer",
       "customerHint": "Done milestones with a price are billed to this customer.",
       "saved": "Customer saved.",
+      "showPrices": "Show prices",
+      "showPricesHint": "Shows the prices of the milestones in the timeline of this project. Default: off.",
+      "showPricesFailed": "The setting could not be saved.",
       "manage": "Manage customers"
     },
     "milestone": {

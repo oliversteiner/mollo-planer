@@ -84,7 +84,8 @@ const current = computed(() => (milestones.value.find(milestone => milestone.sta
  */
 const newestFirst = useStoredSwitch('mollo.timeline.newestFirst', true)
 /** «Preise anzeigen» (Auftrag 47 G): off for a shared screen; remembered like «Bilder anzeigen» in the help. */
-const showPrices = useStoredSwitch('mollo.timeline.prices', true)
+/** Per project, switched in the project settings (Auftrag 114); off by default. */
+const showPrices = computed(() => result.value?.project?.showPrices ?? false)
 
 const timeline = computed<MilestoneItem[]>(() => {
   const currentIndex = milestones.value.findIndex(milestone => milestone.id === current.value)
@@ -457,33 +458,8 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
 
 <template>
   <div class="wa-stack wa-gap-m">
-    <!-- First load: three rows in the height of a closed milestone, not one block (docs/ux-projektseite.md §4.6). -->
-    <div
-      v-if="loading && !result"
-      class="timeline-skeletons"
-      aria-hidden="true"
-    >
-      <div
-        v-for="row in 3"
-        :key="row"
-        class="timeline-skeleton-row"
-      >
-        <wa-skeleton
-          effect="sheen"
-          class="timeline-skeleton-dot"
-        ></wa-skeleton>
-        <div class="timeline-skeleton-bars">
-          <wa-skeleton
-            effect="sheen"
-            class="timeline-skeleton-title"
-          ></wa-skeleton>
-          <wa-skeleton
-            effect="sheen"
-            class="timeline-skeleton-line"
-          ></wa-skeleton>
-        </div>
-      </div>
-    </div>
+    <!-- First load: a spinner (Auftrag 114; was three rows of grey bars). -->
+    <LoadingState v-if="loading && !result" />
     <!-- A failed load is not an empty project (B4). -->
     <wa-callout
       v-else-if="error && !result"
@@ -607,15 +583,6 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
           >
             {{ orderCondition ?? t('project.timeline.orderByVersion') }}
           </wa-tooltip>
-          <wa-switch
-            v-if="canBill"
-            id="timeline-prices"
-            size="s"
-            :checked="showPrices"
-            @change="showPrices = ($event.target as HTMLInputElement).checked"
-          >
-            {{ t('project.timeline.showPrices') }}
-          </wa-switch>
         </div>
       </div>
 
@@ -848,42 +815,6 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
   color: var(--wa-color-text-quiet);
 }
 
-.timeline-skeletons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-l);
-}
-
-.timeline-skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
-}
-
-.timeline-skeleton-dot {
-  flex: none;
-  inline-size: 2rem;
-  block-size: 2rem;
-  --border-radius: var(--wa-border-radius-circle);
-}
-
-.timeline-skeleton-bars {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
-}
-
-.timeline-skeleton-title {
-  inline-size: 40%;
-  block-size: 1rem;
-}
-
-.timeline-skeleton-line {
-  inline-size: 60%;
-  block-size: 0.5rem;
-}
-
 .timeline-error-body {
   display: flex;
   flex-wrap: wrap;
@@ -952,7 +883,7 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
 .todo-list {
   display: flex;
   flex-direction: column;
-  gap: var(--wa-space-xs);
+  gap: var(--wa-space-s);
   margin: 0;
   padding: 0;
 }

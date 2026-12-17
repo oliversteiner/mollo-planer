@@ -17,7 +17,7 @@ function seed(name: string): string {
   const out = artisan('tinker', `--execute=${[
     `$admin = App\\Models\\User::where("email", "admin@e2e.test")->first();`,
     `$member = App\\Models\\User::where("email", "member@e2e.test")->first();`,
-    `$p = App\\Models\\Project::factory()->withMember($admin, App\\Enums\\ProjectRole::OWNER)->withMember($member, App\\Enums\\ProjectRole::MEMBER)->create(["name" => "${name}"]);`,
+    `$p = App\\Models\\Project::factory()->withMember($admin, App\\Enums\\ProjectRole::OWNER)->withMember($member, App\\Enums\\ProjectRole::MEMBER)->create(["name" => "${name}", "show_prices" => true]);`,
     `$c = App\\Models\\Customer::factory()->create();`,
     `$make = function ($title, $status, $price, $position) use ($p) { $m = App\\Models\\Milestone::factory()->for($p)->create(["title" => $title, "position" => $position]); $m->forceFill(["status" => $status, "price_cents" => $price])->saveQuietly(); return $m; };`,
     `$m1 = $make("Konzept und Design", App\\Enums\\ItemStatus::DONE, 480000, 0);`,

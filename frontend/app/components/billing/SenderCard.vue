@@ -85,11 +85,9 @@ async function submit(): Promise<void> {
       {{ t('billing.sender.title') }}
     </h2>
 
-    <wa-skeleton
+    <LoadingState
       v-if="!settings"
-      effect="sheen"
-      class="sender-skeleton"
-    ></wa-skeleton>
+    />
     <form
       v-else
       class="wa-stack wa-gap-m"
@@ -213,10 +211,6 @@ async function submit(): Promise<void> {
 </template>
 
 <style scoped>
-.sender-skeleton {
-  block-size: 12rem;
-}
-
 .sender-pair {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);

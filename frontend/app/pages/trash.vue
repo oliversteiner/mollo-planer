@@ -35,11 +35,9 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
     :description="t('trash.projectsHint')"
   >
     <div class="trash-page">
-      <wa-skeleton
+      <LoadingState
         v-if="loading && !result"
-        effect="sheen"
-        class="trash-skeleton"
-      ></wa-skeleton>
+      />
       <EmptyState
         v-else-if="!items.length"
         icon="trash-can"
@@ -67,9 +65,5 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
 <style scoped>
 .trash-page {
   max-inline-size: 56rem;
-}
-
-.trash-skeleton {
-  block-size: 8rem;
 }
 </style>

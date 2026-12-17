@@ -135,10 +135,9 @@ async function confirmAsk(): Promise<void> {
     :breadcrumbs="[{ label: t('nav.admin') }, { label: t('agents.title'), to: '/admin/agents' }, { label: t('agents.tabs.templates'), to: '/admin/agents?tab=templates' }, { label: isNew ? t('agents.templates.newTitle') : template?.name ?? '…' }]"
     :description="t('agents.templates.effectHint')"
   >
-    <wa-skeleton
+    <LoadingState
       v-if="loading && sourceId !== null && !template"
-      class="template-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="sourceId !== null && !template"
       icon="robot"
@@ -227,10 +226,6 @@ async function confirmAsk(): Promise<void> {
 <style scoped>
 .template-page {
   max-inline-size: 48rem;
-}
-
-.template-skeleton {
-  block-size: 12rem;
 }
 
 .template-ask {

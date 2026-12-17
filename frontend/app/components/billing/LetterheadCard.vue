@@ -140,11 +140,9 @@ function downloadSample(): void {
       {{ t('billing.letterhead.title') }}
     </h2>
 
-    <wa-skeleton
+    <LoadingState
       v-if="!frame"
-      effect="sheen"
-      class="letterhead-skeleton"
-    ></wa-skeleton>
+    />
     <div
       v-else
       class="wa-stack wa-gap-l"
@@ -322,10 +320,6 @@ function downloadSample(): void {
 </template>
 
 <style scoped>
-.letterhead-skeleton {
-  block-size: 12rem;
-}
-
 .letterhead-guide {
   margin-block-start: var(--wa-space-xs);
 }

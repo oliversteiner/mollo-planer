@@ -189,11 +189,9 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
     :description="task ? `${task.todo.milestone.title} · ${task.todo.title}` : undefined"
     class="task-drawer"
   >
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !task"
-      effect="sheen"
-      class="task-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!task"
       icon="list-check"
@@ -369,10 +367,6 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
 <style scoped>
 .task-drawer {
   --size: 36rem;
-}
-
-.task-skeleton {
-  block-size: 10rem;
 }
 
 .task-big-icon {

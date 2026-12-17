@@ -309,11 +309,9 @@ const kindItems = computed(() => KINDS.map(item => ({ label: t(`documents.kinds.
 
 <template>
   <div class="wa-stack wa-gap-m document-page">
-    <wa-skeleton
+    <LoadingState
       v-if="(loading && !doc) || !loaded"
-      effect="sheen"
-      class="document-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!doc"
       icon="file-lines"
@@ -529,10 +527,6 @@ const kindItems = computed(() => KINDS.map(item => ({ label: t(`documents.kinds.
 <style scoped>
 .document-page {
   max-inline-size: 48rem;
-}
-
-.document-skeleton {
-  block-size: 10rem;
 }
 
 .document-title {
