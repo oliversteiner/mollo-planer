@@ -14,6 +14,8 @@ return [
     'new_milestone' => 'New milestone',
     'custom_milestone' => 'My own milestone',
     'keep_as_idea' => 'Keep as idea',
+    'new_project' => 'New project',
+    'no_template' => 'Without template',
     'due' => 'due :date',
     'version' => 'Version :version',
     'todos' => '{0} no to-dos|{1} 1 to-do|[2,*] :count to-dos',

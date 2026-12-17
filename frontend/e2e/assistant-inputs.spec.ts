@@ -39,9 +39,9 @@ function project(name: string): { id: string, milestone: string } {
 }
 
 /** Answers draftPlan as Claude would (a plan and two buttons); counts the calls. */
-async function fakeClaude(page: Page, milestone: string): Promise<{ calls: number }> {
+async function fakeClaude(page: Page, milestone: string, assignee: string | null = null): Promise<{ calls: number }> {
   const counter = { calls: 0 }
-  const plan = JSON.stringify({ format: 'planer-v2', excerpt: true, project: {}, milestones: [{ id: `m-${milestone}`, title: 'Vorbereitung', todos: [{ id: 't-new-1', title: 'Fotowand aufbauen', tasks: [{ id: 'k-new-1', title: 'Stoff besorgen', status: 'planned' }, { id: 'k-new-2', title: 'Rahmen bauen', status: 'planned' }] }] }] })
+  const plan = JSON.stringify({ format: 'planer-v2', excerpt: true, project: {}, milestones: [{ id: `m-${milestone}`, title: 'Vorbereitung', todos: [{ id: 't-new-1', title: 'Fotowand aufbauen', tasks: [{ id: 'k-new-1', title: 'Stoff besorgen', status: 'planned', ...(assignee ? { assigneeEmail: assignee } : {}) }, { id: 'k-new-2', title: 'Rahmen bauen', status: 'planned' }] }] }] })
 
   await page.route('**/api', async (route: Route) => {
     const body = route.request().postDataJSON() as { operationName?: string, variables?: Record<string, unknown> } | null
@@ -154,5 +154,44 @@ test.describe('assistant inputs', () => {
 
     expect(input!.height).toBeLessThan(844 / 2)
     await screenshot(page, 'de-assistent-schmal-390')
+  })
+
+  test('words of the preview and the voice hint (Auftrag 121 C): assignee with name, provider named before the first recording', async ({ page }) => {
+    // Chromium has the recognition; the stub only makes sure it is there in headless runs.
+    await page.addInitScript(() => {
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition ??= class { start() {} stop() {} }
+    })
+    const { id, milestone } = project(`Worte ${Date.now().toString(36)}`)
+
+    await signIn(page)
+    await fakeClaude(page, milestone, 'admin@e2e.test')
+    await page.goto(`/assistant?project=${id}`)
+
+    await expect(page.locator('.chat-voice-hint')).toContainText('Google')
+    await screenshot(page, 'de-assistent-sprachhinweis')
+
+    await page.locator('wa-textarea textarea').fill('Eine Fotowand')
+    await page.getByRole('button', { name: 'Senden' }).click()
+
+    const task = page.locator('wa-tree-item', { hasText: 'Stoff besorgen' }).first()
+
+    await expect(task).toBeVisible()
+    await expect(task).not.toContainText('admin@e2e.test')
+    await expect(task.locator('.user-line-name')).toBeVisible()
+    await screenshot(page, 'de-assistent-zustaendige-name')
+  })
+
+  test('narrow screen: a reload before the first message keeps the project, the introduction gives way', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const { id } = project(`Reload ${Date.now().toString(36)}`)
+
+    await signIn(page)
+    await page.goto(`/assistant?project=${id}`)
+    await expect(page.locator('[data-testid="assistant-project"]')).toHaveJSProperty('value', id)
+    await page.reload()
+    await expect(page.locator('[data-testid="assistant-project"]')).toHaveJSProperty('value', id)
+    await expect(page.locator('.empty-state-description')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Senden' })).toBeInViewport()
+    await screenshot(page, 'de-assistent-schmal-390-leer')
   })
 })

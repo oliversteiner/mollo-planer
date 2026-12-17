@@ -33,6 +33,19 @@ function recognitionClass(): SpeechRecognitionConstructor | null {
   return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition ?? null
 }
 
+/** Who recognizes the speech for this browser: Apple (Safari), Microsoft (Edge), Google (Chrome); else unknown (Auftrag 121 A-19). */
+export function speechProvider(userAgent: string): 'Apple' | 'Microsoft' | 'Google' | null {
+  if (/Edg(e|A|iOS)?\//.test(userAgent)) {
+    return 'Microsoft'
+  }
+
+  if (/Chrome\/|CriOS\//.test(userAgent)) {
+    return 'Google'
+  }
+
+  return /Safari\//.test(userAgent) ? 'Apple' : null
+}
+
 /**
  * @param language BCP 47 tag, for example "de-CH"
  * @param onText   called with each finished sentence
@@ -43,10 +56,13 @@ export function useSpeechInput(language: () => string, onText: (text: string) =>
   /** What is being recognized right now, not final yet. */
   const interim = ref('')
   const error = ref<string | null>(null)
+  /** Set after mounting: the user agent is not known on the server. */
+  const provider = ref<ReturnType<typeof speechProvider>>(null)
   let recognition: SpeechRecognitionLike | null = null
 
   onMounted(() => {
     supported.value = recognitionClass() !== null
+    provider.value = speechProvider(navigator.userAgent)
   })
 
   function start() {
@@ -104,5 +120,5 @@ export function useSpeechInput(language: () => string, onText: (text: string) =>
 
   onBeforeUnmount(() => recognition?.stop())
 
-  return { supported, listening, interim, error, start, stop, toggle }
+  return { supported, listening, interim, error, provider, start, stop, toggle }
 }

@@ -84,6 +84,7 @@ const input = ref('')
 const list = ref<HTMLElement | null>(null)
 const choiceGroup = ref<HTMLElement | null>(null)
 const form = ref<HTMLElement | null>(null)
+const voiceHintSeen = ref(false)
 const voiceId = useId()
 
 const speech = useSpeechInput(
@@ -92,6 +93,15 @@ const speech = useSpeechInput(
     input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text
   }
 )
+
+const voiceHint = computed(() => speech.provider.value
+  ? t('assistant.chat.voiceHint', { provider: speech.provider.value })
+  : t('assistant.chat.voiceHintGeneric'))
+
+// The hint shows in the open until the first recording (A-19); the tooltip stays.
+watch(() => speech.listening.value, (listening) => {
+  voiceHintSeen.value = voiceHintSeen.value || listening
+})
 
 /** Text field plus what is being recognized right now. */
 const shown = computed({
@@ -290,7 +300,7 @@ watch(() => props.choices, () => {
                 <wa-icon :name="speech.listening.value ? 'microphone-slash' : 'microphone'"></wa-icon>
               </wa-button>
               <wa-tooltip :for="voiceId">
-                {{ t('assistant.chat.voiceHint') }}
+                {{ voiceHint }}
               </wa-tooltip>
             </template>
             <wa-button
@@ -320,6 +330,12 @@ watch(() => props.choices, () => {
             {{ t('assistant.chat.send') }}
           </wa-button>
         </div>
+        <p
+          v-if="speech.supported.value && !voiceHintSeen"
+          class="wa-caption-s chat-voice-hint"
+        >
+          {{ voiceHint }}
+        </p>
         <p
           v-if="speech.error.value"
           class="wa-caption-s"
@@ -419,6 +435,22 @@ watch(() => props.choices, () => {
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-xs);
+}
+
+.chat-voice-hint {
+  margin: 0;
+  color: var(--wa-color-text-quiet);
+}
+
+/* Narrow or low screens: the introduction under the empty chat gives way, the inputs keep the room (A-9, 390 wide). */
+@media (max-width: 30rem), (max-height: 44rem) {
+  .chat-log :deep(.empty-state-description) {
+    display: none;
+  }
+
+  .chat-log :deep(.empty-state) {
+    padding: var(--wa-space-s);
+  }
 }
 
 .chat-input {

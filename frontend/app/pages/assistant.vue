@@ -5,6 +5,7 @@ import type { FormSelectItem } from '~/components/form/Select.vue'
 import type { DraftPlanMutation, PlanTargetKind } from '~/graphql/generated/graphql'
 import { manageableProjectsQuery } from '~/graphql/agents'
 import { assistantIdeaQuery, draftPlanMutation } from '~/graphql/assistant'
+import { projectSettingsQuery } from '~/graphql/settings'
 import { createIdeaMutation } from '~/graphql/ideas'
 import { importPlanMutation } from '~/graphql/planer'
 import { classifyApolloError } from '~/utils/api'
@@ -57,6 +58,24 @@ const projects = computed(() => (projectsResult.value?.projects ?? []).filter(pr
 const projectItems = computed<FormSelectItem[]>(() => projects.value.map(project => ({ label: project.name, value: project.id })))
 const projectName = computed(() => projects.value.find(project => project.id === projectId.value)?.name ?? null)
 
+/** Name and avatar of the assignees in the preview (A-8): the members of the chosen project and the person themselves. */
+const { result: membersResult } = useQuery(projectSettingsQuery, () => ({ id: projectId.value as string }), () => ({ enabled: projectId.value !== null }))
+const people = computed(() => {
+  const map = new Map<string, { name: string, avatarUrl: string | null, isAgent: boolean }>()
+
+  for (const member of projectId.value ? membersResult.value?.project?.members ?? [] : []) {
+    if (member.user.email) {
+      map.set(member.user.email.toLowerCase(), { name: member.user.name, avatarUrl: member.user.avatarUrl ?? null, isAgent: member.user.isAgent === true })
+    }
+  }
+
+  if (viewer.value?.email) {
+    map.set(viewer.value.email.toLowerCase(), { name: viewer.value.name, avatarUrl: viewer.value.avatarUrl ?? null, isAgent: false })
+  }
+
+  return map
+})
+
 // A project the person may not add to (any more) is dropped; "Automatisch" again.
 watch([projectsResult, projectId], ([value]) => {
   if (value && projectId.value && !projects.value.some(project => project.id === projectId.value)) {
@@ -68,7 +87,8 @@ const entryProject = typeof route.query.project === 'string' ? route.query.proje
 const entryIdea = typeof route.query.idea === 'string' ? route.query.idea : null
 
 // The chat survives a reload of the page (this tab only). An entry from a project or an idea starts a new chat
-// instead and then leaves the address; without a chat nothing is kept, so the menu starts on "Automatisch".
+// instead and then leaves the address; without a chat only a reload keeps project and target, so the menu starts on
+// "Automatisch".
 onMounted(() => {
   if (entryProject || entryIdea) {
     projectId.value = entryProject
@@ -85,8 +105,12 @@ onMounted(() => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as Record<string, unknown> | null
 
-    if (saved && ((saved.messages as ChatMessage[] | undefined)?.length || saved.plan)) {
-      messages.value = saved.messages as ChatMessage[]
+    // Without a chat only a reload keeps the project and the target of the entry (Auftrag 121 C9); the menu starts anew.
+    const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
+    const keepsSelection = reloaded && (saved?.projectId || saved?.targetKind)
+
+    if (saved && ((saved.messages as ChatMessage[] | undefined)?.length || saved.plan || keepsSelection)) {
+      messages.value = (saved.messages as ChatMessage[] | undefined) ?? []
       plan.value = saved.plan as string | null
       projectId.value = saved.projectId as string | null
       projectNamed.value = saved.projectNamed === true
@@ -518,6 +542,7 @@ watch(plan, (current, previous) => {
             :hints="hints"
             :struck="struck"
             :existing-project="projectId !== null"
+            :people="people"
             :busy="importing || savingIdea"
             :checking="checking"
             :error="importError"

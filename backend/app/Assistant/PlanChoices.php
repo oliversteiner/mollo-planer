@@ -57,12 +57,14 @@ final class PlanChoices
 
             $valid[] = [
                 'kind' => $kind,
-                'label' => mb_substr($label, 0, 160),
+                'label' => mb_substr(self::fixedLabel($kind) ?? Glossary::apply($label), 0, 160),
                 'detail' => self::detail($kind, $value, $choice['detail'] ?? null, $viewer, $project),
                 'value' => $value,
                 'recommended' => (bool) ($choice['recommended'] ?? false),
             ];
         }
+
+        $valid = self::withIdeaWayOut($valid, $viewer, $targetKind);
 
         if (count($valid) > self::MAX) {
             $valid = self::shorten($valid);
@@ -82,6 +84,39 @@ final class PlanChoices
             }
             $seen = $seen || $choice['recommended'];
         }
+
+        return $valid;
+    }
+
+    /** Labels the app sets itself, so they are always the same words and never worded by the model (Auftrag 121 C2). */
+    public static function fixedLabel(string $kind): ?string
+    {
+        return match ($kind) {
+            'IDEA' => __('assistant.keep_as_idea'),
+            'NEW_MILESTONE' => __('assistant.new_milestone'),
+            'CUSTOM_MILESTONE' => __('assistant.custom_milestone'),
+            'NEW_PROJECT' => __('assistant.new_project'),
+            'NO_TEMPLATE' => __('assistant.no_template'),
+            default => null,
+        };
+    }
+
+    /**
+     * A question about a new project (a template, no template, the project itself) always offers "Als Idee behalten"
+     * too, whether Claude thought of it or not (Auftrag 121 C2, B1).
+     *
+     * @param  list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>  $valid
+     * @return list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>
+     */
+    private static function withIdeaWayOut(array $valid, User $viewer, ?PlanTargetKind $targetKind): array
+    {
+        $kinds = array_column($valid, 'kind');
+
+        if ($targetKind === PlanTargetKind::IDEA || in_array('IDEA', $kinds, true) || array_intersect(['TEMPLATE', 'NO_TEMPLATE', 'NEW_PROJECT'], $kinds) === [] || ! Rights::allows($viewer, Right::IDEAS_CREATE)) {
+            return $valid;
+        }
+
+        $valid[] = ['kind' => 'IDEA', 'label' => __('assistant.keep_as_idea'), 'detail' => null, 'value' => null, 'recommended' => false];
 
         return $valid;
     }
@@ -150,7 +185,13 @@ final class PlanChoices
         $text = (string) preg_replace_callback('/\b(\d{4})-(\d{2})-(\d{2})\b/', fn (array $match): string => self::date($match[0]) ?? $match[0], $text);
         $text = trim($text, " \t\n\r,;:-");
 
-        return $text === '' ? null : mb_substr($text, 0, 200);
+        return $text === '' ? null : mb_substr(Glossary::apply($text), 0, 200);
+    }
+
+    /** Dates in a text of Claude (2027-01-31) as the language writes them (31. Januar 2027), never ISO (Auftrag 121 C3, A-1). */
+    public static function localizeDates(string $text): string
+    {
+        return (string) preg_replace_callback('/\b(\d{4})-(\d{2})-(\d{2})\b/', fn (array $match): string => self::date($match[0]) ?? $match[0], $text);
     }
 
     private static function date(mixed $date): ?string

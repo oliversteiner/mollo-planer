@@ -179,6 +179,20 @@ describe('assistant page project (Auftrag 121 B)', () => {
     reloaded.unmount()
   })
 
+  it('keeps the project of the entry on a reload before the first message (Auftrag 121 C9)', async () => {
+    sessionStorage.setItem('assistant-draft-v2:42', JSON.stringify({ messages: [], projectId: '7', targetKind: 'TASK' }))
+    const original = performance.getEntriesByType.bind(performance)
+    vi.spyOn(performance, 'getEntriesByType').mockImplementation(type => type === 'navigation' ? [{ type: 'reload' } as unknown as PerformanceEntry] : original(type))
+
+    const page = await mountSuspended(AssistantPage)
+    await flushPromises()
+
+    expect(projectSelect(page).value).toBe('7')
+    expect((page.find('[data-testid="assistant-target"]').element as unknown as { value: string }).value).toBe('TASK')
+    vi.restoreAllMocks()
+    page.unmount()
+  })
+
   it('starts on "Automatisch" from the menu when no chat is kept', async () => {
     sessionStorage.setItem('assistant-draft-v2:42', JSON.stringify({ messages: [], projectId: '7', targetKind: 'TASK' }))
 
