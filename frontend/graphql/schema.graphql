@@ -1377,6 +1377,8 @@ type ProjectAiContext {
  characters: Int!
  fileName: String
  fileText: String
+ "Wann die Datei hochgeladen wurde (leer bei älteren Dateien)"
+ fileUploadedAt: DateTime
  "Für externe Werkzeuge (MCP get_project_ai_context) freigegeben"
  sharedWithTools: Boolean!
  text: String
