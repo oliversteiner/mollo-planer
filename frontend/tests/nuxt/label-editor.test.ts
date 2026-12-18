@@ -87,4 +87,20 @@ describe('LabelEditor', () => {
     expect(editor.text()).toContain('Höchstens 30 Labels.')
     expect(editor.text()).toContain('Jeder Name darf in einer Sprache nur einmal vorkommen.')
   })
+
+  it('shows the key of a saved label read-only and the suggestion for a new one, with a message from the server', async () => {
+    const added = { ...rowFromLabel({ names: [{ locale: 'DE', name: 'Dringend' }, { locale: 'EN', name: 'Urgent' }], color: 'RED', key: '' }), key: undefined }
+    const { editor, updates } = await mountEditor([...rows(), added], { errors: { 'labels.2.key': 'Schon vergeben' } })
+    const keys = editor.findAll('wa-input.label-row-key')
+
+    expect(keys).toHaveLength(3)
+    expect((keys[0]!.element as unknown as { readonly: boolean }).readonly).toBe(true)
+    expect((keys[2]!.element as unknown as { value: string }).value).toBe('urgent')
+    expect(keys[2]!.find('[data-form-error]').text()).toBe('Schon vergeben')
+
+    ;(keys[2]!.element as unknown as { value: string }).value = 'high'
+    await keys[2]!.trigger('input')
+    expect(added.keyDraft).toBe('high')
+    expect(updates).toBeDefined()
+  })
 })
