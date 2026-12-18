@@ -2162,6 +2162,10 @@
           "label": "Dateitext",
           "description": "Der Text der Datei als UTF-8."
         },
+        "file_uploaded_at": {
+          "label": "Hochgeladen",
+          "description": "Wann die Datei hochgeladen wurde."
+        },
         "shared_with_tools": {
           "label": "Für Werkzeuge",
           "description": "Ob externe Werkzeuge (MCP) den Kontext lesen dürfen."
@@ -2753,7 +2757,14 @@
     "shareHint": "Der Kontext ist dann auch über den Zugang für Claude lesbar.",
     "clear": "Alles entfernen",
     "saved": "KI-Kontext gespeichert.",
-    "fileSaved": "Datei gespeichert."
+    "fileSaved": "Datei gespeichert.",
+    "fileHint": "Die Datei wird sofort gespeichert, der Text erst mit «Speichern».",
+    "viewFile": "Inhalt ansehen",
+    "fileInfo": "hochgeladen {date} · {count} Zeichen",
+    "fileInfoNoDate": "{count} Zeichen",
+    "fileRemoved": "Datei «{name}» entfernt.",
+    "undo": "Rückgängig",
+    "fileRestored": "Datei «{name}» wiederhergestellt."
   },
   "zen": {
     "menu": "Menü",

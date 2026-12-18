@@ -661,6 +661,8 @@ type ProjectAiContext {
   text: String
   fileName: String @rename(attribute: "file_name")
   fileText: String @rename(attribute: "file_text")
+  "Wann die Datei hochgeladen wurde (leer bei älteren Dateien)"
+  fileUploadedAt: DateTime @rename(attribute: "file_uploaded_at")
   "Zeichen von Text und Datei zusammen"
   characters: Int!
   "Für externe Werkzeuge (MCP get_project_ai_context) freigegeben"

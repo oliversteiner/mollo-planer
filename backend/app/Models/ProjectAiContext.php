@@ -18,7 +18,7 @@ class ProjectAiContext extends Model
      */
     protected function casts(): array
     {
-        return ['shared_with_tools' => 'boolean'];
+        return ['shared_with_tools' => 'boolean', 'file_uploaded_at' => 'datetime'];
     }
 
     /**

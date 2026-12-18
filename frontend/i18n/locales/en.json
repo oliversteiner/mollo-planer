@@ -2162,6 +2162,10 @@
           "label": "File text",
           "description": "The text of the file as UTF-8."
         },
+        "file_uploaded_at": {
+          "label": "Uploaded",
+          "description": "When the file was uploaded."
+        },
         "shared_with_tools": {
           "label": "For tools",
           "description": "Whether external tools (MCP) may read the context."
@@ -2753,7 +2757,14 @@
     "shareHint": "The context can then also be read through the access for Claude.",
     "clear": "Remove everything",
     "saved": "AI context saved.",
-    "fileSaved": "File saved."
+    "fileSaved": "File saved.",
+    "fileHint": "The file is saved at once, the text only with “Save”.",
+    "viewFile": "View content",
+    "fileInfo": "uploaded {date} · {count} characters",
+    "fileInfoNoDate": "{count} characters",
+    "fileRemoved": "File “{name}” removed.",
+    "undo": "Undo",
+    "fileRestored": "File “{name}” restored."
   },
   "zen": {
     "menu": "Menu",

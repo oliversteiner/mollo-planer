@@ -294,6 +294,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'text', type: 'longtext', nullable: true },
       { name: 'file_name', type: 'varchar', nullable: true },
       { name: 'file_text', type: 'longtext', nullable: true },
+      { name: 'file_uploaded_at', type: 'timestamp', nullable: true },
       { name: 'shared_with_tools', type: 'boolean', default: '0' },
       { name: 'updated_by', type: 'bigint', nullable: true, references: 'users' },
       { name: 'created_at', type: 'timestamp', nullable: true },
