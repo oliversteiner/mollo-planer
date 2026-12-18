@@ -270,7 +270,7 @@ export type LabelColor =
 export type LabelInput = {
   category?: string | null | undefined;
   color: LabelColor;
-  /** Schlüssel eines bestehenden Labels; fehlt er, ist das Label neu (der Schlüssel entsteht aus dem Namen und ändert sich nie) */
+  /** Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie */
   key?: string | null | undefined;
   /** Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig */
   names: Array<LabelNameInput>;

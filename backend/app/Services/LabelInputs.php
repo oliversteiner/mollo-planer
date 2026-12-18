@@ -11,15 +11,19 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Checks the labels a person sends for a project or a template and brings
- * them to one shape: the key (kept for a label that exists, made from the name
- * in the language of the project or template for a new one), the names by
+ * them to one shape: the key (kept for a label that exists; a new label may bring
+ * its own, otherwise it is made from the English name, or from the name in the
+ * language of the project or template when there is no English one), the names by
  * language, the category and the colour.
  */
 final class LabelInputs
 {
+    /** What a key may look like: a-z, 0-9, _ and -, 1 to 40 characters (spec `label-key`). */
+    public const KEY_PATTERN = '/^[a-z0-9_-]{1,40}$/';
+
     /**
      * @param  list<array<string, mixed>>  $labels  key?, names [{locale, name}], category?, color
-     * @param  list<string>  $existingKeys  The keys that exist already; others are not accepted
+     * @param  list<string>  $existingKeys  The keys that exist already; any other valid key makes a new label
      * @param  string  $locale  Language of the project or template: its name is required
      * @param  string  $field  Where an error is shown, for example "labels" or "input.labels"
      * @return list<array{key: string, names: array<string, string>, category: ?string, color: string}>
@@ -54,8 +58,8 @@ final class LabelInputs
 
             $key = isset($label['key']) && $label['key'] !== '' ? (string) $label['key'] : null;
 
-            if ($key !== null && ! in_array($key, $existingKeys, true)) {
-                throw ValidationException::withMessages(["{$where}.key" => __('labels.key_unknown')]);
+            if ($key !== null && ! in_array($key, $existingKeys, true) && preg_match(self::KEY_PATTERN, $key) !== 1) {
+                throw ValidationException::withMessages(["{$where}.key" => __('labels.key_invalid')]);
             }
             if ($key !== null && isset($keys[$key])) {
                 throw ValidationException::withMessages(["{$where}.key" => __('labels.key_twice')]);
@@ -77,7 +81,7 @@ final class LabelInputs
         // New labels get their key at last, so none takes the key of one that stays.
         foreach ($out as $index => $label) {
             if ($label['key'] === '') {
-                $out[$index]['key'] = self::freshKey($label['names'][$locale], [...$existingKeys, ...array_column($out, 'key')]);
+                $out[$index]['key'] = self::freshKey($label['names']['en'] ?? $label['names'][$locale], [...$existingKeys, ...array_column($out, 'key')]);
             }
         }
 

@@ -116,7 +116,7 @@ class TemplateTest extends GraphQLTestCase
             'isBuiltin' => false,
             'viewerCanUpdate' => true,
             'labels' => [
-                ['key' => 'rohbau', 'name' => 'Rohbau', 'names' => [['locale' => 'DE', 'name' => 'Rohbau'], ['locale' => 'EN', 'name' => 'Shell']], 'category' => 'Phase', 'color' => 'ORANGE'],
+                ['key' => 'shell', 'name' => 'Rohbau', 'names' => [['locale' => 'DE', 'name' => 'Rohbau'], ['locale' => 'EN', 'name' => 'Shell']], 'category' => 'Phase', 'color' => 'ORANGE'],
                 ['key' => 'ausbau', 'name' => 'Ausbau', 'names' => [['locale' => 'DE', 'name' => 'Ausbau']], 'category' => null, 'color' => 'BLUE'],
             ],
         ]);
@@ -256,8 +256,11 @@ class TemplateTest extends GraphQLTestCase
 
         // The same name twice in one language, also in another case.
         $update([$this->label('Bug'), $this->label('bug ')])->assertGraphQLValidationKeys(['input.labels.1.names.de']);
-        // A key of no label of the template.
-        $update([$this->label('Fremd', null, 'RED', 'gibt-es-nicht')])->assertGraphQLValidationKeys(['input.labels.0.key']);
+        // A key that is not valid.
+        $update([$this->label('Fremd', null, 'RED', 'Gibt es nicht')])->assertGraphQLValidationKeys(['input.labels.0.key']);
+        // A key of no label of the template is a new label with that key.
+        $update([$this->label('Neu', null, 'RED', 'brand-new')])->assertJsonMissingPath('errors');
+        $this->assertSame(['brand-new'], array_column($template->fresh()->labels(), 'key'));
         // A key twice.
         $update([$this->label('Eins', null, 'RED', 'one'), $this->label('Zwei', null, 'RED', 'one')])->assertGraphQLValidationKeys(['input.labels.1.key']);
         // No name in the language of the template.

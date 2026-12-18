@@ -97,7 +97,7 @@ input LabelNameInput {
 
 "Ein Label eines Projekts oder einer Vorlage"
 input LabelInput {
-  "Schlüssel eines bestehenden Labels; fehlt er, ist das Label neu (der Schlüssel entsteht aus dem Namen und ändert sich nie)"
+  "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie"
   key: String @rules(apply: ["max:40"])
   "Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig"
   names: [LabelNameInput!]! @rulesForArray(apply: ["min:1", "max:2"])
