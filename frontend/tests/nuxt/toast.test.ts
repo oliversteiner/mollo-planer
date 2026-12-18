@@ -17,6 +17,16 @@ function openDrawer(): HTMLElement & { open: boolean } {
 }
 
 describe('useToast', () => {
+  it('keeps a message at least 9 seconds, longer with a button (X3)', () => {
+    const toast = useToast()
+
+    const plain = toast.add({ title: 'Gespeichert', color: 'success' })
+    const withButton = toast.add({ title: 'Gelöscht', action: { label: 'Rückgängig', run: vi.fn() } })
+
+    expect(Number(plain.getAttribute('duration'))).toBeGreaterThanOrEqual(9000)
+    expect(Number(withButton.getAttribute('duration'))).toBeGreaterThan(Number(plain.getAttribute('duration')))
+  })
+
   it('adds a message to one shared stack with the variant of its colour', () => {
     const toast = useToast()
 

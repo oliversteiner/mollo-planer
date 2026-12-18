@@ -87,6 +87,8 @@ function changed(document: (typeof documents.value)[number]): string {
         name="documents-search"
         autocomplete="off"
         :label="t('documents.search')"
+        :placeholder="t('documents.search')"
+        hide-label
         class="documents-search"
       >
         <template #start>

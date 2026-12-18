@@ -8,7 +8,7 @@ defineOptions({ inheritAttrs: false })
  * the field in place of the hint; the field is marked as invalid for
  * screen readers. The slot `start` takes an icon (`<wa-icon slot="start">`).
  */
-defineProps<{
+const props = defineProps<{
   label?: string
   /** The label is for screen readers only (a field whose purpose is clear from where it stands). */
   hideLabel?: boolean
@@ -33,6 +33,7 @@ function forwardedAttrs() {
 function keepsLabelAbove() {
   return DATE_TYPES.includes(String(attrs.type ?? '')) && attrs.placeholder === undefined
 }
+const shownError = computed(() => props.error || (incomplete.value ? t('form.dateIncomplete') : ''))
 const showsPassword = ref(false)
 function isPassword() {
   return attrs.type === 'password'
@@ -41,9 +42,35 @@ function inputType() {
   return isPassword() && showsPassword.value ? 'text' : attrs.type
 }
 
-function onInput(event: Event) {
-  model.value = (event.target as HTMLInputElement).value
+/**
+ * A date that is only partly typed (for example just the month) gives the
+ * value "" and `validity.badInput`. It must never be dropped silently: the
+ * field shows an error and is invalid for the form, so saving is blocked
+ * until the date is complete or cleared (F1).
+ */
+const { t } = useI18n()
+const incomplete = ref(false)
+type Validatable = HTMLElement & { validity?: ValidityState, setCustomValidity?: (message: string) => void }
+function checkIncomplete(target: Validatable): void {
+  if (!DATE_TYPES.includes(String(attrs.type ?? ''))) {
+    return
+  }
+  incomplete.value = target.validity?.badInput === true
+  target.setCustomValidity?.(incomplete.value ? t('form.dateIncomplete') : '')
 }
+
+function onInput(event: Event) {
+  const target = event.target as HTMLInputElement
+  model.value = target.value
+  checkIncomplete(target)
+}
+
+/** The server or the form changed the value (reset, other date): the old warning no longer applies. */
+watch(model, (value) => {
+  if (value !== '' && incomplete.value) {
+    incomplete.value = false
+  }
+})
 
 function togglePasswordVisibility(): void {
   showsPassword.value = !showsPassword.value
@@ -57,9 +84,9 @@ function togglePasswordVisibility(): void {
     :label="label"
     :placeholder.attr="keepsLabelAbove() ? '' : undefined"
     :class="{ 'wa-visually-hidden-label': hideLabel }"
-    :hint="error ? undefined : hint"
-    :aria-invalid="error ? 'true' : undefined"
-    :data-invalid="error ? '' : undefined"
+    :hint="shownError ? undefined : hint"
+    :aria-invalid="shownError ? 'true' : undefined"
+    :data-invalid="shownError ? '' : undefined"
     v-bind="forwardedAttrs()"
     @input="onInput"
   >
@@ -78,9 +105,9 @@ function togglePasswordVisibility(): void {
       <wa-icon :name="showsPassword ? 'eye-slash' : 'eye'"></wa-icon>
     </wa-button>
     <span
-      v-if="error"
+      v-if="shownError"
       slot="hint"
       data-form-error
-    >{{ error }}</span>
+    >{{ shownError }}</span>
   </wa-input>
 </template>

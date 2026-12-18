@@ -194,6 +194,19 @@ class TemplateTest extends GraphQLTestCase
         $this->assertModelMissing($template);
     }
 
+    public function test_a_member_cannot_write_templates_at_all(): void
+    {
+        $builtin = $this->builtin('event');
+        $before = Template::query()->count();
+
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($in: TemplateInput!) { createTemplate(input: $in) { id } }', ['in' => ['name' => 'Von Mitglied', 'locale' => 'DE', 'labels' => [$this->label('Eins')]]]));
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($id: ID!) { updateTemplate(id: $id, input: {name: "Gekapert", labels: [{names: [{locale: DE, name: "Eins"}], color: RED}]}) { id } }', ['id' => $builtin->id]));
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($id: ID!) { deleteTemplate(id: $id) }', ['id' => $builtin->id]));
+
+        $this->assertSame($before, Template::query()->count());
+        $this->assertSame('Event', $builtin->fresh()->name);
+    }
+
     public function test_a_creator_who_loses_the_role_cannot_change_the_template(): void
     {
         $template = $this->own('projektleitung');

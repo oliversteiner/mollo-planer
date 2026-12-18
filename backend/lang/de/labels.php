@@ -3,7 +3,7 @@
 return [
     'templates' => [
         'software-development' => ['name' => 'Softwareentwicklung', 'description' => 'Vorlage für Software- und Produktentwicklung: von der Recherche bis zur ersten Freigabe.'],
-        'event' => ['name' => 'Event', 'description' => 'Vorlage für Veranstaltungen und Konferenzen: Planung, Speaker und Ankündigung.'],
+        'event' => ['name' => 'Event', 'description' => 'Vorlage für Veranstaltungen und Konferenzen: Planung, Referenten und Ankündigung.'],
         'podcast' => ['name' => 'Podcast', 'description' => 'Vorlage für eine Podcast-Produktion: von der Themenidee bis zur Veröffentlichung.'],
     ],
     'categories' => [

@@ -19,7 +19,7 @@
       {
         "key": "location",
         "names": {
-          "de": "Location",
+          "de": "Ort",
           "en": "Location"
         },
         "category": "trade",
@@ -28,7 +28,7 @@
       {
         "key": "speakers",
         "names": {
-          "de": "Speaker",
+          "de": "Referenten",
           "en": "Speakers"
         },
         "category": "trade",
