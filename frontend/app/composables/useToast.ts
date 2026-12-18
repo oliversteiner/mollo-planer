@@ -19,6 +19,14 @@ export interface ToastOptions {
   action?: { label: string, run: () => unknown }
 }
 
+/**
+ * How long a message stays (X3): at least 9 seconds, longer when it carries a
+ * button, so there is time to read and to press it. While the pointer is on
+ * a message the countdown stops (wa-toast-item does that itself).
+ */
+export const TOAST_DURATION = 9000
+export const TOAST_DURATION_WITH_ACTION = 15000
+
 type Variant = 'success' | 'danger' | 'warning' | 'brand' | 'neutral'
 
 const variants: Record<NonNullable<ToastOptions['color']>, { variant: Variant, icon: string }> = {
@@ -120,9 +128,8 @@ export function useToast() {
 
     const item = document.createElement('wa-toast-item')
     item.setAttribute('variant', variant)
-    if (options.duration !== undefined) {
-      item.setAttribute('duration', String(options.duration))
-    }
+    const duration = options.duration ?? (options.action ? TOAST_DURATION_WITH_ACTION : TOAST_DURATION)
+    item.setAttribute('duration', String(duration))
 
     const iconElement = document.createElement('wa-icon')
     iconElement.setAttribute('slot', 'icon')

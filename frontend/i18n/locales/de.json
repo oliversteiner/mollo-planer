@@ -102,6 +102,9 @@
     "label": "Projekt",
     "all": "Alle Projekte"
   },
+  "form": {
+    "dateIncomplete": "Das Datum ist unvollständig. Gib Tag, Monat und Jahr ein oder leere das Feld."
+  },
   "error": {
     "notFound": "Diese Seite gibt es nicht.",
     "generic": "Etwas ist schiefgelaufen.",
@@ -643,7 +646,7 @@
       "missing": "Dieser Agent hat noch keine Persona. Übernimm eine Vorlage oder schreibe die Anweisungen selbst.",
       "template": "Vorlage",
       "apply": "Übernehmen",
-      "applied": "Die Vorlage {name} ist übernommen. Speichere die Persona, um sie zu behalten.",
+      "applied": "Die Vorlage {name} ist übernommen und gespeichert.",
       "saved": "Persona gespeichert.",
       "save": "Persona speichern",
       "discard": "Änderungen verwerfen?",

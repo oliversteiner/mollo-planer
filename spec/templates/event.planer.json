@@ -3,14 +3,14 @@
   "revision": 0,
   "project": {
     "name": "Event",
-    "description": "Vorlage für Veranstaltungen und Konferenzen: Planung, Speaker und Ankündigung.",
+    "description": "Vorlage für Veranstaltungen und Konferenzen: Planung, Referenten und Ankündigung.",
     "locale": "de",
     "members": [],
     "labels": [
       {
         "key": "location",
         "names": {
-          "de": "Location",
+          "de": "Ort",
           "en": "Location"
         },
         "category": "trade",
@@ -19,7 +19,7 @@
       {
         "key": "speakers",
         "names": {
-          "de": "Speaker",
+          "de": "Referenten",
           "en": "Speakers"
         },
         "category": "trade",
