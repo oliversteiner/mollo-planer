@@ -41,6 +41,8 @@ input UpdateProjectInput {
   description: RichText @rules(apply: ["App\\Rules\\DescriptionRule"])
   icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
   locale: Locale
+  "GitHub-Repository als `besitzer/name`; null oder leer entfernt es."
+  repository: String @rules(apply: ["App\\Rules\\GitHubRepositoryRule"])
 }
 
 input CreateMilestoneInput {

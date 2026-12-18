@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'description', 'icon', 'locale'])]
+#[Fillable(['name', 'description', 'icon', 'locale', 'repository'])]
 #[ObservedBy(ProjectObserver::class)]
 class Project extends Model
 {

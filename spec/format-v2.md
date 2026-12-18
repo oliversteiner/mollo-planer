@@ -70,6 +70,7 @@ Pflicht ist mit „ja“ markiert. Alle anderen Felder dürfen fehlen. Fehlt ein
 | `name` | ja | String, 2 bis 120 Zeichen. |
 | `description` | nein | Markdown, höchstens 5000 Zeichen, oder `null`. Siehe Abschnitt 6. |
 | `locale` | ja | `"de"` oder `"en"`. Die App speichert dieselben Werte (Abschnitt 5.1). |
+| `repository` | nein | GitHub-Repository als `besitzer/name` (zum Beispiel `octocat/hello-world`) oder `null`. Mit ihm zeigt die App bei Commits eine Taste, die den Commit auf GitHub öffnet. Fehlt das Feld oder ist es `null`, hat das Projekt keines. Im Import-Modus `full` entfernt ein fehlendes Feld das Repository (wie bei `description`). |
 | `members` | ja | Liste mit höchstens 50 Einträgen. Leer ist erlaubt. |
 | `labels` | nein | Liste mit höchstens 30 Labels, siehe Abschnitt 5.4. Fehlt sie, hat das Projekt keine Labels. |
 
@@ -216,7 +217,7 @@ Optionales Feld `userStory` am Task. Es ist ein Objekt aus drei Teilen. Zusammen
 Ein Ausschnitt ändert nur, was er nennt. Für den Import im Modus `partial` gilt:
 
 - Ein **bestehendes** Element (`m-12`, `t-34`, `k-56`) braucht nur seine `id` und die Felder, die sich ändern. Fehlt ein Feld, bleibt es **unverändert** (Titel, Status, Beschreibung, Fälligkeit, Zuweisung, Labels, Commit, User-Story, Release).
-- `revision`, `project` und jedes Feld von `project` (`name`, `locale`, `members`, `labels`) sind freiwillig. Die Revision des Dokuments wird im Modus `partial` nicht geprüft; wer die Garantie will, gibt beim Import `base_revision` an (Abbruch, wenn der Plan inzwischen neuer ist).
+- `revision`, `project` und jedes Feld von `project` (`name`, `locale`, `repository`, `members`, `labels`) sind freiwillig. Die Revision des Dokuments wird im Modus `partial` nicht geprüft; wer die Garantie will, gibt beim Import `base_revision` an (Abbruch, wenn der Plan inzwischen neuer ist).
 - `labels` und `assigneeEmail` eines Tasks werden gegen das **Projekt** aufgelöst, nicht gegen das Dokument. Ein Label, das das Projekt nicht hat, ist ein Fehler, der die vorhandenen nennt. Steht `project.labels` im Dokument, ist das eine gewollte Änderung der Labels (neue kommen dazu, bestehende werden angepasst, keines wird gelöscht).
 - **Neue** Elemente (`m-new-1`, `t-new-1`, `k-new-1`) brauchen ihre Pflichtfelder wie immer (Titel, beim Task auch den Status).
 - Listen, die fehlen (`milestones`, `todos`, `tasks`), gelten als leer: was nicht genannt ist, bleibt, wo es ist. Ein Ausschnitt mit einem einzigen Element ändert keine Positionen. Verschoben wird nur, wenn ein Element unter einem anderen Eltern-Element steht oder mehrere Geschwister in anderer Reihenfolge.
@@ -350,7 +351,7 @@ Unter der Task-Zeile folgen die Blöcke in dieser Reihenfolge, jeweils durch ein
 ### 7.5 Projektkopf
 
 - `<!-- Ansicht von planer-v2, revision <N>, lang de. … -->` als erste Zeile. Ist `changed` gesetzt, steht `, geändert` hinter der Revision. `lang` ist die Sprache der festen Wörter (`de` oder `en`, Abschnitt 5.3).
-- `# <Projektname>`, dann `- Sprache: <locale>`, dann die Projektbeschreibung, falls gesetzt.
+- `# <Projektname>`, dann `- Sprache: <locale>`, dann (nur wenn gesetzt) `- Repository: <besitzer/name>`, dann die Projektbeschreibung, falls gesetzt.
 - `## Mitglieder` mit einer Zeile je Mitglied: `- <E-Mail> | <Rolle>`.
 
 ### 7.6 Trennung
