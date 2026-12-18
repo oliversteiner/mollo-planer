@@ -82,6 +82,7 @@ final class Export
             'name' => $project->name,
             'description' => $this->markdown($project->description),
             'locale' => $project->locale->value,
+            'repository' => $project->repository,
             'members' => $members,
             'labels' => $labels,
         ];

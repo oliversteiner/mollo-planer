@@ -250,7 +250,9 @@
       "description": "Description",
       "iconHint": "Shown in the sidebar before the project name.",
       "locale": "Language of the emails",
-      "localeHint": "Notifications about this project are sent in this language."
+      "localeHint": "Notifications about this project are sent in this language.",
+      "repository": "GitHub repository",
+      "repositoryHint": "Form owner/name, for example octocat/hello-world. With it the commit list opens a commit on GitHub. Empty: no button."
     },
     "archive": {
       "title": "Archive"
@@ -1587,6 +1589,10 @@
         "show_prices": {
           "label": "Show prices",
           "description": "Whether the timeline of the project shows the prices of the milestones. Display only; only people who may manage billing can see a price."
+        },
+        "repository": {
+          "label": "GitHub repository",
+          "description": "The repository of the project as owner/name. With it the commit list shows a button that opens the commit on GitHub."
         },
         "template_id": {
           "label": "Template",

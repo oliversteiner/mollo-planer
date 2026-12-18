@@ -37,6 +37,49 @@ class ImportExtensionsTest extends GraphQLTestCase
         return $this->as($as)->gql(self::MUTATION, ['p' => $this->project->id, 'd' => json_encode($document), 'append' => true, ...$variables]);
     }
 
+    // ─── repository (Auftrag 120) ────────────────────────────────────
+
+    public function test_the_repository_goes_out_with_the_export_and_comes_back_with_the_import(): void
+    {
+        $this->assertArrayNotHasKey('repository', array_filter(['repository' => $this->exported()['project']['repository'] ?? null]));
+
+        $document = $this->exported();
+        $document['project']['repository'] = 'oliversteiner/mollo-planer';
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+        $this->assertSame('oliversteiner/mollo-planer', $this->exported()['project']['repository']);
+
+        // A partial file without the field leaves it; null removes it.
+        $this->send(['format' => 'planer-v2', 'revision' => 0, 'project' => ['name' => $this->project->name]], ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+
+        $document['project']['repository'] = null;
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertNull($this->project->fresh()->repository);
+    }
+
+    public function test_a_new_project_from_a_file_keeps_its_repository(): void
+    {
+        $document = $this->exported();
+        $document['project']['name'] = 'Neu mit Repository';
+        $document['project']['members'] = [];
+        $document['project']['repository'] = 'oliversteiner/neu';
+        $document['milestones'] = [];
+
+        $this->as('admin')->gql(self::MUTATION, ['d' => json_encode($document), 'append' => false])->assertJsonPath('data.importPlan.ok', true);
+
+        $this->assertSame('oliversteiner/neu', Project::query()->where('name', 'Neu mit Repository')->sole()->repository);
+    }
+
+    public function test_a_wrong_repository_in_the_file_is_refused(): void
+    {
+        $document = $this->exported();
+        $document['project']['repository'] = 'https://github.com/x/y';
+
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', false);
+        $this->assertNull($this->project->fresh()->repository);
+    }
+
     // ─── appendOnly ──────────────────────────────────────────────────
 
     public function test_a_new_task_between_two_anchors_is_fine_and_moves_nothing(): void

@@ -74,7 +74,7 @@ export const taskQuery = graphql(`
         milestone {
           id
           title
-          project { id name labels { id name category color position } }
+          project { id name repository labels { id name category color position } }
         }
       }
       comments {

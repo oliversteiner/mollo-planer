@@ -36,6 +36,10 @@ export function renderPlaner(plan, { lang = plan.project.locale, legendTranslati
     `- ${words.language}: ${projectLang}`,
   ];
 
+  if (plan.project.repository) {
+    chunks[2] += `\n- Repository: ${plan.project.repository}`;
+  }
+
   if (plan.project.description) {
     chunks.push(plainBlock(plan.project.description, 'das Projekt'));
   }
