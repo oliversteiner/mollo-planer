@@ -68,6 +68,23 @@ describe('FormInput', () => {
     expect(input.find('[data-form-error]').exists()).toBe(false)
   })
 
+  it('clears the custom validity when the value is changed from outside (F1)', async () => {
+    const input = await mountSuspended(FormInput, { props: { modelValue: '2026-12-17', label: 'Fällig' }, attrs: { type: 'date' } })
+    const element = input.element as HTMLElement & { setCustomValidity: (message: string) => void }
+    const messages: string[] = []
+    element.setCustomValidity = message => messages.push(message)
+
+    setValidity(element, true)
+    await input.trigger('input')
+    expect(messages.at(-1)).not.toBe('')
+
+    // The form sets another date (for example a reset): the old complaint must go, also for the form.
+    await input.setProps({ modelValue: '2026-12-20' })
+
+    expect(messages.at(-1)).toBe('')
+    expect(input.find('[data-form-error]').exists()).toBe(false)
+  })
+
   it('does not check text fields for an incomplete date', async () => {
     const input = await mountSuspended(FormInput, { props: { modelValue: 'x', label: 'Titel' }, attrs: { type: 'text' } })
     const element = input.element as HTMLElement & { setCustomValidity: (message: string) => void }

@@ -55,7 +55,9 @@ function checkIncomplete(target: Validatable): void {
   if (!DATE_TYPES.includes(String(attrs.type ?? ''))) {
     return
   }
-  incomplete.value = target.validity?.badInput === true
+  // The wa-input does not pass badInput on; the input in its shadow root knows it.
+  const inner = target.shadowRoot?.querySelector('input')
+  incomplete.value = target.validity?.badInput === true || inner?.validity.badInput === true
   target.setCustomValidity?.(incomplete.value ? t('form.dateIncomplete') : '')
 }
 
@@ -65,10 +67,20 @@ function onInput(event: Event) {
   checkIncomplete(target)
 }
 
+/**
+ * An empty date field that is only partly typed fires no input event (the value stays ""): look again when the
+ * field is left, changed or confirmed with Enter, before the form is sent.
+ */
+function onCheck(event: Event) {
+  checkIncomplete(event.currentTarget as Validatable)
+}
+
 /** The server or the form changed the value (reset, other date): the old warning no longer applies. */
+const field = useTemplateRef<Validatable>('field')
 watch(model, (value) => {
   if (value !== '' && incomplete.value) {
     incomplete.value = false
+    field.value?.setCustomValidity?.('')
   }
 })
 
@@ -79,6 +91,7 @@ function togglePasswordVisibility(): void {
 
 <template>
   <wa-input
+    ref="field"
     :value="model"
     :type="inputType()"
     :label="label"
@@ -89,6 +102,9 @@ function togglePasswordVisibility(): void {
     :data-invalid="shownError ? '' : undefined"
     v-bind="forwardedAttrs()"
     @input="onInput"
+    @change="onCheck"
+    @blur="onCheck"
+    @keydown.enter="onCheck"
   >
     <slot name="start" />
     <wa-button
