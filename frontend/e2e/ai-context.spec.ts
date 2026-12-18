@@ -57,10 +57,26 @@ test('file info, content, error that goes, save only when needed, undo of removi
   await screenshot(page, 'de-ki-kontext-speichern')
   await save.click()
   await expect(save).toHaveCount(0)
+  // After saving the focus is in the text field (the button that had it is gone).
+  await expect(card.locator('wa-textarea textarea')).toBeFocused()
 
   // Removing the file is undone from the message.
   await card.getByRole('button', { name: 'Datei entfernen' }).click()
   await expect(card.getByText('kontext.md')).toHaveCount(0)
   await page.locator('wa-toast').getByRole('button', { name: 'Rückgängig' }).click()
   await expect(card.getByText('kontext.md')).toBeVisible()
+
+  // Typed text stays when the file changes (removing, undoing, replacing), and "Speichern" stays.
+  const field = card.locator('wa-textarea textarea')
+  await field.fill('Noch nicht gespeicherter Text')
+  await card.getByRole('button', { name: 'Datei entfernen' }).click()
+  await expect(card.getByText('kontext.md')).toHaveCount(0)
+  await expect(field).toHaveValue('Noch nicht gespeicherter Text')
+  await expect(save).toBeVisible()
+  await page.locator('wa-toast').getByRole('button', { name: 'Rückgängig' }).click()
+  await expect(card.getByText('kontext.md')).toBeVisible()
+  await expect(field).toHaveValue('Noch nicht gespeicherter Text')
+  await chooser.setInputFiles({ name: 'neu.md', mimeType: 'text/markdown', buffer: Buffer.from('Neu.') })
+  await expect(card.getByText('neu.md')).toBeVisible()
+  await expect(field).toHaveValue('Noch nicht gespeicherter Text')
 })

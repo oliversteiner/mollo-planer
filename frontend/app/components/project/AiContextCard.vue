@@ -28,6 +28,7 @@ const saved = computed(() => result.value?.project?.aiContext ?? null)
 const text = ref('')
 const shared = ref(false)
 const input = ref<HTMLInputElement | null>(null)
+const textField = ref<{ $el: HTMLElement } | null>(null)
 const fileError = ref('')
 const fileSavedNote = ref(false)
 
@@ -46,9 +47,22 @@ const fileInfo = computed(() => {
     : t('aiContext.fileInfoNoDate', { count })
 })
 
-watch(saved, (context) => {
-  text.value = context?.text ?? ''
-  shared.value = context?.sharedWithTools ?? false
+/**
+ * The form takes over the saved state only when it has nothing of its own: nothing typed (not dirty before the
+ * change), or the text or the switch themselves changed on the server. Uploading, removing or undoing a file changes
+ * only the file, so what was typed stays (121 E, Auflage).
+ */
+watch(saved, (context, previous) => {
+  const savedText = context?.text ?? ''
+  const savedShared = context?.sharedWithTools ?? false
+  const previousText = previous?.text ?? ''
+  const previousShared = previous?.sharedWithTools ?? false
+  const wasDirty = text.value !== previousText || shared.value !== previousShared
+
+  if (!previous || !wasDirty || savedText !== previousText || savedShared !== previousShared) {
+    text.value = savedText
+    shared.value = savedShared
+  }
 }, { immediate: true })
 
 const used = computed(() => contextCharacters(text.value, saved.value?.fileText))
@@ -65,6 +79,9 @@ async function save(): Promise<void> {
 
   if (response) {
     toast.add({ title: t('aiContext.saved'), color: 'success' })
+    // The button goes with «saved»; the focus would be lost on the page otherwise.
+    await nextTick()
+    textField.value?.$el.focus()
   }
 }
 
@@ -149,6 +166,7 @@ async function clearAll(): Promise<void> {
       @submit.prevent="save"
     >
       <FormTextarea
+        ref="textField"
         v-model="text"
         :label="t('aiContext.text')"
         :hint="t('aiContext.textHint')"
