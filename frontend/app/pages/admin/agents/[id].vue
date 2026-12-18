@@ -70,7 +70,7 @@ watch(agent, (current) => {
 
 const personaDirty = computed(() => snapshot(persona.value) !== savedPersona.value)
 
-async function savePersona(): Promise<void> {
+async function savePersona(savedMessageKey = 'agents.persona.saved', savedMessageParams: Record<string, string> = {}): Promise<void> {
   if (!agent.value) {
     return
   }
@@ -94,18 +94,18 @@ async function savePersona(): Promise<void> {
     if (result) {
       savedPersona.value = snapshot(values)
       pendingTemplateId.value = null
-      toast.add({ title: t('agents.persona.saved'), color: 'success' })
+      toast.add({ title: t(savedMessageKey, savedMessageParams), color: 'success' })
     }
   } finally {
     savingPersona.value = false
   }
 }
 
-/** An agent without a persona takes a template over (fills the fields; saved only with «Persona speichern»). */
+/** An agent without a persona takes a template over: the fields are filled and saved at once, the same way as «Persona speichern». */
 const chosenTemplate = ref<string | null>(null)
 const pendingTemplateId = ref<string | null>(null)
 
-function applyTemplate(): void {
+async function applyTemplate(): Promise<void> {
   const template = templates.value.find(entry => entry.id === chosenTemplate.value) ?? templates.value[0]
 
   if (!template) {
@@ -118,7 +118,8 @@ function applyTemplate(): void {
     instructions: (template.instructions as Record<string, unknown> | null) ?? null
   }
   pendingTemplateId.value = template.id
-  toast.add({ title: t('agents.persona.applied', { name: template.name }), color: 'info' })
+  // If saving fails, the form stays filled (and the notice stays); «Persona speichern» tries again with the template.
+  await savePersona('agents.persona.applied', { name: template.name })
 }
 
 const templateItems = computed(() => templates.value.map(template => ({ label: template.name, value: template.id })))
@@ -306,7 +307,7 @@ const originId = useId()
 
       <form
         class="wa-stack wa-gap-m"
-        @submit.prevent="savePersona"
+        @submit.prevent="savePersona()"
       >
         <h2 class="wa-heading-m">
           {{ t('agents.persona.title') }}

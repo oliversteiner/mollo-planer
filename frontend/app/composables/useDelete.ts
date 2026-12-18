@@ -1,5 +1,7 @@
-/** How long the undo message stays (docs/auftrag-m2.md §8: about 8 seconds). */
-export const UNDO_DURATION = 8000
+import { TOAST_DURATION_WITH_ACTION } from './useToast'
+
+/** How long the undo message stays: the central duration of a message with a button (X3, was 8 seconds). */
+export const UNDO_DURATION = TOAST_DURATION_WITH_ACTION
 
 interface DeleteOptions<T> {
   /**

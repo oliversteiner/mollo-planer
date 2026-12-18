@@ -102,6 +102,9 @@
     "label": "Project",
     "all": "All projects"
   },
+  "form": {
+    "dateIncomplete": "The date is incomplete. Enter day, month and year, or clear the field."
+  },
   "error": {
     "notFound": "This page does not exist.",
     "generic": "Something went wrong.",
@@ -643,7 +646,7 @@
       "missing": "This agent has no persona yet. Apply a template or write the instructions yourself.",
       "template": "Template",
       "apply": "Apply",
-      "applied": "The template {name} is applied. Save the persona to keep it.",
+      "applied": "The template {name} is applied and saved.",
       "saved": "Persona saved.",
       "save": "Save persona",
       "discard": "Discard changes?",

@@ -78,7 +78,14 @@ const deactivated = computed(() => matching.value.filter(agent => !agent.isActiv
         :label="t('agents.search')"
         hide-label
         :placeholder="t('agents.search')"
-      />
+      >
+        <template #start>
+          <wa-icon
+            slot="start"
+            name="magnifying-glass"
+          ></wa-icon>
+        </template>
+      </FormInput>
       <p
         v-if="!matching.length"
         class="agent-intro"
