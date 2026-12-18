@@ -387,13 +387,14 @@ final class Import
             'name' => $data['name'],
             'description' => $this->description($data['description'] ?? null, 'project.description')[1],
             'locale' => $data['locale'],
+            'repository' => $data['repository'] ?? null,
         ]);
         $project->template_id = $this->templateId;
         $project->save();
         $project->members()->attach($this->actor->getKey(), ['role_id' => $creatorRole->id]);
         Rights::clearCache();
 
-        $this->change('create', 'project', null, ['name', 'description', 'locale'], (string) $project->name);
+        $this->change('create', 'project', null, ['name', 'description', 'locale', 'repository'], (string) $project->name);
 
         return $project;
     }
@@ -412,6 +413,11 @@ final class Import
         if ($this->present($data, 'locale') && $data['locale'] !== $project->locale->value) {
             $fields[] = 'locale';
             $values['locale'] = $data['locale'];
+        }
+
+        if ($this->present($data, 'repository') && ($data['repository'] ?? null) !== $project->repository) {
+            $fields[] = 'repository';
+            $values['repository'] = $data['repository'] ?? null;
         }
 
         if ($this->present($data, 'description')) {

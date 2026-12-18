@@ -279,6 +279,7 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
           :without-commit="task.withoutCommit"
           :editable="may.update"
           :can-none="task.status === 'DONE'"
+          :repository="task.todo.milestone.project.repository"
           :error="commitErrors.commit ?? commitErrors.sha"
           data-zen="hide"
           @add="addCommit"

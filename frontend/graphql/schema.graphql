@@ -1360,6 +1360,8 @@ type Project {
  planerRevision: Int!
  "Erledigte Tasks im Verhältnis zu allen Tasks des Projekts"
  progress: Progress!
+ "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
+ repository: String
  "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
  showPrices: Boolean!
  "Die Vorlage, aus der das Projekt angelegt wurde (nur zur Anzeige; null: ohne Vorlage oder Vorlage gelöscht)"
@@ -1944,6 +1946,8 @@ input UpdateProjectInput {
  icon: String
  locale: Locale
  name: String
+ "GitHub-Repository als `besitzer/name`; null oder leer entfernt es."
+ repository: String
 }
 "Nur was angegeben ist, ändert sich."
 input UpdateRoleFunctionInput {

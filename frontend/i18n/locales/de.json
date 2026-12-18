@@ -250,7 +250,9 @@
       "description": "Beschreibung",
       "iconHint": "Erscheint in der Seitenleiste vor dem Projektnamen.",
       "locale": "Sprache der Mails",
-      "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache."
+      "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache.",
+      "repository": "GitHub-Repository",
+      "repositoryHint": "Form besitzer/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
     },
     "archive": {
       "title": "Archiv"
@@ -1587,6 +1589,10 @@
         "show_prices": {
           "label": "Preise anzeigen",
           "description": "Ob die Zeitachse des Projekts die Preise der Milestones zeigt. Nur die Anzeige; sehen darf einen Preis nur, wer Abrechnung verwalten darf."
+        },
+        "repository": {
+          "label": "GitHub-Repository",
+          "description": "Das Repository des Projekts als besitzer/name. Damit zeigt die Commit-Liste eine Taste, die den Commit auf GitHub öffnet."
         },
         "template_id": {
           "label": "Vorlage",

@@ -77,6 +77,8 @@ type Project {
   icon: String
   "Sprache der Benachrichtigungsmails dieses Projekts"
   locale: Locale!
+  "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
+  repository: String
   "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
   showPrices: Boolean! @rename(attribute: "show_prices")
   "Die Labels dieses Projekts in ihrer Reihenfolge"
