@@ -14,6 +14,8 @@ const props = defineProps<{
   plan: string
   preview: Preview | null
   hints: readonly string[]
+  /** Labels the plan adds to the existing project */
+  newLabels?: readonly { key: string, name: string, category?: string | null, color: string }[]
   struck: ReadonlySet<string>
   /** A project is chosen: the plan only adds to it */
   existingProject: boolean
@@ -105,6 +107,28 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
         </li>
       </ul>
     </AppCallout>
+
+    <div
+      v-if="existingProject && newLabels?.length"
+      class="wa-stack wa-gap-xs"
+    >
+      <h3 class="wa-heading-s">
+        {{ t('assistant.plan.newLabels') }}
+      </h3>
+      <ul class="plan-list">
+        <li
+          v-for="label in newLabels"
+          :key="label.key"
+        >
+          {{ label.name }}
+          <code>{{ label.key }}</code>
+          <span
+            v-if="label.category"
+            class="plan-quiet"
+          >({{ label.category }})</span>
+        </li>
+      </ul>
+    </div>
 
     <PlanerTree
       v-if="document"

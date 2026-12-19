@@ -442,6 +442,54 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame(['CREATE'], array_column($result['preview']['changes'], 'kind'));
     }
 
+    /** Auftrag 129 C: a new label in an existing project is shown as new, checked in the dry run and imported with the plan. */
+    public function test_a_new_label_in_an_existing_project_is_listed_checked_and_imported(): void
+    {
+        $this->project->labels()->create(['key' => 'old', 'names' => ['de' => 'Alt', 'en' => 'Old'], 'color' => 'gray']);
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'Press Kit', 'names' => ['de' => 'Presse', 'en' => 'Press'], 'category' => null, 'color' => 'blue']];
+        $plan['milestones'][0]['todos'][0]['tasks'][0]['labels'] = ['press_kit'];
+        $this->claude($this->answer($plan));
+
+        $result = $this->as('manager')->gql(str_replace('hints', 'hints newLabels { key name category color }', self::DRAFT), ['text' => "Neuer Task in t-{$this->todo->id}", 'p' => $this->project->id, 'kind' => 'TASK'])->assertJsonMissingPath('errors')->json('data.draftPlan');
+
+        $this->assertTrue($result['preview']['ok']);
+        $this->assertSame([['key' => 'press_kit', 'name' => 'Presse', 'category' => null, 'color' => 'blue']], $result['newLabels']);
+        $this->assertSame(['old', 'press_kit'], array_column(json_decode($result['plan'], true)['project']['labels'], 'key'));
+        $this->assertSame(1, $this->project->labels()->count());
+
+        $this->as('manager')->gql('mutation ($d: String!, $p: ID) { importPlan(document: $d, projectId: $p, mode: PARTIAL, appendOnly: true) { ok errors { message } } }', ['d' => $result['plan'], 'p' => $this->project->id])->assertJsonPath('data.importPlan.ok', true);
+
+        $this->assertSame(['old', 'press_kit'], $this->project->labels()->pluck('key')->sort()->values()->all());
+    }
+
+    public function test_a_new_label_that_no_task_uses_is_dropped(): void
+    {
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'unused', 'names' => ['de' => 'Ungenutzt', 'en' => 'Unused'], 'category' => null, 'color' => 'blue']];
+        $this->claude($this->answer($plan));
+
+        $result = $this->as('manager')->gql(str_replace('hints', 'hints newLabels { key }', self::DRAFT), ['text' => "Neuer Task in t-{$this->todo->id}", 'p' => $this->project->id, 'kind' => 'TASK'])->json('data.draftPlan');
+
+        $this->assertSame([], $result['newLabels']);
+        $this->assertTrue($result['preview']['ok']);
+        $this->assertSame([], json_decode($result['plan'], true)['project']['labels'] ?? []);
+    }
+
+    public function test_a_label_of_the_assistant_with_a_key_of_the_project_but_other_values_is_refused_in_the_dry_run(): void
+    {
+        $this->project->labels()->create(['key' => 'old', 'names' => ['de' => 'Alt', 'en' => 'Old'], 'color' => 'gray']);
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'old', 'names' => ['de' => 'Ganz anders', 'en' => 'Quite different'], 'category' => null, 'color' => 'red']];
+        $this->claude($this->answer($plan));
+
+        $result = $this->draft('manager', ['p' => $this->project->id, 'kind' => 'TASK'])->json('data.draftPlan');
+
+        $this->assertFalse($result['preview']['ok']);
+        $this->assertSame('project.labels', $result['preview']['errors'][0]['path']);
+        $this->assertSame('Alt', $this->project->labels()->where('key', 'old')->value('names')['de']);
+    }
+
     public function test_an_archived_project_gives_a_message_not_a_draft(): void
     {
         $this->claude($this->answer());

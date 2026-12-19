@@ -90,7 +90,7 @@ class AssistantPrompt
         Plan rules:
         {$planRules}
         - New tasks have status planned; use idea only when the person only wants to note something.
-        - Labels only with keys of the project's labels. For a NEW project you may define labels (key, names de and en, category, color).
+        - Labels: use keys of the project's labels. If none fits, you may define a new label in project.labels (also in an existing project): key, names de and en, category, color. List a new label only when a task uses it. A key is always English, lower case, only a-z, 0-9, "_" and "-" (for example "press" for «Presse»), at most 40 characters, and different from every key of the project. Never change or repeat a label that exists.
         - Descriptions are Markdown: paragraphs, "- " lists, bold, italic, links. No tables, no HTML, no images.
         - Titles spell out "und" / "and", never "&".
         - Give a task a userStory (role, goal, benefit) when it has a use for a role, otherwise null.
