@@ -42,7 +42,7 @@ export function rightEnum(right: string): string {
 }
 
 /** Rights of the whole app (the others hold within a project, by the role there). */
-export const SYSTEM_RIGHT_PREFIXES = ['projects.', 'users.', 'roles.', 'templates.', 'assistant.', 'ideas.', 'settings.', 'system.', 'database.', 'billing.']
+export const SYSTEM_RIGHT_PREFIXES = ['projects.', 'users.', 'roles.', 'templates.', 'assistant.', 'ideas.', 'settings.', 'system.', 'database.', 'billing.', 'agents.']
 
 export function isSystemRight(right: string): boolean {
   return SYSTEM_RIGHT_PREFIXES.some(prefix => right.startsWith(prefix))

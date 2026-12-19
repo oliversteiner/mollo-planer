@@ -18,10 +18,10 @@ Die Version sagt, welchen Stand die App hat. Der Build sagt genau, welche Ausgab
 
 Ein Build sieht so aus: **1.1 · Build 412 · a1b2c3d**. Das ist die Version, die laufende Nummer der Ausgabe und die Kennung des Commits (der Stand des Programmcodes).
 
-1. Schau in der Seitenleiste unter das Benutzermenü. Dort stehen die Version und darunter der Build, zum Beispiel **Build 412 · a1b2c3d**.
-2. Zeige mit dem Mauszeiger auf den Build oder gehe mit der Tabulatortaste darauf. Ein Hinweis zeigt, wann er gebaut wurde.
-3. Um den Build in eine Fehlermeldung zu übernehmen, wähle die Taste mit dem Kopier-Symbol rechts neben dem Build (**{{ui:build.copy}}**). Die App kopiert die ganze Kennung, zum Beispiel «1.1 · Build 412 · a1b2c3d», und bestätigt es kurz. Füge sie in deine Meldung ein.
-4. Um frühere Versionen und ihre Neuerungen zu sehen, öffne **{{ui:nav.admin}} → {{ui:nav.version}}**.
+1. Schau in der Seitenleiste unter das Benutzermenü. Dort steht die Version, rechts daneben **MCP**.
+2. Zeige mit dem Mauszeiger auf die Version oder gehe mit der Tabulatortaste darauf. Ein Hinweis zeigt die Version, den Build, wann er gebaut wurde und, ausser auf dem echten System, die Umgebung (zum Beispiel «TEST»).
+3. Wähle die Version. Die Seite **{{ui:nav.version}}** öffnet sich. Oben unter **{{ui:build.installation}}** stehen die Version, der Build, das Datum und, ausser auf dem echten System, die Umgebung.
+4. Um den Build in eine Fehlermeldung zu übernehmen, wähle rechts daneben die Taste mit dem Kopier-Symbol (**{{ui:build.copy}}**). Die App kopiert die ganze Kennung, zum Beispiel «1.1 · Build 412 · a1b2c3d», und bestätigt es kurz. Füge sie in deine Meldung ein. Darunter stehen die früheren Versionen mit ihren Neuerungen. Um auch die geplanten zu sehen, schalte **{{ui:systemVersion.showPlanned}}** ein.
 5. Um zu prüfen, dass alles auf demselben Stand läuft, öffne **{{ui:nav.admin}} → {{ui:nav.status}}**. Die Zeilen **{{ui:systemStatus.frontend}}** und **{{ui:systemStatus.backend}}** zeigen je den Build und die Commit-Kennung.
 
 ## Gut zu wissen

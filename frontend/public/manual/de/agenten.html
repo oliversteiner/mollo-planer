@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent einsetzen</title>
+<link rel="alternate" type="text/markdown" href="llms.txt">
+</head>
+<body>
+<main>
+<h1 id="agenten">Agent einsetzen</h1>
+<ul><li>Recht: <code>agents.manage</code></li><li>Werkzeuge: –</li><li>Seiten der App: <code>/admin/agents</code>, <code>/admin/agents/[id]</code>, <code>/admin/agents/templates/[id]</code>, <code>/admin/users</code></li></ul>
+<h2>Wozu</h2>
+<p>Ein Agent ist ein eigenes Konto für Claude. Er arbeitet über den Connector (MCP) in den Projekten, denen du ihn zuweist, mit seiner Persona und den Gemeinsamen Regeln. Du legst ihn im Planer an und startest ihn auf deinem eigenen Rechner mit dem Programm <code>mollo-planer</code>.</p>
+<h2>Gut zu wissen</h2>
+<ul><li><p>Ein Agent aus einer Vorlage bekommt eine Kopie ihrer Anweisungen. Änderst du später die Vorlage, bleibt der Agent, wie er ist; änderst du den Agenten, bleibt die Vorlage.</p></li><li><p>Was für alle Agenten gilt, steht im Reiter <strong>Gemeinsame Regeln</strong>. Jeder Agent erhält beim Start zuerst diese Regeln, dann seine Persona. Passe sie an, bevor du den ersten Agenten startest.</p></li><li><p>Ohne Projekt sieht der Agent nichts. Projekte weist du im Dialog oder später auf der Seite des Agenten unter <strong>Projekte</strong> zu. Dort stehen nur Projekte, in denen du Mitglieder verwalten darfst.</p></li><li><p>Der Zugang eines Agenten ist ein Geheimnis. <code>mollo-planer</code> legt ihn im Schlüsselbund ab, nie in einer Datei. Einen Zugang zum Kopieren erzeugst du auf der Seite des Agenten unter <strong>Zugänge</strong> nur für einen Connector ohne Startbefehl, zum Beispiel Claude Desktop. Er wird nur einmal angezeigt.</p></li><li><p>Meldet <code>mollo-planer agent</code>, der Agent sei noch nicht eingerichtet, fehlt Schritt 11 auf diesem Rechner.</p></li><li><p>Wer den Agenten nicht mehr braucht: Seite des Agenten, <strong>Agent deaktivieren</strong>. Alle Zugänge werden widerrufen; Tasks und Kommentare bleiben bei ihm. Du kannst ihn später reaktivieren.</p></li><li><p>Unter <strong>Administration → Benutzer</strong> stehen nur Menschen. Agenten legst und verwaltest du hier unter <strong>Agenten</strong>; die Seite der Benutzer verweist darauf.</p></li><li><p><code>mollo-planer</code> läuft auf macOS (Schlüsselbund) und Linux (Secret Service). Den kurzen Befehl <code>agent</code> richtet <code>mollo-planer agent --alias</code> ein.</p></li></ul>
+<h2>Für Agenten</h2>
+<p>Ein Agent legt keine Agenten an und erzeugt keine Zugänge für andere. Zu Beginn jeder Sitzung prüft er mit <code>whoami</code>, dass er mit seinem eigenen Konto arbeitet, und mit <code>list_projects</code>, welche Projekte er sieht. Fehlt ein Projekt, bittet er einen Menschen mit dem Recht «Agenten verwalten», ihn zuzuweisen. Seine Persona und die Gemeinsamen Regeln erhält er beim Start von <code>mollo-planer</code>; ändern kann er sie nicht.</p>
+<h2>Beispielprompts</h2>
+<ul><li><p>Prüfe mit <code>whoami</code>, als wer du arbeitest, und nenne mir die Projekte, die du mit <code>list_projects</code> siehst.</p></li><li><p>Lies im Projekt [Projekt] deine offenen Tasks mit <code>list_tasks</code> (assignee «me») und sag mir, mit welchem du anfangen würdest und warum. Ändere noch nichts.</p></li><li><p>Setze den Task [Kennung] auf «in_progress», arbeite ihn ab und schreibe am Schluss einen kurzen Bericht als Kommentar an den Task.</p></li></ul>
+<p><a href="task-anlegen.html" rel="prev">Vorheriges Kapitel: Task anlegen und bearbeiten</a> · <a href="index.html">Alle Kapitel</a> · <a href="tasks-ueber-mcp.html" rel="next">Nächstes Kapitel: Tasks über MCP ändern</a></p>
+</main>
+</body>
+</html>
