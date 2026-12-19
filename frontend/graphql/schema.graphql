@@ -1304,6 +1304,8 @@ type PlanDraft {
  choices: [PlanChoice!]!
  "Hinweise der Nachbearbeitung (unbekannte Person, Duplikat, Beschreibung zu Text geworden …)"
  hints: [String!]!
+ "Labels, die der Auszug einem bestehenden Projekt hinzufügt (leer bei einem neuen Projekt)"
+ newLabels: [PlanNewLabel!]!
  "Der Auszug als kanonischer Text, null solange Angaben fehlen; geht mit der nächsten Nachricht als currentPlan zurück"
  plan: String
  "Trockenlauf des Imports mit appendOnly; null ohne Plan"
@@ -1312,6 +1314,14 @@ type PlanDraft {
  "Text für den Chat"
  reply: String!
  templateId: ID
+}
+"Ein neues Label im Entwurf des Assistenten"
+type PlanNewLabel {
+ category: String
+ color: String!
+ key: String!
+ "Name in der Sprache des Projekts"
+ name: String!
 }
 "Art des Elements, das die Person anlegen will"
 enum PlanTargetKind {

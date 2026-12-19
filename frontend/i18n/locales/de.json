@@ -1185,6 +1185,7 @@
       "errors": "Die Vorschau meldet Fehler",
       "warnings": "Keine Warnung | 1 Warnung, die Vorschau lässt eine Angabe weg | {count} Warnungen, die Vorschau lässt Angaben weg",
       "hints": "Hinweise",
+      "newLabels": "Neue Labels",
       "notify": "Zuweisungs-Mails senden",
       "notifyHint": "Wer einen Task zugewiesen bekommt, erhält eine Mail.",
       "importNow": "Jetzt eintragen",

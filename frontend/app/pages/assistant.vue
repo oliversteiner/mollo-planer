@@ -44,6 +44,8 @@ const choices = ref<ChatChoice[]>([])
 const plan = ref<string | null>(null)
 const preview = ref<Preview | null>(null)
 const hints = ref<string[]>([])
+/** Labels the plan adds to the chosen project (Auftrag 129 C) */
+const newLabels = ref<{ key: string, name: string, category?: string | null, color: string }[]>([])
 const struck = ref<Set<string>>(new Set())
 const projectId = ref<string | null>(null)
 /** The server took the project from the first message (A-17): the field says so. */
@@ -117,6 +119,7 @@ onMounted(() => {
       ideaId.value = (saved.ideaId as string | null) ?? null
       templateId.value = saved.templateId as string | null
       hints.value = (saved.hints as string[]) ?? []
+      newLabels.value = (saved.newLabels as typeof newLabels.value | undefined) ?? []
       preview.value = (saved.preview as Preview | null) ?? null
       choices.value = (saved.choices as ChatChoice[]) ?? []
       targetKind.value = ['MILESTONE', 'TODO', 'TASK', 'IDEA'].includes(saved.targetKind as string) ? saved.targetKind as PlanTargetKind : null
@@ -126,7 +129,7 @@ onMounted(() => {
   }
 })
 
-watch([messages, targetKind, plan, projectId, projectNamed, ideaId, templateId, hints, preview, choices], () => {
+watch([messages, targetKind, plan, projectId, projectNamed, ideaId, templateId, hints, newLabels, preview, choices], () => {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({
       messages: messages.value,
@@ -137,6 +140,7 @@ watch([messages, targetKind, plan, projectId, projectNamed, ideaId, templateId, 
       ideaId: ideaId.value,
       templateId: templateId.value,
       hints: hints.value,
+      newLabels: newLabels.value,
       preview: preview.value,
       choices: choices.value
     }))
@@ -200,6 +204,7 @@ async function send(text: string, note?: string) {
       messages.value.push({ role: 'ASSISTANT', content: answer.reply || t('assistant.chat.planReady') })
       choices.value = answer.choices.map(choice => ({ ...choice }))
       hints.value = [...answer.hints]
+      newLabels.value = answer.newLabels.map(label => ({ ...label }))
       // The server says which template the plan is on (a button or named in the text); it goes with the import.
       templateId.value = projectId.value ? null : answer.templateId ?? null
 
@@ -418,6 +423,7 @@ function reset() {
   plan.value = null
   preview.value = null
   hints.value = []
+  newLabels.value = []
   struck.value = new Set()
   importError.value = null
   templateId.value = null
@@ -549,6 +555,7 @@ watch(plan, (current, previous) => {
             :plan="plan!"
             :preview="preview"
             :hints="hints"
+            :new-labels="newLabels"
             :struck="struck"
             :existing-project="projectId !== null"
             :people="people"

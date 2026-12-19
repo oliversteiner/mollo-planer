@@ -65,7 +65,7 @@ Regeln: höchstens fünf Vorschläge plus „Alle anzeigen“, nie still wählen
 - **Reihenfolge:** Ein neues Element steht hinter dem Anker, der ihm im Array vorausgeht; ohne vorausgehenden Anker am Anfang.
 - **Duplikate:** gleicher Titel im selben Elternteil wird im Trockenlauf gemeldet; der Assistent bietet „an bestehendes ToDo anhängen“ an.
 - **Status** neuer Tasks: `planned`. Will die Person etwas nur festhalten: `idea` (Entscheidung 9).
-- **Labels:** nur Schlüssel aus `project.labels`. Bei neuen Projekten darf der Assistent neue Labels mit `names` in der Sprache des Projekts vorschlagen (Entscheidung 8).
+- **Labels:** Schlüssel aus `project.labels`; passt keiner, darf der Assistent **auch bei bestehenden Projekten** neue Labels vorschlagen (`key` englisch, klein, `a-z0-9_-`, `names` de/en, Kategorie, Farbe; Entscheidung 8, Auftrag 129 C). Ein vorhandenes Label ändert er nie; ein Schlüssel des Projekts mit anderen Werten ist ein Fehler im Trockenlauf. Die Vorschau zeigt «Neue Labels».
 - **User-Story:** vorgeschlagen, wenn eine Aufgabe einen Nutzen für eine Rolle hat (typisch Label `feature`), sonst `null`.
 - **Beschreibungen:** Markdown nach der Whitelist. Unerlaubtes wird vom Konverter zu Klartext, mit Warnung in der Vorschau (Entscheidung 10, `docs/planer-abgleich.md` §9.6). Kein zweiter Aufruf an Claude.
 - **Nicht gesetzt** vom Assistenten: `release.status`, `commit`, `icon`, Status von Milestone und ToDo. `release.version` nur, wenn die Person eine Versionsnummer nennt.
@@ -152,7 +152,7 @@ Der Assistent schreibt nicht in `<projekt>.planer.json`. Live-Speicher ist die D
 5. Kein Feld „über Datei gepflegt“.
 6. Beschreibungen im Prompt bis 200 Elemente, darüber nur Titel.
 7. Vorlage bei neuem Projekt vorschlagen und auf deren Gerüst planen.
-8. Nur Label-Schlüssel des Projekts; bei neuen Projekten neue Labels mit `names` erlaubt.
+8. Label-Schlüssel des Projekts; neue Labels mit englischem Schlüssel und `names` sind bei neuen **und bestehenden** Projekten erlaubt (Auftrag 129 C, Entscheid Oliver 18.12.2026).
 9. Neue Tasks `planned`, zum Festhalten `idea`.
 10. Unerlaubtes Markdown wird Klartext mit Warnung, kein zweiter Aufruf.
 
@@ -180,7 +180,7 @@ Der Assistent schreibt nicht in `<projekt>.planer.json`. Live-Speicher ist die D
 - Anker im Papierkorb, in anderem Projekt oder nicht vorhanden: Abbruch ohne Änderung.
 - Zuweisung bei `task.assignSelf` ohne `task.assign`: im Entwurf geleert, Import mit fremder Zuweisung schlägt fehl.
 - Unerlaubtes Markdown: Klartext und Warnung, kein Fehler.
-- Unbekannter Label-Schlüssel bei bestehendem Projekt: Fehler im Trockenlauf.
+- Label-Schlüssel an einem Task, der weder im Projekt noch als neues Label im Entwurf steht: Fehler im Trockenlauf (der Server verwirft ihn). Neues Label mit Schlüssel eines vorhandenen, aber anderen Werten: Fehler `append_only`.
 - Prompt ohne `users.manage` enthält keine E-Mail-Adressen außerhalb des Projekts.
 - Gleicher Ausschnitt über `importPlan` (GraphQL) und `import_plan` (MCP) ergibt denselben Datenbankstand.
 - Ein über den Assistenten angelegtes Projekt exportiert als gültiges `planer-v2`.

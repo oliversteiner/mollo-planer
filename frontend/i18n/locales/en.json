@@ -1185,6 +1185,7 @@
       "errors": "The preview reports errors",
       "warnings": "No warning | 1 warning, the preview leaves an entry out | {count} warnings, the preview leaves entries out",
       "hints": "Hints",
+      "newLabels": "New labels",
       "notify": "Send assignment e-mails",
       "notifyHint": "Whoever is assigned a task gets an e-mail.",
       "importNow": "Add now",

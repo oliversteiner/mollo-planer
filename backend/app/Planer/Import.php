@@ -479,6 +479,12 @@ final class Import
             return;
         }
 
+        if ($this->appendOnly && ($changed = $this->changedLabelKeys($current, $wanted)) !== []) {
+            $this->error('project.labels', 'append_only', __('planer.import.append_only', ['what' => implode(', ', $changed)]));
+
+            return;
+        }
+
         if (! $this->allowed('update', $this->project, 'project.labels', 'update_project')) {
             return;
         }
@@ -494,6 +500,29 @@ final class Import
         }
 
         $this->change('update', 'project.labels', null, ['labels'], (string) $this->project->name);
+    }
+
+    /**
+     * Keys of labels that exist and would change: new labels are allowed for the assistant (Auftrag 129 C), changes are not.
+     *
+     * @param  Collection<int, Label>  $current
+     * @param  list<array{key: string, names: array<string, string>, category: ?string, color: string}>  $wanted
+     * @return list<string>
+     */
+    private function changedLabelKeys(Collection $current, array $wanted): array
+    {
+        $existing = $current->keyBy('key');
+        $changed = [];
+
+        foreach ($wanted as $label) {
+            $had = $existing->get($label['key']);
+
+            if ($had !== null && ($this->sorted((array) $had->names) !== $this->sorted($label['names']) || $had->category !== $label['category'] || $had->color->value !== $label['color'])) {
+                $changed[] = $label['key'];
+            }
+        }
+
+        return $changed;
     }
 
     /**
@@ -1308,7 +1337,8 @@ final class Import
         }
 
         foreach ($this->changes as $change) {
-            if ($change['kind'] !== 'create') {
+            // New labels are an addition (applyLabels refuses a change of existing ones).
+            if ($change['kind'] !== 'create' && ! ($change['path'] === 'project.labels' && $this->mode === ImportMode::Partial)) {
                 $this->error($change['path'], 'append_only', __('planer.import.append_only', ['what' => $this->titleOf($change['id'] ?? null) ?? $change['id'] ?? $change['path']]));
             }
         }
