@@ -517,12 +517,20 @@ final class Import
         foreach ($wanted as $label) {
             $had = $existing->get($label['key']);
 
-            if ($had !== null && ($this->sorted((array) $had->names) !== $this->sorted($label['names']) || $had->category !== $label['category'] || $had->color->value !== $label['color'])) {
+            if ($had !== null && $this->labelValuesDiffer($had, $label)) {
                 $changed[] = $label['key'];
             }
         }
 
         return $changed;
+    }
+
+    /**
+     * @param  array{key: string, names: array<string, string>, category: ?string, color: string}  $label
+     */
+    private function labelValuesDiffer(Label $had, array $label): bool
+    {
+        return $this->sorted((array) $had->names) !== $this->sorted($label['names']) || $had->category !== $label['category'] || $had->color->value !== $label['color'];
     }
 
     /**
@@ -543,10 +551,9 @@ final class Import
         }
 
         foreach ($wanted as $label) {
-            $label['names'] = $this->sorted($label['names']);
             $had = $existing->get($label['key']);
 
-            if ($had === null || $this->sorted((array) $had->names) !== $label['names'] || $had->category !== $label['category'] || $had->color->value !== $label['color']) {
+            if ($had === null || $this->labelValuesDiffer($had, $label)) {
                 return true;
             }
         }
