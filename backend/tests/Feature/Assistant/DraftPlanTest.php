@@ -463,6 +463,19 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame(['old', 'press_kit'], $this->project->labels()->pluck('key')->sort()->values()->all());
     }
 
+    public function test_a_new_label_that_no_task_uses_is_dropped(): void
+    {
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'unused', 'names' => ['de' => 'Ungenutzt', 'en' => 'Unused'], 'category' => null, 'color' => 'blue']];
+        $this->claude($this->answer($plan));
+
+        $result = $this->as('manager')->gql(str_replace('hints', 'hints newLabels { key }', self::DRAFT), ['text' => "Neuer Task in t-{$this->todo->id}", 'p' => $this->project->id, 'kind' => 'TASK'])->json('data.draftPlan');
+
+        $this->assertSame([], $result['newLabels']);
+        $this->assertTrue($result['preview']['ok']);
+        $this->assertSame([], json_decode($result['plan'], true)['project']['labels'] ?? []);
+    }
+
     public function test_a_label_of_the_assistant_with_a_key_of_the_project_but_other_values_is_refused_in_the_dry_run(): void
     {
         $this->project->labels()->create(['key' => 'old', 'names' => ['de' => 'Alt', 'en' => 'Old'], 'color' => 'gray']);

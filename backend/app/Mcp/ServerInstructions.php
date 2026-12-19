@@ -49,7 +49,7 @@ Work cheaply (a whole export of a big project costs 15000+ tokens):
 2. Overview: get_project_statistics, or export_plan with view "outline". Numbers: get_project_statistics.
 3. Find work: list_tasks (assignee "me", status, todo_ids, labels). One task with detail: list_tasks with ids and include.
 4. Status, add_commit, assignee, title, labels: update_tasks directly (no export, no dry_run). Give base_revision only if you need the guarantee that nothing changed.
-5. New task or todo: import_plan, mode "partial", append_only, only the ids of milestone and todo plus the new items (dry_run first), no export. Change structure: export_plan filtered to one milestone, edit it, import_plan. The whole export only for a backup. Order siblings with reorder (all ids), milestones by version with by "version"; partial does not reorder.
+5. New task or todo: import_plan, mode "partial", append_only, only the ids of milestone and todo plus the new items (dry_run first), no export; append_only may add new labels. Change structure: export_plan filtered to one milestone, edit it, import_plan. The whole export only for a backup. Order siblings with reorder (all ids), milestones by version with by "version"; partial does not reorder.
 6. Notes: add_comment, list_comments. Ideas: create_idea, list_ideas, get_idea, update_idea (title, description, append; if_updated_at from get_idea). Background: get_project_ai_context.
 7. Propose a project (agents create none): create_idea with kind "project", for (email of a person) and the plan as draft. That person adopts it and becomes owner; you become a member. Into an existing project: kind "plan" with project_id. list_ideas (mine) shows status, discard_reason, adopted_project.
 

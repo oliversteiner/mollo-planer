@@ -50,6 +50,9 @@ class DraftProcessor
 
     private string $labelLocale = 'de';
 
+    /** @var array<string, true> Label keys the tasks of the plan use */
+    private array $usedLabels = [];
+
     /** @var array<string, array<string, mixed>> Real id => element of the exported tree */
     private array $anchors = [];
 
@@ -66,6 +69,7 @@ class DraftProcessor
     {
         $this->counters = [];
         $this->addedLabels = [];
+        $this->usedLabels = [];
         $this->hints = [];
         $this->extraChoices = [];
         $this->anchors = [];
@@ -197,6 +201,8 @@ class DraftProcessor
 
         if ($existing !== null) {
             $projectBlock = $existing['project'];
+            $this->addedLabels = array_values(array_filter($this->addedLabels, fn (array $label): bool => isset($this->usedLabels[$label['key']])));
+            $newLabels = array_values(array_filter($newLabels, fn (array $label): bool => in_array($label['key'], array_column($existing['project']['labels'] ?? [], 'key'), true) || in_array($label, $this->addedLabels, true)));
 
             if ($newLabels !== []) {
                 $byKey = array_column($newLabels, null, 'key');
@@ -344,6 +350,8 @@ class DraftProcessor
         }
 
         $labels = array_values(array_unique(array_filter((array) ($entry['labels'] ?? []), fn (mixed $key): bool => is_string($key) && in_array($key, $labelKeys, true))));
+
+        $this->usedLabels += array_fill_keys($labels, true);
         $story = $entry['userStory'] ?? null;
         $hasStory = is_array($story) && trim((string) ($story['role'] ?? '')) !== '' && trim((string) ($story['goal'] ?? '')) !== '' && trim((string) ($story['benefit'] ?? '')) !== '';
 

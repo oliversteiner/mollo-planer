@@ -204,7 +204,7 @@ async function send(text: string, note?: string) {
       messages.value.push({ role: 'ASSISTANT', content: answer.reply || t('assistant.chat.planReady') })
       choices.value = answer.choices.map(choice => ({ ...choice }))
       hints.value = [...answer.hints]
-      newLabels.value = answer.newLabels.map(label => ({ ...label }))
+      newLabels.value = (answer.newLabels ?? []).map(label => ({ ...label }))
       // The server says which template the plan is on (a button or named in the text); it goes with the import.
       templateId.value = projectId.value ? null : answer.templateId ?? null
 

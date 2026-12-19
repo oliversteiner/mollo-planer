@@ -36,7 +36,7 @@ vi.mock('@vue/apollo-composable', async (original) => {
 
               return {
                 data: {
-                  draftPlan: { reply: 'Entwurf bereit.', plan: null, projectId: answer.projectId, templateId: null, hints: [], choices: [], preview: null }
+                  draftPlan: { reply: 'Entwurf bereit.', plan: null, projectId: answer.projectId, templateId: null, hints: [], newLabels: [], choices: [], preview: null }
                 }
               }
             })

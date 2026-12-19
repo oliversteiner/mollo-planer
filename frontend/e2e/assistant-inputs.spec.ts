@@ -39,9 +39,10 @@ function project(name: string): { id: string, milestone: string } {
 }
 
 /** Answers draftPlan as Claude would (a plan and two buttons); counts the calls. */
-async function fakeClaude(page: Page, milestone: string, assignee: string | null = null): Promise<{ calls: number }> {
+async function fakeClaude(page: Page, milestone: string, assignee: string | null = null, newLabel: { key: string, de: string, en: string } | null = null): Promise<{ calls: number }> {
   const counter = { calls: 0 }
-  const plan = JSON.stringify({ format: 'planer-v2', excerpt: true, project: {}, milestones: [{ id: `m-${milestone}`, title: 'Vorbereitung', todos: [{ id: 't-new-1', title: 'Fotowand aufbauen', tasks: [{ id: 'k-new-1', title: 'Stoff besorgen', status: 'planned', ...(assignee ? { assigneeEmail: assignee } : {}) }, { id: 'k-new-2', title: 'Rahmen bauen', status: 'planned' }] }] }] })
+  const labels = newLabel ? [{ key: newLabel.key, names: { de: newLabel.de, en: newLabel.en }, color: 'blue' }] : []
+  const plan = JSON.stringify({ format: 'planer-v2', excerpt: true, project: newLabel ? { labels } : {}, milestones: [{ id: `m-${milestone}`, title: 'Vorbereitung', todos: [{ id: 't-new-1', title: 'Fotowand aufbauen', tasks: [{ id: 'k-new-1', title: 'Stoff besorgen', status: 'planned', ...(newLabel ? { labels: [newLabel.key] } : {}), ...(assignee ? { assigneeEmail: assignee } : {}) }, { id: 'k-new-2', title: 'Rahmen bauen', status: 'planned' }] }] }] })
 
   await page.route('**/api', async (route: Route) => {
     const body = route.request().postDataJSON() as { operationName?: string, variables?: Record<string, unknown> } | null
@@ -65,6 +66,7 @@ async function fakeClaude(page: Page, milestone: string, assignee: string | null
             projectId: body.variables?.projectId ?? null,
             templateId: null,
             hints: [],
+            newLabels: newLabel ? [{ key: newLabel.key, name: newLabel.de, category: null, color: 'blue' }] : [],
             choices: [
               { kind: 'MILESTONE', label: 'Vorbereitung', detail: null, value: `m-${milestone}`, recommended: true },
               { kind: 'NEW_MILESTONE', label: 'Neuer Milestone', detail: null, value: null, recommended: false }
@@ -140,6 +142,47 @@ test.describe('assistant inputs', () => {
     expect(claude.calls).toBe(0)
     await screenshot(page, 'de-assistent-idee-entwurf')
   })
+
+  // Auftrag 129 C: a new label in an existing project shows in the preview and is created with "Jetzt eintragen".
+  for (const language of ['de', 'en'] as const) {
+    test(`new labels in an existing project: preview section and import (${language})`, async ({ browser }) => {
+      test.setTimeout(180_000)
+      // The sign-in helpers read German texts: sign in in German, then open the session in the language of the test.
+      const signedIn = await browser.newContext({ locale: 'de-CH' })
+
+      await signIn(await signedIn.newPage())
+
+      const state = await signedIn.storageState()
+
+      // The language cookie of the German session would win over the browser language.
+      state.cookies = state.cookies.filter(cookie => cookie.name !== 'locale')
+
+      await signedIn.close()
+
+      const context = await browser.newContext({ locale: language === 'de' ? 'de-CH' : 'en-US', storageState: state })
+      const page = await context.newPage()
+      const stamp = Date.now().toString(36)
+      const { id, milestone } = project(`Labels ${stamp}`)
+      const key = `photo_${stamp}`
+      const text = language === 'de' ? { send: 'Senden', now: 'Jetzt eintragen', heading: 'Neue Labels' } : { send: 'Send', now: 'Add now', heading: 'New labels' }
+
+      try {
+        await fakeClaude(page, milestone, null, { key, de: `Foto ${stamp}`, en: `Photo ${stamp}` })
+        await page.goto(`/assistant?project=${id}`)
+        await page.locator('wa-textarea textarea').fill(language === 'de' ? 'Fotowand mit Label' : 'Photo wall with a label')
+        await page.getByRole('button', { name: text.send }).click()
+
+        await expect(page.getByRole('heading', { name: text.heading })).toBeVisible()
+        await expect(page.locator('.plan-list', { hasText: key })).toContainText(`Foto ${stamp}`)
+        await screenshot(page, `${language}-assistent-neue-labels`)
+
+        await page.getByRole('button', { name: text.now }).click()
+        await expect.poll(() => artisan('tinker', `--execute=echo App\\Models\\Label::where("project_id", ${id})->where("key", "${key}")->count();`).trim().split(/\s+/).at(-1)).toBe('1')
+      } finally {
+        await context.close()
+      }
+    })
+  }
 
   test('narrow screen: the inputs stay compact', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
