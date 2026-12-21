@@ -1128,7 +1128,7 @@
       "listening": "Listening …",
       "send": "Send",
       "reset": "Start over",
-      "thinking": "Claude is drafting the plan … this can take a minute.",
+      "thinking": "Claude is working on it … this can take a minute.",
       "planReady": "The draft is in the preview.",
       "voiceStart": "Start voice input",
       "voiceStop": "Stop voice input",
