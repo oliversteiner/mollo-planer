@@ -1,0 +1,59 @@
+# PR-Agent (https://github.com/The-PR-Agent/pr-agent, MIT) reviews pull requests into dev.
+# Runs /describe, /review and /improve when a PR is opened or marked ready for review,
+# and answers /ask, /review, /improve, /describe comments on any PR.
+# Note: GitHub runs issue_comment workflows from the default branch (main),
+# so comment commands only work once this file is on main.
+# Model, language and prompts live in .pr_agent.toml.
+# Required repo secret: ANTHROPIC_KEY (Anthropic API key). Never write a key into a file.
+name: PR-Agent
+
+on:
+  pull_request:
+    branches: [dev]
+    # No "synchronize": new pushes do not trigger a new paid review.
+    # Comment /review or /improve on the PR to run it again.
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: pr-agent-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  pr_agent:
+    # Skip bots, draft PRs, PRs from forks (they get no secrets, and the repo is public),
+    # comments that are not on a pull request, and comments from people
+    # without write access (cost control).
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      (
+        (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+         github.event.pull_request.head.repo.full_name == github.repository) ||
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+         startsWith(github.event.comment.body, '/') &&
+         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: PR-Agent
+        uses: docker://pragent/pr-agent:0.50.0-github_action
+        env:
+          ANTHROPIC.KEY: ${{ secrets.ANTHROPIC_KEY }}
+          # Read .pr_agent.toml from dev; otherwise PR-Agent only looks at the default branch (main).
+          PR_AGENT_CONFIG_BRANCH: dev
+          # Model, language and caching also set here so they apply even before .pr_agent.toml is on dev.
+          config.model: "anthropic/claude-sonnet-5-5"
+          config.fallback_models: '["anthropic/claude-haiku-4-5-20251001"]'
+          config.response_language: "de-DE"
+          litellm.cache_control_injection_points: '[{"location": "message", "role": "system"}]'
+          pr_description.publish_description_as_comment: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github_action_config.auto_describe: "true"
+          github_action_config.auto_review: "true"
+          github_action_config.auto_improve: "true"
