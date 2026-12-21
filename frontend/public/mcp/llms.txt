@@ -4,7 +4,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 
 - Server: https://api.planer.example.com/mcp
 - Agents: `Authorization: Bearer <token>` of their own agent account (the administrator makes it). The token is secret: never in prompts, files, logs.
-- People: Custom Connector with OAuth (Claude: Settings > Connectors; no token, your rights).
+- People: Custom Connector with OAuth (no token, your rights). Not for agent accounts.
 - Claude Code: project `.mcp.json`, `{"mcpServers":{"mollo-planer":{"type":"http","url":"<address>","headers":{"Authorization":"Bearer ${MOLLOPLANER_<NAME>_TOKEN}"}}}}`; the variable lives in the environment, never in the file.
 - Human guide: /mcp/, /mcp/de/
 
@@ -18,9 +18,9 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | open work | `list_tasks` `assignee: "me"`, `status`, `todo_ids`, `labels` | ~2k |
 | one task | `list_tasks` `ids`, `include: ["description","comments"]` | small |
 | status, commits, title, labels | `update_tasks {tasks: [{id: "k-123", status: "done", add_commit: "abc1234"}]}`. No export, no dry run | small |
-| new task or todo | `import_plan` `mode: "partial"`, `append_only`, ids of milestone and todo plus `k-new-1`, `dry_run` first | ~0.2k |
+| new task or todo | `import_plan` `mode: "partial"`, `append_only`, only the ids of milestone and todo plus `k-new-1`, `dry_run` first | ~0.2k |
 | other changes | `export_plan` for one milestone, edit, `import_plan` partial; `base_revision` guards | 2k |
-| re-order | `reorder` (all sibling ids, or `by: "version"`); other parent: `import_plan` | small |
+| re-order | `reorder` (all sibling ids, or `by: "version"`); to another parent: `import_plan` | small |
 | whole plan | `export_plan` unfiltered: a backup only | 15-25k |
 
 ## Recipes
@@ -48,7 +48,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | list_tasks | tasks flat, one with detail | read |
 | get_project_statistics | numbers of a project | read |
 | list_comments | comments of a task or project | read |
-| search | find by reference: k-12, t-3, M13 (+project_id) | read |
+| search | find k-12, t-3, M13 (+project_id) | read |
 | list_ideas | your ideas, proposals to you | read |
 | get_idea | one idea in full | read |
 | get_project_ai_context | background notes | read |
