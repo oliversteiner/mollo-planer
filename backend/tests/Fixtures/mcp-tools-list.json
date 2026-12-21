@@ -25,7 +25,7 @@
     },
     {
         "name": "create_idea",
-        "description": "Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it.",
+        "description": "Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it. With for, draft is required.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -43,7 +43,7 @@
                 },
                 "draft": {
                     "type": "object",
-                    "description": "planer-v2 excerpt, or leave out."
+                    "description": "planer-v2 plan; required with for."
                 },
                 "for": {
                     "type": "string",
