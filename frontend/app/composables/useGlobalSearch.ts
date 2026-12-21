@@ -1,0 +1,103 @@
+import type { Ref } from 'vue'
+import { globalSearchQuery } from '~/graphql/search'
+import { parseRefs } from '~/utils/refs'
+
+export interface GlobalSearchHit {
+  kind: string
+  id: string
+  ref: string
+  title: string
+  context: string
+  projectId?: string | null
+  status?: string | null
+  trashed: boolean
+  archived: boolean
+}
+
+/**
+ * Search by reference for the palette (Auftrag 127 B). When the text names a reference it asks at once, otherwise
+ * nothing (title search comes later). Each answer replaces the last; an older request is cancelled and its answer
+ * is ignored. `waiting` turns true only after 300 ms, so a quick answer does not make the list jump.
+ */
+export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null>) {
+  // The client of the plugin (app/plugins/api.ts), read when asked: mounting the palette needs no client.
+  const nuxtApp = useNuxtApp()
+
+  const hits = ref<GlobalSearchHit[]>([])
+  const missing = ref<string[]>([])
+  const waiting = ref(false)
+  /** True once the answer for the current text is in (so «not found» does not flash while asking). */
+  const answered = ref(false)
+
+  let sequence = 0
+  let controller: AbortController | null = null
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const recognised = computed(() => parseRefs(query.value, projectId.value !== null))
+
+  async function ask(text: string): Promise<void> {
+    const current = ++sequence
+    controller?.abort()
+    controller = new AbortController()
+    clearTimeout(timer)
+    answered.value = false
+    timer = setTimeout(() => {
+      if (current === sequence) {
+        waiting.value = true
+      }
+    }, 300)
+
+    try {
+      const { data } = await nuxtApp.$apollo.query({
+        query: globalSearchQuery,
+        variables: { query: text, projectId: projectId.value },
+        fetchPolicy: 'network-only',
+        context: { fetchOptions: { signal: controller.signal } }
+      })
+
+      if (current !== sequence) {
+        return
+      }
+
+      hits.value = data.globalSearch.refs
+      missing.value = data.globalSearch.missing
+    } catch {
+      if (current !== sequence) {
+        return
+      }
+
+      hits.value = []
+      missing.value = []
+    } finally {
+      if (current === sequence) {
+        clearTimeout(timer)
+        waiting.value = false
+        answered.value = true
+      }
+    }
+  }
+
+  watch([query, projectId], () => {
+    if (recognised.value.length === 0) {
+      sequence++
+      controller?.abort()
+      clearTimeout(timer)
+      hits.value = []
+      missing.value = []
+      waiting.value = false
+      answered.value = false
+
+      return
+    }
+
+    void ask(query.value.trim())
+  })
+
+  onScopeDispose(() => {
+    sequence++
+    controller?.abort()
+    clearTimeout(timer)
+  })
+
+  return { hits, missing, waiting, answered, recognised }
+}
