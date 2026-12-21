@@ -6,7 +6,7 @@ import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SE
 
 /**
  * Auftrag 127 B in the real interface (rule R1): a reference in the palette (Cmd/Ctrl+K) finds the thing, Enter jumps,
- * a pasted commit line finds several, an unknown reference says so, «M2» works only on a project page. Pictures
+ * a pasted commit line finds several, an unknown reference says so, «M2» works with and without a project. Pictures
  * (light and dark, narrow phone) go to next-work/abnahme/127 (the folder is not in Git).
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '127')
@@ -89,10 +89,12 @@ test('a reference in the palette finds the thing and Enter jumps there', async (
   await screenshot(page, 'de-hell-nicht-gefunden')
   await closePalette(page)
 
-  // «M2» is a milestone number only on a project page.
+  // «M2» without a project: the second milestone of every project the person sees (Auftrag 140 C), here too.
   await openPalette(page)
   await page.locator('#command-search input').fill('M2')
-  await expect(page.getByRole('option', { name: /Zweiter Meilenstein/ })).toHaveCount(0)
+  await expect(page.getByRole('option', { name: /Zweiter Meilenstein/ })).toBeVisible()
+  await expect(page.getByRole('option', { name: /Zweiter Meilenstein/ })).toContainText(`m-${secondMilestoneId}`)
+  await screenshot(page, 'de-hell-m2-ohne-projekt')
   await closePalette(page)
   await page.goto(`/projects/${projectId}/kanban`)
   await openPalette(page)
