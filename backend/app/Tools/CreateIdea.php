@@ -5,6 +5,7 @@ namespace App\Tools;
 use App\Models\User;
 use App\Planer\RichText\MarkdownToTiptap;
 use App\Planer\RichText\Mode;
+use Illuminate\Validation\ValidationException;
 
 class CreateIdea extends Tool
 {
@@ -15,7 +16,7 @@ class CreateIdea extends Tool
 
     public function description(): string
     {
-        return 'Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it.';
+        return 'Saves a private idea, or proposes a project or an addition to a person: for (email) and kind; they adopt or discard it. With for, draft is required.';
     }
 
     private const MUTATION = <<<'GRAPHQL'
@@ -24,13 +25,15 @@ class CreateIdea extends Tool
         }
         GRAPHQL;
 
+    private const MISSING_DRAFT = 'A proposal (for) needs a draft, else the person cannot adopt it. Smallest valid draft for kind "project": {"format":"planer-v2","revision":0,"project":{"name":"Name","locale":"de","members":[]},"milestones":[{"id":"m-new-1","title":"Start","todos":[{"id":"t-new-1","title":"First","tasks":[{"id":"k-new-1","title":"Task","status":"planned"}]}]}]}. The same shape works for kind "plan" (with project_id); its project part is ignored.';
+
     public function schema(): array
     {
         return Schema::input([
             'title' => Schema::string('Title, 2-200 characters.'),
             'description' => Schema::string('Markdown.'),
             'project_id' => Schema::string('Project ID, or leave out.'),
-            'draft' => Schema::object(null, 'planer-v2 excerpt, or leave out.'),
+            'draft' => Schema::object(null, 'planer-v2 plan; required with for.'),
             'for' => Schema::string('Email of the person to propose it to.'),
             'kind' => Schema::string('With for: project (new) or plan (into project_id).', ['project', 'plan']),
         ], ['title']);
@@ -61,6 +64,10 @@ class CreateIdea extends Tool
         }
 
         $draft = $validated['draft'] ?? null;
+
+        if (! empty($validated['for']) && ($draft === null || $draft === '' || $draft === [])) {
+            throw ValidationException::withMessages(['draft' => self::MISSING_DRAFT]);
+        }
 
         $idea = $this->graphql($actor, self::MUTATION, ['input' => array_filter([
             'title' => $validated['title'],
