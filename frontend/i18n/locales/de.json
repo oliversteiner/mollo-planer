@@ -252,7 +252,7 @@
       "locale": "Sprache der Mails",
       "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache.",
       "repository": "GitHub-Repository",
-      "repositoryHint": "Form besitzer/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
+      "repositoryHint": "Form owner/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
     },
     "archive": {
       "title": "Archiv"

@@ -7,7 +7,7 @@ import { DefaultApolloClient } from '@vue/apollo-composable'
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import type { $Fetch } from 'ofetch'
 import type { ApiError } from '~/utils/api'
-import { classifyApolloError, classifyRestError, readCookie } from '~/utils/api'
+import { classifyApolloError, classifyRestError, isAbortError, readCookie } from '~/utils/api'
 import { searchTypePolicies } from '~/utils/refs'
 import { trashTypePolicies } from '~/utils/trash'
 
@@ -107,6 +107,11 @@ export default defineNuxtPlugin({
         operation.setContext({ csrfRetried: true })
 
         return fromPromise(ensureCsrfCookie(true)).flatMap(() => forward(operation))
+      }
+
+      // A request that was cancelled on purpose (AbortController) is no failure.
+      if (isAbortError(networkError)) {
+        return
       }
 
       if (!operation.getContext().silentErrors) {
