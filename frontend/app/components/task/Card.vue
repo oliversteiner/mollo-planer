@@ -82,7 +82,12 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
       />
     </div>
     <p class="task-card-todo">
-      {{ task.todo.title }}
+      <ItemRef
+        :id="task.id"
+        kind="task"
+        class="task-card-ref"
+        data-zen="hide"
+      />{{ task.todo.title }}
     </p>
     <TaskLabels
       v-if="task.labels?.length"
@@ -194,6 +199,10 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
 .task-card-title:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-offset);
+}
+
+.task-card-ref {
+  margin-inline-end: var(--wa-space-xs);
 }
 
 .task-card-todo {

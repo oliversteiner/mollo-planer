@@ -415,6 +415,7 @@
     "none": "Keine ToDo gefunden."
   },
   "item": {
+    "reference": "Kennung {ref}",
     "fields": {
       "title": "Titel",
       "dueDate": "Fällig am",

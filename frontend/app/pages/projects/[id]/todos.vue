@@ -139,7 +139,12 @@ useCommands(() => [{
         />
         <span class="todos-text">
           <span class="todos-title">{{ todo.title }}</span>
-          <span class="todos-sub">{{ todo.milestone.title }}</span>
+          <span class="todos-sub"><ItemRef
+            :id="todo.id"
+            kind="todo"
+            class="todos-ref"
+            data-zen="hide"
+          />{{ todo.milestone.title }}</span>
         </span>
         <span
           class="todos-sub"
@@ -212,6 +217,10 @@ useCommands(() => [{
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.todos-ref {
+  margin-inline-end: var(--wa-space-xs);
 }
 
 .todos-sub {

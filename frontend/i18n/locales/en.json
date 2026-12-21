@@ -415,6 +415,7 @@
     "none": "No todos found."
   },
   "item": {
+    "reference": "Reference {ref}",
     "fields": {
       "title": "Title",
       "dueDate": "Due on",

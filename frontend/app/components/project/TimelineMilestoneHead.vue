@@ -87,6 +87,11 @@ function onArrow(event: KeyboardEvent, opening: boolean): void {
     </button>
 
     <div class="milestone-meta">
+      <ItemRef
+        :id="milestone.id"
+        kind="milestone"
+        data-zen="hide"
+      />
       <span
         v-if="milestone.release"
         class="milestone-release wa-caption-s"
