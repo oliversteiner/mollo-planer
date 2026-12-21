@@ -157,6 +157,7 @@ type Documents = {
     "\n  mutation DuplicateRoleFunction($id: ID!) {\n    duplicateRoleFunction(id: $id) { id key names { de en } }\n  }\n": typeof types.DuplicateRoleFunctionDocument,
     "\n  mutation DeleteRoleFunction($id: ID!) {\n    deleteRoleFunction(id: $id) { id }\n  }\n": typeof types.DeleteRoleFunctionDocument,
     "\n  mutation ResetRoleFunction($id: ID!) {\n    resetRoleFunction(id: $id) { id key names { de en } }\n  }\n": typeof types.ResetRoleFunctionDocument,
+    "\n  query GlobalSearch($query: String!, $projectId: ID) {\n    globalSearch(query: $query, projectId: $projectId) {\n      refs { kind id ref title context projectId status trashed archived }\n      missing\n    }\n  }\n": typeof types.GlobalSearchDocument,
     "\n  query Security {\n    me {\n      id\n      twoFactorConfirmed\n      hasPasskey\n      passkeys {\n        id\n        name\n        createdAt\n        lastUsedAt\n      }\n    }\n  }\n": typeof types.SecurityDocument,
     "\n  query ApiTokens {\n    me {\n      id\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n    }\n  }\n": typeof types.ApiTokensDocument,
     "\n  mutation CreateApiToken($name: String!) {\n    createApiToken(name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": typeof types.CreateApiTokenDocument,
@@ -336,6 +337,7 @@ const documents: Documents = {
     "\n  mutation DuplicateRoleFunction($id: ID!) {\n    duplicateRoleFunction(id: $id) { id key names { de en } }\n  }\n": types.DuplicateRoleFunctionDocument,
     "\n  mutation DeleteRoleFunction($id: ID!) {\n    deleteRoleFunction(id: $id) { id }\n  }\n": types.DeleteRoleFunctionDocument,
     "\n  mutation ResetRoleFunction($id: ID!) {\n    resetRoleFunction(id: $id) { id key names { de en } }\n  }\n": types.ResetRoleFunctionDocument,
+    "\n  query GlobalSearch($query: String!, $projectId: ID) {\n    globalSearch(query: $query, projectId: $projectId) {\n      refs { kind id ref title context projectId status trashed archived }\n      missing\n    }\n  }\n": types.GlobalSearchDocument,
     "\n  query Security {\n    me {\n      id\n      twoFactorConfirmed\n      hasPasskey\n      passkeys {\n        id\n        name\n        createdAt\n        lastUsedAt\n      }\n    }\n  }\n": types.SecurityDocument,
     "\n  query ApiTokens {\n    me {\n      id\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n    }\n  }\n": types.ApiTokensDocument,
     "\n  mutation CreateApiToken($name: String!) {\n    createApiToken(name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": types.CreateApiTokenDocument,
@@ -958,6 +960,10 @@ export function graphql(source: "\n  mutation DeleteRoleFunction($id: ID!) {\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation ResetRoleFunction($id: ID!) {\n    resetRoleFunction(id: $id) { id key names { de en } }\n  }\n"): (typeof documents)["\n  mutation ResetRoleFunction($id: ID!) {\n    resetRoleFunction(id: $id) { id key names { de en } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query GlobalSearch($query: String!, $projectId: ID) {\n    globalSearch(query: $query, projectId: $projectId) {\n      refs { kind id ref title context projectId status trashed archived }\n      missing\n    }\n  }\n"): (typeof documents)["\n  query GlobalSearch($query: String!, $projectId: ID) {\n    globalSearch(query: $query, projectId: $projectId) {\n      refs { kind id ref title context projectId status trashed archived }\n      missing\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

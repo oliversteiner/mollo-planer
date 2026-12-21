@@ -2805,9 +2805,15 @@
   "command": {
     "title": "Suche",
     "search": "Suche",
-    "placeholder": "Seite, Projekt, Aktion oder „Zen“ …",
+    "placeholder": "Seite, Projekt, Kennung wie k-1460 …",
+    "notFound": "{ref} nicht gefunden oder kein Zugriff.",
+    "searching": "Suche …",
+    "hitCount": "{count} Treffer | {count} Treffer",
+    "inTrash": "im Papierkorb",
+    "archived": "archiviert",
     "none": "Nichts gefunden.",
     "group": {
+      "hit": "Treffer",
       "action": "Aktionen",
       "page": "Seiten",
       "project": "Projekte"

@@ -8,6 +8,7 @@ import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import type { $Fetch } from 'ofetch'
 import type { ApiError } from '~/utils/api'
 import { classifyApolloError, classifyRestError, readCookie } from '~/utils/api'
+import { searchTypePolicies } from '~/utils/refs'
 import { trashTypePolicies } from '~/utils/trash'
 
 /**
@@ -120,7 +121,7 @@ export default defineNuxtPlugin({
 
     const apollo = new ApolloClient({
       link: from([errorLink, contextLink, uploadLink]),
-      cache: new InMemoryCache({ typePolicies: trashTypePolicies }),
+      cache: new InMemoryCache({ typePolicies: { ...trashTypePolicies, ...searchTypePolicies } }),
       // The developer tools only in development: in the built app they would print a download hint into the console.
       devtools: { enabled: import.meta.dev }
     })
