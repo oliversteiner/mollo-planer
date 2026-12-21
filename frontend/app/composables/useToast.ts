@@ -1,6 +1,12 @@
 /**
- * Short notifications at the bottom right (a <wa-toast> stack of Web Awesome).
- * At the top they covered the action buttons of the pages.
+ * Short notifications at the top centre (a <wa-toast> stack of Web Awesome),
+ * for the page and inside open dialogs and drawers alike (Auftrag 131). At the
+ * bottom right they were only seen from the corner of the eye: the hand lies
+ * there on the iPad, and on two big screens it is far away. Earlier (X3) the
+ * top right was left because it covered the buttons of the pages; at the top
+ * centre the stack covers the header only in the middle, and a message can be
+ * closed. The stack sits in the top layer, so it is above dialogs; the margin
+ * to the top edge keeps the safe area of the iPad (base.css).
  * Same call as the former Nuxt UI toast: `toast.add({ title, description?, color })`.
  * Texts are set as text, never as HTML.
  */
@@ -53,7 +59,7 @@ function stackIn(host: HTMLElement): HTMLElement {
 
   if (!element) {
     element = document.createElement('wa-toast')
-    element.setAttribute('placement', 'bottom-end')
+    element.setAttribute('placement', 'top-center')
     host.append(element)
   }
 

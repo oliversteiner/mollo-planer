@@ -25,6 +25,14 @@
 }
 
 /*
+ * Messages (useToast) sit at the top centre: keep them below the notch and the
+ * status bar of the iPad (the stack ignores the pointer outside its messages).
+ */
+wa-toast {
+  padding-block-start: max(var(--wa-space-m), env(safe-area-inset-top));
+}
+
+/*
  * The native styles give some elements a display (for example the file
  * input), which would beat the browser's rule for the hidden attribute.
  */
