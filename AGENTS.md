@@ -81,7 +81,7 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - Nach einem abgeschlossenen Schritt aus der Bau-Reihenfolge den Abschnitt „Stand“ unten aktualisieren.
 
 ## Ablauf mit PR-Agent
-PR-Agent (Workflow `.github/workflows/pr-agent.yml`, Einstellungen `.pr_agent.toml`) schreibt zu jedem PR nach `dev` Beschreibung, Review und Verbesserungen als Kommentare, auf Deutsch. Er läuft nur bei `opened`, `reopened` und `ready_for_review`, nicht bei jedem Push; erneut mit dem Kommentar `/review` oder `/improve` (nur Owner, Mitglieder, Mitarbeitende). Keine Läufe für Entwürfe, Bots, Fork-PRs und PRs nach `main`.
+PR-Agent (Workflow `.github/workflows/pr-agent.yml`, Einstellungen `.pr_agent.toml`) schreibt zu jedem PR nach `dev` Beschreibung, Review und Verbesserungen als Kommentare, auf Deutsch. Er läuft nur bei `opened`, `reopened` und `ready_for_review`, nicht bei jedem Push; erneut mit dem Kommentar `/review` oder `/improve` (nur Owner, Mitglieder, Mitarbeitende). Automatisch keine Läufe für Entwürfe, Bots, Fork-PRs und PRs nach `main`; Kommentarbefehle prüft GitHub bei `issue_comment` nicht nach Ziel-Branch oder Fork, darum nur bewusst einsetzen (`/review` nicht auf Release-PRs nach `main` und nicht auf Fork-PRs).
 
 1. Der Coding-Agent öffnet den PR nach `dev` (kein Entwurf) und wartet die PR-Agent-Kommentare ab.
 2. Berechtigte Punkte behebt er selbst als Nachtrag: Task wieder `in_progress`, nach dem Push wieder `review`. Unberechtigte Punkte begründet er in einem Satz im PR (und im Bericht am Task).
