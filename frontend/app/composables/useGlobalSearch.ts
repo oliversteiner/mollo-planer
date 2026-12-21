@@ -14,9 +14,12 @@ export interface GlobalSearchHit {
   archived: boolean
 }
 
+/** Pause after the last keystroke before it asks, so «k-1», «k-14», «k-149» do not each send a request. */
+const DEBOUNCE_MS = 150
+
 /**
- * Search by reference for the palette (Auftrag 127 B). When the text names a reference it asks at once, otherwise
- * nothing (title search comes later). Each answer replaces the last; an older request is cancelled and its answer
+ * Search by reference for the palette (Auftrag 127 B). When the text names a reference it asks after a short pause
+ * (150 ms), otherwise nothing (title search comes later). Each answer replaces the last; an older request is cancelled and its answer
  * is ignored. `waiting` turns true only after 300 ms, so a quick answer does not make the list jump.
  */
 export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null>) {
@@ -32,6 +35,7 @@ export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null
   let sequence = 0
   let controller: AbortController | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
+  let pause: ReturnType<typeof setTimeout> | undefined
 
   const recognised = computed(() => parseRefs(query.value, projectId.value !== null))
 
@@ -89,17 +93,28 @@ export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null
       missing.value = []
       waiting.value = false
       answered.value = false
+      clearTimeout(pause)
 
       return
     }
 
-    void ask(query.value.trim())
+    // The old hits and the «not found» line go at once; the request follows after the pause (answered stays false).
+    sequence++
+    controller?.abort()
+    clearTimeout(timer)
+    clearTimeout(pause)
+    hits.value = []
+    missing.value = []
+    waiting.value = false
+    answered.value = false
+    pause = setTimeout(() => void ask(query.value.trim()), DEBOUNCE_MS)
   })
 
   onScopeDispose(() => {
     sequence++
     controller?.abort()
     clearTimeout(timer)
+    clearTimeout(pause)
   })
 
   return { hits, missing, waiting, answered, recognised }

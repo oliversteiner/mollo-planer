@@ -198,6 +198,14 @@ export function classifyApolloError(error: unknown): ApiError {
   return classifyApiError(status, failure.graphQLErrors?.length ? [...failure.graphQLErrors] : bodyErrors)
 }
 
+/**
+ * Whether a failed request was cancelled on purpose (AbortController, for example a search that the next keystroke
+ * replaces). That is no failure of the server and must not raise «Server not reachable».
+ */
+export function isAbortError(error: unknown): boolean {
+  return !!error && typeof error === 'object' && 'name' in error && error.name === 'AbortError'
+}
+
 /** The code of the error when somebody else saved a document in the meantime (backend: DocumentConflict). */
 export const DOCUMENT_CONFLICT = 'DOCUMENT_CONFLICT'
 
