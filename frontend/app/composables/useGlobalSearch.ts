@@ -40,6 +40,9 @@ export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null
     controller?.abort()
     controller = new AbortController()
     clearTimeout(timer)
+    // The hits of the text before would lead Enter to the wrong place: they go while the new answer is on its way.
+    hits.value = []
+    missing.value = []
     answered.value = false
     timer = setTimeout(() => {
       if (current === sequence) {

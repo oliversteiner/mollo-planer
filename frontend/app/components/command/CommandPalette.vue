@@ -128,6 +128,8 @@ const shown = computed(() => {
 
 /** What the list says about the search by reference: nothing found for a reference, or still asking. */
 const missingLines = computed(() => (search.answered.value ? search.missing.value.map(ref => t('command.notFound', { ref })) : []))
+/** A reference is read and its answer is not in yet: neither «Nothing found» nor a hit is true yet. */
+const asking = computed(() => search.recognised.value.length > 0 && !search.answered.value)
 const announcement = computed(() => (search.recognised.value.length && search.answered.value ? t('command.hitCount', search.hits.value.length) : ''))
 
 /** In Zen «Zen-Ansicht verlassen» and «Stimmung» are a row above the actions, side by side (Auftrag 66 D); they are first in `shown`, so the arrow keys reach them first. */
@@ -208,7 +210,7 @@ watch(active, async () => {
         :aria-label="t('command.title')"
       >
         <p
-          v-if="!shown.length && !missingLines.length && !search.waiting.value"
+          v-if="!shown.length && !missingLines.length && !search.waiting.value && !asking"
           class="command-empty"
         >
           {{ t('command.none') }}
