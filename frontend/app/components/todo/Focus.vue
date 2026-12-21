@@ -46,6 +46,10 @@ const found = computed(() => {
       </h2>
       <div class="wa-cluster wa-gap-s">
         <StatusBadge :status="found.todo.status" />
+        <ItemRef
+          :id="found.todo.id"
+          kind="todo"
+        />
         <DueDate
           :date="found.todo.dueDate"
           :done="found.todo.status === 'DONE'"
