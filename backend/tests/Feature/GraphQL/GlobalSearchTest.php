@@ -98,6 +98,41 @@ class GlobalSearchTest extends GraphQLTestCase
         $this->assertSame([], $this->search('stranger', 'k-'.$this->task->id)['refs']);
     }
 
+    public function test_deleted_things_of_every_kind_follow_the_trash_rule(): void
+    {
+        $idea = Idea::factory()->create(['user_id' => $this->users['owner']->id]);
+        $document = Document::factory()->create(['project_id' => $this->project->id, 'owner_id' => $this->users['owner']->id]);
+        $this->todo->delete();
+        $this->milestone->delete();
+        $document->delete();
+        $idea->delete();
+
+        $query = implode(' ', ['t'.$this->todo->id, 'm-'.$this->milestone->id, 'd'.$document->id, 'i'.$idea->id]);
+        $owner = $this->search('owner', $query);
+
+        $this->assertSame(['todo', 'milestone', 'document', 'idea'], array_column($owner['refs'], 'kind'));
+        $this->assertSame([true, true, true, true], array_column($owner['refs'], 'trashed'));
+
+        // A member without the trash right, and a stranger, see none of them; a deleted idea is private.
+        $this->assertSame([], $this->search('member', $query)['refs']);
+        $this->assertSame([], $this->search('stranger', $query)['refs']);
+    }
+
+    public function test_a_deleted_project_shows_to_those_who_may_bring_it_back(): void
+    {
+        $this->project->delete();
+
+        $this->assertTrue($this->search('owner', 'p-'.$this->project->id)['refs'][0]['trashed'] ?? false);
+        $this->assertSame([], $this->search('member', 'p-'.$this->project->id)['refs']);
+    }
+
+    public function test_a_milestone_found_by_number_and_by_id_shows_once(): void
+    {
+        $result = $this->search('member', 'M1 m-'.$this->milestone->id, $this->project->id);
+
+        $this->assertSame(['m-'.$this->milestone->id], array_column($result['refs'], 'ref'));
+    }
+
     public function test_a_hit_in_an_archived_project_says_so(): void
     {
         $this->project->forceFill(['archived_at' => now()])->save();

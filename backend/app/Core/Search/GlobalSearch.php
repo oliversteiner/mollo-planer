@@ -54,11 +54,12 @@ final class GlobalSearch
             if ($hit === null) {
                 $missing[] = $ref->text();
             } else {
-                $hits[] = $hit;
+                // "M2" and "m-5" can name the same milestone: it shows once.
+                $hits[$hit->kind.':'.$hit->id] ??= $hit;
             }
         }
 
-        return ['refs' => $hits, 'missing' => $missing];
+        return ['refs' => array_values($hits), 'missing' => $missing];
     }
 
     /**

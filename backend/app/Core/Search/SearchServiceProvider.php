@@ -11,6 +11,7 @@ class SearchServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(GlobalSearch::class, fn ($app): GlobalSearch => new GlobalSearch($app->tagged(self::TAG)));
+        // Scoped, not singleton: the kinds keep per-request state (the trash rights), which must not outlive a request.
+        $this->app->scoped(GlobalSearch::class, fn ($app): GlobalSearch => new GlobalSearch($app->tagged(self::TAG)));
     }
 }
