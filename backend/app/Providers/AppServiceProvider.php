@@ -3,7 +3,15 @@
 namespace App\Providers;
 
 use App\Console\ConsoleLocale;
+use App\Core\Search\SearchServiceProvider;
 use App\Planer\PlanerRevision;
+use App\Search\DocumentSearchKind;
+use App\Search\IdeaSearchKind;
+use App\Search\MilestoneSearchKind;
+use App\Search\ProjectSearchKind;
+use App\Search\TaskSearchKind;
+use App\Search\TodoSearchKind;
+use App\Search\TrashVisibility;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoicePdfRenderer;
 use App\Services\DocumentAccessService;
@@ -32,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The kinds of the search by reference (Auftrag 127); the base (App\Core\Search) knows none of them.
+        $this->app->scoped(TrashVisibility::class);
+        $this->app->tag([TaskSearchKind::class, TodoSearchKind::class, MilestoneSearchKind::class, ProjectSearchKind::class, IdeaSearchKind::class, DocumentSearchKind::class], SearchServiceProvider::TAG);
+
         // The PDF of an issued invoice (Auftrag 39 C).
         $this->app->bind(InvoicePdfRenderer::class, InvoicePdf::class);
 
