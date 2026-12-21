@@ -80,6 +80,14 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - Zu jeder neuen Policy, Mutation oder Regel gehören Tests (siehe Punkt 12 im Backend-Plan).
 - Nach einem abgeschlossenen Schritt aus der Bau-Reihenfolge den Abschnitt „Stand“ unten aktualisieren.
 
+## Ablauf mit PR-Agent
+PR-Agent (Workflow `.github/workflows/pr-agent.yml`, Einstellungen `.pr_agent.toml`) schreibt zu jedem PR nach `dev` Beschreibung, Review und Verbesserungen als Kommentare, auf Deutsch. Er läuft nur bei `opened`, `reopened` und `ready_for_review`, nicht bei jedem Push; erneut mit dem Kommentar `/review` oder `/improve` (nur Owner, Mitglieder, Mitarbeitende). Keine Läufe für Entwürfe, Bots, Fork-PRs und PRs nach `main`.
+
+1. Der Coding-Agent öffnet den PR nach `dev` (kein Entwurf) und wartet die PR-Agent-Kommentare ab.
+2. Berechtigte Punkte behebt er selbst als Nachtrag: Task wieder `in_progress`, nach dem Push wieder `review`. Unberechtigte Punkte begründet er in einem Satz im PR (und im Bericht am Task).
+3. Stuard prüft danach, ob die Punkte erledigt oder begründet sind, und konzentriert sich auf das Fachliche (Rechte, Datenverlust, Planer-Format, Schema).
+4. Gemergt wird nur mit Olivers Okay. Das Secret `ANTHROPIC_KEY` setzt Oliver; ohne Secret läuft der Workflow rot, das ist kein Fehler des PRs.
+
 ## Stand
 - [x] 1. Migrationen
 - [x] 2. Enum `ProjectAbility`, `ProjectPermissions`
