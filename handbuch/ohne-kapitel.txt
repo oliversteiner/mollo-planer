@@ -129,3 +129,4 @@ tool list_comments
 tool list_templates
 tool list_users
 tool reorder
+tool search

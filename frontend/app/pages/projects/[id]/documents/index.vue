@@ -87,6 +87,8 @@ function changed(document: (typeof documents.value)[number]): string {
         name="documents-search"
         autocomplete="off"
         :label="t('documents.search')"
+        :placeholder="t('documents.search')"
+        hide-label
         class="documents-search"
       >
         <template #start>
@@ -115,11 +117,9 @@ function changed(document: (typeof documents.value)[number]): string {
       </wa-button>
     </Teleport>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="documents-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!documents.length"
       icon="file-lines"
@@ -196,10 +196,6 @@ function changed(document: (typeof documents.value)[number]): string {
 
 .documents-search {
   inline-size: 16rem;
-}
-
-.documents-skeleton {
-  block-size: 10rem;
 }
 
 .documents-list {

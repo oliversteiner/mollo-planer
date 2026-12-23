@@ -58,6 +58,19 @@ test('Kanonische Form hängt nicht von der Schlüsselreihenfolge der Eingabe ab'
   assert.equal(canonicalText(shuffled), canonicalText(ordered));
 });
 
+test('Repository des Projekts: steht unter der Sprache und kommt über md2json zurück', () => {
+  const withRepository = plan({ project: { name: 'Demo', locale: 'de', repository: 'oliversteiner/mollo-planer', description: 'Text.', members: [] } });
+  const markdown = renderPlaner(withRepository);
+
+  assert.match(markdown, /# Demo\n\n- Sprache: de\n- Repository: oliversteiner\/mollo-planer\n\nText\./);
+  assert.equal(planerFromMarkdown(markdown).project.repository, 'oliversteiner/mollo-planer');
+
+  // Ohne Repository keine Zeile, und der Weg zurück setzt kein Feld.
+  const without = renderPlaner(plan());
+  assert.doesNotMatch(without, /Repository/);
+  assert.equal('repository' in planerFromMarkdown(without).project, false);
+});
+
 test('Milestone ohne Version: Überschrift ohne vM.m, ID-Zeile darunter, kein Status', () => {
   const markdown = renderPlaner(plan());
   assert.match(markdown, /^## Start\n<!-- id: m-001 -->$/m);

@@ -10,6 +10,7 @@ use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'description', 'icon', 'locale'])]
+#[Fillable(['name', 'description', 'icon', 'locale', 'repository'])]
 #[ObservedBy(ProjectObserver::class)]
 class Project extends Model
 {
@@ -44,6 +45,16 @@ class Project extends Model
             'description' => RichTextCast::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Auftrag 114: show the prices in the timeline (database default false; a project not yet read back counts as false).
+     *
+     * @return Attribute<bool, bool>
+     */
+    protected function showPrices(): Attribute
+    {
+        return Attribute::make(get: fn (mixed $value): bool => (bool) $value);
     }
 
     /** Archived: read only, except bringing it back and the trash (Rights). */

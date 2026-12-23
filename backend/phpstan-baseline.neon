@@ -453,12 +453,6 @@ parameters:
 			path: app/Planer/Export.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$commit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Planer/Import.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
 			identifier: property.notFound
 			count: 3

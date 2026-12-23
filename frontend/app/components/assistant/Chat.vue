@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import type { FormSelectItem } from '~/components/form/Select.vue'
 import type { PlanTargetKind } from '~/graphql/generated/graphql'
 /**
- * Chat with the AI assistant: messages, a text field with voice input
- * and a send button. Enter sends, Shift+Enter makes a new line.
+ * Chat with the AI assistant: messages, then three inputs below each other
+ * (Auftrag 121 B1): the project, what to plan and the text with voice input.
+ * Enter sends, Shift+Enter makes a new line. When an answer comes, the focus
+ * goes to its first button (or back to the text field), so the next step is
+ * one key away (G3).
  */
 export interface ChatMessage {
   role: 'USER' | 'ASSISTANT'
   content: string
   /** Shown in red; not sent to Claude again */
   failed?: boolean
+  /** Written by the app, not by Claude (the saved draft of an idea); not sent to Claude */
+  local?: boolean
   /** Goes to Claude with the message (an id), not shown */
   note?: string
 }
@@ -24,8 +30,12 @@ export interface ChatChoice {
 const props = defineProps<{
   messages: ChatMessage[]
   pending?: boolean
-  /** Offer "start anew" even without messages (a project is set: "another project") */
-  canReset?: boolean
+  /** The project the chat adds to; null is "Automatisch" */
+  projectId?: string | null
+  /** Projects the person may add to */
+  projects?: readonly FormSelectItem[]
+  /** The server took the project from the first message */
+  projectNamed?: boolean
   /** Buttons of the last answer (docs/auftrag-m6.md §4.1) */
   choices?: readonly ChatChoice[]
   targetKind?: PlanTargetKind | null
@@ -37,6 +47,7 @@ const emit = defineEmits<{
   'reset': []
   'choose': [choice: ChatChoice]
   'update:targetKind': [targetKind: PlanTargetKind | null]
+  'update:projectId': [projectId: string | null]
 }>()
 
 const { t, localeProperties } = useI18n()
@@ -49,8 +60,31 @@ const targetKindItems = computed(() => [
   { label: t('assistant.chat.targetIdea'), value: 'IDEA' }
 ])
 
+const projectItems = computed<FormSelectItem[]>(() => [
+  { label: t('assistant.chat.projectAutomatic'), value: '' },
+  ...(props.projects ?? [])
+])
+
+const projectHint = computed(() => {
+  const hint = props.projectNamed && props.projectId
+    ? t('assistant.chat.projectNamed')
+    : props.projectId ? t('assistant.chat.projectHint') : t('assistant.chat.projectHintAutomatic')
+
+  return props.targetKindLocked ? `${hint} ${t('assistant.chat.locked')}` : hint
+})
+
+/** The hint says what the current choice does (A-11). */
+const targetHint = computed(() => {
+  const hint = t(`assistant.chat.targetHints.${props.targetKind ?? 'AUTOMATIC'}`)
+
+  return props.targetKindLocked ? `${hint} ${t('assistant.chat.locked')}` : hint
+})
+
 const input = ref('')
 const list = ref<HTMLElement | null>(null)
+const choiceGroup = ref<HTMLElement | null>(null)
+const form = ref<HTMLElement | null>(null)
+const voiceHintSeen = ref(false)
 const voiceId = useId()
 
 const speech = useSpeechInput(
@@ -59,6 +93,15 @@ const speech = useSpeechInput(
     input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text
   }
 )
+
+const voiceHint = computed(() => speech.provider.value
+  ? t('assistant.chat.voiceHint', { provider: speech.provider.value })
+  : t('assistant.chat.voiceHintGeneric'))
+
+// The hint shows in the open until the first recording (A-19); the tooltip stays.
+watch(() => speech.listening.value, (listening) => {
+  voiceHintSeen.value = voiceHintSeen.value || listening
+})
 
 /** Text field plus what is being recognized right now. */
 const shown = computed({
@@ -90,6 +133,35 @@ function onKeydown(event: KeyboardEvent) {
 watch(() => [props.messages.length, props.pending], async () => {
   await nextTick()
   list.value?.scrollTo({ top: list.value.scrollHeight, behavior: 'smooth' })
+})
+
+// An answer has come: the focus goes to its first button, else back to the text field. The buttons can come a moment
+// after the end of the loading, so they move the focus too, until the next message is sent.
+let answered = false
+
+async function focusAnswer(): Promise<void> {
+  await nextTick()
+  const button = choiceGroup.value?.querySelector('wa-button') ?? null
+  const target = (button ?? form.value?.querySelector('wa-textarea')) as (HTMLElement & { updateComplete?: Promise<unknown> }) | null
+
+  // A web component can take the focus only once it has drawn itself.
+  await target?.updateComplete
+  // Without scrolling: the log scrolls to the end by itself, so all buttons of the answer stay in view.
+  target?.focus({ preventScroll: true })
+}
+
+watch(() => props.pending, (pending, before) => {
+  answered = !pending && before === true
+
+  if (answered) {
+    void focusAnswer()
+  }
+})
+
+watch(() => props.choices, () => {
+  if (answered && !props.pending) {
+    void focusAnswer()
+  }
 })
 </script>
 
@@ -138,6 +210,7 @@ watch(() => [props.messages.length, props.pending], async () => {
 
         <div
           v-if="choices?.length && !pending"
+          ref="choiceGroup"
           class="chat-choices"
           role="group"
           :aria-label="t('assistant.chat.choices')"
@@ -177,23 +250,37 @@ watch(() => [props.messages.length, props.pending], async () => {
 
     <div class="chat-input">
       <form
+        ref="form"
         class="chat-column wa-stack wa-gap-xs"
         @submit.prevent="send"
       >
-        <FormSelect
-          :model-value="targetKind ?? ''"
-          :items="targetKindItems"
-          :label="t('assistant.chat.targetKind')"
-          :hint="t('assistant.chat.targetHint')"
-          :disabled="targetKindLocked || pending"
-          @update:model-value="emit('update:targetKind', $event ? $event as PlanTargetKind : null)"
-        />
+        <div class="chat-targets">
+          <FormSelect
+            :model-value="projectId ?? ''"
+            :items="projectItems"
+            :searchable="projectItems.length > 8"
+            :label="t('assistant.chat.project')"
+            :hint="projectHint"
+            :disabled="targetKindLocked || pending"
+            data-testid="assistant-project"
+            @update:model-value="emit('update:projectId', $event ? String($event) : null)"
+          />
+          <FormSelect
+            :model-value="targetKind ?? ''"
+            :items="targetKindItems"
+            :label="t('assistant.chat.targetKind')"
+            :hint="targetHint"
+            :disabled="targetKindLocked || pending"
+            data-testid="assistant-target"
+            @update:model-value="emit('update:targetKind', $event ? $event as PlanTargetKind : null)"
+          />
+        </div>
         <FormTextarea
           v-model="shown"
           :placeholder="speech.listening.value ? t('assistant.chat.listening') : t('assistant.chat.placeholder')"
           :label="t('assistant.chat.placeholder')"
           hide-label
-          :rows="3"
+          :rows="2"
           resize="auto"
           :disabled="pending"
           @keydown="onKeydown"
@@ -213,11 +300,11 @@ watch(() => [props.messages.length, props.pending], async () => {
                 <wa-icon :name="speech.listening.value ? 'microphone-slash' : 'microphone'"></wa-icon>
               </wa-button>
               <wa-tooltip :for="voiceId">
-                {{ t('assistant.chat.voiceHint') }}
+                {{ voiceHint }}
               </wa-tooltip>
             </template>
             <wa-button
-              v-if="messages.length || canReset"
+              v-if="messages.length"
               appearance="plain"
               variant="neutral"
               :disabled="pending"
@@ -227,7 +314,7 @@ watch(() => [props.messages.length, props.pending], async () => {
                 slot="start"
                 name="arrow-rotate-left"
               ></wa-icon>
-              {{ messages.length ? t('assistant.chat.reset') : t('assistant.chat.otherProject') }}
+              {{ t('assistant.chat.reset') }}
             </wa-button>
           </div>
           <wa-button
@@ -243,6 +330,12 @@ watch(() => [props.messages.length, props.pending], async () => {
             {{ t('assistant.chat.send') }}
           </wa-button>
         </div>
+        <p
+          v-if="speech.supported.value && !voiceHintSeen"
+          class="wa-caption-s chat-voice-hint"
+        >
+          {{ voiceHint }}
+        </p>
         <p
           v-if="speech.error.value"
           class="wa-caption-s"
@@ -313,7 +406,7 @@ watch(() => [props.messages.length, props.pending], async () => {
 .chat-choices {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wa-space-xs);
+  gap: var(--wa-space-s);
   padding-inline-start: calc(2rem + var(--wa-space-s));
 }
 
@@ -335,6 +428,29 @@ watch(() => [props.messages.length, props.pending], async () => {
   gap: var(--wa-space-s);
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-s);
+}
+
+/* Project and target below each other (decision Oliver 17.12.), close together so the inputs stay low (G4). */
+.chat-targets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs);
+}
+
+.chat-voice-hint {
+  margin: 0;
+  color: var(--wa-color-text-quiet);
+}
+
+/* Narrow or low screens: the introduction under the empty chat gives way, the inputs keep the room (A-9, 390 wide). */
+@media (max-width: 30rem), (max-height: 44rem) {
+  .chat-log :deep(.empty-state-description) {
+    display: none;
+  }
+
+  .chat-log :deep(.empty-state) {
+    padding: var(--wa-space-s);
+  }
 }
 
 .chat-input {

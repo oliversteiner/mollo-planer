@@ -101,7 +101,7 @@
         },
         "images": [
           {
-            "src": "/help-images/agenten/vorlagen.de.0892b2bec6.webp",
+            "src": "/help-images/agenten/vorlagen.de.9353f6c832.webp",
             "alt": "Der Reiter «Vorlagen» mit den vier mitgelieferten Vorlagen"
           }
         ]
@@ -248,7 +248,7 @@
         },
         "images": [
           {
-            "src": "/help-images/agenten/dialog.de.6ba60c06b0.webp",
+            "src": "/help-images/agenten/dialog.de.62a4ad2e3c.webp",
             "alt": "Der Dialog «Agent anlegen» mit Name, Projekten und Standardmodell"
           }
         ]
@@ -2264,7 +2264,7 @@
         },
         "images": [
           {
-            "src": "/help-images/vorschlaege-annehmen/annehmen.de.00c5ea1015.webp",
+            "src": "/help-images/vorschlaege-annehmen/annehmen.de.b2bfc3be23.webp",
             "alt": "Der Dialog «Vorschlag als Projekt anlegen» mit Projektname und Vorschau"
           }
         ]
@@ -2278,7 +2278,21 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Ändere bei Bedarf im Feld ",
+                  "text": "Ein Vorschlag für ein neues Projekt kann auch in ein bestehendes gehen: Wähle es unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projekt",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " aus (das Feld erscheint, wenn du in mindestens einem Projekt Pläne übernehmen darfst). Ändere bei Bedarf im Feld ",
                   "marks": []
                 },
                 {
@@ -2334,7 +2348,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " gehst du ins Projekt. Die Karte zeigt jetzt ",
+                  "text": " gehst du ins Projekt. Du findest den Vorschlag unter dem Filter ",
                   "marks": []
                 },
                 {
@@ -2440,7 +2454,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ". Die Karte zeigt ",
+                  "text": ". Eine Meldung bestätigt es, und du findest den Vorschlag unter dem Filter ",
                   "marks": []
                 },
                 {

@@ -43,6 +43,17 @@ type PlanDraft {
   preview: ImportResult
   "Hinweise der Nachbearbeitung (unbekannte Person, Duplikat, Beschreibung zu Text geworden …)"
   hints: [String!]!
+  "Labels, die der Auszug einem bestehenden Projekt hinzufügt (leer bei einem neuen Projekt)"
+  newLabels: [PlanNewLabel!]!
+}
+
+"Ein neues Label im Entwurf des Assistenten"
+type PlanNewLabel {
+  key: String!
+  "Name in der Sprache des Projekts"
+  name: String!
+  category: String
+  color: String!
 }
 
 enum PlanChatRole {

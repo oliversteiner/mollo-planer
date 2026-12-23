@@ -1,0 +1,45 @@
+# PR-Agent settings, read from the repo root by the GitHub Action (.github/workflows/pr-agent.yml).
+# Options: https://github.com/The-PR-Agent/pr-agent/blob/main/pr_agent/settings/configuration.toml
+# No keys and no prices in this file. The secret is ANTHROPIC_KEY (repo secret).
+
+[config]
+model = "anthropic/claude-sonnet-5-5"
+fallback_models = ["anthropic/claude-haiku-4-5-20251001"]
+response_language = "de-DE"
+# Release PRs dev -> main are not reviewed automatically (large diffs, high cost).
+ignore_pr_target_branches = ["^main$"]
+
+[litellm]
+# Prompt caching (Anthropic): the system prompt and extra_instructions stay the same
+# for every run, so they are cached. Needs PR-Agent 0.50.0 or newer.
+cache_control_injection_points = [{location = "message", role = "system"}]
+
+[pr_description]
+# Post the summary as a comment instead of overwriting the author's PR description.
+publish_description_as_comment = true
+
+[pr_reviewer]
+extra_instructions = '''
+Repository: Mollo Planer, web app for project planning (milestones, todos, tasks, kanban). Laravel 13 backend (headless, GraphQL with Lighthouse, Sanctum, Fortify, MariaDB) in backend/, Nuxt 4 single-page frontend with Web Awesome in frontend/. The repo is public.
+Rules from AGENTS.md:
+- Code, identifiers, comments and commit messages are in English. Review comments in German.
+- Visible texts (UI, mails) exist in German and English in lang/de and lang/en (frontend: i18n files), never hard-coded. German uses Swiss spelling (ss instead of ß), du in lower case, correct umlauts and «» quotes.
+- Rights only through App\Support\Rights (Rights::allows). Report any role check such as role === 'owner' or is_admin anywhere else, and any right checked only in the frontend. Reading is filtered by the scope visibleToViewer, writing by a policy.
+- API only through GraphQL. After every schema change: composer schema:frontend and npm run codegen. Enums in the schema and in App\Enums stay in sync.
+- Status of todo and milestone is computed by the observer, never set by input.
+- Rich text is stored as TipTap JSON, never HTML, and is shown with TipTap, never with v-html. Limit 20,000 characters.
+- Mails only as notifications with ShouldQueue and afterCommit.
+- Database: MariaDB. Check every migration for data loss (dropped or changed columns, missing defaults, long locks) and for a working down() where relevant. Tests that really need MariaDB carry #[Group('mariadb')].
+- Security: no passwords, tokens or .env contents in files, logs or PR text. Do not loosen the 2FA and passkey middleware. Check authorization on every new mutation and query.
+- Privacy: new fields with personal data need a reason. Flag data that leaves the server.
+- Planner format (spec/format-v2.md and spec/planer-v2.schema.json) and the MCP tools are contracts: report changes to keys or meaning.
+- New code under App\Core imports nothing from the planner (see CoreBoundaryTest).
+- No Web Awesome Pro or Font Awesome Pro files in the repo. UI uses wa-* elements and the own components, no Tailwind, no Nuxt UI.
+- Every new policy, mutation or rule has tests.
+Focus on correctness, security, data loss and missing tests. Skip pure style nitpicks.
+'''
+
+[pr_code_suggestions]
+extra_instructions = '''
+Laravel 13 / PHP 8.5 backend with GraphQL (Lighthouse) and Nuxt 4 / Vue 3 frontend with Web Awesome. Follow the existing patterns of the repo. Never suggest a role check outside App\Support\Rights, v-html for user content, or a REST endpoint in place of GraphQL. Call out migration and data-loss risks. Code in English.
+'''

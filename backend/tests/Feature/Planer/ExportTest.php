@@ -64,7 +64,7 @@ class ExportTest extends GraphQLTestCase
         $this->assertSame('done', $task['status']);
         $this->assertSame($this->users['member']->email, $task['assigneeEmail']);
         $this->assertSame(['bug', 'backend'], $task['labels']);
-        $this->assertSame('abc1234', $task['commit']);
+        $this->assertSame(['abc1234'], $task['commits']);
         $this->assertSame(['role' => 'Admin', 'goal' => 'ein Backup', 'benefit' => 'nichts verloren geht'], $task['userStory']);
         $this->assertSame([], Validator::errors($document));
     }

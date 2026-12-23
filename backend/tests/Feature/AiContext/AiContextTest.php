@@ -88,6 +88,19 @@ class AiContextTest extends GraphQLTestCase
             ->assertJsonPath('data.uploadProjectAiContextFile.aiContext.fileText', "Zeile eins\nZeile zwei\nDrei");
     }
 
+    /** Auftrag 121 E (D3c): the time of the upload is kept with the file and gone with it. */
+    public function test_the_upload_time_goes_with_the_file(): void
+    {
+        $this->travelTo('2026-12-17 07:58:00');
+        $this->upload('manager', $this->file('kontext.md', 'Inhalt'));
+        $query = 'query ($p: ID!) { project(id: $p) { aiContext { fileUploadedAt } } }';
+
+        $this->assertStringStartsWith('2026-12-17', (string) $this->as('manager')->gql($query, ['p' => $this->project->id])->json('data.project.aiContext.fileUploadedAt'));
+
+        $this->as('manager')->gql('mutation ($p: ID!) { removeProjectAiContextFile(projectId: $p) { id } }', ['p' => $this->project->id]);
+        $this->as('manager')->gql($query, ['p' => $this->project->id])->assertJsonPath('data.project.aiContext.fileUploadedAt', null);
+    }
+
     public function test_a_new_file_replaces_the_old_one_and_removing_it_keeps_the_text(): void
     {
         $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'in' => ['text' => 'Bleibt']]);

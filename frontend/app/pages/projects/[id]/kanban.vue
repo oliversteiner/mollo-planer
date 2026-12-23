@@ -38,7 +38,7 @@ function shown(task: Task): boolean {
   return !filtering.value || task.labels.some(label => label.id === labelFilter.value)
 }
 
-const { result, loading, refetch } = useQuery(kanbanQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
+const { result, loading, error, refetch } = useQuery(kanbanQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
 const { result: membersResult } = useQuery(projectMembersQuery, () => ({ id: projectId.value }))
 const { result: todosResult } = useQuery(projectTodosQuery, () => ({ projectId: projectId.value }))
 
@@ -307,11 +307,25 @@ const abilities = computed(() => ({
       data-zen="hide"
     />
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="kanban-skeleton"
-    ></wa-skeleton>
+      variant="cards"
+    />
+    <!-- A failed load does not stay a spinner: say so and offer to try again (Auftrag 114, the pattern for the other pages). -->
+    <AppCallout
+      v-else-if="error && !result"
+      variant="danger"
+      :description="t('common.loadError')"
+    >
+      <wa-button
+        size="s"
+        variant="neutral"
+        appearance="outlined"
+        @click="refetch()"
+      >
+        {{ t('common.retry') }}
+      </wa-button>
+    </AppCallout>
     <div
       v-else
       class="kanban-board"
@@ -384,10 +398,6 @@ const abilities = computed(() => ({
 
 .kanban-filter {
   max-inline-size: 16rem;
-}
-
-.kanban-skeleton {
-  block-size: 16rem;
 }
 
 .kanban-board {

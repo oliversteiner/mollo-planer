@@ -35,11 +35,9 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
     :description="t('trash.projectsHint')"
   >
     <div class="trash-page">
-      <wa-skeleton
+      <LoadingState
         v-if="loading && !result"
-        effect="sheen"
-        class="trash-skeleton"
-      ></wa-skeleton>
+      />
       <EmptyState
         v-else-if="!items.length"
         icon="trash-can"
@@ -48,7 +46,8 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
       <TrashList
         v-else
         :items="items"
-        @restore="entry => restore(entry.deletionId)"
+        with-project
+        @restore="entry => restore(entry.deletionId, true)"
         @purge="entry => purging.ask(entry)"
       />
     </div>
@@ -67,9 +66,5 @@ const purging = useConfirmedDelete<TrashEntry>(async (entry) => {
 <style scoped>
 .trash-page {
   max-inline-size: 56rem;
-}
-
-.trash-skeleton {
-  block-size: 8rem;
 }
 </style>

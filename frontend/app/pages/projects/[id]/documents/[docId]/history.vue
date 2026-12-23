@@ -80,11 +80,9 @@ function entry(version: (typeof versions.value)[number]): string {
       </wa-button>
     </Teleport>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !doc"
-      effect="sheen"
-      class="history-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!doc"
       icon="file-lines"
@@ -157,11 +155,9 @@ function entry(version: (typeof versions.value)[number]): string {
           :older="older.content"
           :newer="newer.content"
         />
-        <wa-skeleton
+        <LoadingState
           v-else
-          effect="sheen"
-          class="history-skeleton"
-        ></wa-skeleton>
+        />
       </section>
     </template>
 
@@ -179,10 +175,6 @@ function entry(version: (typeof versions.value)[number]): string {
 <style scoped>
 .history-page {
   max-inline-size: 48rem;
-}
-
-.history-skeleton {
-  block-size: 8rem;
 }
 
 .history-title {

@@ -6,6 +6,8 @@ use App\Enums\ReleaseStatus;
 use App\Enums\TaskStatus;
 use App\Models\Milestone;
 use App\Models\Task;
+use App\Models\TaskCommit;
+use App\Support\CommitValue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,8 +19,6 @@ use Illuminate\Validation\ValidationException;
 final class ReleaseRules
 {
     private const VERSION = '/^\d+\.\d+$/';
-
-    private const HASH = '/^[a-z0-9]{7,40}$/';
 
     /** How many task titles a message names. */
     private const LISTED = 5;
@@ -123,7 +123,8 @@ final class ReleaseRules
             ->where('todos.milestone_id', $milestone->getKey())
             ->orderBy('todos.position')
             ->orderBy('tasks.id')
-            ->get(['tasks.title', 'tasks.status', 'tasks.commit']);
+            ->with('commitRows')
+            ->get(['tasks.id', 'tasks.title', 'tasks.status', 'tasks.without_commit']);
 
         $messages = [];
 
@@ -135,7 +136,7 @@ final class ReleaseRules
             $messages[] = __('release.not_done', ['tasks' => self::listOf($open->values()->all())]);
         }
 
-        $withoutCommit = $tasks->filter(fn (Task $task): bool => $task->status === TaskStatus::DONE && $task->commit === null)
+        $withoutCommit = $tasks->filter(fn (Task $task): bool => $task->status === TaskStatus::DONE && ! $task->hasCommitOrNone())
             ->map(fn (Task $task): string => $task->title);
         if ($withoutCommit->isNotEmpty()) {
             $messages[] = __('release.commit_missing_tasks', ['tasks' => self::listOf($withoutCommit->values()->all())]);
@@ -167,13 +168,15 @@ final class ReleaseRules
         }
 
         $errors = [];
-        $commit = $task->commit;
+        $hashes = $task->commitHashes();
 
-        if ($commit !== null && $commit !== 'none' && preg_match(self::HASH, $commit) !== 1) {
+        if (in_array('none', $hashes, true)) {
+            $errors['input.commit'] = __('release.none_with_commits');
+        } elseif (self::newInvalidHashes($task, $hashes) !== []) {
             $errors['input.commit'] = __('release.commit_format');
         }
 
-        if ($commit === 'none' && $task->status !== TaskStatus::DONE) {
+        if ($task->without_commit && $task->status !== TaskStatus::DONE) {
             $errors['input.commit'] = __('release.none_only_done');
         }
 
@@ -186,7 +189,7 @@ final class ReleaseRules
         if ($milestoneStatus === ReleaseStatus::RELEASED->value) {
             if ($task->status !== TaskStatus::DONE) {
                 $errors['status'] = __('release.task_not_done');
-            } elseif ($commit === null) {
+            } elseif (! $task->hasCommitOrNone()) {
                 $errors['input.commit'] = __('release.commit_missing');
             }
         }
@@ -194,5 +197,26 @@ final class ReleaseRules
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /**
+     * The entries that are no hash and not stored yet. An old value (written when letters up to z were allowed) stays
+     * and does not block a change of status or title: only new or changed entries are checked. The stored list is read
+     * only when there is something to doubt, so a long import costs no query per task.
+     *
+     * @param  list<string>  $hashes
+     * @return list<string>
+     */
+    private static function newInvalidHashes(Task $task, array $hashes): array
+    {
+        $invalid = array_values(array_filter($hashes, fn (string $hash): bool => ! CommitValue::isHash($hash)));
+
+        if ($invalid === [] || ! $task->exists) {
+            return $invalid;
+        }
+
+        $stored = TaskCommit::query()->where('task_id', $task->getKey())->pluck('sha')->all();
+
+        return array_values(array_diff($invalid, $stored));
     }
 }

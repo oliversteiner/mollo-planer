@@ -45,6 +45,14 @@ class DraftProcessor
     /** @var list<array<string, mixed>> */
     private array $extraChoices = [];
 
+    /** @var list<array<string, mixed>> Labels the plan adds to an existing project (Auftrag 129 C) */
+    private array $addedLabels = [];
+
+    private string $labelLocale = 'de';
+
+    /** @var array<string, true> Label keys the tasks of the plan use */
+    private array $usedLabels = [];
+
     /** @var array<string, array<string, mixed>> Real id => element of the exported tree */
     private array $anchors = [];
 
@@ -55,20 +63,22 @@ class DraftProcessor
 
     /**
      * @param  array<string, mixed>  $answer  The decoded answer of Claude
-     * @return array{reply: string, choices: list<array<string, mixed>>, plan: ?string, projectId: int|string|null, templateId: int|string|null, preview: ?array<string, mixed>, hints: list<string>}
+     * @return array{reply: string, choices: list<array<string, mixed>>, plan: ?string, projectId: int|string|null, templateId: int|string|null, preview: ?array<string, mixed>, hints: list<string>, newLabels: list<array<string, mixed>>}
      */
     public function process(array $answer, AssistantRequest $request): array
     {
         $this->counters = [];
+        $this->addedLabels = [];
+        $this->usedLabels = [];
         $this->hints = [];
         $this->extraChoices = [];
         $this->anchors = [];
         $this->targets = [];
 
-        $reply = Str::limit(trim((string) ($answer['reply'] ?? '')), 4000);
+        $reply = Glossary::apply(PlanChoices::localizeDates(Str::limit(trim((string) ($answer['reply'] ?? '')), 4000)));
         $choices = PlanChoices::clean((array) ($answer['choices'] ?? []), $request->viewer, $request->project, $request->targetKind);
         $template = $this->template($request);
-        $result = ['reply' => $reply, 'choices' => $choices, 'plan' => null, 'projectId' => $request->project?->getKey(), 'templateId' => $template?->getKey(), 'preview' => null, 'hints' => []];
+        $result = ['reply' => $reply, 'choices' => $choices, 'plan' => null, 'projectId' => $request->project?->getKey(), 'templateId' => $template?->getKey(), 'preview' => null, 'hints' => [], 'newLabels' => []];
 
         if (! is_array($answer['plan'] ?? null)) {
             return $result;
@@ -88,7 +98,22 @@ class DraftProcessor
 
         $choices = PlanChoices::clean([...$choices, ...$this->extraChoices], $request->viewer, $request->project, $request->targetKind);
 
-        return [...$result, 'choices' => $choices, 'plan' => Canonical::text($document), 'preview' => $preview->forGraphQL(), 'hints' => $this->hints];
+        return [...$result, 'choices' => $choices, 'plan' => Canonical::text($document), 'preview' => $preview->forGraphQL(), 'hints' => $this->hints, 'newLabels' => $this->newLabels()];
+    }
+
+    /**
+     * The labels the plan adds to an existing project, for the preview "New labels".
+     *
+     * @return list<array{key: string, name: string, category: ?string, color: string}>
+     */
+    private function newLabels(): array
+    {
+        return array_map(fn (array $label): array => [
+            'key' => $label['key'],
+            'name' => $label['names'][$this->labelLocale] ?? (string) reset($label['names']),
+            'category' => $label['category'] ?? null,
+            'color' => $label['color'],
+        ], $this->addedLabels);
     }
 
     /**
@@ -134,6 +159,7 @@ class DraftProcessor
         $locale = $project !== null ? $project->locale->value : (($plan['project']['locale'] ?? 'de') === 'en' ? 'en' : 'de');
 
         $existing = $project !== null ? $this->export->document($project) : null;
+        $this->labelLocale = $locale;
 
         foreach ($existing['milestones'] ?? [] as $milestone) {
             $this->anchors[$milestone['id']] = $milestone;
@@ -153,6 +179,15 @@ class DraftProcessor
         if ($existing === null) {
             $newLabels = $this->labels((array) ($plan['project']['labels'] ?? []), $locale);
             $labelKeys = array_column($newLabels, 'key');
+        } else {
+            // Auftrag 129 C: new labels also for an existing project. A key that exists stays with the label of the
+            // project in the document; a label of Claude with a known key but other values is kept, so the dry run
+            // refuses it (the assistant only adds).
+            $proposed = $this->labels((array) ($plan['project']['labels'] ?? []), $locale);
+            $known = array_column($existing['project']['labels'] ?? [], 'key');
+            $this->addedLabels = array_values(array_filter($proposed, fn (array $label): bool => ! in_array($label['key'], $known, true)));
+            $newLabels = array_values(array_filter($proposed, fn (array $label): bool => in_array($label['key'], $known, true) || in_array($label, $this->addedLabels, true)));
+            $labelKeys = [...$labelKeys, ...array_column($this->addedLabels, 'key')];
         }
 
         $assign = $this->assignment($request, $existing);
@@ -166,6 +201,16 @@ class DraftProcessor
 
         if ($existing !== null) {
             $projectBlock = $existing['project'];
+            $this->addedLabels = array_values(array_filter($this->addedLabels, fn (array $label): bool => isset($this->usedLabels[$label['key']])));
+            $newLabels = array_values(array_filter($newLabels, fn (array $label): bool => in_array($label['key'], array_column($existing['project']['labels'] ?? [], 'key'), true) || in_array($label, $this->addedLabels, true)));
+
+            if ($newLabels !== []) {
+                $byKey = array_column($newLabels, null, 'key');
+                $projectBlock['labels'] = [
+                    ...array_map(fn (array $label): array => $byKey[$label['key']] ?? $label, $existing['project']['labels'] ?? []),
+                    ...$this->addedLabels,
+                ];
+            }
         } else {
             $members = $this->members($assignees, $viewer, (array) ($plan['project']['members'] ?? []), $assign);
             $projectBlock = array_filter([
@@ -305,6 +350,8 @@ class DraftProcessor
         }
 
         $labels = array_values(array_unique(array_filter((array) ($entry['labels'] ?? []), fn (mixed $key): bool => is_string($key) && in_array($key, $labelKeys, true))));
+
+        $this->usedLabels += array_fill_keys($labels, true);
         $story = $entry['userStory'] ?? null;
         $hasStory = is_array($story) && trim((string) ($story['role'] ?? '')) !== '' && trim((string) ($story['goal'] ?? '')) !== '' && trim((string) ($story['benefit'] ?? '')) !== '';
 
@@ -342,7 +389,8 @@ class DraftProcessor
 
     private function title(mixed $title): string
     {
-        $title = trim((string) $title);
+        // Titles say "und", not "&" (Auftrag 121 C7).
+        $title = trim((string) preg_replace('/\s&\s/u', app()->getLocale() === 'de' ? ' und ' : ' and ', (string) $title));
 
         return mb_strlen($title) < 2 ? str_pad($title, 2, '.') : Str::limit($title, 160, '');
     }

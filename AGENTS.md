@@ -67,6 +67,7 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - Mails nur über Notifications mit `ShouldQueue` und `afterCommit`, Sprache = `project->locale`.
 - Keine Passwörter, Tokens oder `.env`-Inhalte ins Repository. **Das Repo ist öffentlich: keine Pro-Dateien committen** (Font Awesome Pro, `frontend/vendor/`, die Skills von Web Awesome Pro in `frontend/.claude/skills/webawesome*`; ein Wächter in CI und Test schlägt an). Font Awesome braucht kein npm-Token mehr, die Symbole holt `npm run icons:fetch` aus dem privaten Repo `mollo-pro-assets` (Secret `PRO_ASSETS_TOKEN`); Web Awesome Pro (Abo abgelaufen, fest 3.14.0) kommt als Tarball aus demselben privaten Repo: `npm run webawesome:fetch && npm ci --prefer-offline` in `frontend/` (Auftrag 93; kein Registry-Token mehr).
 - Oberfläche nur mit `wa-*`-Elementen von Web Awesome und den eigenen Bausteinen (`FormInput`, `AppDialog`, `ActionMenu` …), Layout mit den Hilfsklassen `wa-stack`/`wa-cluster`/… und `<style scoped>` mit Tokens (`--wa-*`). Kein Nuxt UI, kein Tailwind.
+- **Neuer Code unter `App\Core` importiert kein Fach** (nichts aus dem Planer, nur `App\Core` und was `docs/kit-landkarte.md` als Basis oder Identität führt). Der Test `backend/tests/Architecture/CoreBoundaryTest.php` zeigt es; heutige Ausnahmen stehen in `backend/tests/Architecture/core-exceptions.php` und werden nur weniger, nie mehr.
 - Enums im GraphQL-Schema mit `App\Enums` synchron halten (`tests/Unit/GraphqlEnumBindingTest.php`).
 - Rechte nie nur im Frontend prüfen.
 - RichText höchstens 20.000 Zeichen.
@@ -78,6 +79,14 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 - «cpm»: Vor dem Merge Branch und Ziel-Branch nennen, wenn unklar. Commits von Junie mit Co-Author-Trailer.
 - Zu jeder neuen Policy, Mutation oder Regel gehören Tests (siehe Punkt 12 im Backend-Plan).
 - Nach einem abgeschlossenen Schritt aus der Bau-Reihenfolge den Abschnitt „Stand“ unten aktualisieren.
+
+## Ablauf mit PR-Agent
+PR-Agent (Workflow `.github/workflows/pr-agent.yml`, Einstellungen `.pr_agent.toml`) schreibt zu jedem PR nach `dev` Beschreibung, Review und Verbesserungen als Kommentare, auf Deutsch. Er läuft nur bei `opened`, `reopened` und `ready_for_review`, nicht bei jedem Push; erneut mit dem Kommentar `/review` oder `/improve` (nur Owner, Mitglieder, Mitarbeitende). Automatisch keine Läufe für Entwürfe, Bots, Fork-PRs und PRs nach `main`; Kommentarbefehle prüft GitHub bei `issue_comment` nicht nach Ziel-Branch oder Fork, darum nur bewusst einsetzen (`/review` nicht auf Release-PRs nach `main` und nicht auf Fork-PRs).
+
+1. Der Coding-Agent öffnet den PR nach `dev` (kein Entwurf) und wartet die PR-Agent-Kommentare ab.
+2. Berechtigte Punkte behebt er selbst als Nachtrag: Task wieder `in_progress`, nach dem Push wieder `review`. Unberechtigte Punkte begründet er in einem Satz im PR (und im Bericht am Task).
+3. Stuard prüft danach, ob die Punkte erledigt oder begründet sind, und konzentriert sich auf das Fachliche (Rechte, Datenverlust, Planer-Format, Schema).
+4. Gemergt wird nur mit Olivers Okay. Das Secret `ANTHROPIC_KEY` setzt Oliver; ohne Secret läuft der Workflow rot, das ist kein Fehler des PRs.
 
 ## Stand
 - [x] 1. Migrationen

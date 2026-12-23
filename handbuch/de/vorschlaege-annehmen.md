@@ -25,9 +25,9 @@ Agenten legen keine Projekte an. Sie schlagen dir ein neues Projekt oder eine Er
 
    {{bild:annehmen|Der Dialog «Vorschlag als Projekt anlegen» mit Projektname und Vorschau}}
 
-4. Ändere bei Bedarf im Feld **{{ui:ideas.adopt.name}}** den Namen und wähle **{{ui:ideas.adopt.confirmProject}}** (bei einer Ergänzung **{{ui:ideas.adopt.confirmPlan}}**). Eine Meldung bestätigt es, mit **{{ui:ideas.open}}** gehst du ins Projekt. Die Karte zeigt jetzt **{{ui:ideas.status.ADOPTED}}**.
+4. Ein Vorschlag für ein neues Projekt kann auch in ein bestehendes gehen: Wähle es unter **{{ui:ideas.adopt.targetLabel}}** aus (das Feld erscheint, wenn du in mindestens einem Projekt Pläne übernehmen darfst). Ändere bei Bedarf im Feld **{{ui:ideas.adopt.name}}** den Namen und wähle **{{ui:ideas.adopt.confirmProject}}** (bei einer Ergänzung **{{ui:ideas.adopt.confirmPlan}}**). Eine Meldung bestätigt es, mit **{{ui:ideas.open}}** gehst du ins Projekt. Du findest den Vorschlag unter dem Filter **{{ui:ideas.status.ADOPTED}}**.
 5. Um den Entwurf vorher zu ändern, wähle **{{ui:ideas.adjust}}**. Der Assistent öffnet sich mit dem Entwurf. Was du dort übernimmst, gilt als angenommen.
-6. Um den Vorschlag abzulehnen, wähle **{{ui:ideas.discard}}**. In der Karte erscheint das Feld **{{ui:ideas.reasonLabel}}**. Gib einen Grund ein, wenn du magst, und wähle **{{ui:ideas.discardConfirm}}**. Die Karte zeigt **{{ui:ideas.status.DISCARDED}}**.
+6. Um den Vorschlag abzulehnen, wähle **{{ui:ideas.discard}}**. In der Karte erscheint das Feld **{{ui:ideas.reasonLabel}}**. Gib einen Grund ein, wenn du magst, und wähle **{{ui:ideas.discardConfirm}}**. Eine Meldung bestätigt es, und du findest den Vorschlag unter dem Filter **{{ui:ideas.status.DISCARDED}}**.
 
 ## Gut zu wissen
 
@@ -39,7 +39,7 @@ Agenten legen keine Projekte an. Sie schlagen dir ein neues Projekt oder eine Er
 
 ## Für Agenten
 
-Ein Agent schlägt ein Projekt mit `create_idea` vor: `title`, `description` (Markdown), `for` (E-Mail der Person, die entscheidet), `kind` und `draft`. Mit `kind` «project» ist es ein neues Projekt; der Entwurf in `draft` ist eine ganze Planer-Datei im Format planer-v2: `format`, `revision` (0), `project` mit `name`, `locale` und `members` (darf leer sein) und `milestones` mit ToDos und Tasks, neue Kennungen wie `m-new-1`. Fehlt ein Pflichtfeld, nennt die Antwort es. Mit `kind` «plan» ist es eine Ergänzung zu einem bestehenden Projekt; dann gehört `project_id` dazu, und `draft` enthält nur, was neu dazukommt. `for` muss ein Mensch sein, nicht der Agent selbst und kein anderer Agent, und er braucht das Recht, Projekte anzulegen (bei «plan»: im Zielprojekt Pläne zu übernehmen). Höchstens zehn Vorschläge eines Agenten sind gleichzeitig offen.
+Ein Agent schlägt ein Projekt mit `create_idea` vor: `title`, `description` (Markdown), `for` (E-Mail der Person, die entscheidet), `kind` und `draft`. Mit `kind` «project» ist es ein neues Projekt; der Entwurf in `draft` ist eine ganze Planer-Datei im Format planer-v2: `format`, `revision` (0), `project` mit `name`, `locale` und `members` (darf leer sein) und `milestones` mit ToDos und Tasks, neue Kennungen wie `m-new-1`. `draft` ist Pflicht, sonst liesse sich der Vorschlag nicht annehmen, und der Planer lehnt ihn ab. Fehlt ein Pflichtfeld, nennt die Antwort es. Mit `kind` «plan» ist es eine Ergänzung zu einem bestehenden Projekt; dann gehört `project_id` dazu, und `draft` hat dieselbe Form und enthält nur, was neu dazukommt (sein `project`-Teil wird ignoriert). `for` muss ein Mensch sein, nicht der Agent selbst und kein anderer Agent, und er braucht das Recht, Projekte anzulegen (bei «plan»: im Zielprojekt Pläne zu übernehmen). Höchstens zehn Vorschläge eines Agenten sind gleichzeitig offen.
 
 Ob der Vorschlag angenommen ist, zeigt `list_ideas` mit `status` «adopted» oder «discarded»: Ein angenommener nennt `adopted_project`, ein verworfener `discard_reason`. Annehmen und verwerfen kann nur der Mensch. Titel und Beschreibung eines offenen Vorschlags ändert der Agent mit `update_idea`; `get_idea` liest einen Vorschlag ganz.
 

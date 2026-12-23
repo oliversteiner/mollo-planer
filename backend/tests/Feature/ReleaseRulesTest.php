@@ -120,7 +120,7 @@ class ReleaseRulesTest extends TestCase
 
         $this->refusedWith(fn () => $this->milestone->update(['release_version' => '1.0', 'release_status' => ReleaseStatus::RELEASED]), 'input.releaseStatus');
 
-        Task::query()->update(['commit' => 'none']);
+        Task::query()->update(['without_commit' => true]);
         $this->milestone->update(['release_version' => '1.0', 'release_status' => ReleaseStatus::RELEASED]);
 
         $this->assertSame(ReleaseStatus::RELEASED, $this->milestone->fresh()->release_status);

@@ -51,6 +51,28 @@ class MutationTest extends GraphQLTestCase
             ->assertJsonPath('data.updateProject.icon', null);
     }
 
+    public function test_project_has_a_repository_in_the_form_owner_slash_name(): void
+    {
+        $mutation = 'mutation ($id: ID!, $repository: String) { updateProject(id: $id, input: {repository: $repository}) { repository } }';
+        $id = $this->project->id;
+
+        $this->as('manager')->gql($mutation, ['id' => $id, 'repository' => 'oliversteiner/mollo-planer'])
+            ->assertJsonPath('data.updateProject.repository', 'oliversteiner/mollo-planer');
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+
+        foreach (['mollo-planer', 'https://github.com/oliversteiner/mollo-planer', 'a/b/c', 'a b/c', '-a/b', 'a/..', 'a/'] as $wrong) {
+            $this->as('manager')->gql($mutation, ['id' => $id, 'repository' => $wrong])->assertGraphQLValidationKeys(['input.repository']);
+        }
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+
+        // Without the right to change the project nothing is written.
+        $this->assertUnauthorized($this->as('member')->gql($mutation, ['id' => $id, 'repository' => 'a/b']));
+
+        // Null (or an empty field) removes it.
+        $this->as('manager')->gql($mutation, ['id' => $id, 'repository' => null])->assertJsonPath('data.updateProject.repository', null);
+        $this->assertNull($this->project->fresh()->repository);
+    }
+
     public function test_update_and_delete_project_follow_the_table(): void
     {
         $update = 'mutation ($id: ID!) { updateProject(id: $id, input: {locale: EN}) { locale } }';

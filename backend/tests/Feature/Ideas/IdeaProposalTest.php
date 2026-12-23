@@ -5,14 +5,17 @@ namespace Tests\Feature\Ideas;
 use App\Enums\IdeaKind;
 use App\Enums\IdeaState;
 use App\Enums\ProjectRole;
+use App\Mcp\Servers\MolloPlanerServer;
 use App\Models\Idea;
 use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\Role;
+use App\Models\Todo;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Tests\Feature\GraphQL\GraphQLTestCase;
+use Tests\McpTools;
 
 /**
  * Ideas as proposals (Auftrag 83): addressed to a person who adopts or discards them. Agents create no projects; they
@@ -23,6 +26,8 @@ class IdeaProposalTest extends GraphQLTestCase
     private const CREATE = 'mutation ($in: CreateIdeaInput!) { createIdea(input: $in) { id kind addressedTo { id } viewerCanAdopt viewerCanDiscard } }';
 
     private const ADOPT = 'mutation ($id: ID!, $name: String, $dry: Boolean) { adoptIdea(id: $id, projectName: $name, dryRun: $dry) { ok dryRun projectId errors { message } changes { kind } } }';
+
+    private const ADOPT_INTO = 'mutation ($id: ID!, $project: ID, $dry: Boolean) { adoptIdea(id: $id, projectId: $project, dryRun: $dry) { ok projectId errors { path message } } }';
 
     private const DISCARD = 'mutation ($id: ID!, $reason: String) { discardIdea(id: $id, reason: $reason) { status discardReason discardedBy { id } } }';
 
@@ -262,6 +267,79 @@ class IdeaProposalTest extends GraphQLTestCase
         $this->assertSame($todos + 1, $this->milestone->todos()->count());
         $this->assertSame($idea->id, $this->milestone->todos()->where('title', 'Ergänzung')->sole()->idea_id);
         $this->assertSame((int) $this->project->id, (int) $idea->fresh()->adopted_project_id);
+    }
+
+    /**
+     * Auftrag 121 I-1: the person a proposal for a new project goes to may put it into an existing project instead, in
+     * the dialog (adoptIdea with projectId), in the assistant (importPlan with projectId) and over MCP (import_plan).
+     */
+    public function test_a_proposal_for_a_new_project_goes_into_an_existing_project_when_the_recipient_chooses_it(): void
+    {
+        $idea = $this->proposal($this->agent, 'owner');
+        $projects = Project::query()->count();
+        $milestones = $this->project->milestones()->count();
+
+        $this->as('owner')->gql(self::ADOPT_INTO, ['id' => $idea->id, 'project' => $this->project->id, 'dry' => true])
+            ->assertJsonPath('data.adoptIdea.ok', true);
+        $this->assertSame(IdeaState::OPEN, $idea->fresh()->status);
+
+        $this->as('owner')->gql(self::ADOPT_INTO, ['id' => $idea->id, 'project' => $this->project->id])
+            ->assertJsonPath('data.adoptIdea.ok', true)
+            ->assertJsonPath('data.adoptIdea.projectId', (string) $this->project->id);
+
+        $this->assertSame($projects, Project::query()->count());
+        $this->assertSame($milestones + 1, $this->project->milestones()->count());
+        $this->assertSame($idea->id, Todo::query()->where('title', 'Arbeit')->sole()->idea_id);
+
+        $idea->refresh();
+        $this->assertSame(IdeaState::ADOPTED, $idea->status);
+        $this->assertSame((int) $this->project->id, (int) $idea->adopted_project_id);
+        $this->assertSame((int) $this->project->id, (int) $idea->project_id);
+        $this->assertNull($this->project->roleOf($this->agent), 'Joining an existing project is not part of adopting.');
+
+        // The assistant's way.
+        $assistant = $this->proposal($this->agent, 'owner');
+        $import = 'mutation ($project: ID, $doc: String!, $idea: ID) { importPlan(projectId: $project, document: $doc, mode: PARTIAL, appendOnly: true, ideaId: $idea) { ok errors { path message } } }';
+        $draft = json_decode($this->projectDraft(), true, 512, JSON_THROW_ON_ERROR);
+        unset($draft['project']);
+        $this->as('owner')->gql($import, ['project' => $this->project->id, 'doc' => json_encode($draft, JSON_THROW_ON_ERROR), 'idea' => $assistant->id])
+            ->assertJsonPath('data.importPlan.ok', true);
+        $this->assertSame((int) $this->project->id, (int) $assistant->fresh()->adopted_project_id);
+
+        // Over MCP.
+        $mcp = $this->proposal($this->agent, 'owner');
+        MolloPlanerServer::actingAs($this->users['owner'])->tool(McpTools::of('import_plan'), [
+            'project_id' => (string) $this->project->id, 'plan' => $draft, 'mode' => 'partial', 'append_only' => true, 'idea_id' => (string) $mcp->id,
+        ])->assertOk()->assertHasNoErrors();
+        $this->assertSame(IdeaState::ADOPTED, $mcp->fresh()->status);
+        $this->assertSame((int) $this->project->id, (int) $mcp->fresh()->adopted_project_id);
+    }
+
+    public function test_a_proposal_goes_only_into_a_project_where_the_recipient_may_import(): void
+    {
+        $idea = $this->proposal($this->agent, 'projektleitung');
+        $milestones = $this->project->milestones()->count();
+
+        // Not visible to the recipient: refused as unknown.
+        $this->assertUnauthorized($this->as('projektleitung')->gql(self::ADOPT_INTO, ['id' => $idea->id, 'project' => $this->project->id]));
+
+        // A member without planer.import gets a message, nothing is written.
+        $mine = $this->proposal($this->agent, 'member');
+        $this->as('member')->gql(self::ADOPT_INTO, ['id' => $mine->id, 'project' => $this->project->id])
+            ->assertJsonPath('data.adoptIdea.ok', false)
+            ->assertJsonPath('data.adoptIdea.errors.0.path', '');
+
+        $this->assertSame($milestones, $this->project->milestones()->count());
+        $this->assertSame(IdeaState::OPEN, $idea->fresh()->status);
+        $this->assertSame(IdeaState::OPEN, $mine->fresh()->status);
+
+        // A plan proposal still goes only into its own project, with a message that says which one.
+        $plan = $this->proposal($this->agent, 'owner', IdeaKind::PLAN);
+        $elsewhere = Project::factory()->withMember($this->users['owner'], ProjectRole::OWNER)->create();
+        $this->as('owner')->gql(self::ADOPT_INTO, ['id' => $plan->id, 'project' => $elsewhere->id])
+            ->assertJsonPath('data.adoptIdea.ok', false)
+            ->assertJsonPath('data.adoptIdea.errors.0.message', __('planer.import.idea_target_plan', ['project' => 'Mollo Planer']));
+        $this->assertSame(IdeaState::OPEN, $plan->fresh()->status);
     }
 
     public function test_a_draft_that_no_longer_fits_is_not_adopted_and_says_why(): void

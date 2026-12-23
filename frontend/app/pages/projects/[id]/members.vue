@@ -13,11 +13,9 @@ const project = computed(() => result.value?.project ?? null)
 </script>
 
 <template>
-  <wa-skeleton
+  <LoadingState
     v-if="!project"
-    effect="sheen"
-    class="members-skeleton"
-  ></wa-skeleton>
+  />
   <ProjectMembersCard
     v-else
     :project-id="project.id"
@@ -28,10 +26,6 @@ const project = computed(() => result.value?.project ?? null)
 </template>
 
 <style scoped>
-.members-skeleton {
-  block-size: 10rem;
-}
-
 .members-page {
   max-inline-size: 48rem;
 }

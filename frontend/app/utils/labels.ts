@@ -13,6 +13,8 @@ export const MAX_LABELS = 30
 export interface LabelRow {
   uid: number
   key?: string
+  /** The key a person typed for a new label; undefined while they left it to the suggestion. */
+  keyDraft?: string
   names: Record<LabelLocale, string>
   category: string
   color: LabelColor
@@ -63,10 +65,35 @@ export function newRow(rows: readonly LabelRow[]): LabelRow {
   return { uid: nextUid++, names: { DE: '', EN: '' }, category: rows.at(-1)?.category ?? '', color: freeColor(rows) }
 }
 
-/** The input of the mutations: a key for a label that exists, only the names that are filled in. */
+/** At most this many characters in a key; what it may contain: a-z, 0-9, _ and -. */
+export const MAX_KEY_LENGTH = 40
+
+/** A key from a name, like the server makes it: a-z, 0-9 and _, at most 40 characters. */
+export function slugKey(name: string): string {
+  return name
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, MAX_KEY_LENGTH)
+}
+
+/** The key a new label gets without a typed one: from the English name, else from the name in the required language. */
+export function suggestedKey(row: LabelRow, required: LabelLocale): string {
+  return slugKey(row.names.EN.trim() || row.names[required].trim())
+}
+
+/** The key the editor shows: the fixed one, the typed one, or the suggestion. */
+export function shownKey(row: LabelRow, required: LabelLocale): string {
+  return row.key ?? row.keyDraft ?? suggestedKey(row, required)
+}
+
+/** The input of the mutations: the key of a label that exists or one that was typed, only the names that are filled in. */
 export function labelInputs(rows: readonly LabelRow[]): LabelInput[] {
   return rows.map(row => ({
-    ...(row.key ? { key: row.key } : {}),
+    ...(row.key ? { key: row.key } : row.keyDraft?.trim() ? { key: row.keyDraft.trim() } : {}),
     names: LABEL_LOCALES.map(locale => ({ locale, name: row.names[locale].trim() })).filter(entry => entry.name !== ''),
     category: row.category.trim() || null,
     color: row.color

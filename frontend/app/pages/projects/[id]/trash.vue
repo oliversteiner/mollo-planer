@@ -81,11 +81,9 @@ async function confirmEmpty(): Promise<void> {
       {{ t('trash.hint') }}
     </p>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="trash-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!items.length"
       icon="trash-can"
@@ -126,9 +124,5 @@ async function confirmEmpty(): Promise<void> {
   margin: 0;
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-s);
-}
-
-.trash-skeleton {
-  block-size: 8rem;
 }
 </style>

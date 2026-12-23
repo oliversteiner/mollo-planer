@@ -1,6 +1,12 @@
 /**
- * Short notifications at the bottom right (a <wa-toast> stack of Web Awesome).
- * At the top they covered the action buttons of the pages.
+ * Short notifications at the top centre (a <wa-toast> stack of Web Awesome),
+ * for the page and inside open dialogs and drawers alike (Auftrag 131). At the
+ * bottom right they were only seen from the corner of the eye: the hand lies
+ * there on the iPad, and on two big screens it is far away. Earlier (X3) the
+ * top right was left because it covered the buttons of the pages; at the top
+ * centre the stack covers the header only in the middle, and a message can be
+ * closed. The stack sits in the top layer, so it is above dialogs; the margin
+ * to the top edge keeps the safe area of the iPad (base.css).
  * Same call as the former Nuxt UI toast: `toast.add({ title, description?, color })`.
  * Texts are set as text, never as HTML.
  */
@@ -18,6 +24,14 @@ export interface ToastOptions {
    */
   action?: { label: string, run: () => unknown }
 }
+
+/**
+ * How long a message stays (X3): at least 9 seconds, longer when it carries a
+ * button, so there is time to read and to press it. While the pointer is on
+ * a message the countdown stops (wa-toast-item does that itself).
+ */
+export const TOAST_DURATION = 9000
+export const TOAST_DURATION_WITH_ACTION = 15000
 
 type Variant = 'success' | 'danger' | 'warning' | 'brand' | 'neutral'
 
@@ -45,7 +59,7 @@ function stackIn(host: HTMLElement): HTMLElement {
 
   if (!element) {
     element = document.createElement('wa-toast')
-    element.setAttribute('placement', 'bottom-end')
+    element.setAttribute('placement', 'top-center')
     host.append(element)
   }
 
@@ -120,9 +134,8 @@ export function useToast() {
 
     const item = document.createElement('wa-toast-item')
     item.setAttribute('variant', variant)
-    if (options.duration !== undefined) {
-      item.setAttribute('duration', String(options.duration))
-    }
+    const duration = options.duration ?? (options.action ? TOAST_DURATION_WITH_ACTION : TOAST_DURATION)
+    item.setAttribute('duration', String(duration))
 
     const iconElement = document.createElement('wa-icon')
     iconElement.setAttribute('slot', 'icon')

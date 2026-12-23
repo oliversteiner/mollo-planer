@@ -101,7 +101,7 @@
         },
         "images": [
           {
-            "src": "/help-images/agenten/vorlagen.en.090e4fecfb.webp",
+            "src": "/help-images/agenten/vorlagen.en.208dddbd4e.webp",
             "alt": "The «Templates» tab with the four built-in templates"
           }
         ]
@@ -248,7 +248,7 @@
         },
         "images": [
           {
-            "src": "/help-images/agenten/dialog.en.4f7001700f.webp",
+            "src": "/help-images/agenten/dialog.en.328abc2210.webp",
             "alt": "The «Create agent» dialog with name, projects and default model"
           }
         ]
@@ -2259,7 +2259,7 @@
         },
         "images": [
           {
-            "src": "/help-images/vorschlaege-annehmen/annehmen.en.0144a0dc55.webp",
+            "src": "/help-images/vorschlaege-annehmen/annehmen.en.101de7d409.webp",
             "alt": "The dialog «Create proposal as project» with project name and preview"
           }
         ]
@@ -2273,7 +2273,21 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "If needed, change the name in the ",
+                  "text": "A proposal for a new project can also go into an existing project: choose it from ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Project",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " (the field appears if you may take over plans in at least one project). If needed, change the name in the ",
                   "marks": []
                 },
                 {
@@ -2329,7 +2343,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " takes you to the project. The card now shows ",
+                  "text": " takes you to the project. You find the proposal under the ",
                   "marks": []
                 },
                 {
@@ -2343,7 +2357,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " filter.",
                   "marks": []
                 }
               ]
@@ -2435,7 +2449,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ". The card shows ",
+                  "text": ". A message confirms it, and you find the proposal under the ",
                   "marks": []
                 },
                 {
@@ -2449,7 +2463,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " filter.",
                   "marks": []
                 }
               ]

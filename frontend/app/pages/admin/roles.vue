@@ -328,11 +328,9 @@ function create(): void {
             </template>
           </i18n-t>
 
-          <wa-skeleton
+          <LoadingState
             v-if="loading && !result"
-            effect="sheen"
-            class="role-settings-skeleton"
-          ></wa-skeleton>
+          />
           <EmptyState
             v-else-if="nothingShown"
             icon="filter-circle-xmark"
@@ -427,10 +425,6 @@ function create(): void {
 <style scoped>
 .role-settings-assign {
   margin: 0;
-}
-
-.role-settings-skeleton {
-  block-size: 12rem;
 }
 
 .role-settings-tabs::part(body) {

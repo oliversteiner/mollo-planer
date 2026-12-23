@@ -77,6 +77,10 @@ type Project {
   icon: String
   "Sprache der Benachrichtigungsmails dieses Projekts"
   locale: Locale!
+  "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
+  repository: String
+  "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
+  showPrices: Boolean! @rename(attribute: "show_prices")
   "Die Labels dieses Projekts in ihrer Reihenfolge"
   labels: [Label!]! @hasMany
   "Die Vorlage, aus der das Projekt angelegt wurde (nur zur Anzeige; null: ohne Vorlage oder Vorlage gelöscht)"
@@ -197,8 +201,12 @@ type Task {
   "Name eines Font-Awesome-Pro-Icons ohne Stil, zum Beispiel rocket. Der Stil ist fest Duotone Light. null = Standard-Icon des Frontends."
   icon: String
   status: TaskStatus!
-  "Commit der Umsetzung: Hash (7 bis 40 Zeichen), none (ohne Commit, nur bei erledigten Tasks) oder null"
+  "Veraltet (Auftrag 48): die Commits als Text, mehrere mit Komma («a1b2c3d, e4f5a6b»), none oder null. Neu: commits und withoutCommit."
   commit: String
+  "Commits der Umsetzung (Hashes, 7 bis 40 Zeichen), in ihrer Reihenfolge"
+  commits: [String!]! @method(name: "commitHashes")
+  "Erledigt ohne Commit (none), nur bei erledigten Tasks"
+  withoutCommit: Boolean! @rename(attribute: "without_commit")
   "Reihenfolge innerhalb der Kanban-Spalte, beginnt bei 0"
   boardPosition: Int! @rename(attribute: "board_position")
   "Reihenfolge im ToDo, von 0 an. Die Tasks eines ToDos kommen in dieser Reihenfolge (Zeitachse, Planer-Datei)."
@@ -562,7 +570,8 @@ type ImportError {
 type ImportWarning {
   "Stelle in der Datei, zum Beispiel milestones[0].todos[1].tasks[2]"
   path: String!
-  email: String!
+  "Bei einer Zuweisung die E-Mail, sonst null"
+  email: String
   message: String!
 }
 
@@ -652,6 +661,8 @@ type ProjectAiContext {
   text: String
   fileName: String @rename(attribute: "file_name")
   fileText: String @rename(attribute: "file_text")
+  "Wann die Datei hochgeladen wurde (leer bei älteren Dateien)"
+  fileUploadedAt: DateTime @rename(attribute: "file_uploaded_at")
   "Zeichen von Text und Datei zusammen"
   characters: Int!
   "Für externe Werkzeuge (MCP get_project_ai_context) freigegeben"
@@ -767,4 +778,32 @@ type OrderPlanRow {
   "Stelle nach dem Ordnen (ab 0)"
   to: Int!
   moved: Boolean!
+}
+
+
+"What the search by reference found: the hits in the order of the text, and the references that gave nothing."
+type GlobalSearchResult {
+  "One hit per reference found, in the order of the text."
+  refs: [SearchHit!]!
+  "References that were read but not found, as written canonically (k-1460, M13). Unknown and not allowed look the same."
+  missing: [String!]!
+}
+
+"One thing found by its reference."
+type SearchHit {
+  "task, todo, milestone, project, idea or document"
+  kind: String!
+  id: ID!
+  "Canonical reference, for example k-1460"
+  ref: String!
+  title: String!
+  "Where it lives, for example project › milestone › todo; empty if there is nothing to add"
+  context: String!
+  projectId: ID
+  "Status of the thing, if it has one"
+  status: String
+  "In the trash (only for people who see the trash)"
+  trashed: Boolean!
+  "Lives in an archived project"
+  archived: Boolean!
 }

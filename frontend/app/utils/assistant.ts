@@ -100,3 +100,23 @@ export function countsText(counts: { milestones: number, todos: number, tasks: n
 
   return parts.length ? parts.join(', ') : null
 }
+
+type TargetKind = 'MILESTONE' | 'TODO' | 'TASK' | 'IDEA'
+
+const DEPTH: Record<'MILESTONE' | 'TODO' | 'TASK', number> = { MILESTONE: 0, TODO: 1, TASK: 2 }
+
+/**
+ * The target kind after the person pressed a button (Auftrag 121 A-13): their choice wins over the selected kind.
+ * "Append to a todo" adds a task, an existing milestone takes a todo, a new or own milestone is a milestone. A
+ * selected kind that is finer than the button (a task, but the button puts something into a milestone) becomes
+ * automatic, so the milestone or todo gets what it needs; a coarser one becomes the button's kind. Automatic stays.
+ */
+export function targetForChoice(choiceKind: string, current: TargetKind | null): TargetKind | null {
+  const implied = ({ APPEND_TO_TODO: 'TASK', MILESTONE: 'TODO', NEW_MILESTONE: 'MILESTONE', CUSTOM_MILESTONE: 'MILESTONE' } as const)[choiceKind as 'APPEND_TO_TODO']
+
+  if (current === null || current === 'IDEA' || implied === undefined || current === implied) {
+    return current
+  }
+
+  return DEPTH[current] > DEPTH[implied] ? null : implied
+}

@@ -112,11 +112,9 @@ const greeting = computed(() => {
           {{ t('dashboard.myOpenTasks') }}
         </h2>
 
-        <wa-skeleton
+        <LoadingState
           v-if="loading && !dashboard"
-          effect="sheen"
-          class="dashboard-skeleton"
-        ></wa-skeleton>
+        />
         <EmptyState
           v-else-if="!myOpenTasks.length"
           icon="list-check"
@@ -162,11 +160,9 @@ const greeting = computed(() => {
           {{ t('dashboard.upcomingTodos') }}
         </h2>
 
-        <wa-skeleton
+        <LoadingState
           v-if="loading && !dashboard"
-          effect="sheen"
-          class="dashboard-skeleton"
-        ></wa-skeleton>
+        />
         <EmptyState
           v-else-if="!upcomingTodos.length"
           icon="list-check"
@@ -238,11 +234,9 @@ const greeting = computed(() => {
         </div>
       </div>
 
-      <wa-skeleton
+      <LoadingState
         v-if="loading && !dashboard"
-        effect="sheen"
-        class="dashboard-skeleton"
-      ></wa-skeleton>
+      />
       <EmptyState
         v-else-if="!projects.length"
         icon="folder-open"
@@ -290,10 +284,6 @@ const greeting = computed(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: var(--wa-space-l);
-}
-
-.dashboard-skeleton {
-  block-size: 6rem;
 }
 
 .dashboard-list {

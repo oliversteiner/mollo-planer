@@ -41,11 +41,9 @@ const { show: showCreate } = useProjectCreate()
       </wa-button>
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="projects-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!projects.length"
       icon="folder-open"
@@ -74,10 +72,6 @@ const { show: showCreate } = useProjectCreate()
 </template>
 
 <style scoped>
-.projects-skeleton {
-  block-size: 8rem;
-}
-
 .projects-archive {
   margin-block-start: var(--wa-space-xl);
 }

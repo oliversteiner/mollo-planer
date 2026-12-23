@@ -59,6 +59,7 @@ final class AccountTables
         'role_functions' => 'roles and rights',
         'roles' => 'roles and rights (the system role of an account is saved by its key)',
         'sessions' => 'one session; made again by signing in',
+        'task_commits' => 'content',
         'tasks' => 'content',
         'templates' => 'content',
         'todos' => 'content',

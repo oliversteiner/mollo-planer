@@ -226,13 +226,15 @@ type Mutation @guard {
   updateIdea(id: ID!, input: UpdateIdeaInput!): Idea!
     @can(ability: "update", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@update")
-  "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen)"
-  setIdeaStatus(id: ID!, status: IdeaStatus!): Idea!
+  "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen). Beim Verwerfen kann ein Grund mitgehen (optional)."
+  setIdeaStatus(id: ID!, status: IdeaStatus!, reason: String @rules(apply: ["nullable", "max:500"])): Idea!
     @can(ability: "setStatus", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@setStatus")
-  "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner, die Autorin Mitglied (ein Agent mit der Rolle Agent). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
+  "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner eines neuen Projekts, die Autorin Mitglied (ein Agent mit der Rolle Agent); mit projectId ergänzt der Vorschlag stattdessen dieses bestehende Projekt (Auftrag 121 I-1). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
   adoptIdea(
     id: ID!
+    "Bestehendes Projekt, das ein Vorschlag PROJECT ergänzen soll (Recht planer.import dort); leer: neues Projekt"
+    projectId: ID
     "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
     projectName: String @rules(apply: ["nullable", "max:200"])
     dryRun: Boolean = false
@@ -313,6 +315,14 @@ type Mutation @guard {
   updateTask(id: ID!, input: UpdateTaskInput! @spread): Task!
     @can(ability: "update", find: "id")
     @update
+  "Hängt einen Commit an den Task an (Hash, 7 bis 40 Zeichen). Einer, der schon da ist, ändert nichts; «Ohne Commit» fällt weg."
+  addTaskCommit(id: ID!, sha: String! @rules(apply: ["max:40"])): Task!
+    @can(ability: "update", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\TaskCommits@add")
+  "Entfernt einen Commit vom Task. Ein unbekannter ändert nichts."
+  removeTaskCommit(id: ID!, sha: String!): Task!
+    @can(ability: "update", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\TaskCommits@remove")
   "Weist einen Task zu. Ohne assigneeId wird die Zuweisung aufgehoben."
   assignTask(id: ID!, assigneeId: ID): Task!
     @can(ability: "assign", find: "id")

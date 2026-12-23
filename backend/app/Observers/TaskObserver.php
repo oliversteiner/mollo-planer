@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Enums\TaskStatus;
 use App\Models\Task;
+use App\Models\TaskCommit;
 use App\Observers\Concerns\TouchesPlanerRevision;
 use App\Planer\PlanerLimits;
 use App\Services\ItemStatusSync;
@@ -42,6 +43,33 @@ class TaskObserver
         if (! $task->exists || $task->isDirty('status')) {
             $task->done_at = $task->getAttribute('status') === TaskStatus::DONE ? ($task->done_at ?? now()) : null;
         }
+    }
+
+    /**
+     * Writes the commits set on the task (Auftrag 48), after the rules have checked them in saving. A changed list counts
+     * for the plan even when nothing else of the task changed.
+     */
+    public function saved(Task $task): void
+    {
+        $hashes = $task->takePendingCommits();
+
+        if ($hashes === null) {
+            return;
+        }
+
+        $stored = TaskCommit::query()->where('task_id', $task->getKey())->orderBy('position')->orderBy('id')->pluck('sha')->all();
+
+        if ($stored !== $hashes) {
+            TaskCommit::query()->where('task_id', $task->getKey())->whereNotIn('sha', $hashes)->delete();
+
+            foreach ($hashes as $position => $sha) {
+                TaskCommit::query()->updateOrCreate(['task_id' => $task->getKey(), 'sha' => $sha], ['position' => $position]);
+            }
+
+            $this->touchRevision($task->project_id);
+        }
+
+        $task->unsetRelation('commitRows');
     }
 
     public function created(Task $task): void

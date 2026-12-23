@@ -17,6 +17,8 @@ const props = defineProps<{
   strikable?: boolean
   /** Ids of the struck elements. */
   struck?: ReadonlySet<string>
+  /** People by e-mail (lower case): an assignee shows with avatar and name instead of the address (Auftrag 121 A-8). */
+  people?: ReadonlyMap<string, { name: string, avatarUrl?: string | null, isAgent?: boolean | null }>
 }>()
 
 const emit = defineEmits<{ toggle: [id: string] }>()
@@ -55,6 +57,10 @@ const marks = computed(() => {
 
 const removed = computed(() => (props.changes ?? []).filter(change => change.kind === 'DELETE'))
 
+function person(email: string) {
+  return props.people?.get(email.toLowerCase()) ?? null
+}
+
 function mark(path: string) {
   return marks.value.get(path) ?? null
 }
@@ -75,6 +81,26 @@ function isStruck(id: string): boolean {
   return props.struck?.has(id) ?? false
 }
 
+/**
+ * Every branch is open, so new tasks are seen without opening their todo (Auftrag 121 A-14). The attribute alone is
+ * not enough: a wa-tree-item that gets its children after it was drawn stays closed, so the branches are opened once
+ * the tree is drawn, and again for a new document.
+ */
+const tree = ref<HTMLElement | null>(null)
+
+async function expandBranches(): Promise<void> {
+  await nextTick()
+
+  for (const item of tree.value?.querySelectorAll('wa-tree-item') ?? []) {
+    if (item.querySelector(':scope > wa-tree-item')) {
+      (item as HTMLElement & { expanded: boolean }).expanded = true
+    }
+  }
+}
+
+onMounted(expandBranches)
+watch(() => props.document, expandBranches)
+
 function statusKey(status: string) {
   return status.toUpperCase() as 'IDEA' | 'PLANNED' | 'OPEN' | 'IN_PROGRESS' | 'REVIEW' | 'DONE'
 }
@@ -83,6 +109,7 @@ function statusKey(status: string) {
 <template>
   <div class="wa-stack wa-gap-s">
     <wa-tree
+      ref="tree"
       class="planer-tree"
       :aria-label="t('planer.tree')"
     >
@@ -187,7 +214,16 @@ function statusKey(status: string) {
                   :date="task.dueDate"
                   :done="task.status === 'done'"
                 />
-                <span v-if="task.assigneeEmail">{{ task.assigneeEmail }}</span>
+                <template v-if="task.assigneeEmail">
+                  <UserLine
+                    v-if="person(task.assigneeEmail)"
+                    :name="person(task.assigneeEmail)!.name"
+                    :src="person(task.assigneeEmail)!.avatarUrl"
+                    :is-agent="person(task.assigneeEmail)!.isAgent"
+                    size="2xs"
+                  />
+                  <span v-else>{{ task.assigneeEmail }}</span>
+                </template>
                 <span v-if="task.labels?.length">{{ task.labels.map(labelName).join(', ') }}</span>
               </span>
             </span>

@@ -57,7 +57,7 @@ class ServerInstructionsTest extends McpTestCase
     {
         $text = ServerInstructions::for($this->member);
 
-        $this->assertStringContainsString('milestone: id, title, description, dueDate, release; todo: id, title, description, dueDate; task: id, title, description, dueDate, status, assigneeEmail, labels, commit, userStory.', $text);
+        $this->assertStringContainsString('milestone: id, title, description, dueDate, release; todo: id, title, description, dueDate; task: id, title, description, dueDate, status, assigneeEmail, labels, commits, commit, userStory.', $text);
         $this->assertStringNotContainsString('todos,', $text);
     }
 

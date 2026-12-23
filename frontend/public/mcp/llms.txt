@@ -1,12 +1,12 @@
 # Mollo Planer MCP
 
-Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over POST. You act as the account of your token, with its exact permissions.
+Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over POST. You act as your token's account, with its permissions.
 
 - Server: https://api.planer.example.com/mcp
-- Agents: `Authorization: Bearer <token>` of their own agent account (the administrator makes it). The token is a secret: never in prompts, files, logs.
-- People: Custom Connector with OAuth (Claude: Settings > Connectors; no token, your rights). Not for agent accounts.
+- Agents: `Authorization: Bearer <token>` of their own agent account (the administrator makes it). The token is secret: never in prompts, files, logs.
+- People: Custom Connector with OAuth (no token, your rights). Not for agent accounts.
 - Claude Code: project `.mcp.json`, `{"mcpServers":{"mollo-planer":{"type":"http","url":"<address>","headers":{"Authorization":"Bearer ${MOLLOPLANER_<NAME>_TOKEN}"}}}}`; the variable lives in the environment, never in the file.
-- Human guide: /mcp/ (English), /mcp/de/ (German)
+- Human guide: /mcp/, /mcp/de/
 
 ## Work cheaply (a whole plan is 15-25k tokens)
 
@@ -17,7 +17,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | get an overview | `export_plan` `view: "outline"`, or `get_project_statistics` (numbers) | ~1k |
 | open work | `list_tasks` `assignee: "me"`, `status`, `todo_ids`, `labels` | ~2k |
 | one task | `list_tasks` `ids`, `include: ["description","comments"]` | small |
-| status, commit, title, labels | `update_tasks {tasks: [{id: "k-123", status: "done", commit: "abc1234"}]}`. No export, no dry run | small |
+| status, commits, title, labels | `update_tasks {tasks: [{id: "k-123", status: "done", add_commit: "abc1234"}]}`. No export, no dry run | small |
 | new task or todo | `import_plan` `mode: "partial"`, `append_only`, only the ids of milestone and todo plus `k-new-1`, `dry_run` first | ~0.2k |
 | other changes | `export_plan` for one milestone, edit, `import_plan` partial; `base_revision` guards | 2k |
 | re-order | `reorder` (all sibling ids, or `by: "version"`); to another parent: `import_plan` | small |
@@ -26,7 +26,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 ## Recipes
 
 - New project from a template: `list_templates`, then `import_plan` without project_id, with `template_id`; `dry_run` first.
-- Propose a project: `create_idea`, `kind: "project"`, `for` (a person with projects.create), plan as `draft`; see `list_ideas`. Addition: `kind: "plan"`, `project_id`.
+- Propose a project: `create_idea` `kind: "project"`, `for` (person with projects.create), plan as `draft` (required); `list_ideas`. Addition: `kind: "plan"`, `project_id`.
 - Comment: `add_comment {task_id: "k-123", text: "..."}`.
 
 ## Do not
@@ -48,11 +48,12 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 | list_tasks | tasks flat, one with detail | read |
 | get_project_statistics | numbers of a project | read |
 | list_comments | comments of a task or project | read |
+| search | find k-12, t-3, M13 (+project_id) | read |
 | list_ideas | your ideas, proposals to you | read |
 | get_idea | one idea in full | read |
 | get_project_ai_context | background notes | read |
 | import_plan | write a plan (full or partial) | write |
-| update_tasks | status, commit, assignee of tasks | write |
+| update_tasks | status, add_commit, assignee | write |
 | reorder | order siblings, milestones by version | write |
 | add_comment | comment on a task | write |
 | create_idea | private idea or proposal (`for`, `kind`) | write |

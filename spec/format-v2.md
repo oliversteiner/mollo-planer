@@ -33,7 +33,7 @@ Für Versionen nach Spezifikation v1 (`version-<name>.md`) gilt `spec/format.md`
           "id": "t-1",
           "title": "Ordering-Service ausbauen",
           "tasks": [
-            { "id": "k-1", "title": "Sperre für Milestones ergänzen", "status": "done", "labels": ["backend"], "commit": null },
+            { "id": "k-1", "title": "Sperre für Milestones ergänzen", "status": "done", "labels": ["backend"], "commits": ["83258dd", "9c45cb9"] },
             { "id": "k-002", "title": "Lückenschluss nach Löschen", "status": "open", "assigneeEmail": "person@example.com", "labels": ["backend"] }
           ]
         }
@@ -70,6 +70,7 @@ Pflicht ist mit „ja“ markiert. Alle anderen Felder dürfen fehlen. Fehlt ein
 | `name` | ja | String, 2 bis 120 Zeichen. |
 | `description` | nein | Markdown, höchstens 5000 Zeichen, oder `null`. Siehe Abschnitt 6. |
 | `locale` | ja | `"de"` oder `"en"`. Die App speichert dieselben Werte (Abschnitt 5.1). |
+| `repository` | nein | GitHub-Repository als `besitzer/name` (zum Beispiel `octocat/hello-world`) oder `null`. Mit ihm zeigt die App bei Commits eine Taste, die den Commit auf GitHub öffnet. Fehlt das Feld oder ist es `null`, hat das Projekt keines. Im Import-Modus `full` entfernt ein fehlendes Feld das Repository (wie bei `description`). |
 | `members` | ja | Liste mit höchstens 50 Einträgen. Leer ist erlaubt. |
 | `labels` | nein | Liste mit höchstens 30 Labels, siehe Abschnitt 5.4. Fehlt sie, hat das Projekt keine Labels. |
 
@@ -120,7 +121,8 @@ Ein Mitglied (`members[]`):
 | `status` | ja | `"open"`, `"in_progress"`, `"review"` oder `"done"`. Siehe Abschnitt 3. |
 | `assigneeEmail` | nein | E-Mail eines Mitglieds aus `project.members`, oder `null`. |
 | `labels` | nein | Liste von Schlüsseln aus `project.labels`. Jeder Schlüssel 1 bis 40 Zeichen. |
-| `commit` | nein | `null`, `"none"` (Altbestand) oder Hash mit 7 bis 40 Zeichen, nur `0-9` und `a-f`. Siehe Abschnitt 5.3. |
+| `commits` | nein | Liste der Commits in ihrer Reihenfolge: Hashes mit 7 bis 40 Zeichen, nur `0-9` und `a-f`, jeder nur einmal; oder `["none"]` (erledigt ohne Commit). Fehlt das Feld oder ist die Liste leer: kein Commit eingetragen. Siehe Abschnitt 5.3. |
+| `commit` | nein | **Veraltet** (Auftrag 48), wird nur noch gelesen: `null`, `"none"`, ein Hash oder mehrere mit Komma (`"a1b2c3d, e4f5a6b"`). Der Export schreibt nur `commits`. Stehen beide Felder da, gilt `commits`, mit Warnung. |
 | `userStory` | nein | Objekt, siehe Abschnitt 4, oder `null`. |
 
 Die Art einer Aufgabe (`feature`, `bug`, `planning`, `research`, `design`, `blocked`) ist kein eigenes Feld. Sie ist ein Label des Projekts (`labels`, Schlüssel aus `project.labels`).
@@ -188,9 +190,10 @@ Optionales Feld `userStory` am Task. Es ist ein Objekt aus drei Teilen. Zusammen
 - **`release`** gibt es nur auf Milestones. Fehlt es, hat der Milestone keine Version.
 - **Veröffentlichungsdatum (`release.date`):** Fehlt es bei `released`, gibt der Validator einen **Hinweis**, keinen Fehler; bestehende Dateien bleiben gültig, nichts erfindet ein Datum. Ein Datum bei `planned` ist ein Fehler. In der App setzt der Wechsel auf «veröffentlicht» das heutige Datum, wenn keines da ist (änderbar), der Wechsel zurück auf «geplant» leert es (eine geplante Version hat kein Veröffentlichungsdatum). Ein Import setzt nie von sich aus eines: Was die Datei sagt, gilt.
 - **Freigabe:** Eine Version mit `release.status: "released"` darf keinen Task mit `status` ungleich `done` haben.
-- **Commit-Pflicht:** Ein Task mit `status: "done"` in einer Version mit `release.status: "released"` braucht einen Hash oder `"none"`. `null` ist dort ein Fehler. Die Regel prüft der Validator, nicht das Schema, weil das Schema den Milestone nicht kennt, zu dem der Task gehört.
-- **Altbestand:** `"none"` kennzeichnet einen erledigten Task ohne Hash, wie `  Ohne Commit` in Spezifikation v1, Regel 6. Der Wert ist nur bei `status: "done"` erlaubt. Bei anderen Status ist er ein Fehler. Der Validator prüft das.
-- **`null`** heißt: kein Commit eingetragen. Bei erledigten Tasks in einer veröffentlichten Version ist das ein Fehler. Für geplante Versionen und offene Tasks ist es normal.
+- **Mehrere Commits (Auftrag 48):** `commits` ist eine Liste, ein Task kann beliebig viele Commits haben. Ein ungültiger Eintrag ist ein Fehler mit Pfad (`…tasks[0].commits[1]`), nichts wird still weggeworfen. Der Import liest auch das alte Feld `commit` als Text und teilt «a, b» und «a,b» auf.
+- **Commit-Pflicht:** Ein Task mit `status: "done"` in einer Version mit `release.status: "released"` braucht mindestens einen Hash oder `["none"]`. Eine leere oder fehlende Liste ist dort ein Fehler. Die Regel prüft der Validator, nicht das Schema, weil das Schema den Milestone nicht kennt, zu dem der Task gehört.
+- **Altbestand:** `"none"` kennzeichnet einen erledigten Task ohne Hash, wie `  Ohne Commit` in Spezifikation v1, Regel 6. Der Wert ist nur bei `status: "done"` erlaubt und steht allein (`["none"]`, nicht neben einem Hash). Sonst ist er ein Fehler. Der Validator prüft das.
+- **Leere Liste** (oder fehlendes Feld) heißt: kein Commit eingetragen. Bei erledigten Tasks in einer veröffentlichten Version ist das ein Fehler. Für geplante Versionen und offene Tasks ist es normal.
 - **Hash:** Nur Kleinbuchstaben und Ziffern, 7 bis 40 Zeichen. Das entspricht der Regel in `src/parse.mjs` der Spezifikation v1.
 
 ### 5.4 Labels und Mitglieder
@@ -214,7 +217,7 @@ Optionales Feld `userStory` am Task. Es ist ein Objekt aus drei Teilen. Zusammen
 Ein Ausschnitt ändert nur, was er nennt. Für den Import im Modus `partial` gilt:
 
 - Ein **bestehendes** Element (`m-12`, `t-34`, `k-56`) braucht nur seine `id` und die Felder, die sich ändern. Fehlt ein Feld, bleibt es **unverändert** (Titel, Status, Beschreibung, Fälligkeit, Zuweisung, Labels, Commit, User-Story, Release).
-- `revision`, `project` und jedes Feld von `project` (`name`, `locale`, `members`, `labels`) sind freiwillig. Die Revision des Dokuments wird im Modus `partial` nicht geprüft; wer die Garantie will, gibt beim Import `base_revision` an (Abbruch, wenn der Plan inzwischen neuer ist).
+- `revision`, `project` und jedes Feld von `project` (`name`, `locale`, `repository`, `members`, `labels`) sind freiwillig. Die Revision des Dokuments wird im Modus `partial` nicht geprüft; wer die Garantie will, gibt beim Import `base_revision` an (Abbruch, wenn der Plan inzwischen neuer ist).
 - `labels` und `assigneeEmail` eines Tasks werden gegen das **Projekt** aufgelöst, nicht gegen das Dokument. Ein Label, das das Projekt nicht hat, ist ein Fehler, der die vorhandenen nennt. Steht `project.labels` im Dokument, ist das eine gewollte Änderung der Labels (neue kommen dazu, bestehende werden angepasst, keines wird gelöscht).
 - **Neue** Elemente (`m-new-1`, `t-new-1`, `k-new-1`) brauchen ihre Pflichtfelder wie immer (Titel, beim Task auch den Status).
 - Listen, die fehlen (`milestones`, `todos`, `tasks`), gelten als leer: was nicht genannt ist, bleibt, wo es ist. Ein Ausschnitt mit einem einzigen Element ändert keine Positionen. Verschoben wird nur, wenn ein Element unter einem anderen Eltern-Element steht oder mehrere Geschwister in anderer Reihenfolge.
@@ -229,7 +232,7 @@ Beispiel: drei Tasks in zwei ToDos bekommen einen neuen Status, sonst ändert si
     {
       "id": "m-12",
       "todos": [
-        { "id": "t-34", "tasks": [{ "id": "k-56", "status": "done", "commit": "a1b2c3d" }, { "id": "k-57", "status": "review" }] },
+        { "id": "t-34", "tasks": [{ "id": "k-56", "status": "done", "commits": ["a1b2c3d"] }, { "id": "k-57", "status": "review" }] },
         { "id": "t-35", "tasks": [{ "id": "k-60", "status": "in_progress" }] }
       ]
     }
@@ -335,7 +338,7 @@ Die Markdown-Ansicht ist für Menschen. Die Datei bleibt die Quelle. `mollo-plan
 Unter der Task-Zeile folgen die Blöcke in dieser Reihenfolge, jeweils durch eine Leerzeile getrennt. Eingerückt wird um zwei Leerzeichen.
 
 1. **Story:** `  *Als <Rolle> möchte ich <Ziel>, damit <Nutzen>.*`. Der Konverter erkennt das feste Muster „Als … möchte ich …, damit …“. Passt das Muster nicht, ist es ein Fehler.
-2. **Metadaten:** als Aufzählung, in dieser Reihenfolge und nur, wenn der Wert gesetzt ist: `  - Fällig: <Datum>`, `  - Zuständig: <E-Mail>`, `  - Labels: <Name>, <Name>` (die Namen, nicht die Schlüssel), `  - Commit: <Hash>`. Für `commit: "ohne"` steht `  - Commit: Ohne Commit`.
+2. **Metadaten:** als Aufzählung, in dieser Reihenfolge und nur, wenn der Wert gesetzt ist: `  - Fällig: <Datum>`, `  - Zuständig: <E-Mail>`, `  - Labels: <Name>, <Name>` (die Namen, nicht die Schlüssel), `  - Commit: <Hash>, <Hash>` (die Commits in ihrer Reihenfolge). Für `commits: ["none"]` steht `  - Commit: Ohne Commit`.
 3. **Beschreibung:** eingerückt. Eine Überschrift darin ist `  ### Hinweis` und kein ToDo. Das gilt auch für Listen und Zitate.
 
 **Legende der Labels.** Ganz am Schluss, nach dem letzten Milestone, steht ein Trenner `---` und der Abschnitt `## Labels` mit einer Tabelle `| Schlüssel | Name | Kategorie | Farbe |` und der Trennzeile `|---|---|---|---|`. Jede Zeile ist ein Label aus `project.labels`. Ohne Labels fehlt der Abschnitt. Nach der Legende folgt nichts mehr. Name und Kategorie dürfen weder `|` noch `,` enthalten, sonst bricht die Ansicht. Der Konverter ordnet die Namen aus den Metadaten über diese Legende den Schlüsseln zu. Ein Name ohne Legendeneintrag ist ein Fehler mit Zeilenangabe.
@@ -348,7 +351,7 @@ Unter der Task-Zeile folgen die Blöcke in dieser Reihenfolge, jeweils durch ein
 ### 7.5 Projektkopf
 
 - `<!-- Ansicht von planer-v2, revision <N>, lang de. … -->` als erste Zeile. Ist `changed` gesetzt, steht `, geändert` hinter der Revision. `lang` ist die Sprache der festen Wörter (`de` oder `en`, Abschnitt 5.3).
-- `# <Projektname>`, dann `- Sprache: <locale>`, dann die Projektbeschreibung, falls gesetzt.
+- `# <Projektname>`, dann `- Sprache: <locale>`, dann (nur wenn gesetzt) `- Repository: <besitzer/name>`, dann die Projektbeschreibung, falls gesetzt.
 - `## Mitglieder` mit einer Zeile je Mitglied: `- <E-Mail> | <Rolle>`.
 
 ### 7.6 Trennung
@@ -407,7 +410,7 @@ Die Referenz `fixtures/golden/beispiel-planer.md` ist die Ansicht des Beispiels 
 Diese Punkte sind entschieden. Sie gelten für planer-v2.
 
 1. **Schreibweise der Werte: klein und englisch in der Datei** (`locale` `de`/`en`, `planned`/`released`, `none`). Entschieden in planer-abgleich §5.1. Die Ansicht übersetzt die festen Wörter.
-2. **Altbestand ohne Hash: `"none"`.** Ein erledigter Task ohne Hash bekommt `commit: "none"`. `null` bleibt „kein Commit eingetragen“ und ist bei erledigten Tasks in einer veröffentlichten Version ein Fehler. Begründung: `null` allein war mehrdeutig, und v1 kennzeichnet den Altbestand ausdrücklich.
+2. **Altbestand ohne Hash: `"none"`.** Ein erledigter Task ohne Hash bekommt `commits: ["none"]` (früher `commit: "none"`). `null` bleibt „kein Commit eingetragen“ und ist bei erledigten Tasks in einer veröffentlichten Version ein Fehler. Begründung: `null` allein war mehrdeutig, und v1 kennzeichnet den Altbestand ausdrücklich.
 3. **Ort der `$schema`-Referenz: ohne Wirkung.** Das Schema liegt fest in `spec/planer-v2.schema.json` im Repository `mollo-planer`. Der Validator prüft immer dagegen und ignoriert `$schema`. Das Feld ist nur ein Hinweis für Editoren. Begründung: Ein relativer Pfad aus dem Projektordner kann nicht überall stimmen, und ein Feld, das die Prüfung beeinflusst, wäre eine zweite Quelle.
 4. **Grammatik-Tests kommen mit P5, nicht mit P1.** Die Tests prüfen `md2json` und die Ansicht. Beides entsteht erst in P3 und P5. P1 umfasst Spezifikation und Schema. Die Anleitung in `planer-datei-ssot.md` §9 Punkt 3 wird mit P5 umgesetzt. Die Planung in `mollo-planer` bleibt unverändert, wie vorgegeben.
 5. **Mindestlänge von `userStory`-Teilen: 1 Zeichen.** Die Teile sind Pflicht, ein leerer Teil wäre kein Teil. Die Höchstlängen bleiben wie geplant.
@@ -437,9 +440,9 @@ Die v1-Datei kennt das Veröffentlichungsdatum nicht. Mit `--release-dates` (Zei
 | `### Titel` | ToDo |
 | `- [x] [art] Titel` | Task mit `status: "done"`, `labels: ["art"]` |
 | `- [ ] [art] Titel` | Task mit `status: "open"`, `labels: ["art"]` |
-| `  Commit <Hash>` | `commit: "<Hash>"` |
-| `  Commit <Hash>, <Hash>, …` (mehrere in einer Zeile) | `commit` ist der **letzte** Hash, die übrigen stehen als Absatz «Weitere Commits: …» in der Beschreibung (Hinweis) |
-| `  Ohne Commit` | `commit: "none"` |
+| `  Commit <Hash>` | `commits: ["<Hash>"]` |
+| `  Commit <Hash>, <Hash>, …` (mehrere in einer Zeile) | `commits` mit allen Hashes, in ihrer Reihenfolge |
+| `  Ohne Commit` | `commits: ["none"]` |
 | eingerückte Zeilen unter dem Task | `description` des Tasks |
 
 - **IDs:** Der Konverter vergibt `m-new-1`, `t-new-1`, `k-new-1`, … je Art in Dokumentreihenfolge.

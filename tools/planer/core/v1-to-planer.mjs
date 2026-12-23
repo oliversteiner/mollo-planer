@@ -10,7 +10,7 @@ import { validate } from './validate.mjs';
  * - Milestone „## vM.m Titel“ mit Status → Milestone mit release { version, status }.
  * - ToDo, Task → ToDo, Task. Erledigt → status done, offen → open.
  * - Art des Tasks → Label (Schlüssel der Vorlage „Softwareentwicklung“, planer-abgleich 3.7).
- * - Commit → commit. „Ohne Commit“ → commit "none".
+ * - Commit → commits (mehrere in einer Zeile alle, in ihrer Reihenfolge). „Ohne Commit“ → commits ["none"].
  * - Beschreibungen bleiben als Text erhalten.
  * - Projekt: name und locale kommen von außen (der Dateiname liefert keinen Namen),
  *   Mitglieder gibt es in v1 nicht, die Liste bleibt leer. Revision ist 1.
@@ -35,7 +35,6 @@ export function planerFromV1(markdown, { name, locale = 'DE', releaseDates = new
   };
 
   notes.shortenedTitles = [];
-  notes.multipleCommits = [];
   notes.releasedWithoutDate = [];
   notes.datesNotUsed = [];
   const versions = new Set(data.milestones.map((milestone) => milestone.number));
@@ -77,13 +76,9 @@ export function planerFromV1(markdown, { name, locale = 'DE', releaseDates = new
           labels: [task.kind],
         };
         let description = withOriginalTitle(shortTask, task.description, task.line);
-        // Mehrere Commits: der letzte Hash ist der commit, die übrigen stehen in der Beschreibung.
-        if (task.extraCommits !== undefined) {
-          notes.multipleCommits.push({ line: task.line, title: task.title });
-          description = [description, `Weitere Commits: ${task.extraCommits.join(', ')}`].filter(Boolean).join('\n\n');
-        }
         if (description) taskEntry.description = description;
-        if (task.commit !== null) taskEntry.commit = task.commit === 'ohne' ? 'none' : task.commit;
+        // Mehrere Commits in einer Zeile: alle in commits, in ihrer Reihenfolge (Auftrag 48).
+        if (task.commit !== null) taskEntry.commits = task.commit === 'ohne' ? ['none'] : [...(task.extraCommits ?? []), task.commit];
         return taskEntry;
       });
       return todoEntry;

@@ -207,7 +207,7 @@ class ImportExcerptTest extends GraphQLTestCase
         $result = $this->import($document);
 
         $this->assertSame([], $result->errors);
-        $this->assertSame([['kind' => 'update', 'path' => 'milestones[0].todos[0].tasks[1]', 'id' => "k-{$this->other->id}", 'fields' => ['commit', 'status'], 'title' => 'Zweite Aufgabe']], $result->changes);
+        $this->assertSame([['kind' => 'update', 'path' => 'milestones[0].todos[0].tasks[1]', 'id' => "k-{$this->other->id}", 'fields' => ['commits', 'status'], 'title' => 'Zweite Aufgabe']], $result->changes);
     }
 
     public function test_one_element_changes_no_places_and_siblings_in_another_order_move(): void

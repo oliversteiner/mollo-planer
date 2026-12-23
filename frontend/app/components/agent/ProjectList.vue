@@ -49,7 +49,14 @@ function toggle(id: string, checked: boolean): void {
       :label="t('agents.projects.filter')"
       hide-label
       :placeholder="t('agents.projects.filter')"
-    />
+    >
+      <template #start>
+        <wa-icon
+          slot="start"
+          name="magnifying-glass"
+        ></wa-icon>
+      </template>
+    </FormInput>
     <p
       v-if="!projects.length"
       class="agent-projects-empty"

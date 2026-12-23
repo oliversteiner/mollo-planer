@@ -230,6 +230,9 @@ final class TemplateContent
                             $problems[] = "{$path}.{$field} must be missing";
                         }
                     }
+                    if (! empty($task['commits'])) {
+                        $problems[] = "{$path}.commits must be empty";
+                    }
                     foreach ((array) ($task['labels'] ?? []) as $key) {
                         if (! in_array($key, $keys, true)) {
                             $problems[] = "{$path}.labels: unknown label {$key}";
