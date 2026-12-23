@@ -6,7 +6,7 @@ import ChapterPage from '~/pages/help/[id].vue'
  * A chapter of the help (Auftrag 66 A, B): the right as a quiet line with a next step, the switch only for chapters
  * with pictures, clearer section titles, and an appendix with its free text.
  */
-const route = { params: { id: 'agent-anlegen' } as Record<string, string>, query: {}, hash: '' }
+const route = { params: { id: 'agenten' } as Record<string, string>, query: {}, hash: '' }
 
 mockNuxtImport('useRoute', () => () => route)
 
@@ -27,16 +27,16 @@ const open = async (id: string) => {
 
 describe('right of a chapter', () => {
   it('says it in a quiet line, not a box, with the next step, when a system right is missing', async () => {
-    const page = await open('agent-anlegen')
+    const page = await open('agenten')
 
-    expect(page.find('.help-right').text()).toBe('Dafür brauchst du das Recht «Benutzer verwalten, Benutzerliste». Frag eine Person, die Benutzer verwalten darf.')
+    expect(page.find('.help-right').text()).toBe('Dafür brauchst du das Recht «Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten». Frag eine Admin-Person.')
     expect(page.find('wa-callout').exists()).toBe(false)
   })
 
   it('says nothing when the person has the right', async () => {
-    useState<string[]>('systemRights').value = ['USERS_MANAGE']
+    useState<string[]>('systemRights').value = ['AGENTS_MANAGE']
 
-    const page = await open('agent-anlegen')
+    const page = await open('agenten')
 
     expect(page.find('.help-right').exists()).toBe(false)
   })

@@ -1,19 +1,28 @@
 [
   {
-    "right": "users.manage",
+    "right": "agents.manage",
     "pages": [
+      "/admin/agents",
+      "/admin/agents/[id]",
+      "/admin/agents/templates/[id]",
       "/admin/users"
     ],
     "tools": [],
     "commands": [
+      "page-agents",
       "page-users",
-      "agents-create"
+      "agents-create",
+      "agents-template-create",
+      "agents-rules",
+      "agents-launch",
+      "agent-copy-launch",
+      "agent-create-token"
     ],
-    "id": "agent-anlegen",
-    "title": "Agent anlegen und Zugang einrichten",
-    "area": "admin",
+    "id": "agenten",
+    "title": "Agent einsetzen",
+    "area": "agents",
     "scope": "core",
-    "since": "1.6",
+    "since": "1.9",
     "type": "chapter",
     "body": null,
     "purpose": {
@@ -24,7 +33,21 @@
           "content": [
             {
               "type": "text",
-              "text": "Ein Agent ist ein eigenes Konto für Claude oder eine Assistenz. Er meldet sich nicht im Browser an, sondern arbeitet über den Connector (MCP) mit einem Zugang und darf genau das, was seine Rolle im Projekt erlaubt.",
+              "text": "Ein Agent ist ein eigenes Konto für Claude. Er arbeitet über den Connector (MCP) in den Projekten, denen du ihn zuweist, mit seiner Persona und den Gemeinsamen Regeln. Du legst ihn im Planer an und startest ihn auf deinem eigenen Rechner mit dem Programm ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "mollo-planer",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
               "marks": []
             }
           ]
@@ -46,7 +69,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Administration → Benutzer",
+                  "text": "Administration → Agenten",
                   "marks": [
                     {
                       "type": "bold"
@@ -55,14 +78,33 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " und wähle den Reiter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Vorlagen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Die Karten zeigen die Vorlagen, zum Beispiel «Koordinator», «Coder», «UX/UI» und «Doku».",
                   "marks": []
                 }
               ]
             }
           ]
         },
-        "images": []
+        "images": [
+          {
+            "src": "/help-images/agenten/vorlagen.de.9353f6c832.webp",
+            "alt": "Der Reiter «Vorlagen» mit den vier mitgelieferten Vorlagen"
+          }
+        ]
       },
       {
         "doc": {
@@ -73,7 +115,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Wähle oben rechts ",
+                  "text": "Wähle an der Karte der passenden Vorlage ",
                   "marks": []
                 },
                 {
@@ -87,7 +129,21 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": ". Der Dialog ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agent anlegen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " öffnet sich, die Vorlage steht oben.",
                   "marks": []
                 }
               ]
@@ -119,21 +175,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " einen Namen ein. Der Planer macht daraus die Kennung des Agenten, zum Beispiel ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "claude-club-db@agent.invalid",
-                  "marks": [
-                    {
-                      "type": "code"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ". An einen Agenten geht nie eine Mail.",
+                  "text": " einen Namen ein.",
                   "marks": []
                 }
               ]
@@ -141,6 +183,75 @@
           ]
         },
         "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Schalte unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projekte",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " die Projekte ein, in denen der Agent arbeiten soll.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Lass unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Standardmodell",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " die Vorgabe der Vorlage stehen oder wähle ein anderes Modell aus.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/agenten/dialog.de.62a4ad2e3c.webp",
+            "alt": "Der Dialog «Agent anlegen» mit Name, Projekten und Standardmodell"
+          }
+        ]
       },
       {
         "doc": {
@@ -165,35 +276,12 @@
                 },
                 {
                   "type": "text",
-                  "text": ". Der Dialog schliesst sich, und die Zeile des neuen Agenten ist hervorgehoben.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": [
-          {
-            "src": "/help-images/agent-anlegen/neue-zeile.de.cce5069c40.webp",
-            "alt": "Die Zeile des neuen Agenten mit der Taste «Zugang einrichten»"
-          }
-        ]
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Wähle in seiner Zeile ",
+                  "text": ". Der Dialog schliesst sich, und der Agent steht im Reiter ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Zugang einrichten",
+                  "text": "Agenten",
                   "marks": [
                     {
                       "type": "bold"
@@ -220,12 +308,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Lass im Feld ",
+                  "text": "Um die Anweisungen anzupassen, wähle in der Liste seinen Namen. Die Seite des Agenten öffnet sich mit den Abschnitten ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Name des Zugangs",
+                  "text": "Persona",
                   "marks": [
                     {
                       "type": "bold"
@@ -234,76 +322,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " den vorgeschlagenen Namen stehen oder ändere ihn. Wähle ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Zugang erzeugen",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ". Fragt der Dialog nach deinem Passwort, gib es im selben Dialog ein.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Wähle die Taste mit dem Kopier-Symbol rechts neben dem Feld mit dem Zugang und lege den Zugang sofort in deinem Passwortmanager ab. Er wird nur einmal angezeigt. Wähle danach ",
-                  "marks": []
-                },
-                {
-                  "type": "text",
-                  "text": "Abgelegt",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "text": ".",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": [
-          {
-            "src": "/help-images/agent-anlegen/zugang.de.f7ed44e9f2.webp",
-            "alt": "Der Dialog mit dem neuen Zugang und der Kopier-Taste"
-          }
-        ]
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Wähle unter ",
+                  "text": ", ",
                   "marks": []
                 },
                 {
@@ -317,12 +336,12 @@
                 },
                 {
                   "type": "text",
-                  "text": " im Feld ",
+                  "text": " und ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Projekt zuweisen (Rolle Agent)",
+                  "text": "Zugänge",
                   "marks": [
                     {
                       "type": "bold"
@@ -331,7 +350,21 @@
                 },
                 {
                   "type": "text",
-                  "text": " das Projekt aus. Der Agent ist sofort im Projekt, mit der Rolle «Agent»; das Projekt erscheint in seiner Liste.",
+                  "text": ". Ändere, was du brauchst, und wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Persona speichern",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
                   "marks": []
                 }
               ]
@@ -349,12 +382,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Wähle unten rechts ",
+                  "text": "Öffne wieder ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Fertig",
+                  "text": "Administration → Agenten",
                   "marks": [
                     {
                       "type": "bold"
@@ -363,7 +396,238 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " und wähle den Reiter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agent einsetzen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Die Seite zeigt die Befehle für deinen Rechner, je mit einer Taste mit Kopier-Symbol (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Befehl kopieren",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ").",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/agenten/einsetzen.de.e90ff6c008.webp",
+            "alt": "Der Reiter «Agent einsetzen» mit den Schritten und Befehlen"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Am Rechner, einmal: Kopiere den Befehl unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Installieren",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " und führe ihn im Terminal aus. Danach gibt es den Befehl ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Er braucht Node 20 oder neuer.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Am Rechner, einmal je Planer: Kopiere den Befehl unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Anmelden",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " und führe ihn aus. Gib deinen persönlichen Zugang ein (",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Profil → Zugang für Claude",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). Die Eingabe bleibt verdeckt, der Zugang kommt in den Schlüsselbund.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Am Rechner, einmal je Agent: Wähle unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agent einrichten",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " im Feld ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Agent",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " den Agenten aus, kopiere den Befehl und führe ihn aus. Gib dein Passwort für den Planer ein und den Arbeitsordner, in dem der Agent arbeiten soll. Der Zugang des Agenten kommt in den Schlüsselbund.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Zum Arbeiten: Führe den Befehl unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Starten",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " aus, zum Beispiel ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer agent [kennung]",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Beim ersten Start bestätigst du einmal, dass die Anweisungen von diesem Planer kommen dürfen. Claude Code startet im Arbeitsordner, und der Agent sieht im Planer seine Tasks. Ohne Kennung fragt ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "mollo-planer agent",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " nacheinander nach Agent, Ordner und Modell.",
                   "marks": []
                 }
               ]
@@ -387,7 +651,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Der Zugang ist ein Geheimnis. Er gehört in den Passwortmanager oder in eine Umgebungsvariable, nie in eine Datei im Repository oder in einen Chat.",
+                      "text": "Ein Agent aus einer Vorlage bekommt eine Kopie ihrer Anweisungen. Änderst du später die Vorlage, bleibt der Agent, wie er ist; änderst du den Agenten, bleibt die Vorlage.",
                       "marks": []
                     }
                   ]
@@ -402,7 +666,21 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Hast du den Zugang verloren, widerrufe ihn im selben Dialog und erzeuge einen neuen.",
+                      "text": "Was für alle Agenten gilt, steht im Reiter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Gemeinsame Regeln",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Jeder Agent erhält beim Start zuerst diese Regeln, dann seine Persona. Passe sie an, bevor du den ersten Agenten startest.",
                       "marks": []
                     }
                   ]
@@ -417,7 +695,21 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Ohne Projekt sieht der Agent nichts. Was er im Projekt darf, bestimmt seine Rolle dort.",
+                      "text": "Ohne Projekt sieht der Agent nichts. Projekte weist du im Dialog oder später auf der Seite des Agenten unter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Projekte",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " zu. Dort stehen nur Projekte, in denen du Mitglieder verwalten darfst.",
                       "marks": []
                     }
                   ]
@@ -432,7 +724,35 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Die Adresse des MCP-Servers und eine Anleitung für den Connector stehen im selben Dialog, dazu die Kennung des Agenten. Mit ihr weist du ihm Tasks zu (Planer-Datei, MCP).",
+                      "text": "Der Zugang eines Agenten ist ein Geheimnis. ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " legt ihn im Schlüsselbund ab, nie in einer Datei. Einen Zugang zum Kopieren erzeugst du auf der Seite des Agenten unter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Zugänge",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " nur für einen Connector ohne Startbefehl, zum Beispiel Claude Desktop. Er wird nur einmal angezeigt.",
                       "marks": []
                     }
                   ]
@@ -447,7 +767,145 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Ein Agent hat in jedem Projekt die Rolle «Agent», keine andere.",
+                      "text": "Meldet ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", der Agent sei noch nicht eingerichtet, fehlt Schritt 11 auf diesem Rechner.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Wer den Agenten nicht mehr braucht: Seite des Agenten, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Agent deaktivieren",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Alle Zugänge werden widerrufen; Tasks und Kommentare bleiben bei ihm. Du kannst ihn später reaktivieren.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Unter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Administration → Benutzer",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " stehen nur Menschen. Agenten legst und verwaltest du hier unter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Agenten",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "; die Seite der Benutzer verweist darauf.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "mollo-planer",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " läuft auf macOS (Schlüsselbund) und Linux (Secret Service). Den kurzen Befehl ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "agent",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " richtet ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent --alias",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " ein.",
                       "marks": []
                     }
                   ]
@@ -459,8 +917,9 @@
       ]
     },
     "prompts": [
-      "Verbinde dich mit dem MCP-Server des Mollo Planers über die Variable [VARIABLE] und zeige mir die Projekte, die du siehst.",
-      "Prüfe mit list_projects, welche Rolle du im Projekt [Projekt] hast und was du dort ändern darfst."
+      "Prüfe mit whoami, als wer du arbeitest, und nenne mir die Projekte, die du mit list_projects siehst.",
+      "Lies im Projekt [Projekt] deine offenen Tasks mit list_tasks (assignee «me») und sag mir, mit welchem du anfangen würdest und warum. Ändere noch nichts.",
+      "Setze den Task [Kennung] auf «in_progress», arbeite ihn ab und schreibe am Schluss einen kurzen Bericht als Kommentar an den Task."
     ]
   },
   {
@@ -2954,7 +3413,7 @@
         },
         "images": [
           {
-            "src": "/help-images/task-anlegen/board.de.bbc23385ae.webp",
+            "src": "/help-images/task-anlegen/board.de.76a3bba0c7.webp",
             "alt": "Das Board eines Projekts mit Spalten für jeden Status"
           }
         ]
@@ -3055,7 +3514,7 @@
         },
         "images": [
           {
-            "src": "/help-images/task-anlegen/formular.de.74bdf30961.webp",
+            "src": "/help-images/task-anlegen/formular.de.bfe1b032e0.webp",
             "alt": "Das Formular für einen neuen Task mit ToDo und Titel"
           }
         ]
@@ -3462,12 +3921,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Schau in der Seitenleiste unter das Benutzermenü. Dort stehen die Version und darunter der Build, zum Beispiel ",
+                  "text": "Schau in der Seitenleiste unter das Benutzermenü. Dort steht die Version, rechts daneben ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Build 412 · a1b2c3d",
+                  "text": "MCP",
                   "marks": [
                     {
                       "type": "bold"
@@ -3494,7 +3953,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Zeige mit dem Mauszeiger auf den Build oder gehe mit der Tabulatortaste darauf. Ein Hinweis zeigt, wann er gebaut wurde.",
+                  "text": "Zeige mit dem Mauszeiger auf die Version oder gehe mit der Tabulatortaste darauf. Ein Hinweis zeigt die Version, den Build, wann er gebaut wurde und, ausser auf dem echten System, die Umgebung (zum Beispiel «TEST»).",
                   "marks": []
                 }
               ]
@@ -3512,7 +3971,53 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Um den Build in eine Fehlermeldung zu übernehmen, wähle die Taste mit dem Kopier-Symbol rechts neben dem Build (",
+                  "text": "Wähle die Version. Die Seite ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Version",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " öffnet sich. Oben unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Diese Installation",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " stehen die Version, der Build, das Datum und, ausser auf dem echten System, die Umgebung.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um den Build in eine Fehlermeldung zu übernehmen, wähle rechts daneben die Taste mit dem Kopier-Symbol (",
                   "marks": []
                 },
                 {
@@ -3526,30 +4031,12 @@
                 },
                 {
                   "type": "text",
-                  "text": "). Die App kopiert die ganze Kennung, zum Beispiel «1.1 · Build 412 · a1b2c3d», und bestätigt es kurz. Füge sie in deine Meldung ein.",
-                  "marks": []
-                }
-              ]
-            }
-          ]
-        },
-        "images": []
-      },
-      {
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Um frühere Versionen und ihre Neuerungen zu sehen, öffne ",
+                  "text": "). Die App kopiert die ganze Kennung, zum Beispiel «1.1 · Build 412 · a1b2c3d», und bestätigt es kurz. Füge sie in deine Meldung ein. Darunter stehen die früheren Versionen mit ihren Neuerungen. Um auch die geplanten zu sehen, schalte ",
                   "marks": []
                 },
                 {
                   "type": "text",
-                  "text": "Administration → Version",
+                  "text": "Geplante Versionen anzeigen",
                   "marks": [
                     {
                       "type": "bold"
@@ -3558,7 +4045,7 @@
                 },
                 {
                   "type": "text",
-                  "text": ".",
+                  "text": " ein.",
                   "marks": []
                 }
               ]
@@ -3744,6 +4231,519 @@
     "prompts": [
       "Prüfe mit whoami, auf welchem Build der Planer läuft, und nenne ihn als «Version · Build · Kennung».",
       "Ich melde einen Fehler im Projekt [Projekt]. Schreibe dazu einen Kommentar, der den Build nennt, auf dem er auftritt."
+    ]
+  },
+  {
+    "right": "ideas.create",
+    "pages": [
+      "/ideas"
+    ],
+    "tools": [
+      "create_idea",
+      "list_ideas",
+      "get_idea",
+      "update_idea"
+    ],
+    "commands": [
+      "page-ideas"
+    ],
+    "id": "vorschlaege-annehmen",
+    "title": "Vorschläge von Agenten annehmen",
+    "area": "agents",
+    "scope": "app",
+    "since": "1.9",
+    "type": "chapter",
+    "body": null,
+    "purpose": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Agenten legen keine Projekte an. Sie schlagen dir ein neues Projekt oder eine Ergänzung zu einem Projekt als Idee vor, mit einem fertigen Entwurf. Du entscheidest: annehmen, anpassen oder verwerfen.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Öffne ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Ideen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Wartet ein Vorschlag auf dich, steht am Menüeintrag eine Zahl, und der Filter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Für mich",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " ist schon gewählt. Sonst wähle ihn.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Lies den Vorschlag. Die Karte zeigt oben rechts, ob es ein ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Neues Projekt",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " ist oder eine Ergänzung zu einem Projekt, darunter, von welchem Agenten er kommt, und was der Entwurf enthält.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/vorschlaege-annehmen/karte.de.f51b66b1e5.webp",
+            "alt": "Ein Vorschlag eines Agenten für ein neues Projekt, mit den Tasten zum Annehmen, Anpassen und Verwerfen"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um den Vorschlag anzunehmen, wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Als Projekt anlegen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " (bei einer Ergänzung ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "In Projekt übernehmen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). Ein Dialog zeigt den Entwurf als Vorschau und wer Mitglied wird.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": [
+          {
+            "src": "/help-images/vorschlaege-annehmen/annehmen.de.b2bfc3be23.webp",
+            "alt": "Der Dialog «Vorschlag als Projekt anlegen» mit Projektname und Vorschau"
+          }
+        ]
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ein Vorschlag für ein neues Projekt kann auch in ein bestehendes gehen: Wähle es unter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projekt",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " aus (das Feld erscheint, wenn du in mindestens einem Projekt Pläne übernehmen darfst). Ändere bei Bedarf im Feld ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projektname",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " den Namen und wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Projekt anlegen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " (bei einer Ergänzung ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Übernehmen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "). Eine Meldung bestätigt es, mit ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Öffnen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " gehst du ins Projekt. Du findest den Vorschlag unter dem Filter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Angenommen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um den Entwurf vorher zu ändern, wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Im Assistenten anpassen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Der Assistent öffnet sich mit dem Entwurf. Was du dort übernimmst, gilt als angenommen.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      },
+      {
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Um den Vorschlag abzulehnen, wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Verwerfen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". In der Karte erscheint das Feld ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Grund (optional)",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Gib einen Grund ein, wenn du magst, und wähle ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Vorschlag verwerfen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Eine Meldung bestätigt es, und du findest den Vorschlag unter dem Filter ",
+                  "marks": []
+                },
+                {
+                  "type": "text",
+                  "text": "Verworfen",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "images": []
+      }
+    ],
+    "notes": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Nimmst du ein neues Projekt an, wirst du Owner. Der Agent, der es vorgeschlagen hat, wird Mitglied mit der Rolle Agent.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Eine Ergänzung kannst du nur übernehmen, wenn du im Zielprojekt Pläne übernehmen darfst. Sonst ist die Taste gesperrt, und der Grund steht daneben.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Passt der Entwurf nicht mehr (zum Beispiel, weil das Zielprojekt inzwischen archiviert ist), zeigt die Karte ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Prüfen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " mit den Meldungen. Annehmen ist dann gesperrt. Passe den Entwurf im Assistenten an oder verwirf den Vorschlag.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Den Grund beim Verwerfen liest der Agent. Ein kurzer Satz hilft ihm, den nächsten Vorschlag besser zu machen.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Angenommene und verworfene Vorschläge findest du unter den Filtern ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Angenommen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " und ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Verworfen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ".",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      "Schlage mir mit create_idea ein neues Projekt «[Name]» vor (for: [E-Mail], kind: project). Lege als Entwurf zwei Milestones mit je zwei, drei ToDos und Tasks an. Lege kein Projekt selbst an.",
+      "Schlage mir für das Projekt [Projekt] mit create_idea (kind: plan) ein neues ToDo «[Titel]» mit seinen Tasks vor. Ändere am Projekt selbst nichts.",
+      "Prüfe mit list_ideas, welche deiner Vorschläge angenommen oder verworfen sind, und fasse die Gründe der verworfenen zusammen."
     ]
   }
 ]
