@@ -27,8 +27,11 @@ class McpBudgetTest extends McpTestCase
      * 14000 with Auftrag 83: for and kind in create_idea, mine in list_ideas, and the line "Propose a project" in the
      * instructions (about 160 tokens): the one way for an agent to get a project (Okay: Stuard, PR).
      * 15000 with Auftrag 90: the tools get_idea and update_idea and a few words in the instructions (about 250 tokens).
+     * 15200 with Auftrag 48: add_commit and commits in update_tasks, commits in the fields of a task (about 150 tokens).
+     * 15500 with Auftrag 130: draft is required with for (create_idea) and the smallest draft in the instructions (about 70 tokens).
+     * 16300 with Auftrag 140: the tool search and one line in the instructions (about 170 tokens).
      */
-    private const FIXED_CEILING = 15000;
+    private const FIXED_CEILING = 16300;
 
     private const OUTLINE_CEILING = 6000;
 

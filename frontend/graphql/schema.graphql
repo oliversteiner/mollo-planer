@@ -478,6 +478,13 @@ type DocumentVersion {
  revision: Int!
  title: String!
 }
+"What the search by reference found: the hits in the order of the text, and the references that gave nothing."
+type GlobalSearchResult {
+ "References that were read but not found, as written canonically (k-1460, M13). Unknown and not allowed look the same."
+ missing: [String!]!
+ "One hit per reference found, in the order of the text."
+ refs: [SearchHit!]!
+}
 "Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
  "Vorschlag: die Person, an die er geht; null bei einer privaten Idee"
@@ -602,7 +609,8 @@ type ImportResult {
  warnings: [ImportWarning!]!
 }
 type ImportWarning {
- email: String!
+ "Bei einer Zuweisung die E-Mail, sonst null"
+ email: String
  message: String!
  "Stelle in der Datei, zum Beispiel milestones[0].todos[1].tasks[2]"
  path: String!
@@ -746,7 +754,7 @@ enum LabelColor {
 input LabelInput {
  category: String
  color: LabelColor!
- "Schlüssel eines bestehenden Labels; fehlt er, ist das Label neu (der Schlüssel entsteht aus dem Namen und ändert sich nie)"
+ "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie"
  key: String
  "Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig"
  names: [LabelNameInput!]!
@@ -848,10 +856,14 @@ type MilestoneVersionOrderPlan {
 }
 type Mutation {
  addComment(input: AddCommentInput!): Comment!
- "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner, die Autorin Mitglied (ein Agent mit der Rolle Agent). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
+ "Hängt einen Commit an den Task an (Hash, 7 bis 40 Zeichen). Einer, der schon da ist, ändert nichts; «Ohne Commit» fällt weg."
+ addTaskCommit(id: ID!, sha: String!): Task!
+ "Nimmt einen Vorschlag an (nur die Person, an die er geht, solange er offen ist): Import des Entwurfs in ihrem Namen. PROJECT: sie wird Owner eines neuen Projekts, die Autorin Mitglied (ein Agent mit der Rolle Agent); mit projectId ergänzt der Vorschlag stattdessen dieses bestehende Projekt (Auftrag 121 I-1). PLAN: nur ergänzen, im Projekt der Idee. Eine Transaktion; bei Fehlern bleibt alles, wie es war. dryRun für die Vorschau."
  adoptIdea(
  dryRun: Boolean = false
  id: ID!
+ "Bestehendes Projekt, das ein Vorschlag PROJECT ergänzen soll (Recht planer.import dort); leer: neues Projekt"
+ projectId: ID
  "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
  projectName: String
  ): ImportResult!
@@ -1002,6 +1014,8 @@ type Mutation {
  removeProjectMember(projectId: ID!, userId: ID!): Project!
  "Entfernt die Benachrichtigung (project.update)"
  removeProjectWebhook(projectId: ID!): Project!
+ "Entfernt einen Commit vom Task. Ein unbekannter ändert nichts."
+ removeTaskCommit(id: ID!, sha: String!): Task!
  "Ordnet die Geschwister einer Ebene neu: MILESTONES (Milestones des Projekts), TODOS (parentId = Milestone), TASKS (parentId = ToDo). ids enthält alle Geschwister genau einmal. Nichts wechselt das ToDo oder den Milestone. Rechte wie beim Verschieben."
  reorderSiblings(dryRun: Boolean = false, expectedRevision: Int, ids: [ID!]!, level: OrderLevel!, parentId: ID, projectId: ID!): OrderResult!
  "Setzt eine mitgelieferte Vorlage auf die Auslieferung zurück. Eigene: Fehler TEMPLATE_NOT_BUILTIN."
@@ -1028,8 +1042,8 @@ type Mutation {
  setDefaultRole(id: ID!): Role!
  "Stufe für alle Mitglieder und Freigaben je Person (Stufe MANAGE). Nur Projektmitglieder. Die Revision ändert sich nicht."
  setDocumentSharing(id: ID!, input: DocumentSharingInput!): Document!
- "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen)"
- setIdeaStatus(id: ID!, status: IdeaStatus!): Idea!
+ "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen). Beim Verwerfen kann ein Grund mitgehen (optional)."
+ setIdeaStatus(id: ID!, reason: String, status: IdeaStatus!): Idea!
  "Fixpreis des Meilensteins in Rappen setzen oder (null) entfernen. 0 bis 999 999 999 (Grenze der QR-Rechnung)."
  setMilestonePrice(milestoneId: ID!, priceCents: Int): Milestone!
  "Setzt Text und Freigabe des KI-Kontexts (aiContext.update). Text und Datei zusammen höchstens 20 000 Zeichen. Zählt nicht als Änderung am Plan."
@@ -1040,6 +1054,8 @@ type Mutation {
  setProjectCustomer(customerId: ID, projectId: ID!): Project!
  "Fügt eine Person hinzu oder ändert ihre Rolle"
  setProjectMember(projectId: ID!, role: String!, userId: ID!): Project!
+ "Preise in der Zeitachse des Projekts anzeigen oder verbergen (Standard: verbergen). Nur mit billing.manage."
+ setProjectShowPrices(projectId: ID!, showPrices: Boolean!): Project!
  "Richtet die Benachrichtigung bei Änderungen der Planer-Datei ein oder ändert sie (project.update). Zählt nicht als Änderung am Plan, die Revision bleibt."
  setProjectWebhook(input: ProjectWebhookInput!, projectId: ID!): Project!
  "Setzt die Labels eines Tasks. Neue Labels müssen aus den Labels des Projekts stammen; bisherige dürfen bleiben."
@@ -1295,6 +1311,8 @@ type PlanDraft {
  choices: [PlanChoice!]!
  "Hinweise der Nachbearbeitung (unbekannte Person, Duplikat, Beschreibung zu Text geworden …)"
  hints: [String!]!
+ "Labels, die der Auszug einem bestehenden Projekt hinzufügt (leer bei einem neuen Projekt)"
+ newLabels: [PlanNewLabel!]!
  "Der Auszug als kanonischer Text, null solange Angaben fehlen; geht mit der nächsten Nachricht als currentPlan zurück"
  plan: String
  "Trockenlauf des Imports mit appendOnly; null ohne Plan"
@@ -1303,6 +1321,14 @@ type PlanDraft {
  "Text für den Chat"
  reply: String!
  templateId: ID
+}
+"Ein neues Label im Entwurf des Assistenten"
+type PlanNewLabel {
+ category: String
+ color: String!
+ key: String!
+ "Name in der Sprache des Projekts"
+ name: String!
 }
 "Art des Elements, das die Person anlegen will"
 enum PlanTargetKind {
@@ -1351,6 +1377,10 @@ type Project {
  planerRevision: Int!
  "Erledigte Tasks im Verhältnis zu allen Tasks des Projekts"
  progress: Progress!
+ "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
+ repository: String
+ "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
+ showPrices: Boolean!
  "Die Vorlage, aus der das Projekt angelegt wurde (nur zur Anzeige; null: ohne Vorlage oder Vorlage gelöscht)"
  template: Template
  "Was du in diesem Projekt tun darfst. Das Frontend zeigt danach Knöpfe an oder aus."
@@ -1366,6 +1396,8 @@ type ProjectAiContext {
  characters: Int!
  fileName: String
  fileText: String
+ "Wann die Datei hochgeladen wurde (leer bei älteren Dateien)"
+ fileUploadedAt: DateTime
  "Für externe Werkzeuge (MCP get_project_ai_context) freigegeben"
  sharedWithTools: Boolean!
  text: String
@@ -1488,10 +1520,12 @@ type Query {
  "Nur der Milestone dieser Version (z. B. \"1.21\")"
  version: String
  ): String!
+ "Search by reference: finds what a text names, like k-1460, t123, t 123 or k-2966..k-2970 (prefixes k task, t todo, m milestone, p project, i idea, d document; at most 10). With projectId, M13 finds the 13th milestone of that project. Only what the viewer may see; unknown and not allowed look the same."
+ globalSearch(projectId: ID, query: String!): GlobalSearchResult!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
- "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt."
- ideaFilterOptions: IdeaFilterOptions!
+ "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
+ ideaFilterOptions(forMe: Boolean, status: IdeaStatus): IdeaFilterOptions!
  "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
  ideas(
  authorId: ID
@@ -1552,7 +1586,7 @@ type Query {
  todo(id: ID!): Todo
  "ToDos eines Projekts, optional gefiltert (Seite ToDo-Liste)"
  todos(milestoneId: ID, projectId: ID!, status: ItemStatus): [Todo!]!
- "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), älteste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
+ "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), neueste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
  trash(projectId: ID): [TrashItem!]!
  "Alle Benutzer. Nur für Benutzerverwaltung (Rolle Admin)."
  users: [User!]!
@@ -1666,6 +1700,24 @@ enum RoleScope {
  PROJECT
  SYSTEM
 }
+"One thing found by its reference."
+type SearchHit {
+ "Lives in an archived project"
+ archived: Boolean!
+ "Where it lives, for example project › milestone › todo; empty if there is nothing to add"
+ context: String!
+ id: ID!
+ "task, todo, milestone, project, idea or document"
+ kind: String!
+ projectId: ID
+ "Canonical reference, for example k-1460"
+ ref: String!
+ "Status of the thing, if it has one"
+ status: String
+ title: String!
+ "In the trash (only for people who see the trash)"
+ trashed: Boolean!
+}
 type SetAgentProjectsResult {
  agent: Agent!
  results: [AgentProjectResult!]!
@@ -1690,8 +1742,10 @@ type Task {
  commentCount: Int!
  "Kommentare, älteste zuerst (die Relation im Model sortiert nach id)"
  comments: [Comment!]!
- "Commit der Umsetzung: Hash (7 bis 40 Zeichen), none (ohne Commit, nur bei erledigten Tasks) oder null"
+ "Veraltet (Auftrag 48): die Commits als Text, mehrere mit Komma («a1b2c3d, e4f5a6b»), none oder null. Neu: commits und withoutCommit."
  commit: String
+ "Commits der Umsetzung (Hashes, 7 bis 40 Zeichen), in ihrer Reihenfolge"
+ commits: [String!]!
  createdAt: DateTime!
  createdBy: User
  "Vorgang im Papierkorb (nach dem Löschen gesetzt, sonst null). „Rückgängig“ gibt ihn an restoreFromTrash."
@@ -1719,6 +1773,8 @@ type Task {
  viewerCanDelete: Boolean!
  "Darf die angemeldete Person den Task ändern? Auch mit task.updateOwn beim selbst angelegten Task."
  viewerCanUpdate: Boolean!
+ "Erledigt ohne Commit (none), nur bei erledigten Tasks"
+ withoutCommit: Boolean!
 }
 "Offene Tasks: überfällig, fällig in den nächsten 7 Tagen (heute eingeschlossen) und ohne Datum"
 type TaskDueCounts {
@@ -1927,6 +1983,8 @@ input UpdateProjectInput {
  icon: String
  locale: Locale
  name: String
+ "GitHub-Repository als `besitzer/name`; null oder leer entfernt es."
+ repository: String
 }
 "Nur was angegeben ist, ändert sich."
 input UpdateRoleFunctionInput {

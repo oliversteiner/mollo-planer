@@ -6,6 +6,7 @@ import Timeline from '~/components/project/Timeline.vue'
 
 const project = {
   id: '1',
+  showPrices: true,
   milestones: [
     {
       id: '1',
@@ -617,39 +618,35 @@ describe('ProjectTimeline', () => {
     })
   })
 
-  describe('«Preise anzeigen» (Auftrag 47 G)', () => {
-    const withPrice = () => {
-      answer.value = { project: { ...project, milestones: [{ ...project.milestones[0]!, priceCents: 480000 }, project.milestones[1]!] } }
+  describe('«Preise anzeigen» (Auftrag 114: Einstellung des Projekts)', () => {
+    const withPrice = (showPrices: boolean) => {
+      answer.value = { project: { ...project, showPrices, milestones: [{ ...project.milestones[0]!, priceCents: 480000 }, project.milestones[1]!] } }
     }
 
-    it('is only there with billing.manage', async () => {
-      withPrice()
+    it('has no switch in the timeline any more', async () => {
+      withPrice(true)
 
       const timeline = await mountSuspended(Timeline, { props: { projectId: '1' } })
 
       expect(timeline.find('#timeline-prices').exists()).toBe(false)
     })
 
-    it('hides every price and the sum when it is off, and remembers that', async () => {
-      withPrice()
-      const rights = useState<string[]>('systemRights')
-      const timeline = await mountSuspended(Timeline, { props: { projectId: '1' } })
+    it('shows the prices and the sum when the project has them on', async () => {
+      withPrice(true)
 
-      rights.value = ['BILLING_MANAGE']
-      await nextTick()
+      const timeline = await mountSuspended(Timeline, { props: { projectId: '1' } })
 
       expect(timeline.find('.milestone-price').exists()).toBe(true)
       expect(timeline.find('.timeline-sum').exists()).toBe(true)
+    })
 
-      const toggle = timeline.find('#timeline-prices')
-      ;(toggle.element as HTMLInputElement).checked = false
-      await toggle.trigger('change')
+    it('hides every price and the sum when the project has them off (the default)', async () => {
+      withPrice(false)
+
+      const timeline = await mountSuspended(Timeline, { props: { projectId: '1' } })
 
       expect(timeline.find('.milestone-price').exists()).toBe(false)
       expect(timeline.find('.timeline-sum').exists()).toBe(false)
-      expect(localStorage.getItem('mollo.timeline.prices')).toBe('0')
-
-      rights.value = []
     })
   })
 

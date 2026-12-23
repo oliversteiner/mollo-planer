@@ -102,6 +102,9 @@
     "label": "Project",
     "all": "All projects"
   },
+  "form": {
+    "dateIncomplete": "The date is incomplete. Enter day, month and year, or clear the field."
+  },
   "error": {
     "notFound": "This page does not exist.",
     "generic": "Something went wrong.",
@@ -247,7 +250,9 @@
       "description": "Description",
       "iconHint": "Shown in the sidebar before the project name.",
       "locale": "Language of the emails",
-      "localeHint": "Notifications about this project are sent in this language."
+      "localeHint": "Notifications about this project are sent in this language.",
+      "repository": "GitHub repository",
+      "repositoryHint": "Form owner/name, for example octocat/hello-world. With it the commit list opens a commit on GitHub. Empty: no button."
     },
     "archive": {
       "title": "Archive"
@@ -276,6 +281,9 @@
     "overdue": "overdue"
   },
   "common": {
+    "loading": "Loading …",
+    "loadError": "Loading did not work.",
+    "retry": "Try again",
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
@@ -329,7 +337,6 @@
       "oldestFirst": "Oldest first",
       "sortNewestHint": "Shows the newest version on top. Choose the button to show the oldest on top.",
       "sortOldestHint": "Shows the oldest version on top. Choose the button to show the newest on top.",
-      "showPrices": "Show prices",
       "orderByVersion": "Order by version",
       "order": {
         "title": "Order milestones by version",
@@ -408,6 +415,7 @@
     "none": "No todos found."
   },
   "item": {
+    "reference": "Reference {ref}",
     "fields": {
       "title": "Title",
       "dueDate": "Due on",
@@ -533,7 +541,20 @@
       "label": "Commit",
       "hint": "Hash of the implementation. Leave empty while there is none.",
       "hintDone": "Hash of the implementation. If there was none, choose “No commit”.",
-      "none": "No commit"
+      "none": "No commit",
+      "listLabel": "Commits",
+      "add": "Add commit",
+      "remove": "Remove commit {sha}",
+      "removeNone": "Remove “No commit”",
+      "openOnGithub": "Open on GitHub",
+      "openOnGithubFor": "Open commit {sha} on GitHub",
+      "removeTitle": "Remove",
+      "confirmRemove": "Remove commit?",
+      "confirmYes": "Yes, remove",
+      "duplicate": "This commit is already added.",
+      "empty": "No commit",
+      "addHint": "Hash of a commit. It goes to the end of the list.",
+      "addHintDone": "Hash of a commit. It goes to the end of the list. If there was none, choose “No commit”."
     },
     "assigneeGroups": {
       "members": "Members",
@@ -628,7 +649,7 @@
       "missing": "This agent has no persona yet. Apply a template or write the instructions yourself.",
       "template": "Template",
       "apply": "Apply",
-      "applied": "The template {name} is applied. Save the persona to keep it.",
+      "applied": "The template {name} is applied and saved.",
       "saved": "Persona saved.",
       "save": "Save persona",
       "discard": "Discard changes?",
@@ -1098,7 +1119,6 @@
       "emptyTitle": "What should be added or planned?",
       "emptyDescription": "Describe a task, a to-do or a whole project. Where something is unclear the assistant asks. Nothing is saved until “Add now”.",
       "targetKind": "What would you like to plan?",
-      "targetHint": "Automatic lets the assistant plan suitable milestones, todos and tasks. This choice applies to a new chat.",
       "targetAutomatic": "Automatic",
       "targetMilestone": "Milestones",
       "targetTodo": "Todo",
@@ -1108,18 +1128,33 @@
       "listening": "Listening …",
       "send": "Send",
       "reset": "Start over",
-      "thinking": "Claude is drafting the plan … this can take a minute.",
+      "thinking": "Claude is working on it … this can take a minute.",
       "planReady": "The draft is in the preview.",
       "voiceStart": "Start voice input",
       "voiceStop": "Stop voice input",
-      "voiceHint": "Voice input: the browser sends the recording to its provider for recognition (Google in Chrome, Microsoft in Edge).",
+      "voiceHint": "Voice input: your browser sends the recording to {provider} for recognition.",
+      "voiceHintGeneric": "Voice input: your browser sends the recording to its provider for recognition, for example Apple, Google or Microsoft.",
       "voiceError": "Voice input not possible ({error}). Is the microphone allowed?",
       "choices": "Answer options",
       "recommended": "recommended",
       "chose": "I choose: {label}",
       "showAll": "Show me all options.",
       "planIdea": "Plan this idea.",
-      "otherProject": "Another project"
+      "project": "Project",
+      "projectAutomatic": "Automatic",
+      "projectHintAutomatic": "The assistant takes the project you name in your message, or asks.",
+      "projectHint": "The assistant adds to this project.",
+      "projectNamed": "Taken from your message.",
+      "targetHints": {
+        "AUTOMATIC": "The assistant plans suitable milestones, todos and tasks.",
+        "MILESTONE": "The assistant plans new milestones only.",
+        "TODO": "The assistant plans new todos in an existing milestone.",
+        "TASK": "The assistant adds tasks to an existing todo.",
+        "IDEA": "Nothing goes into a project: the text is kept as an idea."
+      },
+      "locked": "Applies until you start over.",
+      "ideaDraft": "The saved draft of the idea is in the preview. Check it and choose “Add now”, or tell me what to change.",
+      "ideaDraftChanged": "The project has changed since the draft: {list} Tell me whether I should adapt the draft."
     },
     "preview": {
       "title": "Preview",
@@ -1145,13 +1180,13 @@
       "importFailed": "Not created"
     },
     "ideaSaved": "Saved to ideas.",
-    "addingTo": "Adding to: {name}",
     "plan": {
       "title": "Preview",
       "counts": "New: {list}",
       "errors": "The preview reports errors",
       "warnings": "No warning | 1 warning, the preview leaves an entry out | {count} warnings, the preview leaves entries out",
       "hints": "Hints",
+      "newLabels": "New labels",
       "notify": "Send assignment e-mails",
       "notifyHint": "Whoever is assigned a task gets an e-mail.",
       "importNow": "Add now",
@@ -1198,7 +1233,9 @@
     "moveUp": "Move “{name}” up",
     "moveDown": "Move “{name}” down",
     "removeLabel": "Remove “{name}”",
-    "editorHint": "The name in {language} is required, other languages are optional. A label keeps its key, even when you rename it.",
+    "editorHint": "The name in {language} is required, other languages are optional. The key is how files and agents name the label: a–z, 0–9, _ and -. It comes from the English name unless you type one, and it never changes once the label is saved.",
+    "key": "Key",
+    "keyFixed": "The key never changes.",
     "requiredNote": "The name in {language} is missing.",
     "fallbackNote": "Without a name in {language} the label shows the name in {shown} there.",
     "maxReached": "At most {max} labels.",
@@ -1384,6 +1421,10 @@
         "title": "Task labels",
         "description": "Assignment: which labels are on a task."
       },
+      "task_commits": {
+        "title": "Task commits",
+        "description": "The commits of a task, in their order (Auftrag 48). “No commit” is not here but in tasks.without_commit."
+      },
       "project_webhooks": {
         "title": "Webhooks",
         "description": "One notification per project when the planer file changes: GitHub or an address. The secret is stored encrypted."
@@ -1548,6 +1589,14 @@
         "planer_revision": {
           "label": "Revision",
           "description": "Counts every change to the planer file. Only the app increases it."
+        },
+        "show_prices": {
+          "label": "Show prices",
+          "description": "Whether the timeline of the project shows the prices of the milestones. Display only; only people who may manage billing can see a price."
+        },
+        "repository": {
+          "label": "GitHub repository",
+          "description": "The repository of the project as owner/name. With it the commit list shows a button that opens the commit on GitHub."
         },
         "template_id": {
           "label": "Template",
@@ -1783,7 +1832,11 @@
         },
         "commit": {
           "label": "Commit",
-          "description": "Hash of the implementation (7 to 40 characters), none for done tasks without a commit, empty when none is recorded yet."
+          "description": "Deprecated (Auftrag 48): formerly the commit of the task. No longer read or written; the commits are in task_commits."
+        },
+        "without_commit": {
+          "label": "Without commit",
+          "description": "Done without a commit (none). Only for done tasks, never together with rows in task_commits."
         },
         "done_at": {
           "label": "Done at",
@@ -1878,6 +1931,28 @@
         "task_id": {
           "label": "Task",
           "description": "Der Task, an dem das Label hängt."
+        }
+      },
+      "task_commits": {
+        "id": {
+          "label": "ID",
+          "description": "Unique number of the row."
+        },
+        "task_id": {
+          "label": "Task",
+          "description": "The task the commit belongs to."
+        },
+        "sha": {
+          "label": "Hash",
+          "description": "Hash of the commit, 7 to 40 characters, lower case. Once per task."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Order in the list of the task, from 0."
+        },
+        "created_at": {
+          "label": "Created",
+          "description": "When the commit was added."
         }
       },
       "project_webhooks": {
@@ -2090,6 +2165,10 @@
         "file_text": {
           "label": "File text",
           "description": "The text of the file as UTF-8."
+        },
+        "file_uploaded_at": {
+          "label": "Uploaded",
+          "description": "When the file was uploaded."
         },
         "shared_with_tools": {
           "label": "For tools",
@@ -2405,7 +2484,7 @@
     "restored": "Restored",
     "restoreFailed": "Cannot restore",
     "projectsTitle": "Trash",
-    "projectsHint": "Deleted projects you may restore.",
+    "projectsHint": "Deleted projects and ideas you may restore.",
     "hint": "What was deleted stays here until someone deletes it for good. Restored items go to the end of their list.",
     "empty": "The trash is empty.",
     "restore": "Restore",
@@ -2440,7 +2519,10 @@
       "COMMENT": "{count} comment | {count} comments",
       "IDEA": "{count} idea | {count} ideas",
       "DOCUMENT": "{count} document | {count} documents"
-    }
+    },
+    "restoredIdea": "Idea “{title}” restored.",
+    "restoredProject": "Project “{title}” restored.",
+    "show": "Show"
   },
   "planer": {
     "tree": "Plan",
@@ -2560,7 +2642,7 @@
   },
   "ideas": {
     "title": "Ideas",
-    "intro": "Your private ideas. Plan them later with the assistant or keep drafts here.",
+    "intro": "Your own ideas and those members show to their projects. Plan them later with the assistant or keep drafts here.",
     "new": "New idea",
     "loadMore": "Load more",
     "shownOf": "{shown} of {total}",
@@ -2612,6 +2694,7 @@
     "adjust": "Adjust in the assistant",
     "adoptLocked": "Adopting is locked until the draft fits again.",
     "adopted": "Project {name} created.",
+    "adoptedAdded": "Proposal added to {name}.",
     "discarded": "Proposal discarded.",
     "open": "Open",
     "dashboard": "A proposal from agents is waiting for you. | {count} proposals from agents are waiting for you.",
@@ -2619,6 +2702,9 @@
     "adopt": {
       "titleProject": "Create proposal as project",
       "titlePlan": "Add proposal to project",
+      "newProject": "New project",
+      "targetLabel": "Project",
+      "targetHint": "Choose an existing project to add the proposal to it.",
       "name": "Project name",
       "nameHint": "You can change it later.",
       "target": "The proposal adds to the project {project}.",
@@ -2646,7 +2732,16 @@
     "emptyExplain": "An idea is a thought that is not a task yet: a hunch, a draft, a question. You can plan it with the assistant later.",
     "capture": "Capture an idea",
     "ideaTasks": "Tasks with status Idea ({count})",
-    "menuCount": "Ideas, {count} open"
+    "menuCount": "Ideas, {count} open",
+    "reopened": "Idea “{title}” reopened.",
+    "discardedIdea": "Idea “{title}” discarded.",
+    "show": "Show",
+    "showAll": "Show all",
+    "emptyFiltered": {
+      "OPEN": "No open ideas",
+      "ADOPTED": "No adopted ideas",
+      "DISCARDED": "No discarded ideas"
+    }
   },
   "aiContext": {
     "title": "AI context",
@@ -2666,7 +2761,14 @@
     "shareHint": "The context can then also be read through the access for Claude.",
     "clear": "Remove everything",
     "saved": "AI context saved.",
-    "fileSaved": "File saved."
+    "fileSaved": "File saved.",
+    "fileHint": "The file is saved at once, the text only with “Save”.",
+    "viewFile": "View content",
+    "fileInfo": "uploaded {date} · {count} characters",
+    "fileInfoNoDate": "{count} characters",
+    "fileRemoved": "File “{name}” removed.",
+    "undo": "Undo",
+    "fileRestored": "File “{name}” restored."
   },
   "zen": {
     "menu": "Menu",
@@ -2704,9 +2806,15 @@
   "command": {
     "title": "Search",
     "search": "Search",
-    "placeholder": "Page, project, action or “Zen” …",
+    "placeholder": "Page, project, reference like k-1460 …",
+    "notFound": "{ref} not found or no access.",
+    "searching": "Searching …",
+    "hitCount": "{count} hit | {count} hits",
+    "inTrash": "in the trash",
+    "archived": "archived",
     "none": "Nothing found.",
     "group": {
+      "hit": "Hits",
       "action": "Actions",
       "page": "Pages",
       "project": "Projects"
@@ -3084,6 +3192,9 @@
       "noCustomer": "No customer",
       "customerHint": "Done milestones with a price are billed to this customer.",
       "saved": "Customer saved.",
+      "showPrices": "Show prices",
+      "showPricesHint": "Shows the prices of the milestones in the timeline of this project. Default: off.",
+      "showPricesFailed": "The setting could not be saved.",
       "manage": "Manage customers"
     },
     "milestone": {

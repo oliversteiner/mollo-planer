@@ -113,12 +113,12 @@ class ValidatorMessagesTest extends TestCase
     {
         app()->setLocale('de');
         $d = $this->document();
-        $d['milestones'][0]['todos'][0]['tasks'][0]['commit'] = null;
+        $d['milestones'][0]['todos'][0]['tasks'][0]['commits'] = [];
         $d['milestones'][0]['todos'][0]['tasks'][1]['status'] = 'open';
 
         $messages = $this->messages($d);
 
-        $this->assertStringContainsString('braucht einen Hash', $messages['milestones[0].todos[0].tasks[0].commit']);
+        $this->assertStringContainsString('braucht einen Hash', $messages['milestones[0].todos[0].tasks[0].commits']);
         $this->assertStringContainsString('ist veröffentlicht, hat aber 1 nicht erledigte Tasks', $messages['milestones[0]']);
     }
 }

@@ -19,7 +19,7 @@ return [
     'too_many' => 'At most :max labels.',
     'at_least_one' => 'A template needs at least one label.',
     'duplicate_name' => 'Each name may appear only once per language.',
-    'key_unknown' => 'This label does not exist.',
+    'key_invalid' => 'This key is not valid: use a–z, 0–9, _ and -, at most 40 characters.',
     'key_twice' => 'This label is in the list twice.',
     'name_invalid' => 'A name has 1 to 40 characters, in German or English.',
     'language_twice' => 'Each language may appear only once per label.',

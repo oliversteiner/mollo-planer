@@ -51,11 +51,9 @@ async function bringBack(): Promise<void> {
 </script>
 
 <template>
-  <wa-skeleton
+  <LoadingState
     v-if="!project"
-    effect="sheen"
-    class="settings-skeleton"
-  ></wa-skeleton>
+  />
   <div
     v-else
     class="settings-grid"
@@ -72,6 +70,7 @@ async function bringBack(): Promise<void> {
       v-if="canSystem('BILLING_MANAGE')"
       :project-id="project.id"
       :customer="project.customer ?? null"
+      :show-prices="project.showPrices"
     />
     <PlanerFileCard
       v-if="can('PLANER_EXPORT') || can('PLANER_IMPORT')"
@@ -174,10 +173,6 @@ async function bringBack(): Promise<void> {
 </template>
 
 <style scoped>
-.settings-skeleton {
-  block-size: 10rem;
-}
-
 .settings-grid {
   display: flex;
   flex-direction: column;

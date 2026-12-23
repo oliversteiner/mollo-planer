@@ -212,6 +212,11 @@ function readProject(reader) {
     throw new MarkdownError(reader.number() - 1, 'Erwartet „- Sprache: de“ oder „- Language: en“.');
   }
 
+  const repository = reader.peek()?.match(/^- Repository: (\S+)$/);
+  if (repository) {
+    reader.next();
+  }
+
   reader.skipBlank();
   const description = reader.collectUntil((line) => line === '## Mitglieder' || line === '## Members');
   if (reader.done()) {
@@ -235,6 +240,7 @@ function readProject(reader) {
     name: title[1],
     description: description.length > 0 ? description.join('\n') : undefined,
     locale: locale[1],
+    ...(repository ? { repository: repository[1] } : {}),
     members,
   };
 }
@@ -349,7 +355,7 @@ function readTask(reader) {
     task.labelNames = meta.labelNames;
     task.labelNamesLine = meta.labelNamesLine;
   }
-  if (meta.commit !== undefined) task.commit = meta.commit;
+  if (meta.commit !== undefined) task.commits = meta.commit.split(/[\s,]+/).filter((entry) => entry !== '');
   reader.skipBlank();
 
   const block = [];

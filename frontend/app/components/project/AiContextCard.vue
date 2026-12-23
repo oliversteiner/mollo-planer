@@ -7,6 +7,7 @@ import {
   setProjectAiContextMutation,
   uploadProjectAiContextFileMutation
 } from '~/graphql/aicontext'
+import { formatDateTime } from '~/utils/dates'
 import { AI_CONTEXT_LIMIT, contextCharacters, fileProblem } from '~/utils/ai-context'
 
 /**
@@ -17,7 +18,7 @@ import { AI_CONTEXT_LIMIT, contextCharacters, fileProblem } from '~/utils/ai-con
  */
 const props = defineProps<{ projectId: string }>()
 
-const { t, n } = useI18n()
+const { t, n, localeProperties } = useI18n()
 const toast = useToast()
 const { errors, pending, run } = useGraphqlForm()
 
@@ -27,11 +28,41 @@ const saved = computed(() => result.value?.project?.aiContext ?? null)
 const text = ref('')
 const shared = ref(false)
 const input = ref<HTMLInputElement | null>(null)
+const textField = ref<{ $el: HTMLElement } | null>(null)
 const fileError = ref('')
+const fileSavedNote = ref(false)
 
-watch(saved, (context) => {
-  text.value = context?.text ?? ''
-  shared.value = context?.sharedWithTools ?? false
+/** "uploaded 17.12.2026, 07:58 · 167 characters" (D3c); without a date for files that came before it was kept. */
+const fileInfo = computed(() => {
+  const context = saved.value
+
+  if (!context?.fileName) {
+    return ''
+  }
+
+  const count = n((context.fileText ?? '').length)
+
+  return context.fileUploadedAt
+    ? t('aiContext.fileInfo', { date: formatDateTime(context.fileUploadedAt, localeProperties.value.language ?? 'de-CH'), count })
+    : t('aiContext.fileInfoNoDate', { count })
+})
+
+/**
+ * The form takes over the saved state only when it has nothing of its own: nothing typed (not dirty before the
+ * change), or the text or the switch themselves changed on the server. Uploading, removing or undoing a file changes
+ * only the file, so what was typed stays (121 E, Auflage).
+ */
+watch(saved, (context, previous) => {
+  const savedText = context?.text ?? ''
+  const savedShared = context?.sharedWithTools ?? false
+  const previousText = previous?.text ?? ''
+  const previousShared = previous?.sharedWithTools ?? false
+  const wasDirty = text.value !== previousText || shared.value !== previousShared
+
+  if (!previous || !wasDirty || savedText !== previousText || savedShared !== previousShared) {
+    text.value = savedText
+    shared.value = savedShared
+  }
 }, { immediate: true })
 
 const used = computed(() => contextCharacters(text.value, saved.value?.fileText))
@@ -48,6 +79,9 @@ async function save(): Promise<void> {
 
   if (response) {
     toast.add({ title: t('aiContext.saved'), color: 'success' })
+    // The button goes with «saved»; the focus would be lost on the page otherwise.
+    await nextTick()
+    textField.value?.$el.focus()
   }
 }
 
@@ -55,6 +89,7 @@ async function onFile(event: Event): Promise<void> {
   const file = (event.target as HTMLInputElement).files?.[0]
   ;(event.target as HTMLInputElement).value = ''
   fileError.value = ''
+  fileSavedNote.value = false
 
   if (!file) {
     return
@@ -71,14 +106,35 @@ async function onFile(event: Event): Promise<void> {
   const response = await run(() => uploadFile({ projectId: props.projectId, file }))
 
   if (response) {
-    toast.add({ title: t('aiContext.fileSaved'), color: 'success' })
+    fileSavedNote.value = true
   } else {
     fileError.value = errors.value.file ?? ''
   }
 }
 
+/** Removing is undone from the message, not asked first (D3d): the text of the file is still in the page. */
 async function removeTheFile(): Promise<void> {
-  await run(() => removeFile({ projectId: props.projectId }))
+  const name = saved.value?.fileName
+  const content = saved.value?.fileText ?? ''
+  fileError.value = ''
+  fileSavedNote.value = false
+
+  if (!name || !await run(() => removeFile({ projectId: props.projectId }))) {
+    return
+  }
+
+  toast.add({
+    title: t('aiContext.fileRemoved', { name }),
+    color: 'success',
+    action: {
+      label: t('aiContext.undo'),
+      run: async () => {
+        if (await run(() => uploadFile({ projectId: props.projectId, file: new File([content], name, { type: 'text/plain' }) }))) {
+          toast.add({ title: t('aiContext.fileRestored', { name }), color: 'success' })
+        }
+      }
+    }
+  })
 }
 
 async function clearAll(): Promise<void> {
@@ -110,6 +166,7 @@ async function clearAll(): Promise<void> {
       @submit.prevent="save"
     >
       <FormTextarea
+        ref="textField"
         v-model="text"
         :label="t('aiContext.text')"
         :hint="t('aiContext.textHint')"
@@ -119,26 +176,37 @@ async function clearAll(): Promise<void> {
 
       <div class="wa-stack wa-gap-xs">
         <span class="wa-caption-m">{{ t('aiContext.fileLabel') }}</span>
+        <p class="ai-counter">
+          {{ t('aiContext.fileHint') }}
+        </p>
         <div
           v-if="saved?.fileName"
-          class="wa-split wa-gap-s"
+          class="wa-stack wa-gap-2xs"
         >
-          <span><wa-icon name="file-lines"></wa-icon> {{ saved.fileName }}</span>
-          <wa-button
-            appearance="plain"
-            variant="danger"
-            size="small"
-            @click="removeTheFile"
-          >
-            {{ t('aiContext.removeFile') }}
-          </wa-button>
+          <div class="wa-split wa-gap-s">
+            <span class="ai-file">
+              <span><wa-icon name="file-lines"></wa-icon> {{ saved.fileName }}</span>
+              <small class="ai-counter">{{ fileInfo }}</small>
+            </span>
+            <wa-button
+              appearance="plain"
+              variant="danger"
+              size="small"
+              @click="removeTheFile"
+            >
+              {{ t('aiContext.removeFile') }}
+            </wa-button>
+          </div>
+          <wa-details :summary="t('aiContext.viewFile')">
+            <pre class="ai-file-text">{{ saved.fileText }}</pre>
+          </wa-details>
         </div>
         <div class="wa-cluster wa-gap-s">
           <wa-button
             appearance="outlined"
             variant="neutral"
             size="small"
-            @click="input?.click()"
+            @click="fileError = ''; input?.click()"
           >
             <wa-icon
               slot="start"
@@ -155,6 +223,13 @@ async function clearAll(): Promise<void> {
             @change="onFile"
           >
         </div>
+        <p
+          v-if="fileSavedNote && !fileError"
+          class="wa-caption-s ai-saved"
+          role="status"
+        >
+          <wa-icon name="circle-check"></wa-icon> {{ t('aiContext.fileSaved') }}
+        </p>
         <p
           v-if="fileError"
           class="wa-caption-s"
@@ -188,10 +263,11 @@ async function clearAll(): Promise<void> {
           {{ t('aiContext.clear') }}
         </wa-button>
         <wa-button
+          v-if="dirty"
           type="submit"
           variant="brand"
           :loading="pending"
-          :disabled="!dirty || over"
+          :disabled="over"
         >
           {{ t('common.save') }}
         </wa-button>
@@ -205,6 +281,25 @@ async function clearAll(): Promise<void> {
   margin: 0;
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-s);
+}
+
+.ai-file {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-file-text {
+  max-block-size: 16rem;
+  margin: 0;
+  overflow: auto;
+  font-size: var(--wa-font-size-s);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-saved {
+  margin: 0;
+  color: var(--wa-color-success-on-quiet);
 }
 
 .ai-counter[data-over] {

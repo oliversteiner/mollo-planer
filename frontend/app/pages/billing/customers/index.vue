@@ -71,11 +71,9 @@ function actions(customer: Customer): ActionMenuItem[][] {
       :label="t('billing.customers.showArchived')"
     />
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="customers-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="customers.length === 0"
       icon="address-book"
@@ -126,10 +124,6 @@ function actions(customer: Customer): ActionMenuItem[][] {
 </template>
 
 <style scoped>
-.customers-skeleton {
-  block-size: 6rem;
-}
-
 .customers-list {
   margin: 0;
   padding: 0;

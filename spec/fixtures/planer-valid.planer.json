@@ -50,13 +50,17 @@
               "labels": [
                 "backend"
               ],
-              "commit": "1a2b3c4d"
+              "commits": [
+                "1a2b3c4d"
+              ]
             },
             {
               "id": "k-002",
               "title": "Altbestand übernommen",
               "status": "done",
-              "commit": "none"
+              "commits": [
+                "none"
+              ]
             }
           ]
         }

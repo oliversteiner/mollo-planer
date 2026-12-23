@@ -59,6 +59,8 @@ export const taskQuery = graphql(`
       boardPosition
       dueDate
       commit
+      commits
+      withoutCommit
       userStory { role goal benefit }
       assignee { id name avatarUrl isAgent }
       labels { id name color position }
@@ -72,7 +74,7 @@ export const taskQuery = graphql(`
         milestone {
           id
           title
-          project { id name labels { id name category color position } }
+          project { id name repository labels { id name category color position } }
         }
       }
       comments {
@@ -96,7 +98,19 @@ export const createTaskMutation = graphql(`
 
 export const updateTaskMutation = graphql(`
   mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) {
-    updateTask(id: $id, input: $input) { id title description icon dueDate userStory { role goal benefit } }
+    updateTask(id: $id, input: $input) { id title description icon dueDate commit commits withoutCommit userStory { role goal benefit } }
+  }
+`)
+
+export const addTaskCommitMutation = graphql(`
+  mutation AddTaskCommit($id: ID!, $sha: String!) {
+    addTaskCommit(id: $id, sha: $sha) { id commit commits withoutCommit }
+  }
+`)
+
+export const removeTaskCommitMutation = graphql(`
+  mutation RemoveTaskCommit($id: ID!, $sha: String!) {
+    removeTaskCommit(id: $id, sha: $sha) { id commit commits withoutCommit }
   }
 `)
 

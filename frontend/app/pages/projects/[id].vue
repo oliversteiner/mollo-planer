@@ -108,11 +108,9 @@ useHead({ title: () => (project.value ? `${project.value.name} · ${pageName.val
       />
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="!loaded"
-      effect="sheen"
-      class="project-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!project"
       icon="folder-open"
@@ -132,10 +130,6 @@ useHead({ title: () => (project.value ? `${project.value.name} · ${pageName.val
 </template>
 
 <style scoped>
-.project-skeleton {
-  block-size: 8rem;
-}
-
 .project-archived {
   margin-block-end: var(--wa-space-l);
 }

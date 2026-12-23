@@ -26,6 +26,44 @@ final class CommitValue
     }
 
     /**
+     * The commits of a task as a list (Auftrag 48): the old text «a, b» or «a,b», or a list; every entry normalised,
+     * the same hash only once, empty entries left out. `none` stays an entry, the rules decide whether it may stand.
+     *
+     * @param  string|list<mixed>|null  $value
+     * @return list<string>
+     */
+    public static function list(string|array|null $value): array
+    {
+        $parts = is_array($value)
+            ? array_map(fn (mixed $part): string => is_string($part) ? $part : (string) json_encode($part), $value)
+            : preg_split('/[\s,]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY);
+
+        $list = [];
+
+        foreach ($parts ?: [] as $part) {
+            $normalized = self::normalize($part);
+
+            if ($normalized !== null && $normalized !== '' && array_filter($list, fn (string $entry): bool => self::sameCommit($entry, $normalized)) === []) {
+                $list[] = $normalized;
+            }
+        }
+
+        return $list;
+    }
+
+    /** The same commit: equal, or one is the abbreviation (the start) of the other, as git shortens hashes. */
+    public static function sameCommit(string $a, string $b): bool
+    {
+        return $a === $b || (self::isHash($a) && self::isHash($b) && (str_starts_with($a, $b) || str_starts_with($b, $a)));
+    }
+
+    /** A hash as stored: 7 to 40 lower-case hex characters. */
+    public static function isHash(string $value): bool
+    {
+        return preg_match('/^[0-9a-f]{7,40}$/', $value) === 1;
+    }
+
+    /**
      * Normalises the commit of every task of a plan document (the import reads it before it validates).
      *
      * @param  array<string, mixed>  $document
@@ -38,6 +76,13 @@ final class CommitValue
                 foreach (is_array($todo) ? ($todo['tasks'] ?? []) : [] as $ki => $task) {
                     if (is_array($task) && isset($task['commit']) && is_string($task['commit'])) {
                         $document['milestones'][$mi]['todos'][$ti]['tasks'][$ki]['commit'] = self::normalize($task['commit']);
+                    }
+
+                    if (is_array($task) && isset($task['commits']) && is_array($task['commits'])) {
+                        $document['milestones'][$mi]['todos'][$ti]['tasks'][$ki]['commits'] = array_map(
+                            fn (mixed $entry): mixed => is_string($entry) ? self::normalize($entry) : $entry,
+                            $task['commits'],
+                        );
                     }
                 }
             }

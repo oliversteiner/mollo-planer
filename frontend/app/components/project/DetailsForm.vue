@@ -3,19 +3,22 @@ import { isEmptyDocument } from '~/utils/rich-text'
 import type { Locale } from '~/graphql/generated/graphql'
 import { updateProjectMutation } from '~/graphql/settings'
 
-/** Name, description, icon and mail language of the project. */
+/** Name, description, icon, mail language and GitHub repository of the project. */
 const props = defineProps<{
-  project: { id: string, name: string, description?: Record<string, unknown> | null, icon?: string | null, locale: Locale }
+  project: { id: string, name: string, description?: Record<string, unknown> | null, icon?: string | null, locale: Locale, repository?: string | null }
 }>()
 
 const { t } = useI18n()
 const toast = useToast()
 const { errors, pending, run } = useGraphqlForm()
 
-const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale }>({ name: '', description: null, icon: null, locale: 'DE' })
+/** The help anchor of the field (hilfe.md, section 2); the done event is sent after the answer, not in the click. */
+const HELP_REPOSITORY = 'project-settings.repository'
+
+const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale, repository: string }>({ name: '', description: null, icon: null, locale: 'DE', repository: '' })
 
 watch(() => props.project, (project) => {
-  Object.assign(state, { name: project.name, description: project.description ?? null, icon: project.icon ?? null, locale: project.locale })
+  Object.assign(state, { name: project.name, description: project.description ?? null, icon: project.icon ?? null, locale: project.locale, repository: project.repository ?? '' })
 }, { immediate: true })
 
 const locales = computed(() => [
@@ -28,10 +31,13 @@ const { mutate } = useProjectMutation(updateProjectMutation)
 async function submit(): Promise<void> {
   const result = await run(() => mutate({
     id: props.project.id,
-    input: { name: state.name.trim(), description: isEmptyDocument(state.description) ? null : state.description, icon: state.icon, locale: state.locale }
+    input: { name: state.name.trim(), description: isEmptyDocument(state.description) ? null : state.description, icon: state.icon, locale: state.locale, repository: state.repository.trim() || null }
   }))
 
   if (result) {
+    if (state.repository.trim()) {
+      window.dispatchEvent(new CustomEvent('help:done', { detail: { id: HELP_REPOSITORY } }))
+    }
     toast.add({ title: t('settings.project.saved'), color: 'success' })
   }
 }
@@ -83,6 +89,17 @@ async function submit(): Promise<void> {
         :label="t('projects.fields.locale')"
         :hint="t('projects.fields.localeHint')"
         :error="errors.locale"
+      />
+      <FormInput
+        v-model="state.repository"
+        name="repository"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="owner/name"
+        :data-help="HELP_REPOSITORY"
+        :label="t('projects.fields.repository')"
+        :hint="t('projects.fields.repositoryHint')"
+        :error="errors.repository"
       />
       <div>
         <wa-button

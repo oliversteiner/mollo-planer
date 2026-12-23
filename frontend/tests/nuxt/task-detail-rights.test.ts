@@ -18,6 +18,8 @@ function taskFor(own: boolean) {
       boardPosition: 0,
       dueDate: null,
       commit: null,
+      commits: [],
+      withoutCommit: false,
       userStory: null,
       assignee: null,
       labels: [],

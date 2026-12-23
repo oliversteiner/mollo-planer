@@ -16,7 +16,7 @@ class UpdateTasks extends Tool
 
     public function description(): string
     {
-        return 'Sets status, commit, assigneeEmail, title, labels of tasks, atomically, no export needed. Omitted fields stay, null clears. Optional base_revision: abort if the plan changed since.';
+        return 'Sets status, commits, assigneeEmail, title, labels of tasks, atomically, no export needed. Omitted fields stay, null clears. Optional base_revision: abort if the plan changed since.';
     }
 
     public function schema(): array
@@ -27,7 +27,9 @@ class UpdateTasks extends Tool
             'tasks' => Schema::list(Schema::object([
                 'id' => Schema::string('k-<id> or number.'),
                 'status' => Schema::string(null, ['idea', 'planned', 'open', 'in_progress', 'review', 'done']),
-                'commit' => Schema::string('Hash, "none" or null to clear.'),
+                'add_commit' => Schema::string('Append a hash (task done).'),
+                'commits' => Schema::list(Schema::string(), 'Replace the list; ["none"]: done without one.'),
+                'commit' => Schema::string('Deprecated, use add_commit.'),
                 'assigneeEmail' => Schema::string('Member email or null.'),
                 'title' => Schema::string('2-160 characters.'),
                 'labels' => Schema::list(Schema::string(), 'All label keys of the task (existing labels only).'),
@@ -50,6 +52,9 @@ class UpdateTasks extends Tool
                 'tasks.*.id' => ['required'],
                 'tasks.*.status' => ['sometimes', 'in:idea,planned,open,in_progress,review,done'],
                 'tasks.*.commit' => ['sometimes', 'nullable', 'string'],
+                'tasks.*.add_commit' => ['sometimes', 'string'],
+                'tasks.*.commits' => ['sometimes', 'array'],
+                'tasks.*.commits.*' => ['string'],
                 'tasks.*.assigneeEmail' => ['sometimes', 'nullable', 'string'],
                 'tasks.*.title' => ['sometimes', 'string'],
                 'tasks.*.labels' => ['sometimes', 'array'],
@@ -58,7 +63,7 @@ class UpdateTasks extends Tool
             ],
             [
                 'project_id.required' => 'Give project_id (from list_projects).',
-                'tasks.required' => 'Give tasks: [{ id, status?, commit?, assigneeEmail?, title?, labels? }].',
+                'tasks.required' => 'Give tasks: [{ id, status?, add_commit?, commits?, assigneeEmail?, title?, labels? }].',
                 'tasks.*.status.in' => 'status must be idea, planned, open, in_progress, review or done.',
             ],
         );

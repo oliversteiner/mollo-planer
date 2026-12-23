@@ -116,7 +116,7 @@ class TemplateTest extends GraphQLTestCase
             'isBuiltin' => false,
             'viewerCanUpdate' => true,
             'labels' => [
-                ['key' => 'rohbau', 'name' => 'Rohbau', 'names' => [['locale' => 'DE', 'name' => 'Rohbau'], ['locale' => 'EN', 'name' => 'Shell']], 'category' => 'Phase', 'color' => 'ORANGE'],
+                ['key' => 'shell', 'name' => 'Rohbau', 'names' => [['locale' => 'DE', 'name' => 'Rohbau'], ['locale' => 'EN', 'name' => 'Shell']], 'category' => 'Phase', 'color' => 'ORANGE'],
                 ['key' => 'ausbau', 'name' => 'Ausbau', 'names' => [['locale' => 'DE', 'name' => 'Ausbau']], 'category' => null, 'color' => 'BLUE'],
             ],
         ]);
@@ -194,6 +194,19 @@ class TemplateTest extends GraphQLTestCase
         $this->assertModelMissing($template);
     }
 
+    public function test_a_member_cannot_write_templates_at_all(): void
+    {
+        $builtin = $this->builtin('event');
+        $before = Template::query()->count();
+
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($in: TemplateInput!) { createTemplate(input: $in) { id } }', ['in' => ['name' => 'Von Mitglied', 'locale' => 'DE', 'labels' => [$this->label('Eins')]]]));
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($id: ID!) { updateTemplate(id: $id, input: {name: "Gekapert", labels: [{names: [{locale: DE, name: "Eins"}], color: RED}]}) { id } }', ['id' => $builtin->id]));
+        $this->assertUnauthorized($this->as('member')->gql('mutation ($id: ID!) { deleteTemplate(id: $id) }', ['id' => $builtin->id]));
+
+        $this->assertSame($before, Template::query()->count());
+        $this->assertSame('Event', $builtin->fresh()->name);
+    }
+
     public function test_a_creator_who_loses_the_role_cannot_change_the_template(): void
     {
         $template = $this->own('projektleitung');
@@ -243,8 +256,11 @@ class TemplateTest extends GraphQLTestCase
 
         // The same name twice in one language, also in another case.
         $update([$this->label('Bug'), $this->label('bug ')])->assertGraphQLValidationKeys(['input.labels.1.names.de']);
-        // A key of no label of the template.
-        $update([$this->label('Fremd', null, 'RED', 'gibt-es-nicht')])->assertGraphQLValidationKeys(['input.labels.0.key']);
+        // A key that is not valid.
+        $update([$this->label('Fremd', null, 'RED', 'Gibt es nicht')])->assertGraphQLValidationKeys(['input.labels.0.key']);
+        // A key of no label of the template is a new label with that key.
+        $update([$this->label('Neu', null, 'RED', 'brand-new')])->assertJsonMissingPath('errors');
+        $this->assertSame(['brand-new'], array_column($template->fresh()->labels(), 'key'));
         // A key twice.
         $update([$this->label('Eins', null, 'RED', 'one'), $this->label('Zwei', null, 'RED', 'one')])->assertGraphQLValidationKeys(['input.labels.1.key']);
         // No name in the language of the template.

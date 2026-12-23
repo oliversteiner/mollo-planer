@@ -198,11 +198,9 @@ function factorLabel(user: User): string {
       </template>
     </FormInput>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="users-skeleton"
-    ></wa-skeleton>
+    />
     <template v-else>
       <AdminPendingUsers
         :users="pendingUsers"
@@ -328,10 +326,6 @@ function factorLabel(user: User): string {
 
 .users-search {
   max-inline-size: 24rem;
-}
-
-.users-skeleton {
-  block-size: 10rem;
 }
 
 .users-list {

@@ -88,15 +88,49 @@ class ProjectLabelsTest extends GraphQLTestCase
         $this->assertSame(['de' => 'Zwei neu', 'en' => 'Two new'], $second->fresh()->names);
     }
 
-    public function test_a_new_key_comes_from_the_name_in_the_language_of_the_project(): void
+    public function test_a_new_key_comes_from_the_english_name_and_otherwise_from_the_name_in_the_language_of_the_project(): void
     {
         $this->label('ui', 'UI');
 
         $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [
-            $this->input('Über uns', 'About'), $this->input('UI', null, 'RED', 'ui'), $this->input('Ui  Ux', 'Ui'), $this->input('Ui-Ux', 'Ux'),
+            $this->input('Über uns', 'About'), $this->input('UI', null, 'RED', 'ui'), $this->input('Ui  Ux', 'Ui'), $this->input('Ui-Ux', 'Ux'), $this->input('Nur Deutsch'),
         ]])->assertJsonMissingPath('errors');
 
-        $this->assertSame(['uber_uns', 'ui', 'ui_ux', 'ui_ux_2'], $this->keys());
+        // "Ui" is taken by the label that stays, "Ui  Ux" has an English name and gets its key from there.
+        $this->assertSame(['about', 'ui', 'ui_2', 'ux', 'nur_deutsch'], $this->keys());
+    }
+
+    public function test_a_new_label_may_bring_its_own_key(): void
+    {
+        $this->label('eins', 'Eins');
+
+        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [
+            $this->input('Eins', null, 'RED', 'eins'), $this->input('Dringend', 'Urgent', 'BLUE', 'high-priority_1'),
+        ]])->assertJsonMissingPath('errors')
+            ->assertJsonPath('data.updateProjectLabels.labels.1.key', 'high-priority_1');
+
+        $this->assertSame(['eins', 'high-priority_1'], $this->keys());
+    }
+
+    public function test_a_key_that_is_not_valid_or_used_twice_is_refused(): void
+    {
+        $set = fn (array $labels) => $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => $labels]);
+
+        $set([$this->input('Eins', null, 'RED', 'Gross')])->assertGraphQLValidationKeys(['labels.0.key']);
+        $set([$this->input('Eins', null, 'RED', 'mit leerzeichen')])->assertGraphQLValidationKeys(['labels.0.key']);
+        $set([$this->input('Eins', null, 'RED', 'ümlaut')])->assertGraphQLValidationKeys(['labels.0.key']);
+        $set([$this->input('Eins', null, 'RED', 'neu'), $this->input('Zwei', null, 'RED', 'neu')])->assertGraphQLValidationKeys(['labels.1.key']);
+
+        $this->assertSame([], $this->keys());
+    }
+
+    public function test_a_key_that_is_free_for_a_new_label_is_not_taken_by_a_generated_one(): void
+    {
+        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [
+            $this->input('Test', 'Same'), $this->input('Anders', null, 'RED', 'same'),
+        ]])->assertJsonMissingPath('errors');
+
+        $this->assertSame(['same_2', 'same'], $this->keys());
     }
 
     public function test_labels_are_checked(): void
@@ -110,11 +144,13 @@ class ProjectLabelsTest extends GraphQLTestCase
         $set([$this->input('Eins', 'Same'), $this->input('Zwei', 'same')])->assertGraphQLValidationKeys(['labels.1.names.en']);
         // The same name in two languages is fine.
         $set([$this->input('Gleich', 'Gleich')])->assertJsonMissingPath('errors');
-        $set([$this->input('Fremd', null, 'RED', $foreign->key)])->assertGraphQLValidationKeys(['labels.0.key']);
+        // The key of a label of another project is just a free key here: the label is new, the foreign one stays.
+        $set([$this->input('Fremd', null, 'RED', $foreign->key)])->assertJsonMissingPath('errors');
         $set([['names' => [['locale' => 'EN', 'name' => 'Only English']], 'color' => 'RED']])->assertGraphQLValidationKeys(['labels.0.names.de']);
         $set(array_map(fn (int $i) => $this->input("L{$i}"), range(1, 31)))->assertGraphQLValidationError('labels', 'At most 30 labels.');
 
-        $this->assertSame(['gleich'], $this->keys());
+        $this->assertSame(['fremd'], $this->keys());
+        $this->assertSame($this->project->id, Label::query()->where('key', 'fremd')->where('project_id', $this->project->id)->value('project_id'));
         $this->assertModelExists($foreign);
     }
 

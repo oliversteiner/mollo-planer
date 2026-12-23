@@ -92,11 +92,9 @@ const shareTasks = computed<ShareTask[]>(() => tasks.value.map(task => ({
       />
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="my-tasks-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!tasks.length"
       icon="list-check"
@@ -149,10 +147,6 @@ const shareTasks = computed<ShareTask[]>(() => tasks.value.map(task => ({
 <style scoped>
 .my-tasks-filter {
   inline-size: 12rem;
-}
-
-.my-tasks-skeleton {
-  block-size: 10rem;
 }
 
 .my-tasks-list {

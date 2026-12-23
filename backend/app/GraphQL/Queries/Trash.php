@@ -29,7 +29,11 @@ class Trash
         $viewer = $this->viewer($context);
 
         if (($args['projectId'] ?? null) === null) {
-            return [...$this->listing->deletedProjects($viewer), ...$this->listing->ownIdeas($viewer)];
+            // Two lists, one order: the newest deletion on top (Auftrag 121 D7).
+            return collect([...$this->listing->deletedProjects($viewer), ...$this->listing->ownIdeas($viewer)])
+                ->sortBy([['deletedAt', 'desc'], ['deletionId', 'desc']])
+                ->values()
+                ->all();
         }
 
         $project = Project::query()->visibleTo($viewer)->find($args['projectId']);

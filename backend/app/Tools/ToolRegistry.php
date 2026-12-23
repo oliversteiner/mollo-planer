@@ -23,6 +23,7 @@ final class ToolRegistry
         Reorder::class,
         AddComment::class,
         ListComments::class,
+        Search::class,
         CreateIdea::class,
         ListIdeas::class,
         GetIdea::class,

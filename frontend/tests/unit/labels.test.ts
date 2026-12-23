@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freeColor, labelInputs, lacksName, nameFallbacks, newRow, removedLabels, rowFromLabel, templateLabelsPlan } from '../../app/utils/labels'
+import { freeColor, labelInputs, lacksName, nameFallbacks, newRow, removedLabels, rowFromLabel, shownKey, slugKey, suggestedKey, templateLabelsPlan } from '../../app/utils/labels'
 
 const label = (key: string, de: string, en?: string, extra: Record<string, unknown> = {}) => ({
   key,
@@ -62,5 +62,30 @@ describe('taking over the labels of a template', () => {
 
   it('counts the labels without a name in the language of the project', () => {
     expect(nameFallbacks([{ names: [{ locale: 'DE' }] }, { names: [{ locale: 'DE' }, { locale: 'EN' }] }], 'EN')).toBe(1)
+  })
+})
+
+describe('keys of new labels', () => {
+  const row = (de: string, en = '', keyDraft?: string) => ({ ...newRow([]), names: { DE: de, EN: en }, keyDraft })
+
+  it('suggests the key from the English name, else from the required language', () => {
+    expect(suggestedKey(row('Über uns', 'About us'), 'DE')).toBe('about_us')
+    expect(suggestedKey(row('Über uns'), 'DE')).toBe('uber_uns')
+    expect(suggestedKey(row('Straße'), 'DE')).toBe('strasse')
+    expect(slugKey('x'.repeat(50))).toHaveLength(40)
+  })
+
+  it('shows and sends a typed key, but sends none for the suggestion', () => {
+    expect(shownKey(row('Eins', 'One'), 'DE')).toBe('one')
+    expect(labelInputs([row('Eins', 'One')])[0]).not.toHaveProperty('key')
+    expect(shownKey(row('Eins', 'One', 'urgent'), 'DE')).toBe('urgent')
+    expect(labelInputs([row('Eins', 'One', ' urgent ')])[0]).toMatchObject({ key: 'urgent' })
+  })
+
+  it('keeps the key of a label that exists', () => {
+    const existing = rowFromLabel({ key: 'bug', names: [{ locale: 'DE', name: 'Fehler' }], color: 'RED' })
+
+    expect(shownKey({ ...existing, keyDraft: 'other' }, 'DE')).toBe('bug')
+    expect(labelInputs([{ ...existing, keyDraft: 'other' }])[0]).toMatchObject({ key: 'bug' })
   })
 })

@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * «Nach Version ordnen», the turned display and «Preise anzeigen» on the project page (Auftrag 47). Test data only, in
+ * «Nach Version ordnen», the turned display and «Preise anzeigen» as a project setting (Auftrag 47). Test data only, in
  * the throwaway database of the browser tests. Screenshots (R1) go to SCREENSHOTS_DIR, never into the repository.
  */
 const SHOTS = process.env.SCREENSHOTS_DIR ?? join(tmpdir(), 'mollo-planer-project-order')
@@ -141,23 +141,23 @@ test.describe('order of the milestones', () => {
     await expect(page.getByRole('button', { name: 'Nach Version ordnen' })).toHaveCount(0)
   })
 
-  test('«Preise anzeigen» hides every price and the sum, and remembers it', async ({ page }) => {
+  test('«Preise anzeigen» is a setting of the project: off by default, then on', async ({ page }) => {
     await signIn(page, 'admin@e2e.test')
     await page.goto(`/projects/${id}`)
 
-    await expect(page.locator('.milestone-price').first()).toBeVisible()
-    await expect(page.locator('.timeline-sum')).toBeVisible()
-
-    await page.locator('#timeline-prices').click()
+    await expect(page.locator('.milestone-title').first()).toBeVisible()
+    await expect(page.locator('#timeline-prices')).toHaveCount(0)
     await expect(page.locator('.milestone-price')).toHaveCount(0)
     await expect(page.locator('.timeline-sum')).toHaveCount(0)
-    await shot(page, 'de-preise-aus')
 
-    await page.reload()
-    await expect(page.locator('.milestone-title').first()).toBeVisible()
-    await expect(page.locator('.milestone-price')).toHaveCount(0)
-    await page.locator('#timeline-prices').click()
+    await page.goto(`/projects/${id}/settings`)
+    await page.locator('[data-help="project-settings.show-prices"]').click()
+    await expect(page.locator('[data-help="project-settings.show-prices"]')).toHaveJSProperty('checked', true)
+
+    await page.goto(`/projects/${id}`)
     await expect(page.locator('.milestone-price').first()).toBeVisible()
+    await expect(page.locator('.timeline-sum')).toBeVisible()
+    await shot(page, 'de-preise-an')
   })
 
   test('the current milestone is open at every visit, also when it was closed the last time', async ({ page }) => {

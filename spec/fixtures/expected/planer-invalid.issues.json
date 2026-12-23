@@ -1,7 +1,7 @@
 [
   {
     "severity": "error",
-    "path": "milestones[0].todos[0].tasks[0].commit"
+    "path": "milestones[0].todos[0].tasks[0].commits"
   },
   {
     "severity": "error",
@@ -9,7 +9,7 @@
   },
   {
     "severity": "error",
-    "path": "milestones[1].todos[0].tasks[0].commit"
+    "path": "milestones[1].todos[0].tasks[0].commits"
   },
   {
     "severity": "error",

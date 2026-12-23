@@ -34,7 +34,7 @@ function onHide(event: Event) {
       v-if="description"
       data-drawer-description
     >
-      {{ description }}
+      <slot name="description-prefix" />{{ description }}
     </p>
     <slot />
     <div

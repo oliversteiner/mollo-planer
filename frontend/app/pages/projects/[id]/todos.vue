@@ -114,11 +114,9 @@ useCommands(() => [{
       </wa-button>
     </Teleport>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="todos-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!todos.length"
       icon="list-check"
@@ -141,7 +139,12 @@ useCommands(() => [{
         />
         <span class="todos-text">
           <span class="todos-title">{{ todo.title }}</span>
-          <span class="todos-sub">{{ todo.milestone.title }}</span>
+          <span class="todos-sub"><ItemRef
+            :id="todo.id"
+            kind="todo"
+            class="todos-ref"
+            data-zen="hide"
+          />{{ todo.milestone.title }}</span>
         </span>
         <span
           class="todos-sub"
@@ -179,10 +182,6 @@ useCommands(() => [{
   inline-size: 10rem;
 }
 
-.todos-skeleton {
-  block-size: 10rem;
-}
-
 .todos-list {
   margin: 0;
   padding: 0;
@@ -218,6 +217,10 @@ useCommands(() => [{
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.todos-ref {
+  margin-inline-end: var(--wa-space-xs);
 }
 
 .todos-sub {

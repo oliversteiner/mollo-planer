@@ -7,7 +7,8 @@ import { DefaultApolloClient } from '@vue/apollo-composable'
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import type { $Fetch } from 'ofetch'
 import type { ApiError } from '~/utils/api'
-import { classifyApolloError, classifyRestError, readCookie } from '~/utils/api'
+import { classifyApolloError, classifyRestError, isAbortError, readCookie } from '~/utils/api'
+import { searchTypePolicies } from '~/utils/refs'
 import { trashTypePolicies } from '~/utils/trash'
 
 /**
@@ -108,6 +109,11 @@ export default defineNuxtPlugin({
         return fromPromise(ensureCsrfCookie(true)).flatMap(() => forward(operation))
       }
 
+      // A request that was cancelled on purpose (AbortController) is no failure.
+      if (isAbortError(networkError)) {
+        return
+      }
+
       if (!operation.getContext().silentErrors) {
         apiErrors.trigger(classifyApolloError({ graphQLErrors, networkError }))
       }
@@ -120,7 +126,7 @@ export default defineNuxtPlugin({
 
     const apollo = new ApolloClient({
       link: from([errorLink, contextLink, uploadLink]),
-      cache: new InMemoryCache({ typePolicies: trashTypePolicies }),
+      cache: new InMemoryCache({ typePolicies: { ...trashTypePolicies, ...searchTypePolicies } }),
       // The developer tools only in development: in the built app they would print a download hint into the console.
       devtools: { enabled: import.meta.dev }
     })

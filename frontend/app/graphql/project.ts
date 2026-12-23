@@ -32,6 +32,7 @@ export const projectTimelineQuery = graphql(`
   query ProjectTimeline($id: ID!) {
     project(id: $id) {
       id
+      showPrices
       milestones {
         id
         title

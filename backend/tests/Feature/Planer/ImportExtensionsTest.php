@@ -37,6 +37,49 @@ class ImportExtensionsTest extends GraphQLTestCase
         return $this->as($as)->gql(self::MUTATION, ['p' => $this->project->id, 'd' => json_encode($document), 'append' => true, ...$variables]);
     }
 
+    // ─── repository (Auftrag 120) ────────────────────────────────────
+
+    public function test_the_repository_goes_out_with_the_export_and_comes_back_with_the_import(): void
+    {
+        $this->assertArrayNotHasKey('repository', array_filter(['repository' => $this->exported()['project']['repository'] ?? null]));
+
+        $document = $this->exported();
+        $document['project']['repository'] = 'oliversteiner/mollo-planer';
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+        $this->assertSame('oliversteiner/mollo-planer', $this->exported()['project']['repository']);
+
+        // A partial file without the field leaves it; null removes it.
+        $this->send(['format' => 'planer-v2', 'revision' => 0, 'project' => ['name' => $this->project->name]], ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertSame('oliversteiner/mollo-planer', $this->project->fresh()->repository);
+
+        $document['project']['repository'] = null;
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', true);
+        $this->assertNull($this->project->fresh()->repository);
+    }
+
+    public function test_a_new_project_from_a_file_keeps_its_repository(): void
+    {
+        $document = $this->exported();
+        $document['project']['name'] = 'Neu mit Repository';
+        $document['project']['members'] = [];
+        $document['project']['repository'] = 'oliversteiner/neu';
+        $document['milestones'] = [];
+
+        $this->as('admin')->gql(self::MUTATION, ['d' => json_encode($document), 'append' => false])->assertJsonPath('data.importPlan.ok', true);
+
+        $this->assertSame('oliversteiner/neu', Project::query()->where('name', 'Neu mit Repository')->sole()->repository);
+    }
+
+    public function test_a_wrong_repository_in_the_file_is_refused(): void
+    {
+        $document = $this->exported();
+        $document['project']['repository'] = 'https://github.com/x/y';
+
+        $this->send($document, ['append' => false])->assertJsonPath('data.importPlan.ok', false);
+        $this->assertNull($this->project->fresh()->repository);
+    }
+
     // ─── appendOnly ──────────────────────────────────────────────────
 
     public function test_a_new_task_between_two_anchors_is_fine_and_moves_nothing(): void
@@ -195,6 +238,21 @@ class ImportExtensionsTest extends GraphQLTestCase
         $this->assertSame(['Aus der Idee'], Todo::query()->where('idea_id', $idea->id)->pluck('title')->all());
         $this->assertNull($this->todo->fresh()->idea_id);
         $this->as('manager')->gql('query ($id: ID!) { idea(id: $id) { status todos { title } } }', ['id' => $idea->id])->assertJsonPath('data.idea.todos.0.title', 'Aus der Idee');
+    }
+
+    public function test_the_draft_of_an_adopted_idea_is_what_was_put_in(): void
+    {
+        $idea = $this->idea();
+        $idea->update(['draft' => json_encode(['milestones' => [['id' => 'm-new-1', 'title' => 'Alter Entwurf']]])]);
+        $document = $this->withNewTodo();
+        $document['milestones'][0]['todos'][array_key_last($document['milestones'][0]['todos'])]['tasks'][] = ['id' => 'k-new-2', 'title' => 'Dazu gekommen', 'status' => 'planned'];
+
+        $this->send($document, ['idea' => $idea->id, 'append' => true], 'manager')->assertJsonPath('data.importPlan.ok', true);
+
+        $draft = json_decode((string) $idea->fresh()->draft, true);
+        $todos = $draft['milestones'][0]['todos'];
+        $this->assertSame(['Aufgabe', 'Dazu gekommen'], array_column(end($todos)['tasks'], 'title'));
+        $this->assertStringNotContainsString('Alter Entwurf', (string) $idea->fresh()->draft);
     }
 
     public function test_the_project_of_the_idea_stays_when_it_had_one(): void

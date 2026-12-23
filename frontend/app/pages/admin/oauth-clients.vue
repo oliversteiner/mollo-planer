@@ -80,11 +80,9 @@ function actions(client: Client): ActionMenuItem[][] {
       {{ t('admin.oauthClients.intro') }}
     </p>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="clients-skeleton"
-    ></wa-skeleton>
+    />
     <p
       v-else-if="clients.length === 0"
       class="wa-body-s"
@@ -196,10 +194,6 @@ function actions(client: Client): ActionMenuItem[][] {
 <style scoped>
 .clients-intro {
   max-inline-size: 42rem;
-}
-
-.clients-skeleton {
-  block-size: 6rem;
 }
 
 .clients-list {

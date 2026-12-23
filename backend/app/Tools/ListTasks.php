@@ -89,7 +89,7 @@ class ListTasks extends Tool
         $tasks = Task::query()
             ->visibleTo($actor)
             ->where('tasks.project_id', $project->getKey())
-            ->with(['todo:id,title,milestone_id', 'todo.milestone:id,title', 'assignee:id,email'])
+            ->with(['todo:id,title,milestone_id', 'todo.milestone:id,title', 'assignee:id,email', 'commitRows:id,task_id,sha,position'])
             ->when($include !== [] && in_array('labels', $include, true), fn (Builder $query) => $query->with('labels'))
             ->when(($validated['status'] ?? []) !== [], fn (Builder $query) => $query->whereIn('tasks.status', $validated['status']))
             ->when($assignee === 'me', fn (Builder $query) => $query->where('tasks.assigned_user_id', $actor->getKey()))
@@ -135,7 +135,7 @@ class ListTasks extends Tool
             'todo' => ['id' => 't-'.$task->todo?->getKey(), 'title' => $task->todo?->title],
             'milestone' => ['id' => 'm-'.$task->todo?->milestone?->getKey(), 'title' => $task->todo?->milestone?->title],
             'assigneeEmail' => $task->assignee?->email,
-            'commit' => $task->commit,
+            'commits' => $task->commitEntries(),
         ];
 
         if (in_array('description', $include, true) && $task->description !== null) {

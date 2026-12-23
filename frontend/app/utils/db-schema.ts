@@ -43,6 +43,7 @@ export const DB_TABLE_NAMES = [
   'templates',
   'labels',
   'label_task',
+  'task_commits',
   'project_webhooks',
   'project_ai_contexts',
   'ideas',
@@ -98,6 +99,8 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'locale', type: 'varchar', default: 'de' },
       { name: 'customer_id', type: 'bigint', nullable: true, references: 'customers' },
       { name: 'planer_revision', type: 'int', default: '0' },
+      { name: 'show_prices', type: 'boolean', default: 'false' },
+      { name: 'repository', type: 'varchar', nullable: true },
       { name: 'created_at', type: 'timestamp', nullable: true },
       { name: 'updated_at', type: 'timestamp', nullable: true },
       { name: 'archived_at', type: 'timestamp', nullable: true },
@@ -190,6 +193,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'status', type: 'varchar', default: 'open', values: ['idea', 'planned', 'open', 'in_progress', 'review', 'done'] },
       { name: 'done_at', type: 'timestamp', nullable: true },
       { name: 'commit', type: 'varchar', nullable: true },
+      { name: 'without_commit', type: 'boolean', default: '0' },
       { name: 'board_position', type: 'int', default: '0' },
       { name: 'position', type: 'int', default: '0' },
       { name: 'due_date', type: 'date', nullable: true },
@@ -290,6 +294,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'text', type: 'longtext', nullable: true },
       { name: 'file_name', type: 'varchar', nullable: true },
       { name: 'file_text', type: 'longtext', nullable: true },
+      { name: 'file_uploaded_at', type: 'timestamp', nullable: true },
       { name: 'shared_with_tools', type: 'boolean', default: '0' },
       { name: 'updated_by', type: 'bigint', nullable: true, references: 'users' },
       { name: 'created_at', type: 'timestamp', nullable: true },
@@ -338,6 +343,19 @@ const TABLES: Record<DbTableName, DbTable> = {
     ],
     indexes: [
       { kind: 'index', columns: ['task_id'] }
+    ]
+  },
+  task_commits: {
+    name: 'task_commits',
+    columns: [
+      { name: 'id', type: 'bigint', primary: true },
+      { name: 'task_id', type: 'bigint', references: 'tasks' },
+      { name: 'sha', type: 'varchar' },
+      { name: 'position', type: 'int', default: '0' },
+      { name: 'created_at', type: 'timestamp', nullable: true }
+    ],
+    indexes: [
+      { kind: 'unique', columns: ['task_id', 'sha'] }
     ]
   },
   roles: {
