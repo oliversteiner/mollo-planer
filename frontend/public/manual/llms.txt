@@ -3,6 +3,7 @@
 What each function does, its limits, the tools of the MCP server and prompts to hand it over. Without the steps for people (those are in the help of the app).
 
 - All chapters on one page: index.html
+- [Features at a glance](features-overview.md): features-overview.html
 - [Sign in and stay signed in](anmelden.md): anmelden.html
 - [Create and edit a task](task-anlegen.md): task-anlegen.html
 - [Change tasks over MCP](tasks-ueber-mcp.md): tasks-ueber-mcp.html
