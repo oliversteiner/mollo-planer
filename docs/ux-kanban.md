@@ -358,18 +358,20 @@ Help anchors (`data-help`): `kanban-scope`, `kanban-person`, `kanban-view`, `kan
 **Risks**
 
 1. **`moveTask` takes an absolute place in the whole column** (`Ordering::move`). With filter, scope, groups or a partly loaded column the page does not know it. The design needs «after task X / before task X» (or «first»), resolved by the server under the project lock. **Without it dragging would have to be locked in nearly every state, also in the default one.** So this comes first.
-2. **Neighbour gone:** if task X was moved or deleted meanwhile, the server should not fail but put the card first in the column; the answer brings the real place.
-3. **`board_position` in «Done»** loses its meaning for the page. The column stays filled (other places may read it), it is only no longer shown.
-4. **`done_at` of old tasks:** check whether imported tasks have a value; without one they go to the end.
+2. **Neighbour gone:** if task X was moved or deleted meanwhile, the server should not fail but put the card first in its own ToDo in the target column (without groups: first in the column; «Done»: on top); the answer brings the real place.
+3. **`board_position` in «Done»** loses its meaning for the page. The server keeps writing it (other places may read it), it is only no longer used for the order on the page.
+4. **`done_at` of old tasks:** check whether imported tasks have a value; without one they go to the end. If values are filled in later: a separate migration that only touches empty ones.
 5. **Polling and own changes** (`useProjectRevision`): a reload must fetch the loaded range again, otherwise the board jumps back to the first 20 or 30 cards.
 6. **`ProjectRefresh` and the caches:** today every place reads the whole board from one query. After creating, editing or deleting a task, counts and ToDo rows have to follow.
 7. **`editTask` looks for the task in the loaded columns** to learn `viewerCanUpdate`; with `?task=` outside the scope this has to come from the task itself.
 8. **Sticky head** needs the height of the app header (`--header-height` and friends from `wa-page`) and must not end up under an ancestor with `overflow`.
 9. **Label categories, MCP and CLI are not affected**; `kanban(projectId)` without arguments should keep its answer while old pages are open.
+10. **Rights:** hiding the drag cursor and the menu entries is comfort only. `moveTask` stays behind its policy (`@can`, `Rights::allows` with `task.move`), also with a neighbour. The neighbour must be in the same project; an id from elsewhere is treated like a missing one (risk 2), so that the answer reveals nothing about other projects.
+11. **`moveTask` never changes the ToDo of a task**, whatever ToDo the neighbour belongs to. Without groups a neighbour from another ToDo is normal and only gives the place.
 
 **Suggested order:** (1) server: neighbour in `moveTask`; (2) scope, «Done» by date, limits, line of text; (3) closing columns; (4) person filter, coloured fields, dragging while filtering; (5) groups.
 
-**Tests that matter:** a drop while filtering lands between the visible neighbours and leaves the hidden ones in order; the same with a partly loaded column; totals with scope and filter; a milestone without a version counts as unreleased; moving into «Done» comes first; dropping on a closed column; the last open column stays; focus after loading more.
+**Tests that matter:** a drop while filtering lands between the visible neighbours and leaves the hidden ones in order; the same with a partly loaded column; totals with scope and filter; a milestone without a version counts as unreleased; moving into «Done» comes first; dropping on a closed column; the last open column stays; focus after loading more; no moving without `task.move`; a neighbour from another project or a deleted one; a neighbour from another ToDo leaves the ToDo unchanged.
 
 ---
 
