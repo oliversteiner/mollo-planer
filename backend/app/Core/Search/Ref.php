@@ -4,7 +4,7 @@ namespace App\Core\Search;
 
 /**
  * One reference found in a text: a prefix letter and a number. The prefixes k, t, m, p, i and d name the kind
- * (the planner registers them); the capital M is the number of a milestone inside a project ("M13").
+ * (the planner registers them); the capital M is the number of a milestone in its project ("M13").
  */
 final readonly class Ref
 {
