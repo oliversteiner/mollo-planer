@@ -27,11 +27,24 @@ const model = defineModel<string>({ default: '' })
 const DATE_TYPES = ['date', 'time', 'datetime-local', 'month', 'week']
 const attrs = useAttrs()
 function forwardedAttrs() {
-  const { type: _type, ...rest } = attrs
+  // The placeholder goes on as an attribute (below), not as a property.
+  const { type: _type, placeholder: _placeholder, ...rest } = attrs
   return rest
 }
 function keepsLabelAbove() {
   return DATE_TYPES.includes(String(attrs.type ?? '')) && attrs.placeholder === undefined
+}
+/**
+ * The theme keeps the label above the field only while the host has a `placeholder` attribute. Vue sets `placeholder`
+ * as a property of the wa-input, which leaves no attribute: the label then sat inside the empty field on top of the
+ * placeholder (Auftrag 141 B). So the placeholder is always written as an attribute.
+ */
+function placeholderAttr(): string | undefined {
+  if (keepsLabelAbove()) {
+    return ''
+  }
+
+  return typeof attrs.placeholder === 'string' ? attrs.placeholder : undefined
 }
 const shownError = computed(() => props.error || (incomplete.value ? t('form.dateIncomplete') : ''))
 const showsPassword = ref(false)
@@ -95,7 +108,7 @@ function togglePasswordVisibility(): void {
     :value="model"
     :type="inputType()"
     :label="label"
-    :placeholder.attr="keepsLabelAbove() ? '' : undefined"
+    :placeholder.attr="placeholderAttr()"
     :class="{ 'wa-visually-hidden-label': hideLabel }"
     :hint="shownError ? undefined : hint"
     :aria-invalid="shownError ? 'true' : undefined"

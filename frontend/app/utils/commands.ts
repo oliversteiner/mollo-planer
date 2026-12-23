@@ -14,7 +14,11 @@ export interface Command {
   visible?: () => boolean
   /** Words besides the label that find the entry */
   keywords?: readonly string[]
-  group: 'action' | 'page' | 'project'
+  group: 'hit' | 'action' | 'page' | 'project'
+  /** Hits of the search by reference (Auftrag 127): the reference at the right, a second line, a note */
+  ref?: string
+  detail?: string
+  note?: string
   run: () => void | Promise<void>
 }
 

@@ -478,6 +478,13 @@ type DocumentVersion {
  revision: Int!
  title: String!
 }
+"What the search by reference found: the hits in the order of the text, and the references that gave nothing."
+type GlobalSearchResult {
+ "References that were read but not found, as written canonically (k-1460, M13). Unknown and not allowed look the same."
+ missing: [String!]!
+ "One hit per reference found, in the order of the text."
+ refs: [SearchHit!]!
+}
 "Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
  "Vorschlag: die Person, an die er geht; null bei einer privaten Idee"
@@ -1304,6 +1311,8 @@ type PlanDraft {
  choices: [PlanChoice!]!
  "Hinweise der Nachbearbeitung (unbekannte Person, Duplikat, Beschreibung zu Text geworden …)"
  hints: [String!]!
+ "Labels, die der Auszug einem bestehenden Projekt hinzufügt (leer bei einem neuen Projekt)"
+ newLabels: [PlanNewLabel!]!
  "Der Auszug als kanonischer Text, null solange Angaben fehlen; geht mit der nächsten Nachricht als currentPlan zurück"
  plan: String
  "Trockenlauf des Imports mit appendOnly; null ohne Plan"
@@ -1312,6 +1321,14 @@ type PlanDraft {
  "Text für den Chat"
  reply: String!
  templateId: ID
+}
+"Ein neues Label im Entwurf des Assistenten"
+type PlanNewLabel {
+ category: String
+ color: String!
+ key: String!
+ "Name in der Sprache des Projekts"
+ name: String!
 }
 "Art des Elements, das die Person anlegen will"
 enum PlanTargetKind {
@@ -1503,6 +1520,8 @@ type Query {
  "Nur der Milestone dieser Version (z. B. \"1.21\")"
  version: String
  ): String!
+ "Search by reference: finds what a text names, like k-1460, t123, t 123 or k-2966..k-2970 (prefixes k task, t todo, m milestone, p project, i idea, d document; at most 10). With projectId, M13 finds the 13th milestone of that project. Only what the viewer may see; unknown and not allowed look the same."
+ globalSearch(projectId: ID, query: String!): GlobalSearchResult!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
  "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
@@ -1680,6 +1699,24 @@ type RoleFunction {
 enum RoleScope {
  PROJECT
  SYSTEM
+}
+"One thing found by its reference."
+type SearchHit {
+ "Lives in an archived project"
+ archived: Boolean!
+ "Where it lives, for example project › milestone › todo; empty if there is nothing to add"
+ context: String!
+ id: ID!
+ "task, todo, milestone, project, idea or document"
+ kind: String!
+ projectId: ID
+ "Canonical reference, for example k-1460"
+ ref: String!
+ "Status of the thing, if it has one"
+ status: String
+ title: String!
+ "In the trash (only for people who see the trash)"
+ trashed: Boolean!
 }
 type SetAgentProjectsResult {
  agent: Agent!

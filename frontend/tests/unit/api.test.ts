@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCOUNT_NOT_READY, classifyApiError, classifyApolloError, classifyRestError, pendingAccountPath, readCookie, readinessKind, safeRedirect, SETUP_REQUIRED, STRONG_AUTH_REQUIRED, withoutNulls } from '../../app/utils/api'
+import { ACCOUNT_NOT_READY, classifyApiError, classifyApolloError, classifyRestError, isAbortError, pendingAccountPath, readCookie, readinessKind, safeRedirect, SETUP_REQUIRED, STRONG_AUTH_REQUIRED, withoutNulls } from '../../app/utils/api'
 
 describe('readCookie', () => {
   it('returns the URL-decoded value, as Laravel expects it in X-XSRF-TOKEN', () => {
@@ -131,5 +131,19 @@ describe('too many requests', () => {
   it('is its own kind, for REST and GraphQL, so the app can say "try again in a minute"', () => {
     expect(classifyRestError(429, { message: 'Too Many Attempts.' }).kind).toBe('throttled')
     expect(classifyApiError(429, []).kind).toBe('throttled')
+  })
+})
+
+describe('isAbortError', () => {
+  it('is true only for a request cancelled on purpose', () => {
+    expect(isAbortError(new DOMException('The operation was aborted.', 'AbortError'))).toBe(true)
+    expect(isAbortError(Object.assign(new Error('aborted'), { name: 'AbortError' }))).toBe(true)
+  })
+
+  it('is false for a network failure, a server error and nothing', () => {
+    expect(isAbortError(new TypeError('Failed to fetch'))).toBe(false)
+    expect(isAbortError({ statusCode: 500, name: 'ServerError' })).toBe(false)
+    expect(isAbortError(null)).toBe(false)
+    expect(isAbortError(undefined)).toBe(false)
   })
 })

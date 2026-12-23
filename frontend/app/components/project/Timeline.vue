@@ -686,6 +686,11 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
                       data-zen="hide"
                     />
                   </button>
+                  <ItemRef
+                    :id="todo.id"
+                    kind="todo"
+                    data-zen="hide"
+                  />
                   <ActionMenu
                     v-if="menu('todo', todo).length"
                     :items="menu('todo', todo)"

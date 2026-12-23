@@ -771,7 +771,7 @@
           "content": [
             {
               "type": "text",
-              "text": "This page lists what the planner can do today, by area, and what is planned. Each area has its own chapter or will get one; this page is the map. Status: 19 December 2026.",
+              "text": "This page lists what the planner can do today, by area, and what is planned. Each area has its own chapter or will get one; this page is the map. Status: 23 December 2026.",
               "marks": []
             }
           ]
@@ -1329,7 +1329,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " for kind, phase and status.",
+                      "text": " for kind, phase and status, each with an English key that you can set. The assistant may propose new labels.",
                       "marks": []
                     }
                   ]
@@ -1651,7 +1651,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " with tools for plans, tasks, comments and ideas, with a guide under ",
+                      "text": " with tools for plans, tasks, comments, ideas and finding items by reference, with a guide under ",
                       "marks": []
                     },
                     {
@@ -2026,6 +2026,128 @@
                   "content": [
                     {
                       "type": "text",
+                      "text": "Find by reference:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " enter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "k-12",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "t-3",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " or ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "m-5",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " in the command palette (also ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "p-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " projects, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "i-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " ideas, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "d-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " documents) and jump there; in a project, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "M13",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " finds the milestone with that number. Tasks, ToDos and milestones show their reference, and the assistant understands references in your message.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
                       "text": "Zen view:",
                       "marks": [
                         {
@@ -2313,7 +2435,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Search",
+                      "text": "Full-text search",
                       "marks": [
                         {
                           "type": "bold"
@@ -2322,49 +2444,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " by identifier (",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "k-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ", ",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "t-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ", ",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "m-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ") with a jump to the item, then full-text search in the palette, on a search page, in comments and documents, and through MCP. (planned)",
+                      "text": " in the command palette, on a search page, in comments and documents, and through MCP. (planned)",
                       "marks": []
                     }
                   ]
@@ -2719,30 +2799,6 @@
                     {
                       "type": "text",
                       "text": " for native apps: list devices, revoke them, sign out everywhere after a password change. (planned)",
-                      "marks": []
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "listItem",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "All messages at the top centre",
-                      "marks": [
-                        {
-                          "type": "bold"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": " of the screen. (planned)",
                       "marks": []
                     }
                   ]

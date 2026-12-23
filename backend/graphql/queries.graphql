@@ -86,6 +86,9 @@ type Query @guard {
   "Einstellungen der App, zum Beispiel ob die 2FA verlangt wird"
   appSettings: AppSettings! @field(resolver: "App\\GraphQL\\Queries\\AppSettings")
 
+  "Search by reference: finds what a text names, like k-1460, t123, t 123 or k-2966..k-2970 (prefixes k task, t todo, m milestone, p project, i idea, d document; at most 10). With projectId, M13 finds the 13th milestone of that project. Only what the viewer may see; unknown and not allowed look the same."
+  globalSearch(query: String! @rules(apply: ["max:200"]), projectId: ID): GlobalSearchResult! @field(resolver: "App\\GraphQL\\Queries\\GlobalSearch")
+
   "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), neueste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
   trash(projectId: ID): [TrashItem!]! @field(resolver: "App\\GraphQL\\Queries\\Trash")
 

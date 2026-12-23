@@ -2,11 +2,14 @@
 import { useQuery } from '@vue/apollo-composable'
 import { sidebarProjectsQuery } from '~/graphql/projects'
 import { filterCommands, isZenQuery, pageCommands, visibleCommands, withFirst, type Command } from '~/utils/commands'
+import { searchHitRoute, searchKindIcon } from '~/utils/refs'
 
 /**
  * The command palette (docs/zen-modus.md §4.4): Ctrl/Cmd+K or the corner button of the zen frame. Search without
  * accents; arrows move, Enter runs, Esc closes. Sources: the actions of the page (useCommands), the pages (their
  * rights are those of the menu) and the projects. An entry without the right is not there.
+ * A reference in the text (k-1460, t 123, a pasted commit line) is looked up at once; the hits stand on top, Enter jumps
+ * (Auftrag 127 B).
  * It works in every view, also the normal one.
  */
 const { t } = useI18n()
@@ -20,6 +23,10 @@ const mood = useMoodDrawer()
 const { result } = useQuery(sidebarProjectsQuery, null, { fetchPolicy: 'cache-first', enabled: computed(() => viewer.value !== null) })
 
 const query = ref('')
+const route = useRoute()
+/** The project of the page, so «M13» can name its milestone. */
+const pageProjectId = computed(() => /^\/projects\/(\d+)/.exec(route.path)?.[1] ?? null)
+const search = useGlobalSearch(query, pageProjectId)
 const active = ref(0)
 const list = ref<HTMLElement | null>(null)
 
@@ -93,17 +100,42 @@ const all = computed(() => visibleCommands(
 /** Zen entries first: for "zen" and its relatives, and in Zen always (leave and mood stand in a row of their own). */
 const zenIds = computed(() => (mode.value !== 'full' ? ['zen-leave', 'mood'] : ['zen-start', 'mood']))
 const inZen = computed(() => mode.value !== 'full')
+const hitCommands = computed<Command[]>(() => search.hits.value.map(hit => ({
+  id: `hit-${hit.ref}`,
+  label: hit.title,
+  icon: searchKindIcon(hit.kind),
+  group: 'hit' as const,
+  ref: hit.ref,
+  detail: hit.context || undefined,
+  note: [
+    hit.status === 'done' ? t('status.DONE') : null,
+    hit.trashed ? t('command.inTrash') : null,
+    hit.archived ? t('command.archived') : null
+  ].filter(Boolean).join(' · ') || undefined,
+  run: async () => {
+    await navigateTo(searchHitRoute(hit))
+    // The reference was used: the help notes that the step is done (Auftrag 127, anchor search.open-ref).
+    window.dispatchEvent(new CustomEvent('help:done', { detail: { id: 'search.open-ref' } }))
+  }
+})))
+
 const shown = computed(() => {
   const found = filterCommands(all.value, query.value)
   const first = isZenQuery(query.value) || inZen.value
 
-  return withFirst(found, first ? zenIds.value : []).slice(0, 50)
+  return [...hitCommands.value, ...withFirst(found, first ? zenIds.value : [])].slice(0, 50)
 })
+
+/** What the list says about the search by reference: nothing found for a reference, or still asking. */
+const missingLines = computed(() => (search.answered.value ? search.missing.value.map(ref => t('command.notFound', { ref })) : []))
+/** A reference is read and its answer is not in yet: neither «Nothing found» nor a hit is true yet. */
+const asking = computed(() => search.recognised.value.length > 0 && !search.answered.value)
+const announcement = computed(() => (search.recognised.value.length && search.answered.value ? t('command.hitCount', search.hits.value.length) : ''))
 
 /** In Zen «Zen-Ansicht verlassen» and «Stimmung» are a row above the actions, side by side (Auftrag 66 D); they are first in `shown`, so the arrow keys reach them first. */
 const zenRow = computed(() => (inZen.value ? shown.value.filter(command => zenIds.value.includes(command.id)) : []))
 
-const groups = computed(() => (['action', 'page', 'project'] as const)
+const groups = computed(() => (['hit', 'action', 'page', 'project'] as const)
   .map(group => ({ group, items: shown.value.filter(command => command.group === group && !zenRow.value.includes(command)) }))
   .filter(entry => entry.items.length > 0))
 
@@ -178,10 +210,29 @@ watch(active, async () => {
         :aria-label="t('command.title')"
       >
         <p
-          v-if="!shown.length"
+          v-if="!shown.length && !missingLines.length && !search.waiting.value && !asking"
           class="command-empty"
         >
           {{ t('command.none') }}
+        </p>
+        <p
+          v-if="search.waiting.value"
+          class="command-empty"
+        >
+          {{ t('command.searching') }}
+        </p>
+        <p
+          v-for="line in missingLines"
+          :key="line"
+          class="command-empty"
+        >
+          {{ line }}
+        </p>
+        <p
+          class="wa-visually-hidden"
+          aria-live="polite"
+        >
+          {{ announcement }}
         </p>
         <div
           v-if="zenRow.length"
@@ -215,11 +266,22 @@ watch(active, async () => {
             class="command-item"
             role="option"
             :aria-selected="indexOf(command) === active"
+            :data-help="command.group === 'hit' ? 'search.open-ref' : undefined"
             @click="run(command)"
             @mousemove="active = indexOf(command)"
           >
             <wa-icon :name="command.icon ?? 'angle-right'"></wa-icon>
-            <span>{{ command.label }}</span>
+            <span class="command-text">
+              <span>{{ command.label }}</span>
+              <small
+                v-if="command.detail || command.note"
+                class="command-detail"
+              >{{ [command.detail, command.note].filter(Boolean).join(' · ') }}</small>
+            </span>
+            <code
+              v-if="command.ref"
+              class="command-ref"
+            >{{ command.ref }}</code>
           </div>
         </template>
       </div>
@@ -249,6 +311,24 @@ watch(active, async () => {
   padding: var(--wa-space-xs) var(--wa-space-s);
   border-radius: var(--wa-border-radius-m);
   cursor: pointer;
+}
+
+.command-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.command-detail {
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-xs);
+}
+
+.command-ref {
+  flex: none;
+  color: var(--wa-color-text-quiet);
+  font-size: var(--wa-font-size-xs);
 }
 
 .command-zen-row {

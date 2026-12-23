@@ -32,6 +32,13 @@ describe('FormInput', () => {
     expect(field(input).required).toBe(true)
   })
 
+  it('writes a given placeholder as an attribute too, so the theme keeps the label above it (141 B)', async () => {
+    const repository = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Repository' }, attrs: { placeholder: 'owner/name' } })
+
+    expect(repository.element.getAttribute('placeholder')).toBe('owner/name')
+    expect((repository.element as HTMLInputElement).placeholder).toBe('owner/name')
+  })
+
   it('gives date fields an empty placeholder, so the label stays above the browser placeholder', async () => {
     const date = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Fällig' }, attrs: { type: 'date' } })
     const text = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Titel' }, attrs: { type: 'text' } })

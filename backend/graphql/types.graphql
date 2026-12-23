@@ -779,3 +779,31 @@ type OrderPlanRow {
   to: Int!
   moved: Boolean!
 }
+
+
+"What the search by reference found: the hits in the order of the text, and the references that gave nothing."
+type GlobalSearchResult {
+  "One hit per reference found, in the order of the text."
+  refs: [SearchHit!]!
+  "References that were read but not found, as written canonically (k-1460, M13). Unknown and not allowed look the same."
+  missing: [String!]!
+}
+
+"One thing found by its reference."
+type SearchHit {
+  "task, todo, milestone, project, idea or document"
+  kind: String!
+  id: ID!
+  "Canonical reference, for example k-1460"
+  ref: String!
+  title: String!
+  "Where it lives, for example project › milestone › todo; empty if there is nothing to add"
+  context: String!
+  projectId: ID
+  "Status of the thing, if it has one"
+  status: String
+  "In the trash (only for people who see the trash)"
+  trashed: Boolean!
+  "Lives in an archived project"
+  archived: Boolean!
+}

@@ -771,7 +771,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was geplant ist. Zu jedem Bereich gibt es ein eigenes Kapitel oder es kommt eines; diese Seite ist die Übersichtskarte. Stand: 19. Dezember 2026.",
+              "text": "Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was geplant ist. Zu jedem Bereich gibt es ein eigenes Kapitel oder es kommt eines; diese Seite ist die Übersichtskarte. Stand: 23. Dezember 2026.",
               "marks": []
             }
           ]
@@ -1329,7 +1329,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " für Art, Phase und Status.",
+                      "text": " für Art, Phase und Status, jedes mit einem englischen Schlüssel, den du setzen kannst. Der Assistent kann neue Labels vorschlagen.",
                       "marks": []
                     }
                   ]
@@ -1651,7 +1651,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " mit Werkzeugen für Pläne, Tasks, Kommentare und Ideen, mit einer Anleitung unter ",
+                      "text": " mit Werkzeugen für Pläne, Tasks, Kommentare, Ideen und das Finden über die Kennung, mit einer Anleitung unter ",
                       "marks": []
                     },
                     {
@@ -2026,6 +2026,128 @@
                   "content": [
                     {
                       "type": "text",
+                      "text": "Finden über die Kennung:",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " gib ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "k-12",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "t-3",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " oder ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "m-5",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " in der Befehlspalette ein (auch ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "p-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " für Projekte, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "i-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " für Ideen, ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "d-",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " für Dokumente) und spring dorthin; in einem Projekt findet ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "M13",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " den Milestone mit dieser Nummer. Tasks, ToDos und Milestones zeigen ihre Kennung, und der Assistent versteht Kennungen in deiner Nachricht.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
                       "text": "Zen-Ansicht:",
                       "marks": [
                         {
@@ -2313,7 +2435,7 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "Suche",
+                      "text": "Volltextsuche",
                       "marks": [
                         {
                           "type": "bold"
@@ -2322,49 +2444,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " nach Kennungen (",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "k-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ", ",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "t-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ", ",
-                      "marks": []
-                    },
-                    {
-                      "type": "text",
-                      "text": "m-…",
-                      "marks": [
-                        {
-                          "type": "code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": ") mit Sprung zum Eintrag, danach Volltextsuche in der Palette, auf einer Suchseite, in Kommentaren und Dokumenten und über MCP. (geplant)",
+                      "text": " in der Befehlspalette, auf einer Suchseite, in Kommentaren und Dokumenten und über MCP. (geplant)",
                       "marks": []
                     }
                   ]
@@ -2719,30 +2799,6 @@
                     {
                       "type": "text",
                       "text": " für native Apps: Geräte auflisten, widerrufen, nach einer Passwortänderung überall abmelden. (geplant)",
-                      "marks": []
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "listItem",
-              "content": [
-                {
-                  "type": "paragraph",
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Alle Meldungen oben mittig",
-                      "marks": [
-                        {
-                          "type": "bold"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": " auf dem Bildschirm. (geplant)",
                       "marks": []
                     }
                   ]

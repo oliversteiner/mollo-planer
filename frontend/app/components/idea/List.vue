@@ -38,7 +38,9 @@ const language = computed(() => localeProperties.value.language ?? 'de-CH')
 
 /** The filter in the address (for a link and for Back): ?filter=for-me. Without it «Für mich» when proposals wait, else «Offen». */
 const filterKeys: Record<string, Filter> = { 'for-me': 'FOR_ME', 'all': 'ALL', 'open': 'OPEN', 'adopted': 'ADOPTED', 'discarded': 'DISCARDED' }
-const filter = ref<Filter>(filterKeys[String(route.query.filter)] ?? ((viewer.value?.openProposalsForMe ?? 0) > 0 ? 'FOR_ME' : 'OPEN'))
+// A link to ?idea=<id> (the palette, Auftrag 127) shows the idea wherever it is: all ideas, the card marked.
+const ideaLink = typeof route.query.idea === 'string' ? route.query.idea : null
+const filter = ref<Filter>(ideaLink ? 'ALL' : filterKeys[String(route.query.filter)] ?? ((viewer.value?.openProposalsForMe ?? 0) > 0 ? 'FOR_ME' : 'OPEN'))
 
 /**
  * The project filter (Auftrag 90), kept in the address so that reloading and sharing work: ?projects=1,4&none=1.
@@ -302,7 +304,7 @@ async function changeStatus(idea: Idea, status: 'OPEN' | 'DISCARDED', why: strin
 }
 
 /** Shows an idea in the list: the filter of its status, the card marked and scrolled into view. */
-const highlighted = ref<string | null>(typeof route.query.highlight === 'string' ? route.query.highlight : null)
+const highlighted = ref<string | null>(ideaLink ?? (typeof route.query.highlight === 'string' ? route.query.highlight : null))
 
 function show(id: string, status: Filter) {
   highlighted.value = id
@@ -311,6 +313,12 @@ function show(id: string, status: Filter) {
   }
 }
 
+watch(() => route.query.idea, (value) => {
+  if (typeof value === 'string') {
+    highlighted.value = value
+    filter.value = 'ALL'
+  }
+})
 watch(() => route.query.highlight, (value) => {
   highlighted.value = typeof value === 'string' ? value : null
 })

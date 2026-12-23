@@ -8,7 +8,7 @@ Diese Aufgabe erledigen Menschen in der App. Die Schritte stehen in der Hilfe de
 
 ## Wozu
 
-Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was geplant ist. Zu jedem Bereich gibt es ein eigenes Kapitel oder es kommt eines; diese Seite ist die Übersichtskarte. Stand: 19. Dezember 2026.
+Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was geplant ist. Zu jedem Bereich gibt es ein eigenes Kapitel oder es kommt eines; diese Seite ist die Übersichtskarte. Stand: 23. Dezember 2026.
 
 ### Konten und Sicherheit
 
@@ -37,7 +37,7 @@ Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was g
 - **Kanban-Board, Meine Tasks und Dashboard** als Einstieg.
 - **Zeitachse** und **Statistik** je Projekt.
 - **Kommentare** an Tasks mit formatiertem Text, dazu **E-Mails**, wenn dir ein Task zugewiesen wird oder jemand kommentiert.
-- **Labels** für Art, Phase und Status.
+- **Labels** für Art, Phase und Status, jedes mit einem englischen Schlüssel, den du setzen kannst. Der Assistent kann neue Labels vorschlagen.
 - **Papierkorb:** wiederherstellen oder endgültig löschen.
 - **Projektvorlagen:** aus einer Datei oder aus einem bestehenden Projekt.
 
@@ -56,7 +56,7 @@ Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was g
 - **Agentenkonten** mit eigener Rolle und eigenen Rechten; sie lassen sich ein- und ausschalten.
 - **Zugänge für Agenten:** erzeugen und widerrufen, und festlegen, welche Projekte ein Agent nutzen darf.
 - **Agentenvorlagen:** Persona, Startprompt, Modell und Werkzeug; eingebaute und eigene, dazu Regeln, die für alle Agenten gelten. Die App bereitet die Startkonfiguration für einen Agenten vor.
-- **MCP-Server** mit Werkzeugen für Pläne, Tasks, Kommentare und Ideen, mit einer Anleitung unter `/mcp/` und `llms.txt`. Die Werkzeuge lesen in kleinen Schritten, damit ein Agent wenig Tokens braucht (Kapitel «Tasks über MCP ändern»).
+- **MCP-Server** mit Werkzeugen für Pläne, Tasks, Kommentare, Ideen und das Finden über die Kennung, mit einer Anleitung unter `/mcp/` und `llms.txt`. Die Werkzeuge lesen in kleinen Schritten, damit ein Agent wenig Tokens braucht (Kapitel «Tasks über MCP ändern»).
 - **Nutzungsprotokoll** der MCP-Aufrufe, ohne deren Inhalt.
 - **Befehlszeile** `mollo-planer agent`: einen Agenten mit deinem Werkzeug einrichten und starten.
 - **Handbuch für Agenten** neben der Hilfe in der App.
@@ -77,6 +77,7 @@ Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was g
 ### Hilfe und Bedienung
 
 - **Befehlspalette** (⌘K) für Seiten, Projekte und Aktionen.
+- **Finden über die Kennung:** gib `k-12`, `t-3` oder `m-5` in der Befehlspalette ein (auch `p-` für Projekte, `i-` für Ideen, `d-` für Dokumente) und spring dorthin; in einem Projekt findet `M13` den Milestone mit dieser Nummer. Tasks, ToDos und Milestones zeigen ihre Kennung, und der Assistent versteht Kennungen in deiner Nachricht.
 - **Zen-Ansicht:** eine ruhige Ansicht ohne Nebenbereiche, in drei Stufen.
 - **Hell und dunkel,** **Deutsch und Englisch.**
 - **Editor** für formatierten Text, Symbol-Auswahl, lokale Entwürfe, eine Warnung vor ungespeicherten Änderungen und Spracheingabe.
@@ -96,7 +97,7 @@ Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was g
 
 ### Geplant
 
-- **Suche** nach Kennungen (`k-…`, `t-…`, `m-…`) mit Sprung zum Eintrag, danach Volltextsuche in der Palette, auf einer Suchseite, in Kommentaren und Dokumenten und über MCP. (geplant)
+- **Volltextsuche** in der Befehlspalette, auf einer Suchseite, in Kommentaren und Dokumenten und über MCP. (geplant)
 - **Hilfe:** ein «?» auf jeder Seite und eine Suche im Handbuch. (geplant)
 - **Protokoll:** wer wann was geändert hat, gefiltert nach Person oder Agent, mit einer Übersicht über die Arbeit der Agenten. (geplant)
 - **Personen deaktivieren und reaktivieren** statt löschen. (geplant)
@@ -110,7 +111,6 @@ Diese Seite zeigt, was der Planer heute kann, nach Bereichen geordnet, und was g
 - **Webhooks** bei Ereignissen wie Statuswechsel, Kommentar und Zuweisung. (geplant)
 - **MCP:** feste Fehlercodes mit Hinweis, ob ein Wiederholen sinnvoll ist, sicheres Wiederholen von Anlege-Aufrufen, eine Schema-Version in `whoami`. (geplant)
 - **Gerätezugang** für native Apps: Geräte auflisten, widerrufen, nach einer Passwortänderung überall abmelden. (geplant)
-- **Alle Meldungen oben mittig** auf dem Bildschirm. (geplant)
 - **Kopiertaste** für den 2FA-Schlüssel. (geplant)
 - **Installation ohne Shell:** ein Release-Paket und Einrichtung im Browser. (in Überlegung)
 - **Kalenderansicht** für Fälligkeiten, nur lesen. (in Überlegung)

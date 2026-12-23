@@ -27,6 +27,20 @@ describe('useToast', () => {
     expect(Number(withButton.getAttribute('duration'))).toBeGreaterThan(Number(plain.getAttribute('duration')))
   })
 
+  it('puts the stack at the top centre, on the page and inside an overlay (131)', () => {
+    const toast = useToast()
+
+    toast.add({ title: 'Seite' })
+    const drawer = openDrawer()
+    toast.add({ title: 'Schublade' })
+
+    const stacks = [...document.querySelectorAll('wa-toast')]
+
+    expect(stacks).toHaveLength(2)
+    expect(stacks.map(stack => stack.getAttribute('placement'))).toEqual(['top-center', 'top-center'])
+    expect(drawer.querySelector(':scope > wa-toast')).not.toBeNull()
+  })
+
   it('adds a message to one shared stack with the variant of its colour', () => {
     const toast = useToast()
 

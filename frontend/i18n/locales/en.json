@@ -415,6 +415,7 @@
     "none": "No todos found."
   },
   "item": {
+    "reference": "Reference {ref}",
     "fields": {
       "title": "Title",
       "dueDate": "Due on",
@@ -1127,7 +1128,7 @@
       "listening": "Listening …",
       "send": "Send",
       "reset": "Start over",
-      "thinking": "Claude is drafting the plan … this can take a minute.",
+      "thinking": "Claude is working on it … this can take a minute.",
       "planReady": "The draft is in the preview.",
       "voiceStart": "Start voice input",
       "voiceStop": "Stop voice input",
@@ -1185,6 +1186,7 @@
       "errors": "The preview reports errors",
       "warnings": "No warning | 1 warning, the preview leaves an entry out | {count} warnings, the preview leaves entries out",
       "hints": "Hints",
+      "newLabels": "New labels",
       "notify": "Send assignment e-mails",
       "notifyHint": "Whoever is assigned a task gets an e-mail.",
       "importNow": "Add now",
@@ -2804,9 +2806,15 @@
   "command": {
     "title": "Search",
     "search": "Search",
-    "placeholder": "Page, project, action or “Zen” …",
+    "placeholder": "Page, project, reference like k-1460 …",
+    "notFound": "{ref} not found or no access.",
+    "searching": "Searching …",
+    "hitCount": "{count} hit | {count} hits",
+    "inTrash": "in the trash",
+    "archived": "archived",
     "none": "Nothing found.",
     "group": {
+      "hit": "Hits",
       "action": "Actions",
       "page": "Pages",
       "project": "Projects"

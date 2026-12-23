@@ -189,6 +189,16 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
     :description="task ? `${task.todo.milestone.title} · ${task.todo.title}` : undefined"
     class="task-drawer"
   >
+    <template
+      v-if="task"
+      #description-prefix
+    >
+      <ItemRef
+        :id="task.id"
+        kind="task"
+        class="task-drawer-ref"
+      />
+    </template>
     <LoadingState
       v-if="loading && !task"
     />
@@ -366,6 +376,10 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
 </template>
 
 <style scoped>
+.task-drawer-ref {
+  margin-inline-end: var(--wa-space-xs);
+}
+
 .task-drawer {
   --size: 36rem;
 }

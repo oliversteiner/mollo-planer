@@ -252,7 +252,7 @@
       "locale": "Sprache der Mails",
       "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache.",
       "repository": "GitHub-Repository",
-      "repositoryHint": "Form besitzer/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
+      "repositoryHint": "Form owner/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
     },
     "archive": {
       "title": "Archiv"
@@ -415,6 +415,7 @@
     "none": "Keine ToDo gefunden."
   },
   "item": {
+    "reference": "Kennung {ref}",
     "fields": {
       "title": "Titel",
       "dueDate": "Fällig am",
@@ -1127,7 +1128,7 @@
       "listening": "Ich höre zu …",
       "send": "Senden",
       "reset": "Neu beginnen",
-      "thinking": "Claude entwirft den Plan … das kann eine Minute dauern.",
+      "thinking": "Claude arbeitet daran … das kann eine Minute dauern.",
       "planReady": "Der Entwurf steht in der Vorschau.",
       "voiceStart": "Spracheingabe starten",
       "voiceStop": "Spracheingabe beenden",
@@ -1185,6 +1186,7 @@
       "errors": "Die Vorschau meldet Fehler",
       "warnings": "Keine Warnung | 1 Warnung, die Vorschau lässt eine Angabe weg | {count} Warnungen, die Vorschau lässt Angaben weg",
       "hints": "Hinweise",
+      "newLabels": "Neue Labels",
       "notify": "Zuweisungs-Mails senden",
       "notifyHint": "Wer einen Task zugewiesen bekommt, erhält eine Mail.",
       "importNow": "Jetzt eintragen",
@@ -2804,9 +2806,15 @@
   "command": {
     "title": "Suche",
     "search": "Suche",
-    "placeholder": "Seite, Projekt, Aktion oder „Zen“ …",
+    "placeholder": "Seite, Projekt, Kennung wie k-1460 …",
+    "notFound": "{ref} nicht gefunden oder kein Zugriff.",
+    "searching": "Suche …",
+    "hitCount": "{count} Treffer | {count} Treffer",
+    "inTrash": "im Papierkorb",
+    "archived": "archiviert",
     "none": "Nichts gefunden.",
     "group": {
+      "hit": "Treffer",
       "action": "Aktionen",
       "page": "Seiten",
       "project": "Projekte"

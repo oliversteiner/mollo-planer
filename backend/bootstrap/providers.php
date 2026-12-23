@@ -3,6 +3,7 @@
 use App\Core\Accounts\AccountsServiceProvider;
 use App\Core\Agents\AgentsServiceProvider;
 use App\Core\Identity\IdentityServiceProvider;
+use App\Core\Search\SearchServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
 
@@ -12,4 +13,5 @@ return [
     IdentityServiceProvider::class,
     AccountsServiceProvider::class,
     AgentsServiceProvider::class,
+    SearchServiceProvider::class,
 ];

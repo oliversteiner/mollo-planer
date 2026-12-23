@@ -9,6 +9,7 @@ export const draftPlanMutation = graphql(`
       projectId
       templateId
       hints
+      newLabels { key name category color }
       choices { kind label detail value recommended }
       preview {
         ok
