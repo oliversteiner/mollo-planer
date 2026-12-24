@@ -3,7 +3,7 @@
 return [
     'templates' => [
         'software-development' => ['name' => 'Softwareentwicklung', 'description' => 'Vorlage für Software- und Produktentwicklung: von der Recherche bis zur ersten Freigabe.'],
-        'event' => ['name' => 'Event', 'description' => 'Vorlage für Veranstaltungen und Konferenzen: Planung, Speaker und Ankündigung.'],
+        'event' => ['name' => 'Event', 'description' => 'Vorlage für Veranstaltungen und Konferenzen: Planung, Referenten und Ankündigung.'],
         'podcast' => ['name' => 'Podcast', 'description' => 'Vorlage für eine Podcast-Produktion: von der Themenidee bis zur Veröffentlichung.'],
     ],
     'categories' => [
@@ -19,7 +19,7 @@ return [
     'too_many' => 'Höchstens :max Labels.',
     'at_least_one' => 'Eine Vorlage braucht mindestens ein Label.',
     'duplicate_name' => 'Jeder Name darf in einer Sprache nur einmal vorkommen.',
-    'key_unknown' => 'Dieses Label gibt es nicht.',
+    'key_invalid' => 'Dieser Schlüssel ist ungültig: erlaubt sind a–z, 0–9, _ und -, höchstens 40 Zeichen.',
     'key_twice' => 'Dieses Label steht doppelt in der Liste.',
     'name_invalid' => 'Ein Name hat 1 bis 40 Zeichen, in Deutsch oder Englisch.',
     'language_twice' => 'Jede Sprache darf bei einem Label nur einmal vorkommen.',

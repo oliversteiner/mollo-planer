@@ -79,11 +79,9 @@ function money(cents: number): string {
       {{ t('billing.billable.intro') }}
     </p>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !overview"
-      effect="sheen"
-      class="billable-skeleton"
-    ></wa-skeleton>
+    />
     <template v-else-if="overview">
       <EmptyState
         v-if="overview.groups.length === 0"
@@ -195,10 +193,6 @@ function money(cents: number): string {
 <style scoped>
 .billable-intro {
   max-inline-size: 42rem;
-}
-
-.billable-skeleton {
-  block-size: 8rem;
 }
 
 .billable-card {

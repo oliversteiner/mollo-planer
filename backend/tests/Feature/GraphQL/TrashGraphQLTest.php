@@ -42,7 +42,7 @@ class TrashGraphQLTest extends GraphQLTestCase
         $this->assertNotNull(Task::find($this->task->id));
     }
 
-    public function test_the_trash_lists_one_entry_per_deletion_oldest_first(): void
+    public function test_the_trash_lists_one_entry_per_deletion_newest_first(): void
     {
         $earlier = Task::factory()->for($this->todo)->create(['title' => 'Vorher']);
         $this->as('owner')->gql('mutation ($id: ID!) { deleteTask(id: $id) { id } }', ['id' => $earlier->id]);
@@ -52,14 +52,14 @@ class TrashGraphQLTest extends GraphQLTestCase
 
         $items = $this->as('owner')->gql(self::TRASH, ['p' => $this->project->id])->assertJsonMissingPath('errors')->json('data.trash');
 
-        $this->assertSame(['TASK', 'MILESTONE'], array_column($items, 'type'));
-        $this->assertSame('Vorher', $items[0]['title']);
-        $this->assertSame(0, $items[0]['childCount']);
-        $this->assertSame(5, $items[1]['childCount']);
-        $this->assertEqualsCanonicalizing([['type' => 'TODO', 'count' => 2], ['type' => 'TASK', 'count' => 3]], $items[1]['childCounts']);
-        $this->assertSame('Ben Owner', $items[1]['deletedBy']['name']);
-        $this->assertSame('Mollo Planer', $items[1]['project']['name']);
-        $this->assertTrue($items[1]['viewerCanRestore'] && $items[1]['viewerCanPurge']);
+        $this->assertSame(['MILESTONE', 'TASK'], array_column($items, 'type'));
+        $this->assertSame('Vorher', $items[1]['title']);
+        $this->assertSame(0, $items[1]['childCount']);
+        $this->assertSame(5, $items[0]['childCount']);
+        $this->assertEqualsCanonicalizing([['type' => 'TODO', 'count' => 2], ['type' => 'TASK', 'count' => 3]], $items[0]['childCounts']);
+        $this->assertSame('Ben Owner', $items[0]['deletedBy']['name']);
+        $this->assertSame('Mollo Planer', $items[0]['project']['name']);
+        $this->assertTrue($items[0]['viewerCanRestore'] && $items[0]['viewerCanPurge']);
     }
 
     public function test_a_comment_in_the_trash_shows_a_short_plain_excerpt(): void
@@ -164,7 +164,7 @@ class TrashGraphQLTest extends GraphQLTestCase
 
         $this->as('owner')->gql(self::TRASH, ['p' => null])->assertJsonPath('data.trash.*.title', ['Mollo Planer']);
         $this->as('manager')->gql(self::TRASH, ['p' => null])->assertJsonPath('data.trash', []);
-        $this->as('admin')->gql(self::TRASH, ['p' => null])->assertJsonPath('data.trash.*.title', ['Mollo Planer', 'Fremd']);
+        $this->as('admin')->gql(self::TRASH, ['p' => null])->assertJsonPath('data.trash.*.title', ['Fremd', 'Mollo Planer']);
 
         $this->assertUnauthorized($this->as('manager')->gql(self::RESTORE, ['id' => $deletionId]));
         $this->as('owner')->gql(self::RESTORE, ['id' => $deletionId])->assertJsonPath('data.restoreFromTrash.type', 'PROJECT');

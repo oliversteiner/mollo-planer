@@ -14,13 +14,17 @@ use Carbon\CarbonImmutable;
 /**
  * The buttons of a question of the assistant (docs/auftrag-m6.md §4.1): what Claude proposes, checked by the
  * server. A value must be something the person sees, in a project that is not archived and where they may create
- * the requested target kind; NEW_PROJECT needs projects.create, IDEA needs ideas.create. At most five proposals, then "show all".
+ * the requested target kind; NEW_PROJECT needs projects.create, IDEA needs ideas.create. At most five proposals, then "show all";
+ * the ways out stay (shorten()).
  */
 final class PlanChoices
 {
     public const KINDS = ['PROJECT', 'NEW_PROJECT', 'TEMPLATE', 'NO_TEMPLATE', 'MILESTONE', 'NEW_MILESTONE', 'CUSTOM_MILESTONE', 'APPEND_TO_TODO', 'IDEA', 'SHOW_ALL'];
 
     public const MAX = 5;
+
+    /** Buttons that are never cut when there are too many (Auftrag 121 A-3). */
+    private const WAYS_OUT = ['NEW_PROJECT', 'NO_TEMPLATE', 'NEW_MILESTONE', 'CUSTOM_MILESTONE', 'IDEA'];
 
     /**
      * @param  list<array<string, mixed>>  $choices  As Claude gave them
@@ -53,15 +57,17 @@ final class PlanChoices
 
             $valid[] = [
                 'kind' => $kind,
-                'label' => mb_substr($label, 0, 160),
+                'label' => mb_substr(self::fixedLabel($kind) ?? self::elementName($kind, $value, $viewer, $project) ?? Glossary::apply($label), 0, 160),
                 'detail' => self::detail($kind, $value, $choice['detail'] ?? null, $viewer, $project),
                 'value' => $value,
                 'recommended' => (bool) ($choice['recommended'] ?? false),
             ];
         }
 
+        $valid = self::withIdeaWayOut($valid, $viewer, $targetKind);
+
         if (count($valid) > self::MAX) {
-            $valid = array_slice($valid, 0, self::MAX);
+            $valid = self::shorten($valid);
             $showAll = true;
         }
 
@@ -80,6 +86,87 @@ final class PlanChoices
         }
 
         return $valid;
+    }
+
+    /** Labels the app sets itself, so they are always the same words and never worded by the model (Auftrag 121 C2). */
+    public static function fixedLabel(string $kind): ?string
+    {
+        return match ($kind) {
+            'IDEA' => __('assistant.keep_as_idea'),
+            'NEW_MILESTONE' => __('assistant.new_milestone'),
+            'CUSTOM_MILESTONE' => __('assistant.custom_milestone'),
+            'NEW_PROJECT' => __('assistant.new_project'),
+            'NO_TEMPLATE' => __('assistant.no_template'),
+            default => null,
+        };
+    }
+
+    /**
+     * The name of an existing element is its real title from the server: the glossary must not rewrite a milestone
+     * "Timeline überarbeiten" or a project "Todo-App" (Auftrag 121 Nachtrag H1). Null when the kind has no element or it
+     * cannot be found; then the label of Claude stays as it is.
+     */
+    private static function elementName(string $kind, ?string $value, User $viewer, ?Project $project): ?string
+    {
+        return match ($kind) {
+            'MILESTONE' => $project !== null && ($id = self::numericId($value, 'm')) !== null ? Milestone::query()->where('project_id', $project->getKey())->find($id)?->title : null,
+            'APPEND_TO_TODO' => $project !== null && ($id = self::numericId($value, 't')) !== null ? Todo::query()->where('project_id', $project->getKey())->find($id)?->title : null,
+            'PROJECT' => $value === null ? null : Project::query()->visibleTo($viewer)->find($value)?->name,
+            'TEMPLATE' => $value === null ? null : Template::query()->find($value)?->displayName(),
+            default => null,
+        };
+    }
+
+    /**
+     * A question about a new project (a template, no template, the project itself) always offers "Als Idee behalten"
+     * too, whether Claude thought of it or not (Auftrag 121 C2, B1).
+     *
+     * @param  list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>  $valid
+     * @return list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>
+     */
+    private static function withIdeaWayOut(array $valid, User $viewer, ?PlanTargetKind $targetKind): array
+    {
+        $kinds = array_column($valid, 'kind');
+
+        if ($targetKind === PlanTargetKind::IDEA || in_array('IDEA', $kinds, true) || array_intersect(['TEMPLATE', 'NO_TEMPLATE', 'NEW_PROJECT'], $kinds) === [] || ! Rights::allows($viewer, Right::IDEAS_CREATE)) {
+            return $valid;
+        }
+
+        $valid[] = ['kind' => 'IDEA', 'label' => __('assistant.keep_as_idea'), 'detail' => null, 'value' => null, 'recommended' => false];
+
+        return $valid;
+    }
+
+    /**
+     * More than five buttons: the ways out (a new or own milestone, a new project, keeping it as an idea) never fall
+     * away; the list of existing milestones, todos, projects and templates is shortened, the recommended one kept, and
+     * "show all" brings the rest (Auftrag 121 A-3, UX rule 16).
+     *
+     * @param  list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>  $valid
+     * @return list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>
+     */
+    private static function shorten(array $valid): array
+    {
+        $kept = array_slice(array_keys(array_filter($valid, fn (array $choice): bool => in_array($choice['kind'], self::WAYS_OUT, true))), 0, self::MAX);
+        $room = self::MAX - count($kept);
+        $existing = array_filter($valid, fn (array $choice): bool => ! in_array($choice['kind'], self::WAYS_OUT, true));
+        $recommended = array_filter($existing, fn (array $choice): bool => $choice['recommended']);
+        $chosen = array_slice(array_keys($recommended), 0, min(1, $room));
+
+        foreach (array_keys($existing) as $index) {
+            if (count($chosen) >= $room) {
+                break;
+            }
+
+            if (! in_array($index, $chosen, true)) {
+                $chosen[] = $index;
+            }
+        }
+
+        $keep = [...$kept, ...$chosen];
+
+        // The order Claude gave stays.
+        return array_values(array_filter($valid, fn (int $index): bool => in_array($index, $keep, true), ARRAY_FILTER_USE_KEY));
     }
 
     /**
@@ -114,7 +201,13 @@ final class PlanChoices
         $text = (string) preg_replace_callback('/\b(\d{4})-(\d{2})-(\d{2})\b/', fn (array $match): string => self::date($match[0]) ?? $match[0], $text);
         $text = trim($text, " \t\n\r,;:-");
 
-        return $text === '' ? null : mb_substr($text, 0, 200);
+        return $text === '' ? null : mb_substr(Glossary::apply($text), 0, 200);
+    }
+
+    /** Dates in a text of Claude (2027-01-31) as the language writes them (31. Januar 2027), never ISO (Auftrag 121 C3, A-1). */
+    public static function localizeDates(string $text): string
+    {
+        return (string) preg_replace_callback('/\b(\d{4})-(\d{2})-(\d{2})\b/', fn (array $match): string => self::date($match[0]) ?? $match[0], $text);
     }
 
     private static function date(mixed $date): ?string

@@ -39,7 +39,7 @@ test.describe('help navigation', () => {
     await shot(page, 'de-breit-kapitel')
 
     await page.locator('#help-next').click()
-    await expect(page).toHaveURL(/\/help\/tasks-ueber-mcp$/)
+    await expect(page).toHaveURL(/\/help\/agenten$/)
     await page.locator('#help-previous').click()
     await expect(page).toHaveURL(/\/help\/task-anlegen$/)
 
@@ -58,10 +58,10 @@ test.describe('help navigation', () => {
     await shot(page, 'de-letztes-kapitel')
 
     // The first chapter has no «previous».
-    await page.goto('/help/agent-anlegen')
-    await page.locator('#help-previous').click()
-    await page.goto('/help')
-    await expect(page.getByRole('heading', { name: 'Über dieses Handbuch' })).toBeVisible()
+    await page.goto('/help/anmelden')
+    await expect(page.getByRole('heading', { name: 'Anmelden und angemeldet bleiben', level: 1 })).toBeVisible()
+    await expect(page.locator('#help-previous')).toHaveCount(0)
+    await expect(page.locator('#help-next')).toBeVisible()
   })
 
   test('Zen stays on the help, the bar stays, the column goes; the palette has a row of its own', async ({ page }) => {
@@ -117,8 +117,8 @@ test.describe('help navigation', () => {
 
   test('a missing right is a quiet line with the next step', async ({ page }) => {
     await signIn(page, 'member@e2e.test')
-    await page.goto('/help/agent-anlegen')
-    await expect(page.locator('.help-right')).toContainText('Frag eine Person, die Benutzer verwalten darf.')
+    await page.goto('/help/agenten')
+    await expect(page.locator('.help-right')).toContainText('Frag eine Admin-Person.')
     await shot(page, 'de-recht-fehlt')
   })
 })

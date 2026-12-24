@@ -229,7 +229,7 @@ const groups = computed<Tool[][]>(() => {
 .rich-text-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wa-space-2xs) var(--wa-space-s);
+  gap: var(--wa-space-2xs) 0;
   padding: var(--wa-space-3xs);
   border-block-end: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
 }

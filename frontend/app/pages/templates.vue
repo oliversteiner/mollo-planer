@@ -179,11 +179,9 @@ function size(template: Template): string {
       :description="uploadProblem"
     />
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !result"
-      effect="sheen"
-      class="templates-skeleton"
-    ></wa-skeleton>
+    />
     <ul
       v-else
       class="templates wa-list-plain"
@@ -269,10 +267,6 @@ function size(template: Template): string {
 </template>
 
 <style scoped>
-.templates-skeleton {
-  block-size: 12rem;
-}
-
 .templates {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));

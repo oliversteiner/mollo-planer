@@ -37,6 +37,7 @@ export function templateIssues(plan) {
         if (task.dueDate !== undefined) add(`${kp}.dueDate`, 'Eine Vorlage hat keine Fälligkeit');
         if (task.assigneeEmail !== undefined) add(`${kp}.assigneeEmail`, 'Eine Vorlage hat keine Zuweisung');
         if (task.commit !== undefined) add(`${kp}.commit`, 'Eine Vorlage hat keinen Commit');
+        if (Array.isArray(task.commits) && task.commits.length > 0) add(`${kp}.commits`, 'Eine Vorlage hat keinen Commit');
       });
     });
   });

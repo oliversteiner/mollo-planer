@@ -9,6 +9,11 @@ import FormTextarea from '~/components/form/Textarea.vue'
 /** A wa-* element as Vue sets it: properties, not attributes. */
 type Field = HTMLElement & { value: string, label: string, hint: string, checked: boolean, required: boolean, type: string, name: string }
 
+/** `validity` is a getter of wa-input (it reads the inner input): replace it on the instance. */
+const setValidity = (element: Element, badInput: boolean) => {
+  Object.defineProperty(element, 'validity', { value: { badInput }, configurable: true })
+}
+
 const field = (wrapper: { element: Element }) => wrapper.element as Field
 
 describe('FormInput', () => {
@@ -27,6 +32,13 @@ describe('FormInput', () => {
     expect(field(input).required).toBe(true)
   })
 
+  it('writes a given placeholder as an attribute too, so the theme keeps the label above it (141 B)', async () => {
+    const repository = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Repository' }, attrs: { placeholder: 'owner/name' } })
+
+    expect(repository.element.getAttribute('placeholder')).toBe('owner/name')
+    expect((repository.element as HTMLInputElement).placeholder).toBe('owner/name')
+  })
+
   it('gives date fields an empty placeholder, so the label stays above the browser placeholder', async () => {
     const date = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Fällig' }, attrs: { type: 'date' } })
     const text = await mountSuspended(FormInput, { props: { modelValue: '', label: 'Titel' }, attrs: { type: 'text' } })
@@ -39,6 +51,56 @@ describe('FormInput', () => {
     const input = await mountSuspended(FormInput, { attrs: { type, placeholder: 'Choose a value' } })
 
     expect((input.element as HTMLElement & { placeholder: string }).placeholder).toBe('Choose a value')
+  })
+
+  it.each(['date', 'month', 'time'])('flags an incomplete %s instead of dropping it silently (F1)', async (type) => {
+    const input = await mountSuspended(FormInput, { props: { modelValue: '2026-12-17', label: 'Fällig' }, attrs: { type } })
+    const element = input.element as HTMLElement & { setCustomValidity: (message: string) => void }
+    const messages: string[] = []
+    element.setCustomValidity = message => messages.push(message)
+
+    // Only the month was changed: the browser gives "" and badInput.
+    setValidity(element, true)
+    await input.trigger('input')
+
+    expect(messages.at(-1)).toMatch(/unvollständig|incomplete/i)
+    expect(input.find('[data-form-error]').exists()).toBe(true)
+    expect(input.attributes('aria-invalid')).toBe('true')
+
+    // Completed again: the message goes away and the field is valid.
+    setValidity(element, false)
+    await input.trigger('input')
+
+    expect(messages.at(-1)).toBe('')
+    expect(input.find('[data-form-error]').exists()).toBe(false)
+  })
+
+  it('clears the custom validity when the value is changed from outside (F1)', async () => {
+    const input = await mountSuspended(FormInput, { props: { modelValue: '2026-12-17', label: 'Fällig' }, attrs: { type: 'date' } })
+    const element = input.element as HTMLElement & { setCustomValidity: (message: string) => void }
+    const messages: string[] = []
+    element.setCustomValidity = message => messages.push(message)
+
+    setValidity(element, true)
+    await input.trigger('input')
+    expect(messages.at(-1)).not.toBe('')
+
+    // The form sets another date (for example a reset): the old complaint must go, also for the form.
+    await input.setProps({ modelValue: '2026-12-20' })
+
+    expect(messages.at(-1)).toBe('')
+    expect(input.find('[data-form-error]').exists()).toBe(false)
+  })
+
+  it('does not check text fields for an incomplete date', async () => {
+    const input = await mountSuspended(FormInput, { props: { modelValue: 'x', label: 'Titel' }, attrs: { type: 'text' } })
+    const element = input.element as HTMLElement & { setCustomValidity: (message: string) => void }
+    const messages: string[] = []
+    element.setCustomValidity = message => messages.push(message)
+    setValidity(element, true)
+    await input.trigger('input')
+
+    expect(messages).toEqual([])
   })
 
   it('toggles password visibility without changing the value', async () => {

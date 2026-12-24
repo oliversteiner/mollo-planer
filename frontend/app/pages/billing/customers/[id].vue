@@ -42,11 +42,9 @@ useHead({ title: () => title.value })
       </wa-button>
     </template>
 
-    <wa-skeleton
+    <LoadingState
       v-if="loading && !customer"
-      effect="sheen"
-      class="customer-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!customer"
       icon="address-book"
@@ -153,10 +151,6 @@ useHead({ title: () => title.value })
 </template>
 
 <style scoped>
-.customer-skeleton {
-  block-size: 8rem;
-}
-
 .customer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));

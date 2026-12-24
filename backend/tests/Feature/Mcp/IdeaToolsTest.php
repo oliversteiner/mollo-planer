@@ -129,6 +129,33 @@ class IdeaToolsTest extends McpTestCase
         $this->assertCount(0, $this->decode(MolloPlanerServer::actingAs($lead)->tool(McpTools::of('list_ideas'), ['status' => 'discarded', 'mine' => true]))['ideas']);
     }
 
+    public function test_a_proposal_without_a_draft_is_refused_with_the_smallest_valid_one(): void
+    {
+        $agent = User::factory()->agent()->create();
+        User::factory()->role(UserRole::PROJEKTLEITUNG)->create(['email' => 'paula@example.ch']);
+
+        MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Ohne', 'for' => 'paula@example.ch', 'kind' => 'project'])
+            ->assertHasErrors(['needs a draft', '"format":"planer-v2"']);
+        $this->assertSame(0, Idea::query()->count());
+
+        // The smallest draft named in the message is accepted for a project and, as an excerpt, for a plan.
+        $smallest = [
+            'format' => 'planer-v2', 'revision' => 0,
+            'project' => ['name' => 'Name', 'locale' => 'de', 'members' => []],
+            'milestones' => [['id' => 'm-new-1', 'title' => 'Start', 'todos' => [['id' => 't-new-1', 'title' => 'First', 'tasks' => [['id' => 'k-new-1', 'title' => 'Task', 'status' => 'planned']]]]]],
+        ];
+        $this->decode(MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Mit', 'for' => 'paula@example.ch', 'kind' => 'project', 'draft' => $smallest]));
+        $this->assertSame(1, Idea::query()->count());
+
+        $project = $this->project;
+        $plan = ['format' => 'planer-v2', 'revision' => 0, 'project' => ['name' => 'Name', 'locale' => 'de', 'members' => []], 'milestones' => [['id' => 'm-new-1', 'title' => 'Mehr', 'todos' => []]]];
+        $this->decode(MolloPlanerServer::actingAs($this->member)->tool(McpTools::of('create_idea'), ['title' => 'Plan', 'for' => $this->owner->email, 'kind' => 'plan', 'project_id' => (string) $project->id, 'draft' => $plan]));
+
+        // A private idea needs no draft.
+        $this->decode(MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Privat']));
+        $this->assertSame(3, Idea::query()->count());
+    }
+
     public function test_import_plan_without_a_project_tells_an_agent_to_propose_one(): void
     {
         $agent = User::factory()->agent()->create();

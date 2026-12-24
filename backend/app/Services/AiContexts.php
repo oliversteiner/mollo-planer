@@ -56,6 +56,7 @@ class AiContexts
         $context = $this->current($project);
         $context->file_name = mb_substr($name, 0, 255);
         $context->file_text = $this->lineEnds($raw);
+        $context->file_uploaded_at = now();
 
         return $this->save($context, $actor, 'file');
     }
@@ -70,6 +71,7 @@ class AiContexts
 
         $context->file_name = null;
         $context->file_text = null;
+        $context->file_uploaded_at = null;
 
         return $this->save($context, $actor, 'file');
     }

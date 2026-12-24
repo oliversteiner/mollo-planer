@@ -5,6 +5,7 @@ namespace Tests\Feature\Assistant;
 use App\Assistant\AssistantError;
 use App\Assistant\AssistantSchema;
 use App\Assistant\ClaudeClient;
+use App\Assistant\Glossary;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Idea;
@@ -54,9 +55,9 @@ class DraftPlanTest extends GraphQLTestCase
     }
 
     /** @return array<string, mixed> */
-    private function answer(?array $plan = null, array $choices = []): array
+    private function answer(?array $plan = null, array $choices = [], string $reply = 'Erledigt.'): array
     {
-        return ['reply' => 'Erledigt.', 'choices' => $choices, 'plan' => $plan];
+        return ['reply' => $reply, 'choices' => $choices, 'plan' => $plan];
     }
 
     /** @return array<string, mixed> */
@@ -88,15 +89,16 @@ class DraftPlanTest extends GraphQLTestCase
         ];
     }
 
-    private function giveManagerOnlyProjectRight(Right $right): void
+    private function giveManagerOnlyProjectRight(Right $right, Right ...$more): void
     {
-        $key = 'assistant-test-'.str_replace('.', '-', $right->value);
+        $rights = [$right, ...$more];
+        $key = 'assistant-test-'.implode('-', array_map(fn (Right $one): string => str_replace('.', '-', $one->value), $rights));
         $functionId = DB::table('functions')->insertGetId([
             'scope' => Role::SCOPE_PROJECT,
             'key' => $key,
             'names' => json_encode(['de' => 'Test', 'en' => 'Test'], JSON_THROW_ON_ERROR),
         ]);
-        DB::table('function_rights')->insert(['function_id' => $functionId, 'right' => $right->value]);
+        DB::table('function_rights')->insert(array_map(fn (Right $one): array => ['function_id' => $functionId, 'right' => $one->value], $rights));
 
         $role = Role::create(['scope' => Role::SCOPE_PROJECT, 'key' => $key, 'names' => ['de' => 'Test', 'en' => 'Test']]);
         DB::table('role_functions')->insert(['role_id' => $role->id, 'function_id' => $functionId]);
@@ -314,6 +316,25 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame('SHOW_ALL', end($kinds));
     }
 
+    /** Auftrag 121 A-3: with too many buttons the existing milestones are shortened, the ways out stay. */
+    public function test_with_too_many_choices_the_ways_out_stay_and_the_recommended_milestone_too(): void
+    {
+        $milestones = Milestone::factory()->for($this->project)->count(3)->create();
+        $choices = [
+            ...$milestones->map(fn (Milestone $milestone, int $i): array => ['kind' => 'MILESTONE', 'label' => "M{$i}", 'detail' => null, 'value' => 'm-'.$milestone->id, 'recommended' => $i === 2])->all(),
+            ['kind' => 'MILESTONE', 'label' => 'M3', 'detail' => null, 'value' => 'm-'.$this->milestone->id, 'recommended' => false],
+            ['kind' => 'NEW_MILESTONE', 'label' => 'Neuer Milestone', 'detail' => null, 'value' => null, 'recommended' => false],
+            ['kind' => 'CUSTOM_MILESTONE', 'label' => 'Eigener Milestone', 'detail' => null, 'value' => null, 'recommended' => false],
+            ['kind' => 'IDEA', 'label' => 'Als Idee behalten', 'detail' => null, 'value' => null, 'recommended' => false],
+        ];
+        $this->claude($this->answer(null, $choices));
+
+        $result = $this->draft('manager', ['p' => $this->project->id])->json('data.draftPlan.choices');
+
+        $this->assertSame([$milestones[0]->title, $milestones[2]->title, __('assistant.new_milestone'), __('assistant.custom_milestone'), __('assistant.keep_as_idea'), __('assistant.show_all')], array_column($result, 'label'));
+        $this->assertTrue($result[1]['recommended']);
+    }
+
     public function test_a_member_may_only_assign_to_themselves_and_stays_without_the_right_to_create_todos_otherwise(): void
     {
         $other = $this->users['manager']->email;
@@ -345,6 +366,7 @@ class DraftPlanTest extends GraphQLTestCase
             $this->draft('manager', ['p' => $this->project->id, 'kind' => $kind])->assertJsonMissingPath('errors');
 
             $this->assertStringContainsString("The selected target kind is {$kind}.", $this->sent['system']);
+            $this->assertStringContainsString('never refuse a button you offered', $this->sent['system'], 'A-13: a button that was offered is accepted.');
             $this->assertStringNotContainsString('NEW_MILESTONE', $this->sent['system']);
             $this->assertStringNotContainsString('CUSTOM_MILESTONE', $this->sent['system']);
             if ($kind === 'TODO') {
@@ -420,6 +442,54 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame(['CREATE'], array_column($result['preview']['changes'], 'kind'));
     }
 
+    /** Auftrag 129 C: a new label in an existing project is shown as new, checked in the dry run and imported with the plan. */
+    public function test_a_new_label_in_an_existing_project_is_listed_checked_and_imported(): void
+    {
+        $this->project->labels()->create(['key' => 'old', 'names' => ['de' => 'Alt', 'en' => 'Old'], 'color' => 'gray']);
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'Press Kit', 'names' => ['de' => 'Presse', 'en' => 'Press'], 'category' => null, 'color' => 'blue']];
+        $plan['milestones'][0]['todos'][0]['tasks'][0]['labels'] = ['press_kit'];
+        $this->claude($this->answer($plan));
+
+        $result = $this->as('manager')->gql(str_replace('hints', 'hints newLabels { key name category color }', self::DRAFT), ['text' => "Neuer Task in t-{$this->todo->id}", 'p' => $this->project->id, 'kind' => 'TASK'])->assertJsonMissingPath('errors')->json('data.draftPlan');
+
+        $this->assertTrue($result['preview']['ok']);
+        $this->assertSame([['key' => 'press_kit', 'name' => 'Presse', 'category' => null, 'color' => 'blue']], $result['newLabels']);
+        $this->assertSame(['old', 'press_kit'], array_column(json_decode($result['plan'], true)['project']['labels'], 'key'));
+        $this->assertSame(1, $this->project->labels()->count());
+
+        $this->as('manager')->gql('mutation ($d: String!, $p: ID) { importPlan(document: $d, projectId: $p, mode: PARTIAL, appendOnly: true) { ok errors { message } } }', ['d' => $result['plan'], 'p' => $this->project->id])->assertJsonPath('data.importPlan.ok', true);
+
+        $this->assertSame(['old', 'press_kit'], $this->project->labels()->pluck('key')->sort()->values()->all());
+    }
+
+    public function test_a_new_label_that_no_task_uses_is_dropped(): void
+    {
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'unused', 'names' => ['de' => 'Ungenutzt', 'en' => 'Unused'], 'category' => null, 'color' => 'blue']];
+        $this->claude($this->answer($plan));
+
+        $result = $this->as('manager')->gql(str_replace('hints', 'hints newLabels { key }', self::DRAFT), ['text' => "Neuer Task in t-{$this->todo->id}", 'p' => $this->project->id, 'kind' => 'TASK'])->json('data.draftPlan');
+
+        $this->assertSame([], $result['newLabels']);
+        $this->assertTrue($result['preview']['ok']);
+        $this->assertSame([], json_decode($result['plan'], true)['project']['labels'] ?? []);
+    }
+
+    public function test_a_label_of_the_assistant_with_a_key_of_the_project_but_other_values_is_refused_in_the_dry_run(): void
+    {
+        $this->project->labels()->create(['key' => 'old', 'names' => ['de' => 'Alt', 'en' => 'Old'], 'color' => 'gray']);
+        $plan = $this->taskPlan();
+        $plan['project']['labels'] = [['key' => 'old', 'names' => ['de' => 'Ganz anders', 'en' => 'Quite different'], 'category' => null, 'color' => 'red']];
+        $this->claude($this->answer($plan));
+
+        $result = $this->draft('manager', ['p' => $this->project->id, 'kind' => 'TASK'])->json('data.draftPlan');
+
+        $this->assertFalse($result['preview']['ok']);
+        $this->assertSame('project.labels', $result['preview']['errors'][0]['path']);
+        $this->assertSame('Alt', $this->project->labels()->where('key', 'old')->value('names')['de']);
+    }
+
     public function test_an_archived_project_gives_a_message_not_a_draft(): void
     {
         $this->claude($this->answer());
@@ -479,6 +549,77 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertNull($draft('Eventuell etwas anderes'));
 
         $this->assertNull($this->draft('manager', ['p' => $this->project->id, 'text' => "Event in m-{$this->milestone->id}"])->json('data.draftPlan.templateId'));
+    }
+
+    public function test_a_project_named_in_the_first_message_is_taken_on_automatic_and_returned(): void
+    {
+        Project::factory()->withMember($this->users['manager'], ProjectRole::MANAGER)->create(['name' => 'Sommerfest']);
+        Project::factory()->create(['name' => 'Geheim']);
+        $this->claude($this->answer(null));
+        $draft = fn (string $text, array $more = []) => $this->as('manager')->gql('mutation ($t: String!, $k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: $t}], targetKind: $k) { projectId } }', ['t' => $text, ...$more])->json('data.draftPlan.projectId');
+
+        $this->assertSame((string) $this->project->id, $draft('Ein ToDo im mollo planer, bitte'));
+        $this->assertStringContainsString("m-{$this->milestone->id}", $this->sent['system']);
+        $this->assertNull($draft('Etwas für Mollo Planer und Sommerfest'));
+        $this->assertNull($draft('Etwas für Geheim'), 'a project the person does not see is never taken');
+        $this->assertNull($draft('Mollo Planerei'));
+        $this->assertNull($draft('Eine Idee zu Mollo Planer', ['k' => 'IDEA']));
+    }
+
+    public function test_a_named_project_counts_only_in_the_first_message_and_needs_the_right(): void
+    {
+        $this->claude($this->answer(null));
+        $later = $this->as('manager')->gql('mutation { draftPlan(messages: [{role: USER, content: "Mollo Planer"}, {role: ASSISTANT, content: "Welches Projekt?"}, {role: USER, content: "Ich wähle: Neues Projekt"}]) { projectId } }');
+        $this->assertNull($later->json('data.draftPlan.projectId'));
+
+        $draft = fn (string $kind) => $this->as('manager')->gql('mutation ($k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: "Mollo Planer"}], targetKind: $k) { projectId } }', ['k' => $kind])->assertJsonMissingPath('errors')->json('data.draftPlan.projectId');
+
+        // Without planer.import the field "Projekt" does not list the project: the server does not take it either (Auftrag 121 C9).
+        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE);
+        $this->assertNull($draft('TASK'), 'no planer.import');
+
+        $this->giveManagerOnlyProjectRight(Right::TASK_CREATE, Right::PLANER_IMPORT);
+        $this->assertNull($draft('MILESTONE'), 'only tasks may be added there');
+        $this->assertSame((string) $this->project->id, $draft('TASK'));
+    }
+
+    /** Auftrag 121 Nachtrag H1: the glossary never rewrites the name of an existing element. */
+    public function test_buttons_for_existing_elements_keep_their_real_names(): void
+    {
+        $this->milestone->forceFill(['title' => 'Timeline überarbeiten'])->save();
+        $this->project->forceFill(['name' => 'Todo-App'])->save();
+        $this->claude($this->answer(null, [
+            ['kind' => 'MILESTONE', 'label' => 'Zeitachse überarbeiten', 'detail' => null, 'value' => "m-{$this->milestone->id}", 'recommended' => true],
+        ]));
+        $locale = app()->getLocale();
+        app()->setLocale('de');
+
+        $choices = $this->draft('manager', ['p' => $this->project->id])->json('data.draftPlan.choices');
+        app()->setLocale($locale);
+
+        $this->assertSame('Timeline überarbeiten', $choices[0]['label']);
+    }
+
+    /** Auftrag 121 C2, C3, C1: fixed labels, a way out in the template question, dates and words of the app in the reply. */
+    public function test_fixed_labels_the_idea_way_out_and_the_words_and_dates_of_the_reply(): void
+    {
+        $template = Template::factory()->create();
+        $this->claude($this->answer(null, [
+            ['kind' => 'TEMPLATE', 'label' => 'Event', 'detail' => null, 'value' => (string) $template->id, 'recommended' => true],
+            ['kind' => 'NO_TEMPLATE', 'label' => 'Ohne alles', 'detail' => null, 'value' => null, 'recommended' => false],
+        ], 'Der Meilenstein endet am 2027-01-31, klicke «Jetzt eintragen». Todos kommen in die Timeline.'));
+
+        $result = $this->as('manager')->gql('mutation { draftPlan(messages: [{role: USER, content: "Neues Projekt"}]) { reply choices { kind label } } }')->json('data.draftPlan');
+
+        $this->assertSame(['TEMPLATE', 'NO_TEMPLATE', 'IDEA'], array_column($result['choices'], 'kind'));
+        $this->assertSame([$template->displayName(), __('assistant.no_template'), __('assistant.keep_as_idea')], array_column($result['choices'], 'label'));
+        $this->assertStringNotContainsString('2027-01-31', $result['reply']);
+        $this->assertStringContainsString('2027', $result['reply']);
+
+        $locale = app()->getLocale();
+        app()->setLocale('de');
+        $this->assertSame('Der Milestone endet. Wähle «Jetzt eintragen». ToDos in die Zeitachse, drei Milestones.', Glossary::apply('Der Meilenstein endet. Klicke «Jetzt eintragen». Todos in die Timeline, drei Meilensteine.'));
+        app()->setLocale($locale);
     }
 
     public function test_the_detail_of_buttons_is_built_by_the_server_without_ids_or_iso_dates(): void

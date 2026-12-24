@@ -102,6 +102,9 @@
     "label": "Projekt",
     "all": "Alle Projekte"
   },
+  "form": {
+    "dateIncomplete": "Das Datum ist unvollständig. Gib Tag, Monat und Jahr ein oder leere das Feld."
+  },
   "error": {
     "notFound": "Diese Seite gibt es nicht.",
     "generic": "Etwas ist schiefgelaufen.",
@@ -247,7 +250,9 @@
       "description": "Beschreibung",
       "iconHint": "Erscheint in der Seitenleiste vor dem Projektnamen.",
       "locale": "Sprache der Mails",
-      "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache."
+      "localeHint": "Benachrichtigungen zu diesem Projekt kommen in dieser Sprache.",
+      "repository": "GitHub-Repository",
+      "repositoryHint": "Form owner/name, zum Beispiel octocat/hello-world. Damit öffnet die Commit-Liste einen Commit auf GitHub. Leer: keine Taste."
     },
     "archive": {
       "title": "Archiv"
@@ -276,6 +281,9 @@
     "overdue": "überfällig"
   },
   "common": {
+    "loading": "Wird geladen …",
+    "loadError": "Das Laden hat nicht geklappt.",
+    "retry": "Erneut versuchen",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "edit": "Ändern",
@@ -329,7 +337,6 @@
       "oldestFirst": "Älteste oben",
       "sortNewestHint": "Zeigt die neueste Version oben. Wähle die Taste, um die älteste oben zu zeigen.",
       "sortOldestHint": "Zeigt die älteste Version oben. Wähle die Taste, um die neueste oben zu zeigen.",
-      "showPrices": "Preise anzeigen",
       "orderByVersion": "Nach Version ordnen",
       "order": {
         "title": "Milestones nach Version ordnen",
@@ -408,6 +415,7 @@
     "none": "Keine ToDo gefunden."
   },
   "item": {
+    "reference": "Kennung {ref}",
     "fields": {
       "title": "Titel",
       "dueDate": "Fällig am",
@@ -533,7 +541,20 @@
       "label": "Commit",
       "hint": "Hash der Umsetzung. Leer lassen, solange es keinen gibt.",
       "hintDone": "Hash der Umsetzung. Gab es keinen, wähle «Ohne Commit».",
-      "none": "Ohne Commit"
+      "none": "Ohne Commit",
+      "listLabel": "Commits",
+      "add": "Commit hinzufügen",
+      "remove": "Commit {sha} entfernen",
+      "removeNone": "«Ohne Commit» entfernen",
+      "openOnGithub": "Auf GitHub öffnen",
+      "openOnGithubFor": "Commit {sha} auf GitHub öffnen",
+      "removeTitle": "Entfernen",
+      "confirmRemove": "Commit entfernen?",
+      "confirmYes": "Ja, entfernen",
+      "duplicate": "Dieser Commit ist schon angefügt.",
+      "empty": "Kein Commit",
+      "addHint": "Hash eines Commits. Er kommt ans Ende der Liste.",
+      "addHintDone": "Hash eines Commits. Er kommt ans Ende der Liste. Gab es keinen, wähle «Ohne Commit»."
     },
     "assigneeGroups": {
       "members": "Mitglieder",
@@ -628,7 +649,7 @@
       "missing": "Dieser Agent hat noch keine Persona. Übernimm eine Vorlage oder schreibe die Anweisungen selbst.",
       "template": "Vorlage",
       "apply": "Übernehmen",
-      "applied": "Die Vorlage {name} ist übernommen. Speichere die Persona, um sie zu behalten.",
+      "applied": "Die Vorlage {name} ist übernommen und gespeichert.",
       "saved": "Persona gespeichert.",
       "save": "Persona speichern",
       "discard": "Änderungen verwerfen?",
@@ -1098,7 +1119,6 @@
       "emptyTitle": "Was soll ergänzt oder geplant werden?",
       "emptyDescription": "Beschreibe eine Aufgabe, ein ToDo oder ein ganzes Projekt. Wo etwas unklar ist, fragt der Assistent nach. Gespeichert wird erst mit «Jetzt eintragen».",
       "targetKind": "Was möchtest du planen?",
-      "targetHint": "Automatisch plant der Assistent passende Milestones, ToDo und Tasks. Die Auswahl gilt für einen neuen Chat.",
       "targetAutomatic": "Automatisch",
       "targetMilestone": "Milestones",
       "targetTodo": "ToDo",
@@ -1108,18 +1128,33 @@
       "listening": "Ich höre zu …",
       "send": "Senden",
       "reset": "Neu beginnen",
-      "thinking": "Claude entwirft den Plan … das kann eine Minute dauern.",
+      "thinking": "Claude arbeitet daran … das kann eine Minute dauern.",
       "planReady": "Der Entwurf steht in der Vorschau.",
       "voiceStart": "Spracheingabe starten",
       "voiceStop": "Spracheingabe beenden",
-      "voiceHint": "Spracheingabe: Der Browser schickt die Aufnahme zur Erkennung an seinen Anbieter (Google bei Chrome, Microsoft bei Edge).",
+      "voiceHint": "Spracheingabe: Dein Browser schickt die Aufnahme zur Erkennung an {provider}.",
+      "voiceHintGeneric": "Spracheingabe: Dein Browser schickt die Aufnahme zur Erkennung an seinen Anbieter, zum Beispiel Apple, Google oder Microsoft.",
       "voiceError": "Spracheingabe nicht möglich ({error}). Ist das Mikrofon erlaubt?",
       "choices": "Antwortmöglichkeiten",
       "recommended": "empfohlen",
       "chose": "Ich wähle: {label}",
       "showAll": "Zeig mir alle Möglichkeiten.",
       "planIdea": "Plane diese Idee.",
-      "otherProject": "Anderes Projekt"
+      "project": "Projekt",
+      "projectAutomatic": "Automatisch",
+      "projectHintAutomatic": "Der Assistent nimmt das Projekt, das du in der Nachricht nennst, oder fragt nach.",
+      "projectHint": "Der Assistent ergänzt dieses Projekt.",
+      "projectNamed": "Aus deiner Nachricht übernommen.",
+      "targetHints": {
+        "AUTOMATIC": "Der Assistent plant passende Milestones, ToDos und Tasks.",
+        "MILESTONE": "Der Assistent plant nur neue Milestones.",
+        "TODO": "Der Assistent plant neue ToDos in einem bestehenden Milestone.",
+        "TASK": "Der Assistent ergänzt Tasks in einem bestehenden ToDo.",
+        "IDEA": "Nichts kommt in ein Projekt: Der Text bleibt als Idee."
+      },
+      "locked": "Gilt, bis du neu beginnst.",
+      "ideaDraft": "Der gespeicherte Entwurf der Idee steht in der Vorschau. Prüfe ihn und wähle «Jetzt eintragen», oder sag mir, was ich ändern soll.",
+      "ideaDraftChanged": "Das Projekt hat sich seit dem Entwurf geändert: {list} Sag mir, ob ich den Entwurf anpassen soll."
     },
     "preview": {
       "title": "Vorschau",
@@ -1127,7 +1162,7 @@
       "description": "Beschreibung",
       "noDescription": "Keine Beschreibung",
       "members": "Mitglieder",
-      "timeline": "Timeline",
+      "timeline": "Zeitachse",
       "noDate": "Ohne Datum",
       "milestoneCount": "Keine Milestones | 1 Milestone | {count} Milestones",
       "todoCount": "Keine ToDo | 1 ToDo | {count} ToDo",
@@ -1145,13 +1180,13 @@
       "importFailed": "Nicht eingetragen"
     },
     "ideaSaved": "In Ideen abgelegt.",
-    "addingTo": "Ergänzt wird: {name}",
     "plan": {
       "title": "Vorschau",
       "counts": "Neu: {list}",
       "errors": "Die Vorschau meldet Fehler",
       "warnings": "Keine Warnung | 1 Warnung, die Vorschau lässt eine Angabe weg | {count} Warnungen, die Vorschau lässt Angaben weg",
       "hints": "Hinweise",
+      "newLabels": "Neue Labels",
       "notify": "Zuweisungs-Mails senden",
       "notifyHint": "Wer einen Task zugewiesen bekommt, erhält eine Mail.",
       "importNow": "Jetzt eintragen",
@@ -1198,7 +1233,9 @@
     "moveUp": "«{name}» nach oben",
     "moveDown": "«{name}» nach unten",
     "removeLabel": "«{name}» entfernen",
-    "editorHint": "Der Name in {language} ist Pflicht, weitere Sprachen sind freiwillig. Ein Label behält seinen Schlüssel, auch wenn du es umbenennst.",
+    "editorHint": "Der Name in {language} ist Pflicht, weitere Sprachen sind frei. Der Schlüssel ist der Name des Labels in Dateien und für Agenten: a–z, 0–9, _ und -. Er entsteht aus dem englischen Namen, wenn du keinen eingibst, und ändert sich nie, sobald das Label gespeichert ist.",
+    "key": "Schlüssel",
+    "keyFixed": "Der Schlüssel ändert sich nie.",
     "requiredNote": "Der Name in {language} fehlt.",
     "fallbackNote": "Ohne Namen in {language} erscheint das Label dort mit dem Namen in {shown}.",
     "maxReached": "Höchstens {max} Labels.",
@@ -1384,6 +1421,10 @@
         "title": "Task-Labels",
         "description": "Zuordnung: welche Labels an einem Task hängen."
       },
+      "task_commits": {
+        "title": "Task-Commits",
+        "description": "Die Commits eines Tasks, in ihrer Reihenfolge (Auftrag 48). «Ohne Commit» steht nicht hier, sondern in tasks.without_commit."
+      },
       "project_webhooks": {
         "title": "Webhooks",
         "description": "Pro Projekt eine Benachrichtigung bei Änderungen der Planer-Datei: GitHub oder eine Adresse. Das Geheimnis ist verschlüsselt gespeichert."
@@ -1548,6 +1589,14 @@
         "planer_revision": {
           "label": "Revision",
           "description": "Zählt jede Änderung an der Planer-Datei. Nur die App erhöht sie."
+        },
+        "show_prices": {
+          "label": "Preise anzeigen",
+          "description": "Ob die Zeitachse des Projekts die Preise der Milestones zeigt. Nur die Anzeige; sehen darf einen Preis nur, wer Abrechnung verwalten darf."
+        },
+        "repository": {
+          "label": "GitHub-Repository",
+          "description": "Das Repository des Projekts als besitzer/name. Damit zeigt die Commit-Liste eine Taste, die den Commit auf GitHub öffnet."
         },
         "template_id": {
           "label": "Vorlage",
@@ -1783,7 +1832,11 @@
         },
         "commit": {
           "label": "Commit",
-          "description": "Hash der Umsetzung (7 bis 40 Zeichen), none für erledigte Tasks ohne Commit, leer wenn noch keiner eingetragen ist."
+          "description": "Veraltet (Auftrag 48): früher der Commit des Tasks. Wird nicht mehr gelesen oder geschrieben, die Commits stehen in task_commits."
+        },
+        "without_commit": {
+          "label": "Ohne Commit",
+          "description": "Erledigt ohne Commit (none). Nur bei erledigten Tasks, nie zusammen mit Einträgen in task_commits."
         },
         "done_at": {
           "label": "Erledigt am",
@@ -1878,6 +1931,28 @@
         "task_id": {
           "label": "Task",
           "description": "Der Task, an dem das Label hängt."
+        }
+      },
+      "task_commits": {
+        "id": {
+          "label": "ID",
+          "description": "Eindeutige Nummer des Eintrags."
+        },
+        "task_id": {
+          "label": "Task",
+          "description": "Der Task, zu dem der Commit gehört."
+        },
+        "sha": {
+          "label": "Hash",
+          "description": "Hash des Commits, 7 bis 40 Zeichen, klein geschrieben. Je Task nur einmal."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Reihenfolge in der Liste des Tasks, von 0 an."
+        },
+        "created_at": {
+          "label": "Angelegt",
+          "description": "Wann der Commit eingetragen wurde."
         }
       },
       "project_webhooks": {
@@ -2090,6 +2165,10 @@
         "file_text": {
           "label": "Dateitext",
           "description": "Der Text der Datei als UTF-8."
+        },
+        "file_uploaded_at": {
+          "label": "Hochgeladen",
+          "description": "Wann die Datei hochgeladen wurde."
         },
         "shared_with_tools": {
           "label": "Für Werkzeuge",
@@ -2405,7 +2484,7 @@
     "restored": "Wiederhergestellt",
     "restoreFailed": "Wiederherstellen nicht möglich",
     "projectsTitle": "Papierkorb",
-    "projectsHint": "Gelöschte Projekte, die du wiederherstellen darfst.",
+    "projectsHint": "Gelöschte Projekte und Ideen, die du wiederherstellen darfst.",
     "hint": "Gelöschtes bleibt hier, bis es jemand endgültig löscht. Wiederhergestelltes steht am Ende seiner Liste.",
     "empty": "Der Papierkorb ist leer.",
     "restore": "Wiederherstellen",
@@ -2440,7 +2519,10 @@
       "COMMENT": "{count} Kommentar | {count} Kommentare",
       "IDEA": "{count} Idee | {count} Ideen",
       "DOCUMENT": "{count} Dokument | {count} Dokumente"
-    }
+    },
+    "restoredIdea": "Idee «{title}» wiederhergestellt.",
+    "restoredProject": "Projekt «{title}» wiederhergestellt.",
+    "show": "Zeigen"
   },
   "planer": {
     "tree": "Plan",
@@ -2560,7 +2642,7 @@
   },
   "ideas": {
     "title": "Ideen",
-    "intro": "Deine privaten Ideen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
+    "intro": "Deine eigenen Ideen und die, die Mitglieder ihren Projekten zeigen. Plane sie später mit dem Assistenten oder lege Entwürfe hier ab.",
     "new": "Neue Idee",
     "loadMore": "Weitere laden",
     "shownOf": "{shown} von {total}",
@@ -2612,6 +2694,7 @@
     "adjust": "Im Assistenten anpassen",
     "adoptLocked": "Annehmen ist gesperrt, bis der Entwurf wieder passt.",
     "adopted": "Projekt {name} angelegt.",
+    "adoptedAdded": "Vorschlag in {name} übernommen.",
     "discarded": "Vorschlag verworfen.",
     "open": "Öffnen",
     "dashboard": "Ein Vorschlag von Agenten wartet auf dich. | {count} Vorschläge von Agenten warten auf dich.",
@@ -2619,6 +2702,9 @@
     "adopt": {
       "titleProject": "Vorschlag als Projekt anlegen",
       "titlePlan": "Vorschlag in Projekt übernehmen",
+      "newProject": "Neues Projekt",
+      "targetLabel": "Projekt",
+      "targetHint": "Wähle ein bestehendes Projekt, um den Vorschlag dort zu ergänzen.",
       "name": "Projektname",
       "nameHint": "Du kannst ihn später ändern.",
       "target": "Der Vorschlag ergänzt das Projekt {project}.",
@@ -2646,7 +2732,16 @@
     "emptyExplain": "Eine Idee ist ein Einfall, der noch kein Task ist: ein Gedanke, ein Entwurf, eine Frage. Du kannst sie später mit dem Assistenten planen.",
     "capture": "Idee erfassen",
     "ideaTasks": "Tasks mit Status Idee ({count})",
-    "menuCount": "Ideen, {count} offen"
+    "menuCount": "Ideen, {count} offen",
+    "reopened": "Idee «{title}» wieder geöffnet.",
+    "discardedIdea": "Idee «{title}» verworfen.",
+    "show": "Zeigen",
+    "showAll": "Alle zeigen",
+    "emptyFiltered": {
+      "OPEN": "Keine offenen Ideen",
+      "ADOPTED": "Keine angenommenen Ideen",
+      "DISCARDED": "Keine verworfenen Ideen"
+    }
   },
   "aiContext": {
     "title": "KI-Kontext",
@@ -2666,7 +2761,14 @@
     "shareHint": "Der Kontext ist dann auch über den Zugang für Claude lesbar.",
     "clear": "Alles entfernen",
     "saved": "KI-Kontext gespeichert.",
-    "fileSaved": "Datei gespeichert."
+    "fileSaved": "Datei gespeichert.",
+    "fileHint": "Die Datei wird sofort gespeichert, der Text erst mit «Speichern».",
+    "viewFile": "Inhalt ansehen",
+    "fileInfo": "hochgeladen {date} · {count} Zeichen",
+    "fileInfoNoDate": "{count} Zeichen",
+    "fileRemoved": "Datei «{name}» entfernt.",
+    "undo": "Rückgängig",
+    "fileRestored": "Datei «{name}» wiederhergestellt."
   },
   "zen": {
     "menu": "Menü",
@@ -2704,9 +2806,15 @@
   "command": {
     "title": "Suche",
     "search": "Suche",
-    "placeholder": "Seite, Projekt, Aktion oder „Zen“ …",
+    "placeholder": "Seite, Projekt, Kennung wie k-1460 …",
+    "notFound": "{ref} nicht gefunden oder kein Zugriff.",
+    "searching": "Suche …",
+    "hitCount": "{count} Treffer | {count} Treffer",
+    "inTrash": "im Papierkorb",
+    "archived": "archiviert",
     "none": "Nichts gefunden.",
     "group": {
+      "hit": "Treffer",
       "action": "Aktionen",
       "page": "Seiten",
       "project": "Projekte"
@@ -3084,6 +3192,9 @@
       "noCustomer": "Kein Kunde",
       "customerHint": "Erledigte Meilensteine mit Preis werden diesem Kunden verrechnet.",
       "saved": "Kunde gespeichert.",
+      "showPrices": "Preise anzeigen",
+      "showPricesHint": "Zeigt die Preise der Milestones in der Zeitachse dieses Projekts. Standard: aus.",
+      "showPricesFailed": "Die Einstellung konnte nicht gespeichert werden.",
       "manage": "Kunden verwalten"
     },
     "milestone": {

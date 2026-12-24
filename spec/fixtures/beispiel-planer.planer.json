@@ -78,7 +78,9 @@
                 "backend",
                 "feature"
               ],
-              "commit": "abc1234",
+              "commits": [
+                "abc1234"
+              ],
               "userStory": {
                 "role": "Owner",
                 "goal": "doppelte Positionen bei gleichzeitigem Anlegen vermeiden",
@@ -93,7 +95,9 @@
                 "backend",
                 "bug"
               ],
-              "commit": "def5678"
+              "commits": [
+                "def5678"
+              ]
             }
           ]
         },
@@ -105,7 +109,9 @@
               "id": "k-003",
               "title": "Doppelte Positionen erkennen",
               "status": "done",
-              "commit": "9a8b7c6"
+              "commits": [
+                "9a8b7c6"
+              ]
             }
           ]
         }

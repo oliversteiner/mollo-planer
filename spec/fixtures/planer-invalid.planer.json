@@ -43,7 +43,9 @@
               "id": "k-003",
               "title": "Altbestand übernommen",
               "status": "done",
-              "commit": "none"
+              "commits": [
+                "none"
+              ]
             }
           ]
         }
@@ -61,7 +63,9 @@
               "id": "k-004",
               "title": "Filter nach Status",
               "status": "open",
-              "commit": "none"
+              "commits": [
+                "none"
+              ]
             },
             {
               "id": "k-002",

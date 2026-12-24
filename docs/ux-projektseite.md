@@ -164,7 +164,7 @@ Nur wer `billing.manage` hat; die API liefert `priceCents` und `billing` sonst `
 
 | Zustand | Anzeige |
 |---|---|
-| Lädt (erstes Mal) | Drei Platzhalter in Zeilenhöhe eines zugeklappten Milestones (`wa-skeleton effect="sheen"`, je Kreis + zwei Balken) statt eines Blocks; Werkzeugleiste verborgen |
+| Lädt (erstes Mal) | Ein `wa-spinner` (`LoadingState`) mittig statt Platzhalter-Zeilen (Auftrag 114); Werkzeugleiste verborgen |
 | Lädt (Polling, Neuladen) | nichts, Inhalt bleibt stehen |
 | Fehler | `wa-callout variant="danger"` mit Symbol `triangle-exclamation`: «Die Milestones konnten nicht geladen werden.» + Taste «Erneut versuchen» (`refetch`). Kein leerer Zustand, keine Werkzeugleiste (B4). Neues Muster; danach auch für andere Listen nutzbar |
 | Leer | wie heute (`EmptyState`, `flag-checkered`, Hinweis nur mit `MILESTONE_CREATE`) |

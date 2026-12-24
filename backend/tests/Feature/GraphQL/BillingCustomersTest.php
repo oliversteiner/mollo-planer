@@ -147,6 +147,24 @@ class BillingCustomersTest extends GraphQLTestCase
             ->assertJsonPath('data.customer.projects.0.name', 'Mollo Planer');
     }
 
+    public function test_the_prices_are_hidden_by_default_and_only_billing_managers_switch_them(): void
+    {
+        $query = '{ project(id: "'.$this->project->id.'") { showPrices } }';
+        $mutation = 'mutation ($p: ID!, $s: Boolean!) { setProjectShowPrices(projectId: $p, showPrices: $s) { showPrices } }';
+
+        $this->as('owner')->gql($query)->assertJsonPath('data.project.showPrices', false);
+
+        $this->as('admin')->gql($mutation, ['p' => $this->project->id, 's' => true])
+            ->assertJsonMissingPath('errors')
+            ->assertJsonPath('data.setProjectShowPrices.showPrices', true);
+
+        $this->as('owner')->gql($query)->assertJsonPath('data.project.showPrices', true);
+
+        $this->as('owner')->gql($mutation, ['p' => $this->project->id, 's' => false])
+            ->assertJsonPath('data.setProjectShowPrices', null);
+        $this->as('owner')->gql($query)->assertJsonPath('data.project.showPrices', true);
+    }
+
     public function test_an_archived_customer_is_not_given_to_another_project(): void
     {
         $customer = Customer::factory()->archived()->create();

@@ -72,6 +72,12 @@ const { t } = useI18n()
         data-zen="hide"
       />
     </div>
+    <ItemRef
+      :id="task.id"
+      kind="task"
+      class="task-ref"
+      data-zen="hide"
+    />
     <div class="task-meta">
       <TaskLabels
         :labels="task.labels"
@@ -153,6 +159,17 @@ const { t } = useI18n()
 
 .task-handle:active {
   cursor: grabbing;
+}
+
+.task-handle,
+.task-icon {
+  order: -2;
+}
+
+/* After the title in the DOM (a screen reader hears the title first), before it on the screen. */
+.task-ref {
+  order: -1;
+  margin-block-start: var(--wa-space-3xs);
 }
 
 .task-icon {

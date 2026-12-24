@@ -95,6 +95,38 @@ describe('ideas page', () => {
     expect(variables().status).toBe('ADOPTED')
   })
 
+  it('passes the chosen status to the numbers of the project filter (121 D1)', async () => {
+    const page = await mountSuspended(Ideas)
+    const options = () => (queryVariables as (() => Record<string, unknown>)[]).filter(entry => typeof entry === 'function' && 'forMe' in entry() && !('first' in entry()) && !('projectIds' in entry())).at(-1)!() as { status: string | null }
+
+    expect(options().status).toBe('OPEN')
+
+    await page.findAll('wa-button').find(button => button.text().startsWith('Verworfen'))!.trigger('click')
+
+    expect(options().status).toBe('DISCARDED')
+  })
+
+  it('asks an optional reason in the card when an own idea is discarded (121 D8)', async () => {
+    const page = await mountSuspended(Ideas)
+    const card = page.findAll('wa-card')[0]!
+
+    await card.findAll('wa-button').find(button => button.text() === 'Verwerfen')!.trigger('click')
+
+    expect(card.find('[data-reason-field]').exists()).toBe(true)
+    expect(card.text()).toContain('Abbrechen')
+  })
+
+  it('says which filter is empty and offers «Alle zeigen» (121 D4)', async () => {
+    data.ideas = []
+    const page = await mountSuspended(Ideas)
+
+    expect(page.text()).toContain('Keine offenen Ideen')
+
+    await page.findAll('wa-button').find(button => button.text() === 'Alle zeigen')!.trigger('click')
+
+    expect((listVariables() as () => { status: string | null })().status).toBeNull()
+  })
+
   it('shows the number of every filter as a pill, in the name for screen readers too', async () => {
     const page = await mountSuspended(Ideas)
     const open = page.findAll('wa-button').find(button => button.text().startsWith('Offen'))!

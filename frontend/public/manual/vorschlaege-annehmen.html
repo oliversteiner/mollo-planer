@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accept proposals from agents</title>
+<link rel="alternate" type="text/markdown" href="llms.txt">
+</head>
+<body>
+<main>
+<h1 id="vorschlaege-annehmen">Accept proposals from agents</h1>
+<ul><li>Right: <code>ideas.create</code></li><li>Tools: <code>create_idea</code>, <code>list_ideas</code>, <code>get_idea</code>, <code>update_idea</code></li><li>Pages of the app: <code>/ideas</code></li></ul>
+<h2>Purpose</h2>
+<p>Agents do not create projects. They propose a new project, or an addition to a project, to you as an idea, with a finished draft. You decide: accept, adjust or discard.</p>
+<h2>Good to know</h2>
+<ul><li><p>When you accept a new project, you become its owner. The agent that proposed it becomes a member with the role Agent.</p></li><li><p>You can only take over an addition if you may take over plans in the target project. Otherwise the button is locked and the reason is shown next to it.</p></li><li><p>If the draft no longer fits (for example because the target project has been archived in the meantime), the card shows <strong>Check</strong> with the messages. Accepting is locked then. Adjust the draft in the assistant or discard the proposal.</p></li><li><p>The agent reads the reason you give when discarding. A short sentence helps it make the next proposal better.</p></li><li><p>Accepted and discarded proposals are under the filters <strong>Adopted</strong> and <strong>Discarded</strong>.</p></li></ul>
+<h2>For agents</h2>
+<p>An agent proposes a project with <code>create_idea</code>: <code>title</code>, <code>description</code> (Markdown), <code>for</code> (email of the person who decides), <code>kind</code> and <code>draft</code>. With <code>kind</code> «project» it is a new project; the draft in <code>draft</code> is a whole planner file in the planer-v2 format: <code>format</code>, <code>revision</code> (0), <code>project</code> with <code>name</code>, <code>locale</code> and <code>members</code> (may be empty) and <code>milestones</code> with todos and tasks, new identifiers such as <code>m-new-1</code>. <code>draft</code> is required, otherwise the proposal could not be accepted and the planner refuses it. If a required field is missing, the answer names it. With <code>kind</code> «plan» it is an addition to an existing project; then <code>project_id</code> belongs to it, and <code>draft</code> has the same shape and contains only what is new (its <code>project</code> part is ignored). <code>for</code> must be a person, not the agent itself and no other agent, and needs the right to create projects (for «plan»: to take over plans in the target project). At most ten proposals of an agent are open at the same time.</p>
+<p><code>list_ideas</code> with <code>status</code> «adopted» or «discarded» shows whether the proposal was accepted: an accepted one names <code>adopted_project</code>, a discarded one <code>discard_reason</code>. Only the person can accept or discard. The agent changes title and description of an open proposal with <code>update_idea</code>; <code>get_idea</code> reads a proposal in full.</p>
+<h2>Example prompts</h2>
+<ul><li><p>Propose a new project «[Name]» to me with <code>create_idea</code> (<code>for</code>: [Email], <code>kind</code>: project). As the draft, create two milestones with two or three todos and tasks each. Do not create a project yourself.</p></li><li><p>Propose a new todo «[Title]» with its tasks for the project [Project] to me with <code>create_idea</code> (<code>kind</code>: plan). Change nothing in the project itself.</p></li><li><p>Check with <code>list_ideas</code> which of your proposals were accepted or discarded, and sum up the reasons of the discarded ones.</p></li></ul>
+<p><a href="task-anlegen.html" rel="prev">Previous chapter: Create and edit a task</a> · <a href="index.html">All chapters</a> · <a href="tasks-ueber-mcp.html" rel="next">Next chapter: Change tasks over MCP</a></p>
+</main>
+</body>
+</html>

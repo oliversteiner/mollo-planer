@@ -17,6 +17,30 @@ function openDrawer(): HTMLElement & { open: boolean } {
 }
 
 describe('useToast', () => {
+  it('keeps a message at least 9 seconds, longer with a button (X3)', () => {
+    const toast = useToast()
+
+    const plain = toast.add({ title: 'Gespeichert', color: 'success' })
+    const withButton = toast.add({ title: 'Gelöscht', action: { label: 'Rückgängig', run: vi.fn() } })
+
+    expect(Number(plain.getAttribute('duration'))).toBeGreaterThanOrEqual(9000)
+    expect(Number(withButton.getAttribute('duration'))).toBeGreaterThan(Number(plain.getAttribute('duration')))
+  })
+
+  it('puts the stack at the top centre, on the page and inside an overlay (131)', () => {
+    const toast = useToast()
+
+    toast.add({ title: 'Seite' })
+    const drawer = openDrawer()
+    toast.add({ title: 'Schublade' })
+
+    const stacks = [...document.querySelectorAll('wa-toast')]
+
+    expect(stacks).toHaveLength(2)
+    expect(stacks.map(stack => stack.getAttribute('placement'))).toEqual(['top-center', 'top-center'])
+    expect(drawer.querySelector(':scope > wa-toast')).not.toBeNull()
+  })
+
   it('adds a message to one shared stack with the variant of its colour', () => {
     const toast = useToast()
 

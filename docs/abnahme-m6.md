@@ -87,3 +87,22 @@ Ergebnis: **Abgenommen am 2026-11-18 durch Oliver.** F10 (Verknüpfung zur genan
 - [x] ✅ F10.3: Claude antwortet wieder; `assistant:ping` laut Bob OK.
 - [x] ✅ F10.1: „Weihnachtsessen 2026 … Nimm die Vorlage Event“ → Projekt mit `template` Event, `projectCount` 2 → 3.
 - [x] ✅ F10.2: Knöpfe „Go-live · empfohlen, fällig 29. Januar 2027 · 2 ToDos“, „Design freigegeben, fällig 20. November 2026 · Version 1.1 · 2 ToDos“, keine internen IDs.
+
+## Sichtprüfung TEST (11. und 17.12.2026, Oliver mit Stuard P)
+
+Durchgeführt auf TEST (Teil F über den Connector auf PROD, Projekt 18) mit der Testperson «Alice Test». Quelle: `next-work/abnahme/121/sichtpruefung-test.md`. Die ❌ sind in Auftrag 121 («Korrekturen aus der Sichtprüfung M6») behoben oder dort eingeplant.
+
+| Teil | Inhalt | Ergebnis | Kennungen und Verweis |
+|---|---|---|---|
+| 0 | Vorbereitung | ✅ | 0.1–0.3: `assistant:ping`, Spielprojekt, Testperson |
+| A | Assistent ergänzt ein Projekt | ❌ → 121 A, B, C | A-1 bis A-19 (Eingaben, Datum in der Sprache, Wörter nach Glossar, Tastenbeschriftung), I-1 (Vorschlag «Neues Projekt» in ein bestehendes Projekt) |
+| B | Neues Projekt aus Vorlage | ✅, ein ❌ → 121 F | B1–B4 ✅; B2a Labels der Vorlage «Event» mischten Deutsch und Englisch |
+| C | Ideen | ❌ → 121 D | C1–C7: Zahlen, Texte, Meldung mit Link «Zeigen», Leerzustand, Papierkorb; C5 ✅ (⏸ erledigt) |
+| D | KI-Kontext | ❌ → 121 E | D3c Datei ansehen, D3d Fehler zurücksetzen, D3e «Speichern» nur bei Änderungen; D3a ✅ (⏸ erledigt) |
+| E | Als Mitglied (Alice) | ✅, Prüfaufbau ❌ | Mitgliedschaft von Alice war entfernt (kein App-Fehler); Administration für Mitglieder bleibt, Missbrauchsprüfung in 121 F5 |
+| F | MCP-Werkzeuge (PROD) | ✅ (⏸ erledigt) | F1a–F5 |
+| G | Darstellung | ✅ hell/Englisch, ❌ Fokus | G3 Fokus im Dialog «Neue Idee» und Tab-Reihenfolge im Assistenten → 121 B, D; X4 Lupe im Suchfeld → 121 F |
+| H | UX-Regeln | ✅ / ❌ | H1–H13; X1 Datumsfelder, X3 Dauer der Meldungen → 121 F |
+| I | Aufräumen | ✅ | I1–I3 (Testdaten bereinigt; «Testidee Fotowand» wartet auf Auftrag 110) |
+
+Ergebnis: Sichtprüfung durchgeführt, Korrekturen in Auftrag 121; Abnahme nach der Nachprüfung durch Oliver.

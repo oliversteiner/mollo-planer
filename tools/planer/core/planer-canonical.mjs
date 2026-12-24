@@ -9,13 +9,13 @@ import { canonicalDescription } from './richtext.mjs';
 
 const ORDER = {
   root: ['$schema', 'format', 'revision', 'excerpt', 'changed', 'project', 'milestones'],
-  project: ['name', 'description', 'locale', 'members', 'labels'],
+  project: ['name', 'description', 'locale', 'repository', 'members', 'labels'],
   member: ['email', 'role'],
   label: ['key', 'names', 'category', 'color'],
   milestone: ['id', 'title', 'description', 'dueDate', 'release', 'todos'],
   release: ['version', 'status', 'date'],
   todo: ['id', 'title', 'description', 'dueDate', 'tasks'],
-  task: ['id', 'title', 'description', 'dueDate', 'status', 'assigneeEmail', 'labels', 'commit', 'userStory'],
+  task: ['id', 'title', 'description', 'dueDate', 'status', 'assigneeEmail', 'labels', 'commits', 'commit', 'userStory'],
   story: ['role', 'goal', 'benefit'],
 };
 

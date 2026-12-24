@@ -350,6 +350,10 @@ extend type Mutation @guard {
   setProjectCustomer(projectId: ID!, customerId: ID): Project!
     @can(ability: "manage", model: "App\\Models\\BillingSetting")
     @field(resolver: "App\\GraphQL\\Billing\\CustomerMutations@setProjectCustomer")
+  "Preise in der Zeitachse des Projekts anzeigen oder verbergen (Standard: verbergen). Nur mit billing.manage."
+  setProjectShowPrices(projectId: ID!, showPrices: Boolean!): Project!
+    @can(ability: "manage", model: "App\\Models\\BillingSetting")
+    @field(resolver: "App\\GraphQL\\Billing\\CustomerMutations@setProjectShowPrices")
   "Fixpreis des Meilensteins in Rappen setzen oder (null) entfernen. 0 bis 999 999 999 (Grenze der QR-Rechnung)."
   setMilestonePrice(milestoneId: ID!, priceCents: Int @rules(apply: ["nullable", "integer", "min:0", "max:999999999"])): Milestone!
     @can(ability: "manage", model: "App\\Models\\BillingSetting")

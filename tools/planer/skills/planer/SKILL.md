@@ -24,10 +24,10 @@ Ist nur eine `docs/*.planer.json` im Ordner, genügt der Befehl. Mehrere Dateien
 | `revision` | Stand der App (ändern die Helfer nie) | Zahl |
 | `add milestone --title T [--version M.m [--release-status planned\|released]] [--due JJJJ-MM-TT]` | Milestone anlegen, ans Ende | `m-new-N angelegt` |
 | `add todo --milestone m-<Zahl> --title T [--due …]` | ToDo anlegen, ans Ende | `t-new-N angelegt` |
-| `add task --todo t-<Zahl> --title T [--status …] [--assignee E-Mail] [--label L]… [--commit H\|none] [--due …]` | Task anlegen, ans Ende | `k-new-N angelegt` |
+| `add task --todo t-<Zahl> --title T [--status …] [--assignee E-Mail] [--label L]… [--commit H[,H…]\|none] [--due …]` | Task anlegen, ans Ende | `k-new-N angelegt` |
 | `add <art> --json` | Element mit Beschreibung, userStory und allem übrigen. JSON auf stdin, ohne `id` | wie oben |
 | `move <id> [--to <ziel>] [--position N]` | Verschieben. Task: `--to` ist ein ToDo. ToDo: `--to` ist ein Milestone. Ohne `--to` bleibt der Elternteil. | `<id> verschoben` |
-| `status <k-<Zahl>> idea\|planned\|open\|in_progress\|review\|done [--commit H\|none]` | Status eines Tasks setzen | `k-<Zahl>: alt → neu` |
+| `status <k-<Zahl>> idea\|planned\|open\|in_progress\|review\|done [--commit H[,H…]\|none]` | Status eines Tasks setzen | `k-<Zahl>: alt → neu` |
 
 ## Regeln
 

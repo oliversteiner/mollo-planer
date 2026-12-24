@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { validatePlaner } from '../core/validate-planer.mjs';
 import { canonicalText } from '../core/planer-canonical.mjs';
-import { CommandError, addElement, findNode, listLines, moveElement, setStatus } from '../core/planer-edit.mjs';
+import { CommandError, addElement, findNode, listLines, moveElement, setCommits, setStatus } from '../core/planer-edit.mjs';
 
 /**
  * Helfer-Befehle für planer-v2: add, move, status, list, show, revision.
@@ -19,10 +19,10 @@ const ELEMENT_FLAGS = ['title', 'description', 'due', 'version', 'release-status
 const USAGE = `Verwendung (planer-v2, Datei per --datei oder docs/*.planer.json):
   mollo-planer add milestone --title <Text> [--due JJJJ-MM-TT] [--version M.m [--release-status planned|released]]
   mollo-planer add todo --milestone <m-id> --title <Text> [--due JJJJ-MM-TT]
-  mollo-planer add task --todo <t-id> --title <Text> [--status idea|planned|open|in_progress|review|done] [--assignee <E-Mail>] [--label <Name|Schlüssel>]... [--commit <Hash|none>] [--due JJJJ-MM-TT]
+  mollo-planer add task --todo <t-id> --title <Text> [--status idea|planned|open|in_progress|review|done] [--assignee <E-Mail>] [--label <Name|Schlüssel>]... [--commit <Hash>[,<Hash>…]|none] [--due JJJJ-MM-TT]
   mollo-planer add <milestone|todo|task> --json          Element als JSON auf stdin (für Beschreibung, userStory, …)
   mollo-planer move <id> [--to <ziel-id>] [--position <N>]
-  mollo-planer status <k-id> idea|planned|open|in_progress|review|done [--commit <Hash|none>]
+  mollo-planer status <k-id> idea|planned|open|in_progress|review|done [--commit <Hash>[,<Hash>…]|none]
   mollo-planer list [--compact]
   mollo-planer show <id>
   mollo-planer revision`;
@@ -216,7 +216,7 @@ function elementFromFlags(kind, flags) {
     element.status = status;
     if (flags.assignee !== undefined) element.assigneeEmail = flags.assignee;
     if (flags.label !== undefined) element.labelNames = flags.label;
-    if (flags.commit !== undefined) element.commit = flags.commit;
+    if (flags.commit !== undefined) setCommits(element, flags.commit);
   }
   return element;
 }

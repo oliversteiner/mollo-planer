@@ -2,7 +2,7 @@
 import { useQuery } from '@vue/apollo-composable'
 import type { ShareTask } from '~/utils/share'
 import { setTaskLabelsMutation } from '~/graphql/labels'
-import { assignTaskMutation, deleteTaskMutation, moveTaskMutation, TASK_STATUSES, taskQuery, updateTaskMutation } from '~/graphql/task'
+import { addTaskCommitMutation, assignTaskMutation, removeTaskCommitMutation, deleteTaskMutation, moveTaskMutation, TASK_STATUSES, taskQuery, updateTaskMutation } from '~/graphql/task'
 
 /**
  * Details of a task in a side panel: status, assignee, due date,
@@ -84,6 +84,8 @@ const { mutate: assignTask } = useProjectMutation(assignTaskMutation)
 const { mutate: deleteTask } = useProjectMutation(deleteTaskMutation)
 const { mutate: setTaskLabels } = useProjectMutation(setTaskLabelsMutation)
 const { mutate: updateTask } = useProjectMutation(updateTaskMutation)
+const { mutate: addTaskCommit } = useProjectMutation(addTaskCommitMutation)
+const { mutate: removeTaskCommit } = useProjectMutation(removeTaskCommitMutation)
 const { errors: commitErrors, run: runCommit } = useGraphqlForm()
 
 const { mode, focusing, enterFocus, leaveFocus } = useViewMode()
@@ -139,18 +141,23 @@ async function changeStatus(status: (typeof TASK_STATUSES)[number]): Promise<voi
 }
 
 /**
- * The commit of a done task: a hash, or none. Saved when the field loses focus;
- * an empty field clears it. The backend checks the format and the release rules.
+ * The commits of the task (Auftrag 48): a hash is added, «none» (only for a done task) replaces the list, removing
+ * «none» clears it. The backend checks the format and the release rules.
  */
-async function changeCommit(value: string): Promise<void> {
-  if (!task.value) {
-    return
-  }
-  const commit = value.trim() || null
-  if (commit === (task.value.commit ?? null)) {
-    return
-  }
-  await runCommit(() => updateTask({ id: task.value!.id, input: { commit } }))
+async function addCommit(value: string): Promise<void> {
+  if (!task.value) return
+  const id = task.value.id
+  await runCommit(async () => {
+    await (value.toLowerCase() === 'none' ? updateTask({ id, input: { commit: 'none' } }) : addTaskCommit({ id, sha: value }))
+  })
+}
+
+async function removeCommit(sha: string): Promise<void> {
+  if (!task.value) return
+  const id = task.value.id
+  await runCommit(async () => {
+    await (sha === 'none' ? updateTask({ id, input: { commit: null } }) : removeTaskCommit({ id, sha }))
+  })
 }
 
 async function changeAssignee(value: string | null): Promise<void> {
@@ -182,11 +189,19 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
     :description="task ? `${task.todo.milestone.title} · ${task.todo.title}` : undefined"
     class="task-drawer"
   >
-    <wa-skeleton
+    <template
+      v-if="task"
+      #description-prefix
+    >
+      <ItemRef
+        :id="task.id"
+        kind="task"
+        class="task-drawer-ref"
+      />
+    </template>
+    <LoadingState
       v-if="loading && !task"
-      effect="sheen"
-      class="task-skeleton"
-    ></wa-skeleton>
+    />
     <EmptyState
       v-else-if="!task"
       icon="list-check"
@@ -268,13 +283,17 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
           <StatusBadge :status="task.status" />
         </FormField>
 
-        <TaskCommitField
-          v-if="may.update"
-          :model-value="task.commit ?? ''"
+        <TaskCommitList
+          v-if="may.update || task.commits.length || task.withoutCommit"
+          :commits="task.commits"
+          :without-commit="task.withoutCommit"
+          :editable="may.update"
           :can-none="task.status === 'DONE'"
-          :error="commitErrors.commit"
+          :repository="task.todo.milestone.project.repository"
+          :error="commitErrors.commit ?? commitErrors.sha"
           data-zen="hide"
-          @change="changeCommit"
+          @add="addCommit"
+          @remove="removeCommit"
         />
 
         <FormPersonSelect
@@ -357,12 +376,12 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
 </template>
 
 <style scoped>
-.task-drawer {
-  --size: 36rem;
+.task-drawer-ref {
+  margin-inline-end: var(--wa-space-xs);
 }
 
-.task-skeleton {
-  block-size: 10rem;
+.task-drawer {
+  --size: 36rem;
 }
 
 .task-big-icon {

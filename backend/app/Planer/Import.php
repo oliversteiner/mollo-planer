@@ -165,9 +165,11 @@ final class Import
             $this->error('', 'denied', __('planer.import.denied', ['what' => __('planer.import.what.idea')]));
         }
 
-        // A proposal goes where its kind says (Auftrag 83): a new project, or the idea's own project.
+        // A plan proposal goes only into the idea's own project (Auftrag 83). A proposal for a new project may also go
+        // into an existing project when the person it is addressed to chooses so (Auftrag 121 I-1). No field key in
+        // the path: the message says what to do (UX 21).
         if ($idea !== null && $idea->isProposal() && ! $this->fitsProposal($idea, $project)) {
-            $this->error('project', 'idea_target', __('planer.import.idea_target_'.$idea->kind?->value, ['project' => (string) $idea->project?->name]));
+            $this->error('', 'idea_target', __('planer.import.idea_target_plan', ['project' => (string) $idea->project?->name]));
         }
 
         // `project: {}` arrives as an empty PHP array (JSON-RPC and GraphQL decode it so) and would read as a list: in an
@@ -225,7 +227,7 @@ final class Import
             $this->checkAppendOnly();
 
             if ($idea !== null && $this->errors === [] && ! $dryRun) {
-                $this->adopt($idea);
+                $this->adopt($idea, $document);
             }
 
             if ($this->errors === [] && $this->changes !== []) {
@@ -385,13 +387,14 @@ final class Import
             'name' => $data['name'],
             'description' => $this->description($data['description'] ?? null, 'project.description')[1],
             'locale' => $data['locale'],
+            'repository' => $data['repository'] ?? null,
         ]);
         $project->template_id = $this->templateId;
         $project->save();
         $project->members()->attach($this->actor->getKey(), ['role_id' => $creatorRole->id]);
         Rights::clearCache();
 
-        $this->change('create', 'project', null, ['name', 'description', 'locale'], (string) $project->name);
+        $this->change('create', 'project', null, ['name', 'description', 'locale', 'repository'], (string) $project->name);
 
         return $project;
     }
@@ -410,6 +413,11 @@ final class Import
         if ($this->present($data, 'locale') && $data['locale'] !== $project->locale->value) {
             $fields[] = 'locale';
             $values['locale'] = $data['locale'];
+        }
+
+        if ($this->present($data, 'repository') && ($data['repository'] ?? null) !== $project->repository) {
+            $fields[] = 'repository';
+            $values['repository'] = $data['repository'] ?? null;
         }
 
         if ($this->present($data, 'description')) {
@@ -434,7 +442,7 @@ final class Import
         $projectId = $this->project->getKey();
         $this->milestones = Milestone::query()->with('project')->where('project_id', $projectId)->orderBy('position')->orderBy('id')->get()->keyBy('id');
         $this->todos = Todo::query()->with('project')->where('project_id', $projectId)->orderBy('position')->orderBy('id')->get()->keyBy('id');
-        $this->tasks = Task::query()->where('project_id', $projectId)->with(['project', 'labels', 'assignee'])->orderBy('position')->orderBy('id')->get()->keyBy('id');
+        $this->tasks = Task::query()->where('project_id', $projectId)->with(['project', 'labels', 'assignee', 'commitRows'])->orderBy('position')->orderBy('id')->get()->keyBy('id');
 
         $this->before['milestones'] = $this->milestones->keys()->all();
 
@@ -471,6 +479,12 @@ final class Import
             return;
         }
 
+        if ($this->appendOnly && ($changed = $this->changedLabelKeys($current, $wanted)) !== []) {
+            $this->error('project.labels', 'append_only', __('planer.import.append_only', ['what' => implode(', ', $changed)]));
+
+            return;
+        }
+
         if (! $this->allowed('update', $this->project, 'project.labels', 'update_project')) {
             return;
         }
@@ -486,6 +500,37 @@ final class Import
         }
 
         $this->change('update', 'project.labels', null, ['labels'], (string) $this->project->name);
+    }
+
+    /**
+     * Keys of labels that exist and would change: new labels are allowed for the assistant (Auftrag 129 C), changes are not.
+     *
+     * @param  Collection<int, Label>  $current
+     * @param  list<array{key: string, names: array<string, string>, category: ?string, color: string}>  $wanted
+     * @return list<string>
+     */
+    private function changedLabelKeys(Collection $current, array $wanted): array
+    {
+        $existing = $current->keyBy('key');
+        $changed = [];
+
+        foreach ($wanted as $label) {
+            $had = $existing->get($label['key']);
+
+            if ($had !== null && $this->labelValuesDiffer($had, $label)) {
+                $changed[] = $label['key'];
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param  array{key: string, names: array<string, string>, category: ?string, color: string}  $label
+     */
+    private function labelValuesDiffer(Label $had, array $label): bool
+    {
+        return $this->sorted((array) $had->names) !== $this->sorted($label['names']) || $had->category !== $label['category'] || $had->color->value !== $label['color'];
     }
 
     /**
@@ -506,10 +551,9 @@ final class Import
         }
 
         foreach ($wanted as $label) {
-            $label['names'] = $this->sorted($label['names']);
             $had = $existing->get($label['key']);
 
-            if ($had === null || $this->sorted((array) $had->names) !== $label['names'] || $had->category !== $label['category'] || $had->color->value !== $label['color']) {
+            if ($had === null || $this->labelValuesDiffer($had, $label)) {
                 return true;
             }
         }
@@ -834,12 +878,19 @@ final class Import
             }
         }
 
-        if ($this->present($entry, 'commit')) {
-            $commit = $entry['commit'] ?? null;
+        // commits (a list), or the old field commit as text, «a, b» split (Auftrag 48). With both, commits counts.
+        if ($this->present($entry, 'commits') || $this->present($entry, 'commit')) {
+            $hasCommits = array_key_exists('commits', $entry);
 
-            if ($isNew ? $commit !== null : $commit !== $model->commit) {
-                $values['commit'] = $commit;
-                $fields[] = 'commit';
+            if ($hasCommits && array_key_exists('commit', $entry)) {
+                $this->warnings[] = ['path' => "{$path}.commit", 'email' => null, 'message' => __('planer.import.commit_and_commits')];
+            }
+
+            $commits = CommitValue::list($hasCommits ? ($entry['commits'] ?? []) : ($entry['commit'] ?? null));
+
+            if ($isNew ? $commits !== [] : ! $model instanceof Task || $commits !== $model->commitEntries()) {
+                $values['commit'] = $commits === [] ? null : implode(', ', $commits);
+                $fields[] = 'commits';
             }
         }
 
@@ -1268,7 +1319,7 @@ final class Import
 
         // The touched tasks in chunks, with the release status of their milestones read together (not one query each).
         foreach (array_chunk(array_keys($this->touchedTasks), 500) as $ids) {
-            $tasks = Task::query()->whereKey($ids)->get();
+            $tasks = Task::query()->whereKey($ids)->with('commitRows')->get();
             $statuses = DB::table('todos')->join('milestones', 'milestones.id', '=', 'todos.milestone_id')
                 ->whereIn('todos.id', $tasks->pluck('todo_id')->unique()->all())->pluck('milestones.release_status', 'todos.id');
 
@@ -1293,7 +1344,8 @@ final class Import
         }
 
         foreach ($this->changes as $change) {
-            if ($change['kind'] !== 'create') {
+            // New labels are an addition (applyLabels refuses a change of existing ones).
+            if ($change['kind'] !== 'create' && ! ($change['path'] === 'project.labels' && $this->mode === ImportMode::Partial)) {
                 $this->error($change['path'], 'append_only', __('planer.import.append_only', ['what' => $this->titleOf($change['id'] ?? null) ?? $change['id'] ?? $change['path']]));
             }
         }
@@ -1320,11 +1372,11 @@ final class Import
         return $id === null ? null : ($this->titles[$id] ?? null);
     }
 
-    /** A proposal of kind project makes a new project; of kind plan, it goes into the idea's project. */
+    /** A proposal of kind project makes a new project or goes into one the recipient chose; of kind plan, only into the idea's project. */
     private function fitsProposal(Idea $idea, ?Project $project): bool
     {
         return match ($idea->kind) {
-            IdeaKind::PROJECT => $project === null,
+            IdeaKind::PROJECT => true,
             IdeaKind::PLAN => $project !== null && (int) $project->getKey() === (int) $idea->project_id,
             null => true,
         };
@@ -1334,10 +1386,16 @@ final class Import
      * The idea is put into the project: adopted, its new todos know it, the project is set if it had none, who adopted
      * it and where are kept. The author of a proposal that became a new project joins it (Auftrag 83): an agent with
      * the role Agent, a person with the default role (ProjectMembership::roleFor). Same transaction as the import.
+     * The draft becomes what was put in (Auftrag 121 C5a): the card of the adopted idea then counts what is there, not
+     * what was planned before the person struck something out or added to it.
+     *
+     * @param  array<string, mixed>  $document  The file as imported
      */
-    private function adopt(Idea $idea): void
+    private function adopt(Idea $idea, array $document): void
     {
         Todo::query()->whereIn('id', $this->createdTodoIds)->update(['idea_id' => $idea->getKey()]);
+
+        $idea->draft = Canonical::text($document);
 
         $idea->status = IdeaState::ADOPTED;
         $idea->adopted_at = now();
@@ -1458,7 +1516,7 @@ final class Import
     {
         // Something that exists and did not change needs no save: its events (the project of the parent, the release
         // rules) ask the database again for every element. The result is checked as a whole afterwards (checkResult).
-        if ($model->exists && ! $model->isDirty()) {
+        if ($model->exists && ! $model->isDirty() && ! ($model instanceof Task && $model->hasPendingCommits())) {
             return;
         }
 

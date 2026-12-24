@@ -77,7 +77,7 @@ test('convert v1 schreibt die Labels der Vorlage in beiden Sprachen und Werte in
   assert.equal(plan.project.locale, 'en');
   assert.deepEqual(plan.project.labels.find((label) => label.key === 'feature').names, { de: 'Feature', en: 'Feature' });
   assert.equal(plan.milestones[0].release.status, 'planned');
-  assert.equal(plan.milestones[0].todos[0].tasks[0].commit, 'none');
+  assert.deepEqual(plan.milestones[0].todos[0].tasks[0].commits, ['none']);
   assert.deepEqual(errors(plan), []);
 });
 

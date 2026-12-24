@@ -25,6 +25,15 @@ class StatusTest extends TestCase
             ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
     }
 
+    public function test_status_is_rate_limited_so_re_checking_cannot_be_abused(): void
+    {
+        for ($request = 0; $request < 30; $request++) {
+            $this->getJson('/status')->assertOk();
+        }
+
+        $this->getJson('/status')->assertStatus(429);
+    }
+
     public function test_status_needs_no_login(): void
     {
         $this->getJson('/status')->assertOk()->assertJsonMissingPath('version');

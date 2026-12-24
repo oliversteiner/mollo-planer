@@ -23,6 +23,16 @@ describe('PlanerTree', () => {
     expect(tree.text()).toContain('1.4')
   })
 
+  it('shows an assignee with avatar and name when the person is known, else the address (Auftrag 121 A-8)', async () => {
+    const people = new Map([['anna@example.org', { name: 'Anna Beispiel', avatarUrl: null, isAgent: false }]])
+    const known = await mountSuspended(PlanerTree, { props: { document, people } })
+    const unknown = await mountSuspended(PlanerTree, { props: { document } })
+
+    expect(known.text()).toContain('Anna Beispiel')
+    expect(known.text()).not.toContain('anna@example.org')
+    expect(unknown.text()).toContain('anna@example.org')
+  })
+
   it('marks new, changed and moved places with text and icon, and lists what is deleted', async () => {
     const changes: PlanerChange[] = [
       { kind: 'CREATE', path: 'milestones[0].todos[0].tasks[0]', id: 'k-new-1', fields: ['title'] },
