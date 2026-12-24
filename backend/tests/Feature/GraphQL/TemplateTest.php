@@ -263,8 +263,8 @@ class TemplateTest extends GraphQLTestCase
         $this->assertSame(['brand-new'], array_column($template->fresh()->labels(), 'key'));
         // A key twice.
         $update([$this->label('Eins', null, 'RED', 'one'), $this->label('Zwei', null, 'RED', 'one')])->assertGraphQLValidationKeys(['input.labels.1.key']);
-        // No name in the language of the template.
-        $update([['names' => [['locale' => 'EN', 'name' => 'Only English']], 'color' => 'RED']])->assertGraphQLValidationKeys(['input.labels.0.names.de']);
+        // Neither a key nor a name to make it from.
+        $update([['names' => [], 'color' => 'RED']])->assertGraphQLValidationKeys(['input.labels.0.key']);
         // A language twice at one label.
         $update([['names' => [['locale' => 'DE', 'name' => 'Eins'], ['locale' => 'DE', 'name' => 'Zwei']], 'color' => 'RED']])->assertGraphQLValidationKeys(['input.labels.0.names.de']);
         // More than 30, and none at all.
@@ -297,8 +297,8 @@ class TemplateTest extends GraphQLTestCase
         $mutation = 'mutation ($in: TemplateInput!) { createTemplate(input: $in) { id } }';
         $create = fn (array $labels, string $locale = 'DE') => $this->as('projektleitung')->gql($mutation, ['in' => ['name' => 'Neu', 'locale' => $locale, 'labels' => $labels]]);
 
-        // No name in the language of the template: the field of that language.
-        $create([$this->label('Nur Deutsch')], 'EN')->assertGraphQLValidationKeys(['input.labels.0.names.en']);
+        // Neither a key nor a name: the field of the key.
+        $create([['names' => [], 'color' => 'RED']])->assertGraphQLValidationKeys(['input.labels.0.key']);
         // The same name twice in English.
         $create([$this->label('Eins', 'Same'), $this->label('Zwei', 'same')])->assertGraphQLValidationKeys(['input.labels.1.names.en']);
         // More than 30: one clear sentence, no field name in it.

@@ -275,11 +275,7 @@ final class Validator
             }
             $labelKeys[$label['key']] = true;
 
-            if (isset($project['locale']) && ! isset($label['names'][$project['locale']])) {
-                $add("{$lp}.names", __('planer.validation.label_name_missing', ['language' => $project['locale']]));
-            }
-
-            foreach ($label['names'] as $lang => $name) {
+            foreach ($label['names'] ?? [] as $lang => $name) {
                 $seen = "{$lang}:{$name}";
 
                 if (isset($labelNames[$seen])) {

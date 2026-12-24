@@ -1191,7 +1191,8 @@
       "notifyHint": "Whoever is assigned a task gets an e-mail.",
       "importNow": "Add now",
       "toIdeas": "Keep as idea",
-      "discard": "Discard"
+      "discard": "Discard",
+      "newLabelCategory": "Category: {name}"
     },
     "addWith": "Add with the assistant",
     "ideaProject": "Belongs to the project “{name}”.",
@@ -1233,11 +1234,9 @@
     "moveUp": "Move “{name}” up",
     "moveDown": "Move “{name}” down",
     "removeLabel": "Remove “{name}”",
-    "editorHint": "The name in {language} is required, other languages are optional. The key is how files and agents name the label: a–z, 0–9, _ and -. It comes from the English name unless you type one, and it never changes once the label is saved.",
+    "editorHint": "The key is required: a–z, 0–9, _ and -. It is how files and agents name the label, otherwise comes from the English name and never changes once the label is saved. Names are optional; without a name the key is shown. The category is optional. It groups the labels when you choose them on a task, for example by type or phase.",
     "key": "Key",
     "keyFixed": "The key never changes.",
-    "requiredNote": "The name in {language} is missing.",
-    "fallbackNote": "Without a name in {language} the label shows the name in {shown} there.",
     "maxReached": "At most {max} labels.",
     "cardTitle": "Labels",
     "cardIntro": "Each project has labels of its own for its tasks. Changes affect no other project and no template.",
@@ -1272,7 +1271,14 @@
     "headColor": "Colour",
     "removeNone": "No labels are deleted.",
     "removeLabels": "1 label is deleted | {count} labels are deleted",
-    "removeFromTasks": "and removed from 1 task | and removed from {count} tasks"
+    "removeFromTasks": "and removed from 1 task | and removed from {count} tasks",
+    "problems": {
+      "keyMissing": "Label {number}: enter a key or a name.",
+      "keyInvalid": "Label {number}: the key “{value}” is not valid. Use lower case letters a–z, digits 0–9, _ and -.",
+      "keyTwice": "The key “{value}” is in the list twice.",
+      "nameTwice": "The name “{value}” is in the list twice.",
+      "server": "Label {number}: {message}"
+    }
   },
   "templates": {
     "pageTitle": "Templates",

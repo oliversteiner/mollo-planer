@@ -15,6 +15,8 @@ const props = defineProps<{
   hint?: string
   /** Validation message (for example from useServerForm). */
   error?: string
+  /** Marked as wrong while the message stands somewhere else (a list of a whole table). */
+  invalid?: boolean
 }>()
 
 const model = defineModel<string>({ default: '' })
@@ -111,8 +113,8 @@ function togglePasswordVisibility(): void {
     :placeholder.attr="placeholderAttr()"
     :class="{ 'wa-visually-hidden-label': hideLabel }"
     :hint="shownError ? undefined : hint"
-    :aria-invalid="shownError ? 'true' : undefined"
-    :data-invalid="shownError ? '' : undefined"
+    :aria-invalid="shownError || invalid ? 'true' : undefined"
+    :data-invalid="shownError || invalid ? '' : undefined"
     v-bind="forwardedAttrs()"
     @input="onInput"
     @change="onCheck"

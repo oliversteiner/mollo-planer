@@ -1191,7 +1191,8 @@
       "notifyHint": "Wer einen Task zugewiesen bekommt, erhält eine Mail.",
       "importNow": "Jetzt eintragen",
       "toIdeas": "In Ideen ablegen",
-      "discard": "Verwerfen"
+      "discard": "Verwerfen",
+      "newLabelCategory": "Kategorie: {name}"
     },
     "addWith": "Mit dem Assistenten ergänzen",
     "ideaProject": "Gehört zum Projekt «{name}».",
@@ -1233,11 +1234,9 @@
     "moveUp": "«{name}» nach oben",
     "moveDown": "«{name}» nach unten",
     "removeLabel": "«{name}» entfernen",
-    "editorHint": "Der Name in {language} ist Pflicht, weitere Sprachen sind frei. Der Schlüssel ist der Name des Labels in Dateien und für Agenten: a–z, 0–9, _ und -. Er entsteht aus dem englischen Namen, wenn du keinen eingibst, und ändert sich nie, sobald das Label gespeichert ist.",
+    "editorHint": "Der Schlüssel ist Pflicht: a–z, 0–9, _ und -. Er ist der Name des Labels in Dateien und für Agenten, entsteht sonst aus dem englischen Namen und ändert sich nie, sobald das Label gespeichert ist. Die Namen sind freiwillig; ohne Namen erscheint der Schlüssel. Die Kategorie ist freiwillig. Sie gruppiert die Labels in der Auswahl am Task, zum Beispiel nach Typ oder Phase.",
     "key": "Schlüssel",
     "keyFixed": "Der Schlüssel ändert sich nie.",
-    "requiredNote": "Der Name in {language} fehlt.",
-    "fallbackNote": "Ohne Namen in {language} erscheint das Label dort mit dem Namen in {shown}.",
     "maxReached": "Höchstens {max} Labels.",
     "cardTitle": "Labels",
     "cardIntro": "Jedes Projekt hat eigene Labels für seine Tasks. Änderungen betreffen kein anderes Projekt und keine Vorlage.",
@@ -1272,7 +1271,14 @@
     "headColor": "Farbe",
     "removeNone": "Keine Labels werden gelöscht.",
     "removeLabels": "1 Label wird gelöscht | {count} Labels werden gelöscht",
-    "removeFromTasks": "und von 1 Task entfernt | und von {count} Tasks entfernt"
+    "removeFromTasks": "und von 1 Task entfernt | und von {count} Tasks entfernt",
+    "problems": {
+      "keyMissing": "Label {number}: Gib einen Schlüssel oder einen Namen ein.",
+      "keyInvalid": "Label {number}: Der Schlüssel «{value}» ist nicht gültig. Erlaubt sind Kleinbuchstaben a–z, Ziffern 0–9, _ und -.",
+      "keyTwice": "Der Schlüssel «{value}» steht doppelt in der Liste.",
+      "nameTwice": "Der Name «{value}» steht doppelt in der Liste.",
+      "server": "Label {number}: {message}"
+    }
   },
   "templates": {
     "pageTitle": "Vorlagen",

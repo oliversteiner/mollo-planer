@@ -467,7 +467,7 @@ final class Import
 
         $wanted = array_map(fn (array $label): array => [
             'key' => $label['key'],
-            'names' => $label['names'],
+            'names' => $label['names'] ?? [],
             'category' => $label['category'] ?? null,
             'color' => $label['color'],
         ], $data['labels'] ?? []);

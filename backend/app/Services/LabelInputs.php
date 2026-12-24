@@ -13,8 +13,8 @@ use Illuminate\Validation\ValidationException;
  * Checks the labels a person sends for a project or a template and brings
  * them to one shape: the key (kept for a label that exists; a new label may bring
  * its own, otherwise it is made from the English name, or from the name in the
- * language of the project or template when there is no English one), the names by
- * language, the category and the colour.
+ * language of the project or template, or any other name), the names by
+ * language (all optional; without a name the key is shown), the category and the colour.
  */
 final class LabelInputs
 {
@@ -24,7 +24,7 @@ final class LabelInputs
     /**
      * @param  list<array<string, mixed>>  $labels  key?, names [{locale, name}], category?, color
      * @param  list<string>  $existingKeys  The keys that exist already; any other valid key makes a new label
-     * @param  string  $locale  Language of the project or template: its name is required
+     * @param  string  $locale  Language of the project or template
      * @param  string  $field  Where an error is shown, for example "labels" or "input.labels"
      * @return list<array{key: string, names: array<string, string>, category: ?string, color: string}>
      *
@@ -45,7 +45,7 @@ final class LabelInputs
 
         foreach (array_values($labels) as $index => $label) {
             $where = "{$field}.{$index}";
-            $labelNames = self::names($label['names'] ?? [], $locale, $where);
+            $labelNames = self::names($label['names'] ?? [], $where);
 
             foreach ($labelNames as $language => $name) {
                 $lower = mb_strtolower($name);
@@ -81,7 +81,13 @@ final class LabelInputs
         // New labels get their key at last, so none takes the key of one that stays.
         foreach ($out as $index => $label) {
             if ($label['key'] === '') {
-                $out[$index]['key'] = self::freshKey($label['names']['en'] ?? $label['names'][$locale], [...$existingKeys, ...array_column($out, 'key')]);
+                $name = $label['names']['en'] ?? $label['names'][$locale] ?? reset($label['names']);
+
+                if ($name === false) {
+                    throw ValidationException::withMessages(["{$field}.{$index}.key" => __('labels.key_missing')]);
+                }
+
+                $out[$index]['key'] = self::freshKey($name, [...$existingKeys, ...array_column($out, 'key')]);
             }
         }
 
@@ -112,7 +118,7 @@ final class LabelInputs
      *
      * @throws ValidationException
      */
-    private static function names(array $input, string $locale, string $where): array
+    private static function names(array $input, string $where): array
     {
         $names = [];
 
@@ -128,10 +134,6 @@ final class LabelInputs
             }
 
             $names[$code] = $name;
-        }
-
-        if (! isset($names[$locale])) {
-            throw ValidationException::withMessages(["{$where}.names.{$locale}" => __('labels.name_missing', ['language' => strtoupper($locale)])]);
         }
 
         return $names;

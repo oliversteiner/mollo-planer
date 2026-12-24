@@ -36,7 +36,6 @@ return [
         'email' => 'Not a valid e-mail address.',
         'id_twice' => 'The ID :id is used twice (first at :first).',
         'label_key_twice' => 'The key :key is used twice.',
-        'label_name_missing' => 'The name in the language of the project (:language) is missing.',
         'label_name_twice' => 'The name :name is used twice in :language.',
         'assignee_not_member' => ':email is not a member of the project.',
         'label_unknown' => ':key is not a label of the project.',

@@ -32,7 +32,7 @@ function canonicalize(plan) {
       description: canonicalDescription,
       members: (members) => members.map((member) => order(member, ORDER.member)),
       labels: (labels) => (labels.length > 0 ? labels.map((label) => order(label, ORDER.label, {
-        names: (names) => order(names, ['de', 'en']),
+        names: (names) => (Object.keys(names).length === 0 ? undefined : order(names, ['de', 'en'])),
       })) : undefined),
     }),
     milestones: (milestones) => milestones.map((milestone) => order(milestone, ORDER.milestone, {
