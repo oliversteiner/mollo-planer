@@ -170,6 +170,15 @@ class ProjectLabelsTest extends GraphQLTestCase
         $this->assertSame('solo', $label->displayName());
     }
 
+    public function test_the_name_in_the_language_of_the_project_is_shown_when_the_language_of_the_person_is_missing(): void
+    {
+        $this->label('eins', 'Eins');
+
+        $this->as('manager')->withHeader('Accept-Language', 'en')
+            ->gql('query ($p: ID!) { project(id: $p) { labels { name } } }', ['p' => $this->project->id])
+            ->assertJsonPath('data.project.labels.0.name', 'Eins');
+    }
+
     public function test_setting_the_labels_changes_no_other_project_and_no_template(): void
     {
         TemplateSync::sync();
@@ -332,6 +341,17 @@ class ProjectLabelsTest extends GraphQLTestCase
         $this->as('manager')->gql(self::APPLY, ['p' => $this->project->id, 't' => $template->id, 'm' => 'APPEND'])->assertJsonMissingPath('errors');
 
         $this->assertSame(['de' => 'Eins', 'en' => 'Eins'], Label::query()->where('key', 'eins')->firstOrFail()->names);
+    }
+
+    public function test_a_template_label_without_names_stays_without_names(): void
+    {
+        $template = Template::factory()->create(['content' => TemplateContent::blank('Ohne Namen', null, 'de', [
+            ['key' => 'solo', 'category' => null, 'color' => 'blue'],
+        ])]);
+
+        $this->as('manager')->gql(self::APPLY, ['p' => $this->project->id, 't' => $template->id, 'm' => 'APPEND'])->assertJsonMissingPath('errors');
+
+        $this->assertSame([], Label::query()->where('key', 'solo')->firstOrFail()->names);
     }
 
     public function test_the_labels_of_a_project_stay_at_most_30_when_a_template_is_taken_over(): void

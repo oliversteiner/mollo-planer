@@ -465,14 +465,17 @@ final class Import
             return;
         }
 
+        $current = $this->project->labels()->get();
+        // In an excerpt a missing field stays as it is; an empty list of names takes the names away.
+        $kept = $this->mode === ImportMode::Partial ? $current->keyBy('key') : collect();
+
         $wanted = array_map(fn (array $label): array => [
             'key' => $label['key'],
-            'names' => $label['names'] ?? [],
+            'names' => $label['names'] ?? (array) $kept->get($label['key'])?->names,
             'category' => $label['category'] ?? null,
             'color' => $label['color'],
         ], $data['labels'] ?? []);
 
-        $current = $this->project->labels()->get();
         $differs = $this->labelsDiffer($current, $wanted, $this->mode === ImportMode::Partial);
 
         if (! $differs) {

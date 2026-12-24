@@ -89,7 +89,7 @@ class ProjectLabels
 
     /**
      * A new project gets the labels of the template, with all languages. A label
-     * without a name in the language of the project gets the name of the template's language.
+     * with names, but none in the language of the project, gets the name of the template's language.
      *
      * @throws ValidationException
      */
@@ -132,7 +132,10 @@ class ProjectLabels
     private function fromTemplate(Template $template, string $locale): array
     {
         return array_map(static function (array $label) use ($template, $locale): array {
-            $label['names'][$locale] ??= $label['names'][$template->locale] ?? (string) reset($label['names']);
+            // A label without any name stays without: its key is shown.
+            if ($label['names'] !== []) {
+                $label['names'][$locale] ??= $label['names'][$template->locale] ?? (string) reset($label['names']);
+            }
 
             return $label;
         }, $template->labels());
