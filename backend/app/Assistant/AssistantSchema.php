@@ -90,7 +90,8 @@ final class AssistantSchema
 
         foreach (self::FIELDS[$name] as $field) {
             $property = $node['properties'][$field];
-            $isRequired = in_array($field, $node['required'] ?? [], true);
+            // Claude always names a new label, although the format leaves names optional (Auftrag 129 E).
+            $isRequired = in_array($field, $node['required'] ?? [], true) || ($name === 'label' && $field === 'names');
             $converted = self::convert($spec, $property, $field);
 
             $properties[$field] = $isRequired ? $converted : self::nullable($converted);

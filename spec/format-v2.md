@@ -199,7 +199,7 @@ Optionales Feld `userStory` am Task. Es ist ein Objekt aus drei Teilen. Zusammen
 ### 5.4 Labels und Mitglieder
 
 - `assigneeEmail` verweist auf ein Mitglied. Der Validator prüft das (P2), Groß- und Kleinschreibung spielen keine Rolle.
-- `project.labels` steht in der Datei: je Label `key` (`a-z`, `0-9`, `_`, `-`, 1 bis 40 Zeichen), `names` (Namen je Sprache, `de` und `en`, je 1 bis 40 Zeichen, Pflicht ist der Name in der Sprache des Projekts), optional `category` und `color` (einer der zehn Töne der App). Reihenfolge = Array-Reihenfolge.
+- `project.labels` steht in der Datei: je Label `key` (`a-z`, `0-9`, `_`, `-`, 1 bis 40 Zeichen), optional `names` (Namen je Sprache, `de` und `en`, je 1 bis 40 Zeichen, alle freiwillig; angezeigt wird der Name in der Sprache der Person, sonst des Projekts, sonst der englische, sonst der Schlüssel), optional `category` und `color` (einer der zehn Töne der App). Reihenfolge = Array-Reihenfolge.
 - Der Validator prüft: Schlüssel und Namen sind je Datei eindeutig. Jeder Schlüssel in `labels` eines Tasks ist in `project.labels` vorhanden.
 
 ### 5.5 Kanonische Form

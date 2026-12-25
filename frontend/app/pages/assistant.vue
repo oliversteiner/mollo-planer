@@ -56,7 +56,10 @@ const importError = ref<string | null>(null)
 
 /** The projects the person may add to: the choices of the field "Projekt". */
 const { result: projectsResult } = useQuery(manageableProjectsQuery, null, { fetchPolicy: 'cache-and-network' })
-const projects = computed(() => (projectsResult.value?.projects ?? []).filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT')))
+// Alphabetical, like the sidebar (Auftrag 121 B).
+const projects = computed(() => (projectsResult.value?.projects ?? [])
+  .filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT'))
+  .sort((a, b) => a.name.localeCompare(b.name)))
 const projectItems = computed<FormSelectItem[]>(() => projects.value.map(project => ({ label: project.name, value: project.id })))
 const projectName = computed(() => projects.value.find(project => project.id === projectId.value)?.name ?? null)
 

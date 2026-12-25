@@ -23,7 +23,7 @@ return [
     'key_twice' => 'Dieses Label steht doppelt in der Liste.',
     'name_invalid' => 'Ein Name hat 1 bis 40 Zeichen, in Deutsch oder Englisch.',
     'language_twice' => 'Jede Sprache darf bei einem Label nur einmal vorkommen.',
-    'name_missing' => 'Der Name in der Sprache :language fehlt.',
+    'key_missing' => 'Ein Label braucht einen Schlüssel oder einen Namen, aus dem er entsteht.',
     'template_name_taken' => 'Eine Vorlage mit diesem Namen gibt es schon.',
     'template_unknown' => 'Diese Vorlage gibt es nicht.',
     'template_invalid' => 'Die Vorlage ist an dieser Stelle nicht gültig (:path): :problem',

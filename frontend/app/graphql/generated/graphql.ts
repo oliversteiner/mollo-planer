@@ -270,9 +270,9 @@ export type LabelColor =
 export type LabelInput = {
   category?: string | null | undefined;
   color: LabelColor;
-  /** Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie */
+  /** Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache oder einem anderen) und ändert sich nie; ohne Schlüssel und ohne Namen ist es ein Fehler */
   key?: string | null | undefined;
-  /** Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig */
+  /** Namen je Sprache, alle freiwillig (ohne Namen erscheint der Schlüssel); einmal je Sprache, je Sprache eindeutig */
   names: Array<LabelNameInput>;
 };
 
@@ -440,7 +440,7 @@ export type TemplateInput = {
   description?: string | null | undefined;
   /** Mindestens ein, höchstens 30 Labels */
   labels: Array<LabelInput>;
-  /** Sprache der Vorlage; die Labels brauchen einen Namen in dieser Sprache */
+  /** Sprache der Vorlage */
   locale: Locale;
   name: string;
 };

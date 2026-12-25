@@ -33,7 +33,7 @@ class TemplateText
     {
         return array_map(static function (array $label) use ($template): array {
             $name = null;
-            foreach ([app()->getLocale(), $template->locale, 'de', 'en'] as $locale) {
+            foreach ([app()->getLocale(), $template->locale, 'en'] as $locale) {
                 if (($label['names'][$locale] ?? '') !== '') {
                     $name = $label['names'][$locale];
 

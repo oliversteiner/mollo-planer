@@ -108,27 +108,37 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
       </ul>
     </AppCallout>
 
-    <div
+    <wa-card
       v-if="existingProject && newLabels?.length"
-      class="wa-stack wa-gap-xs"
+      appearance="outlined"
+      class="plan-labels"
     >
-      <h3 class="wa-heading-s">
-        {{ t('assistant.plan.newLabels') }}
-      </h3>
-      <ul class="plan-list">
-        <li
-          v-for="label in newLabels"
-          :key="label.key"
-        >
-          {{ label.name }}
-          <code>{{ label.key }}</code>
-          <span
-            v-if="label.category"
-            class="plan-quiet"
-          >({{ label.category }})</span>
-        </li>
-      </ul>
-    </div>
+      <div class="wa-stack wa-gap-xs">
+        <h3 class="wa-heading-s">
+          {{ t('assistant.plan.newLabels') }}
+        </h3>
+        <ul class="plan-label-list">
+          <li
+            v-for="label in newLabels"
+            :key="label.key"
+            class="wa-cluster wa-gap-xs"
+          >
+            <span
+              class="plan-label-dot"
+              :style="{ backgroundColor: `var(--wa-color-${label.color.toLowerCase()}-60)` }"
+              aria-hidden="true"
+            />
+            <span>{{ label.name }}</span>
+            <code>{{ label.key }}</code>
+            <span
+              v-if="label.category"
+              class="plan-quiet"
+            >{{ t('assistant.plan.newLabelCategory', { name: label.category }) }}</span>
+            <PlanerMark :mark="{ kind: 'create', fields: [] }" />
+          </li>
+        </ul>
+      </div>
+    </wa-card>
 
     <PlanerTree
       v-if="document"
@@ -206,6 +216,25 @@ const canImport = computed(() => !props.busy && !props.checking && props.preview
 .plan-list {
   margin: 0;
   padding-inline-start: var(--wa-space-m);
+}
+
+.plan-label-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-label-list li {
+  margin: 0;
+}
+
+.plan-label-dot {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
 }
 
 .plan-actions {

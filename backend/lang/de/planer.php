@@ -36,7 +36,6 @@ return [
         'email' => 'Keine gültige E-Mail-Adresse.',
         'id_twice' => 'Die ID :id kommt doppelt vor (zuerst bei :first).',
         'label_key_twice' => 'Der Schlüssel :key kommt doppelt vor.',
-        'label_name_missing' => 'Der Name in der Sprache des Projekts (:language) fehlt.',
         'label_name_twice' => 'Der Name :name kommt in :language doppelt vor.',
         'assignee_not_member' => ':email ist kein Mitglied des Projekts.',
         'label_unknown' => ':key ist kein Label des Projekts.',

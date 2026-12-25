@@ -728,7 +728,7 @@ type Label {
  id: ID!
  "Stabiler Schlüssel (a-z, 0-9, _ und -, höchstens 40 Zeichen, eindeutig im Projekt), ändert sich nie"
  key: String!
- "Name in der Sprache der Oberfläche, sonst in der des Projekts"
+ "Name in der Sprache der Oberfläche, sonst in der des Projekts, sonst englisch, sonst der Schlüssel"
  name: String!
  "Die Namen in allen Sprachen, die das Label hat"
  names: [LabelName!]!
@@ -754,9 +754,9 @@ enum LabelColor {
 input LabelInput {
  category: String
  color: LabelColor!
- "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie"
+ "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache oder einem anderen) und ändert sich nie; ohne Schlüssel und ohne Namen ist es ein Fehler"
  key: String
- "Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig"
+ "Namen je Sprache, alle freiwillig (ohne Namen erscheint der Schlüssel); einmal je Sprache, je Sprache eindeutig"
  names: [LabelNameInput!]!
 }
 "Der Name eines Labels in einer Sprache"
@@ -1835,7 +1835,7 @@ input TemplateInput {
  description: String
  "Mindestens ein, höchstens 30 Labels"
  labels: [LabelInput!]!
- "Sprache der Vorlage; die Labels brauchen einen Namen in dieser Sprache"
+ "Sprache der Vorlage"
  locale: Locale!
  name: String!
 }
@@ -1845,7 +1845,7 @@ type TemplateLabel {
  categoryLabel: String
  color: LabelColor!
  key: String!
- "Name in der Sprache der Oberfläche, sonst in der der Vorlage"
+ "Name in der Sprache der Oberfläche, sonst in der der Vorlage, sonst englisch, sonst der Schlüssel"
  name: String!
  names: [LabelName!]!
 }

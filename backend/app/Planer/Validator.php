@@ -80,6 +80,13 @@ final class Validator
         self::$partialSchema ??= self::partialSchema(self::$schema);
         self::$validator ??= (new SchemaValidator)->setMaxErrors(200);
 
+        // An empty `names` of a label reads back from JSON as a list; the schema expects an object.
+        foreach ((array) ($document['project']['labels'] ?? []) as $index => $label) {
+            if (is_array($label) && ($label['names'] ?? null) === []) {
+                unset($document['project']['labels'][$index]['names']);
+            }
+        }
+
         $data = json_decode(json_encode($document, JSON_THROW_ON_ERROR), false, 512, JSON_THROW_ON_ERROR);
         $result = self::$validator->validate($data, $partial ? self::$partialSchema : self::$schema);
 
@@ -275,11 +282,7 @@ final class Validator
             }
             $labelKeys[$label['key']] = true;
 
-            if (isset($project['locale']) && ! isset($label['names'][$project['locale']])) {
-                $add("{$lp}.names", __('planer.validation.label_name_missing', ['language' => $project['locale']]));
-            }
-
-            foreach ($label['names'] as $lang => $name) {
+            foreach ($label['names'] ?? [] as $lang => $name) {
                 $seen = "{$lang}:{$name}";
 
                 if (isset($labelNames[$seen])) {
