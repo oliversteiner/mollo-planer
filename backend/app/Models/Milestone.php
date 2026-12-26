@@ -112,6 +112,11 @@ class Milestone extends Model implements BelongsToProject
         return $this->project;
     }
 
+    public function rightsScope(): Project
+    {
+        return $this->owningProject();
+    }
+
     protected static function projectPath(): ?string
     {
         return 'project';

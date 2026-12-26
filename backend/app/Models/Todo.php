@@ -97,6 +97,11 @@ class Todo extends Model implements BelongsToProject
         return $this->project;
     }
 
+    public function rightsScope(): Project
+    {
+        return $this->owningProject();
+    }
+
     protected function parentProjectId(): int|string
     {
         return Milestone::query()->whereKey($this->milestone_id)->value('project_id');

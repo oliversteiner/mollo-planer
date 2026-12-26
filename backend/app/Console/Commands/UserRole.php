@@ -6,6 +6,7 @@ use App\Console\Concerns\ManagesUserAccounts;
 use App\Enums\Right;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -107,7 +108,7 @@ class UserRole extends Command implements PromptsForMissingInput
             }
         }
 
-        $projects = array_map(fn ($project): string => $project->name, Rights::projectsOnlyHeldBy($user, $role));
+        $projects = array_map(fn ($project): string => $project->name, ProjectHolders::onlyHeldBy($user, $role));
 
         if ($projects !== []) {
             $this->components->error(__('projects.only_holder', [

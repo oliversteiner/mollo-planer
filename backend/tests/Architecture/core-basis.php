@@ -23,6 +23,7 @@ use App\Console\Concerns\AsksBeforeWriting;
 use App\Console\Concerns\ManagesUserAccounts;
 use App\Console\ConsoleLocale;
 use App\Enums\Locale;
+use App\Enums\ProjectRole;
 use App\Enums\TwoFactorAction;
 use App\Enums\UserActivity;
 use App\Enums\UserRole;
@@ -41,8 +42,11 @@ use App\GraphQL\Mutations\ResetUserTwoFactor;
 use App\GraphQL\Mutations\UpdateAppSettings;
 use App\GraphQL\Mutations\UpdateMyAvatar;
 use App\GraphQL\Mutations\UpdateMyNotifications;
+use App\GraphQL\Queries\RightsOfScope;
 use App\GraphQL\Queries\RoleFunctions;
 use App\GraphQL\Queries\Roles;
+use App\GraphQL\Queries\ViewerRights;
+use App\GraphQL\Resolvers\ProjectViewerRights;
 use App\GraphQL\Resolvers\ViewerRole;
 use App\GraphQL\Scalars\DateTime;
 use App\GraphQL\Validators\Mutation\DeleteUserValidator;
@@ -76,6 +80,7 @@ use App\Mcp\ToolUsage;
 use App\Models\AppSetting;
 use App\Models\Concerns\HasRole;
 use App\Models\Concerns\RecordsCreator;
+use App\Models\Concerns\VisibleToViewer;
 use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Notifications\AccountApproved;
@@ -87,6 +92,7 @@ use App\Notifications\SecurityChange;
 use App\Notifications\UserAwaitingApproval;
 use App\Notifications\UserInvited;
 use App\Notifications\VerifyRegistrationEmail;
+use App\Policies\Concerns\ChecksProjectAbilities;
 use App\Policies\UserPolicy;
 use App\Providers\FortifyServiceProvider;
 use App\Rules\FontAwesomeIconRule;
@@ -104,6 +110,7 @@ use App\Support\DeploymentEnvironment;
 use App\Support\McpScopes;
 use App\Support\McpTokens;
 use App\Support\PasswordPolicy;
+use App\Support\Rights;
 use App\Support\StrongAuthentication;
 use App\Support\TextSearch;
 use App\Tools\CreateAgentToken;
@@ -155,6 +162,7 @@ return [
     TwoFactorAction::class,
     UserActivity::class,
     UserRole::class,
+    ProjectRole::class,
     ConfirmsPassword::class,
     ResolvesViewer::class,
     FilterDirective::class,
@@ -174,9 +182,12 @@ return [
     UpdateMyAvatar::class,
     UpdateMyNotifications::class,
     App\GraphQL\Queries\AppSettings::class,
+    RightsOfScope::class,
     RoleFunctions::class,
     Roles::class,
+    ViewerRights::class,
     App\GraphQL\Resolvers\UserSecurity::class,
+    ProjectViewerRights::class,
     ViewerRole::class,
     DateTime::class,
     DeleteUserValidator::class,
@@ -210,6 +221,7 @@ return [
     AppSetting::class,
     HasRole::class,
     RecordsCreator::class,
+    VisibleToViewer::class,
     Role::class,
     RoleFunction::class,
     AccountApproved::class,
@@ -221,6 +233,7 @@ return [
     UserAwaitingApproval::class,
     UserInvited::class,
     VerifyRegistrationEmail::class,
+    ChecksProjectAbilities::class,
     UserPolicy::class,
     FortifyServiceProvider::class,
     FontAwesomeIconRule::class,
@@ -238,6 +251,7 @@ return [
     McpScopes::class,
     McpTokens::class,
     PasswordPolicy::class,
+    Rights::class,
     StrongAuthentication::class,
     TextSearch::class,
     CreateAgentToken::class,
