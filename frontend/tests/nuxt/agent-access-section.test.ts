@@ -116,6 +116,14 @@ describe('agent page: section «Zugänge»', () => {
     expect(guides()[0]!.html()).not.toContain('7|geheim')
   })
 
+  it('does not name an existing access in the commands when the typed name is no variable name (Auftrag 145)', async () => {
+    const { section } = await open({ ...claude, apiTokens: [{ ...claude.apiTokens[0]!, name: 'MOLLOPLANER_CLAUDE_TOKEN' }] })
+
+    nameField(section).vm.$emit('update:modelValue', 'Mein Laptop')
+
+    await vi.waitFor(() => expect(section.find('[data-help="agent.storeToken"]').text()).toContain('-s MOLLOPLANER_CLAUDE_TOKEN_02 -w'))
+  })
+
   it('takes the name the person typed, trimmed', async () => {
     const { section, vm } = await open()
 

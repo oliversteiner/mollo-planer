@@ -41,7 +41,11 @@ const revokeStep = usePasswordStep()
 
 /** The name of a new access: the variable the token goes into, changeable (Auftrag 55 D). */
 const suggestedName = computed(() => defaultAccessName(props.agent.name, props.agent.apiTokens.map(token => token.name)))
-const variableName = computed(() => tokenVariableName(created.value === null ? accessName.value.trim() : createdName.value, props.agent.name))
+const variableName = computed(() => tokenVariableName(
+  created.value === null ? accessName.value.trim() : createdName.value,
+  props.agent.name,
+  props.agent.apiTokens.map(token => token.name)
+))
 
 watch(suggestedName, (name) => {
   if (!nameTouched.value) {

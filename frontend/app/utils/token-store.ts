@@ -15,10 +15,11 @@ const VARIABLE = /^[A-Z_][A-Z0-9_]*$/
 
 /**
  * The name of the environment variable in the commands: the name of the access when it is a plain variable name, else
- * the suggested one. Nothing a person typed goes into a command without this check.
+ * the suggested one, which skips the names of other accesses so that the command does not replace their entry in the
+ * keychain. Nothing a person typed goes into a command without this check.
  */
-export function tokenVariableName(accessName: string, agentName: string): string {
-  return VARIABLE.test(accessName) ? accessName : defaultAccessName(agentName)
+export function tokenVariableName(accessName: string, agentName: string, existingNames: readonly string[] = []): string {
+  return VARIABLE.test(accessName) ? accessName : defaultAccessName(agentName, existingNames)
 }
 
 /** The tab chosen for the system of the browser; on Windows the way goes through WSL 2 (terminal only). */

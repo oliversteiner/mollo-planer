@@ -12,6 +12,10 @@ describe('token store guide (Auftrag 145)', () => {
     }
   })
 
+  it('does not fall back to the name of another access, whose keychain entry the command would replace', () => {
+    expect(tokenVariableName('Mein Laptop', 'Kim', ['MOLLOPLANER_KIM_TOKEN'])).toBe('MOLLOPLANER_KIM_TOKEN_02')
+  })
+
   it('chooses the tab from the system of the browser, WSL 2 on Windows', () => {
     expect(tokenStoreSystem('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('macos')
     expect(tokenStoreSystem('Mozilla/5.0 (X11; Linux x86_64)')).toBe('linux-desktop')
