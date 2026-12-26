@@ -207,7 +207,7 @@ final class TemplateContent
             $problems[] = 'project.members must be empty';
         }
 
-        array_push($problems, ...self::labelProblems($project['labels'] ?? null, $locale));
+        array_push($problems, ...self::labelProblems($project['labels'] ?? null));
 
         $keys = array_column(self::labels($content), 'key');
 
@@ -248,7 +248,7 @@ final class TemplateContent
     /**
      * @return list<string>
      */
-    private static function labelProblems(mixed $labels, string $locale): array
+    private static function labelProblems(mixed $labels): array
     {
         if (! is_array($labels) || $labels === []) {
             return ['project.labels needs at least one label'];
@@ -275,9 +275,6 @@ final class TemplateContent
 
             if (LabelColor::tryFrom((string) ($label['color'] ?? '')) === null) {
                 $problems[] = "project.labels.{$i}.color is not one of the ten colours";
-            }
-            if (! isset($label['names'][$locale])) {
-                $problems[] = "project.labels.{$i}.names needs the language of the template ({$locale})";
             }
             foreach ((array) ($label['names'] ?? []) as $language => $name) {
                 $length = mb_strlen((string) $name);
@@ -312,12 +309,16 @@ final class TemplateContent
     }
 
     /**
-     * @param  array{key: string, names: array<string, string>, category?: ?string, color: string}  $label
+     * @param  array{key: string, names?: array<string, string>, category?: ?string, color: string}  $label
      * @return array<string, mixed>
      */
     private static function label(array $label): array
     {
-        $out = ['key' => $label['key'], 'names' => $label['names']];
+        $out = ['key' => $label['key']];
+
+        if (($label['names'] ?? []) !== []) {
+            $out['names'] = $label['names'];
+        }
 
         if (($label['category'] ?? null) !== null && $label['category'] !== '') {
             $out['category'] = $label['category'];

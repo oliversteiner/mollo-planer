@@ -50,7 +50,7 @@ class TemplateContentTest extends TestCase
 
         $problems = implode("\n", TemplateContent::problems($content));
 
-        foreach (['labels.1.key is used twice', 'labels.1.color', 'labels.1.names needs the language of the template (de)', 'names.fr', 'labels.2.names.de is used twice'] as $expected) {
+        foreach (['labels.1.key is used twice', 'labels.1.color', 'names.fr', 'labels.2.names.de is used twice'] as $expected) {
             $this->assertStringContainsString($expected, $problems);
         }
 

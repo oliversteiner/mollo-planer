@@ -24,6 +24,7 @@ const { errors, pending, run } = useGraphqlForm()
 const { mutate } = useProjectMutation(updateProjectLabelsMutation)
 
 const rows = ref<LabelRow[]>([])
+const editor = useTemplateRef<{ validate: () => boolean }>('editor')
 const confirming = ref(false)
 
 watch(() => props.open, (isOpen) => {
@@ -47,6 +48,9 @@ const removed = computed(() => removedLabels(props.labels, rows.value))
 const removeText = computed(() => removalText((key, count) => t(key, { count }, count), removed.value))
 
 function submit(): void {
+  if (editor.value && !editor.value.validate()) {
+    return
+  }
   if (removed.value.count > 0) {
     confirming.value = true
   } else {
@@ -87,6 +91,7 @@ async function save(): Promise<void> {
       @submit.prevent="submit"
     >
       <LabelEditor
+        ref="editor"
         v-model="rows"
         :required="locale.toUpperCase() as LabelLocale"
         :errors="errors"

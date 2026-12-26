@@ -245,7 +245,7 @@ class AssistantPrompt
         $may = collect($rights)->map(fn (bool $yes, string $what): string => ($yes ? 'may ' : 'may NOT ')."{$what}")->implode('; ');
 
         $labels = collect($document['project']['labels'] ?? [])
-            ->map(fn (array $label): string => "- {$label['key']}: ".($label['names'][$document['project']['locale']] ?? reset($label['names'])).(isset($label['category']) ? " ({$label['category']})" : ''))
+            ->map(fn (array $label): string => "- {$label['key']}: ".($label['names'][$document['project']['locale']] ?? $label['names']['en'] ?? $label['key']).(isset($label['category']) ? " ({$label['category']})" : ''))
             ->implode("\n");
 
         return "<project id=\"{$project->getKey()}\" name=\"{$project->name}\" locale=\"{$project->locale->value}\">\n"

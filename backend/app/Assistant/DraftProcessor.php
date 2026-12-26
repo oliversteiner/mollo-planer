@@ -110,7 +110,7 @@ class DraftProcessor
     {
         return array_map(fn (array $label): array => [
             'key' => $label['key'],
-            'name' => $label['names'][$this->labelLocale] ?? (string) reset($label['names']),
+            'name' => $label['names'][$this->labelLocale] ?? $label['names']['en'] ?? $label['key'],
             'category' => $label['category'] ?? null,
             'color' => $label['color'],
         ], $this->addedLabels);
@@ -636,16 +636,18 @@ class DraftProcessor
             $names = array_filter(['de' => $label['names']['de'] ?? null, 'en' => $label['names']['en'] ?? null], fn (mixed $name): bool => is_string($name) && trim($name) !== '');
             $key = Str::slug((string) ($label['key'] ?? ''), '_');
 
-            if ($names === [] || $key === '' || isset($keys[$key])) {
+            if ($key === '' || isset($keys[$key])) {
                 continue;
             }
 
             $names = array_map(fn (string $name): string => Str::limit(trim($name), 40, ''), $names);
-            $names[$locale] ??= reset($names);
+            if ($names !== []) {
+                $names[$locale] ??= reset($names);
+            }
             $keys[$key] = true;
             $out[] = array_filter([
                 'key' => Str::limit($key, 40, ''),
-                'names' => $names,
+                'names' => $names === [] ? null : $names,
                 'category' => isset($label['category']) && trim((string) $label['category']) !== '' ? Str::limit(trim((string) $label['category']), 40, '') : null,
                 'color' => in_array($label['color'] ?? null, self::COLORS, true) ? $label['color'] : 'gray',
             ], fn (mixed $value): bool => $value !== null);

@@ -240,7 +240,7 @@ type Label {
   id: ID!
   "Stabiler Schlüssel (a-z, 0-9, _ und -, höchstens 40 Zeichen, eindeutig im Projekt), ändert sich nie"
   key: String!
-  "Name in der Sprache der Oberfläche, sonst in der des Projekts"
+  "Name in der Sprache der Oberfläche, sonst in der des Projekts, sonst englisch, sonst der Schlüssel"
   name: String! @with(relation: "project") @field(resolver: "App\\GraphQL\\Resolvers\\LabelText@labelName")
   "Die Namen in allen Sprachen, die das Label hat"
   names: [LabelName!]! @field(resolver: "App\\GraphQL\\Resolvers\\LabelText@labelNames")
@@ -283,7 +283,7 @@ type Template {
 "Ein Label einer Vorlage"
 type TemplateLabel {
   key: String!
-  "Name in der Sprache der Oberfläche, sonst in der der Vorlage"
+  "Name in der Sprache der Oberfläche, sonst in der der Vorlage, sonst englisch, sonst der Schlüssel"
   name: String!
   names: [LabelName!]!
   category: String

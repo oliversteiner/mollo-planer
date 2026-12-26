@@ -26,7 +26,7 @@ Project planning (Project > Milestone > Todo > Task) for agents. JSON-RPC over P
 ## Recipes
 
 - New project from a template: `list_templates`, then `import_plan` without project_id, with `template_id`; `dry_run` first.
-- Propose a project: `create_idea` `kind: "project"`, `for` (person with projects.create), plan as `draft` (required); `list_ideas`. Addition: `kind: "plan"`, `project_id`.
+- Propose a project: `create_idea` `kind: "project"`, `for` (projects.create), plan as `draft` (required); `list_ideas`. Draft `project.labels`. Also `kind: "plan"`, `project_id`.
 - Comment: `add_comment {task_id: "k-123", text: "..."}`.
 
 ## Do not
