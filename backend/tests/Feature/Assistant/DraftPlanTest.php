@@ -90,7 +90,7 @@ class DraftPlanTest extends GraphQLTestCase
         ];
     }
 
-    private function giveManagerOnlyProjectRight(RegisteredRight $right, Right ...$more): void
+    private function giveManagerOnlyProjectRight(RegisteredRight $right, RegisteredRight ...$more): void
     {
         $rights = [$right, ...$more];
         $key = 'assistant-test-'.implode('-', array_map(fn (RegisteredRight $one): string => str_replace('.', '-', $one->value), $rights));
