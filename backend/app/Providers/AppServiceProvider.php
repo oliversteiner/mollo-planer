@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\ConsoleLocale;
+use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
 use App\Planer\PlanerRevision;
 use App\Search\DocumentSearchKind;
@@ -18,6 +19,7 @@ use App\Services\DocumentAccessService;
 use App\Services\TaskNotifier;
 use App\Support\DeploymentEnvironment;
 use App\Support\PasswordPolicy;
+use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
@@ -40,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The rights of the planner, registered with the base (Auftrag 125, K2b).
+        $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
+
         // The kinds of the search by reference (Auftrag 127); the base (App\Core\Search) knows none of them.
         $this->app->scoped(TrashVisibility::class);
         $this->app->tag([TaskSearchKind::class, TodoSearchKind::class, MilestoneSearchKind::class, ProjectSearchKind::class, IdeaSearchKind::class, DocumentSearchKind::class], SearchServiceProvider::TAG);

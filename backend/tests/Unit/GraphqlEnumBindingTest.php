@@ -6,8 +6,8 @@ use App\Enums\IdeaKind;
 use App\Enums\InvoiceStatus;
 use App\Enums\ItemStatus;
 use App\Enums\Locale;
-use App\Enums\Right;
 use App\Enums\TaskStatus;
+use App\Support\PlannerRights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +23,6 @@ class GraphqlEnumBindingTest extends TestCase
     public static function enums(): array
     {
         return [
-            'Right' => [Right::class],
             'ItemStatus' => [ItemStatus::class],
             'TaskStatus' => [TaskStatus::class],
             'Locale' => [Locale::class],
@@ -38,7 +37,35 @@ class GraphqlEnumBindingTest extends TestCase
     #[DataProvider('enums')]
     public function test_php_enum_matches_graphql_enum(string $enum): void
     {
-        $graphqlName = class_basename($enum);
+        $this->assertSame($this->inSchema(class_basename($enum)), $this->namesAndValues($enum::cases()));
+    }
+
+    /**
+     * The enum Right is composed of the rights of the base (CoreRight) and those of the planner (App\Enums\Right):
+     * together exactly the values of the schema, in its order. The schema is the contract, so nothing is lost in a move.
+     */
+    public function test_registered_rights_match_the_graphql_enum_right(): void
+    {
+        $inSchema = $this->inSchema('Right');
+
+        $this->assertCount(43, $inSchema);
+        $this->assertSame($inSchema, $this->namesAndValues(PlannerRights::catalog()->all()));
+    }
+
+    /**
+     * @param  array<\BackedEnum>  $cases
+     * @return array<string, int|string>
+     */
+    private function namesAndValues(array $cases): array
+    {
+        return array_combine(array_column($cases, 'name'), array_column($cases, 'value'));
+    }
+
+    /**
+     * @return array<string, string> name => value
+     */
+    private function inSchema(string $graphqlName): array
+    {
         $schema = implode("\n", array_map(
             fn (string $file): string => (string) file_get_contents($file),
             glob(__DIR__.'/../../graphql/*.graphql') ?: [],
@@ -52,12 +79,8 @@ class GraphqlEnumBindingTest extends TestCase
         preg_match_all('/^\s*([A-Z_]+) @enum\(value: "([^"]+)"\)/m', $block[1], $matches);
         $inSchema = array_combine($matches[1], $matches[2]);
 
-        $inPhp = [];
-        foreach ($enum::cases() as $case) {
-            $inPhp[$case->name] = $case->value;
-        }
-
         $this->assertNotEmpty($inSchema);
-        $this->assertSame($inSchema, $inPhp);
+
+        return $inSchema;
     }
 }

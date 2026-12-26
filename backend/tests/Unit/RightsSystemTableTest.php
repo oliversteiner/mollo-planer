@@ -2,9 +2,11 @@
 
 namespace Tests\Unit;
 
+use App\Core\Rights\RegisteredRight;
 use App\Enums\Right;
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -37,12 +39,12 @@ class RightsSystemTableTest extends TestCase
     ];
 
     /**
-     * @return iterable<string, array{UserRole, Right, bool}>
+     * @return iterable<string, array{UserRole, RegisteredRight, bool}>
      */
     public static function matrix(): iterable
     {
         foreach (UserRole::cases() as $role) {
-            foreach (Right::ofScope(Right::SCOPE_SYSTEM) as $ability) {
+            foreach (PlannerRights::catalog()->ofScope(RegisteredRight::SCOPE_SYSTEM) as $ability) {
                 yield "{$ability->value} as {$role->value}" => [
                     $role,
                     $ability,
@@ -53,7 +55,7 @@ class RightsSystemTableTest extends TestCase
     }
 
     #[DataProvider('matrix')]
-    public function test_role_has_exactly_the_confirmed_abilities(UserRole $role, Right $ability, bool $expected): void
+    public function test_role_has_exactly_the_confirmed_abilities(UserRole $role, RegisteredRight $ability, bool $expected): void
     {
         $this->assertSame($expected, Rights::allows(new User(['role' => $role]), $ability));
     }

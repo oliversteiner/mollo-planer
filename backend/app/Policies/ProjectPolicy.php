@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Project;
 use App\Models\User;
@@ -56,7 +57,7 @@ class ProjectPolicy
 
     public function manageMembers(User $user, Project $project): bool
     {
-        return $this->allows($user, $project, Right::MEMBERS_MANAGE);
+        return $this->allows($user, $project, CoreRight::MEMBERS_MANAGE);
     }
 
     /** Create a document in the project. */

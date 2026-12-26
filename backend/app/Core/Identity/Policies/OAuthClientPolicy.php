@@ -2,7 +2,7 @@
 
 namespace App\Core\Identity\Policies;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\User;
 use App\Support\Rights;
 
@@ -26,6 +26,6 @@ class OAuthClientPolicy
 
     private function manage(User $user): bool
     {
-        return Rights::allows($user, Right::SETTINGS_MANAGE);
+        return Rights::allows($user, CoreRight::SETTINGS_MANAGE);
     }
 }

@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ROUTE_RIGHTS, routeRight } from '../../app/utils/route-rights'
 
-const rightsEnum = readFileSync(fileURLToPath(new URL('../../../backend/app/Enums/Right.php', import.meta.url)), 'utf8')
+// The rights of the base and those of the planner; together they are the GraphQL enum Right.
+const rightsEnum = ['Core/Rights/CoreRight.php', 'Enums/Right.php']
+  .map(path => readFileSync(fileURLToPath(new URL(`../../../backend/app/${path}`, import.meta.url)), 'utf8')).join('\n')
 const knownRights = new Set([...rightsEnum.matchAll(/case (\w+) = '/g)].map(match => match[1]))
 
 describe('route rights (RF5)', () => {
@@ -32,7 +34,7 @@ describe('route rights (RF5)', () => {
     expect(routeRight('/system/dbx')).toBeNull()
   })
 
-  it('names only rights of the backend enum Right', () => {
+  it('names only rights of the backend', () => {
     for (const right of Object.values(ROUTE_RIGHTS)) {
       expect(knownRights.has(right), right).toBe(true)
     }

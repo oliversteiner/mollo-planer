@@ -2,7 +2,7 @@
 
 namespace App\Core\Agents;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\User;
 use App\Support\Rights;
 
@@ -14,6 +14,6 @@ class AgentPolicy
 {
     public function manage(User $user): bool
     {
-        return Rights::allows($user, Right::AGENTS_MANAGE);
+        return Rights::allows($user, CoreRight::AGENTS_MANAGE);
     }
 }

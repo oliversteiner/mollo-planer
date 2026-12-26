@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
+use App\Core\Rights\RightsCatalog;
 use App\Core\Rights\RightsScope;
-use App\Enums\Right;
 use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Models\User;
@@ -25,9 +27,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class Rights
 {
-    /** @var list<Right> */
-    private const NEVER_FOR_AGENTS = [Right::BILLING_MANAGE, Right::AGENTS_MANAGE];
-
     /**
      * Rights and project cap per role, read once per request.
      *
@@ -42,6 +41,28 @@ final class Rights
      */
     private static ?array $functionRights = null;
 
+    /** The rights of the base and those the app registered. */
+    public static function catalog(): RightsCatalog
+    {
+        return app(RightsCatalog::class);
+    }
+
+    /**
+     * All rights of one scope, in the order of the catalog.
+     *
+     * @return list<RegisteredRight>
+     */
+    public static function ofScope(string $scope): array
+    {
+        return self::catalog()->ofScope($scope);
+    }
+
+    /** May this person see every area, even without membership? */
+    public static function viewsAllAreas(?User $user): bool
+    {
+        return self::allows($user, self::catalog()->viewAllAreas);
+    }
+
     /** Forget what was read, after the rights changed. */
     public static function clearCache(): void
     {
@@ -55,7 +76,7 @@ final class Rights
      * right needs the area it is asked for, of the kind the right belongs
      * to; without one the answer is no. Guests (no user) have no right.
      */
-    public static function allows(?User $user, Right $right, ?RightsScope $scope = null): bool
+    public static function allows(?User $user, RegisteredRight $right, ?RightsScope $scope = null): bool
     {
         if ($user === null) {
             return false;
@@ -69,7 +90,7 @@ final class Rights
             return false;
         }
 
-        if (self::allows($user, Right::PROJECTS_MANAGE_ANY)) {
+        if (self::allows($user, self::catalog()->manageAllAreas)) {
             return true;
         }
 
@@ -81,19 +102,19 @@ final class Rights
      * Everything this person may do: the system rights without an area
      * (viewerRights), the rights of its kind within one (Project.viewerRights).
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public static function rightsOf(User $user, ?RightsScope $scope = null): array
     {
         if ($scope === null) {
-            return array_values(array_filter(self::rightsOfRole($user->role), fn (Right $right): bool => ! self::neverForAgents($user, $right)));
+            return array_values(array_filter(self::rightsOfRole($user->role), fn (RegisteredRight $right): bool => ! self::neverForAgents($user, $right)));
         }
 
-        $rights = self::allows($user, Right::PROJECTS_MANAGE_ANY)
-            ? Right::ofScope($scope->rightsKind())
-            : array_filter(self::rightsOfRole(self::roleIn($scope, $user)), fn (Right $right): bool => $right->scope() === $scope->rightsKind() && self::withinCap($user, $right));
+        $rights = self::allows($user, self::catalog()->manageAllAreas)
+            ? self::ofScope($scope->rightsKind())
+            : array_filter(self::rightsOfRole(self::roleIn($scope, $user)), fn (RegisteredRight $right): bool => $right->scope() === $scope->rightsKind() && self::withinCap($user, $right));
 
-        return array_values(array_filter($rights, fn (Right $right): bool => self::withinArchive($scope, $right)));
+        return array_values(array_filter($rights, fn (RegisteredRight $right): bool => self::withinArchive($scope, $right)));
     }
 
     /**
@@ -101,17 +122,17 @@ final class Rights
      * agent or the connector; Auftrag 76: agents do not manage agents). Checked here, so a role that carries the right
      * cannot hand it to an agent either.
      */
-    public static function neverForAgents(User $user, Right $right): bool
+    public static function neverForAgents(User $user, RegisteredRight $right): bool
     {
-        return in_array($right, self::NEVER_FOR_AGENTS, true) && $user->isAgent();
+        return $right->isNeverForAgents() && $user->isAgent();
     }
 
     /**
-     * The rights a role grants, in the order of the enum. Rights of the
+     * The rights a role grants, in the order of the catalog. Rights of the
      * other scope and unknown texts in the table grant nothing. A missing
      * role has none.
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public static function rightsOfRole(?Role $role): array
     {
@@ -122,16 +143,16 @@ final class Rights
         $granted = self::grantOf($role->id)['rights'];
 
         return array_values(array_filter(
-            Right::ofScope($role->scope),
-            fn (Right $right): bool => in_array($right->value, $granted, true),
+            self::ofScope($role->scope),
+            fn (RegisteredRight $right): bool => in_array($right->value, $granted, true),
         ));
     }
 
     /**
-     * The rights of a function, in the order of the enum. Rights of the
+     * The rights of a function, in the order of the catalog. Rights of the
      * other scope and unknown texts in the table are left out.
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public static function rightsOfFunction(RoleFunction $function): array
     {
@@ -145,13 +166,13 @@ final class Rights
         $stored = self::$functionRights[$function->id] ?? [];
 
         return array_values(array_filter(
-            Right::ofScope($function->scope),
-            fn (Right $right): bool => in_array($right->value, $stored, true),
+            self::ofScope($function->scope),
+            fn (RegisteredRight $right): bool => in_array($right->value, $stored, true),
         ));
     }
 
     /** Does the role grant the right? A missing role grants nothing. */
-    public static function roleAllows(?Role $role, Right $right): bool
+    public static function roleAllows(?Role $role, RegisteredRight $right): bool
     {
         return $role !== null
             && $right->scope() === $role->scope
@@ -162,7 +183,7 @@ final class Rights
      * System rights of a system role. Takes the role or the enum of a
      * shipped key (seeders, tests).
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public static function systemRightsOf(?Role $role): array
     {
@@ -173,13 +194,13 @@ final class Rights
      * Does this project role have the project right? Takes the role or the
      * enum of a shipped key (seeders, tests).
      */
-    public static function projectRoleAllows(?Role $role, Right $right): bool
+    public static function projectRoleAllows(?Role $role, RegisteredRight $right): bool
     {
         return self::roleAllows($role, $right);
     }
 
     /**
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public static function projectRightsOfRole(?Role $role): array
     {
@@ -191,7 +212,7 @@ final class Rights
      *
      * @return list<int>
      */
-    public static function roleIdsWith(Right $right): array
+    public static function roleIdsWith(RegisteredRight $right): array
     {
         return array_values(array_map(
             fn (Role $role): int => $role->id,
@@ -208,13 +229,13 @@ final class Rights
      */
     public static function canChangeMembership(User $actor, RightsScope $scope, ?Role $currentRole, ?Role $newRole): bool
     {
-        if (! self::allows($actor, Right::MEMBERS_MANAGE, $scope)) {
+        if (! self::allows($actor, CoreRight::MEMBERS_MANAGE, $scope)) {
             return false;
         }
 
         $touchesOwnership = self::isOwnershipRole($currentRole) || self::isOwnershipRole($newRole);
 
-        return ! $touchesOwnership || self::allows($actor, Right::OWNER_MANAGE, $scope);
+        return ! $touchesOwnership || self::allows($actor, CoreRight::OWNER_MANAGE, $scope);
     }
 
     /**
@@ -223,8 +244,8 @@ final class Rights
      */
     public static function isOwnershipRole(?Role $role): bool
     {
-        return self::projectRoleAllows($role, Right::PROJECT_DELETE)
-            || self::projectRoleAllows($role, Right::OWNER_MANAGE);
+        return self::projectRoleAllows($role, self::catalog()->deleteArea)
+            || self::projectRoleAllows($role, CoreRight::OWNER_MANAGE);
     }
 
     /**
@@ -234,8 +255,8 @@ final class Rights
      */
     public static function holdsProject(User $member, ?Role $role): bool
     {
-        return self::projectRoleAllows($role, Right::PROJECT_DELETE)
-            && self::withinCap($member, Right::PROJECT_DELETE);
+        return self::projectRoleAllows($role, self::catalog()->deleteArea)
+            && self::withinCap($member, self::catalog()->deleteArea);
     }
 
     /**
@@ -243,7 +264,7 @@ final class Rights
      * Used for the rule that somebody always keeps users.manage and
      * roles.manage (§7.1).
      */
-    public static function countUsersWith(Right $right, ?User $except = null): int
+    public static function countUsersWith(RegisteredRight $right, ?User $except = null): int
     {
         return User::query()
             ->whereIn('role_id', self::roleIdsWith($right))
@@ -253,40 +274,12 @@ final class Rights
     }
 
     /**
-     * May the actor assign the task to $assigneeId? With task.assign any
-     * assignment is allowed. With only task.assignSelf the actor may assign
-     * the task to themselves, or remove the assignment if it is theirs.
-     * Leaving the assignment as it is needs no right (a new task without
-     * assignee, docs/fix-m1-abnahme.md F3.1); creating or changing the task
-     * is checked by its policy.
-     */
-    public static function mayAssignTask(User $actor, RightsScope $scope, int|string|null $assigneeId, int|string|null $currentAssigneeId): bool
-    {
-        if ((string) $assigneeId === (string) $currentAssigneeId) {
-            return true;
-        }
-
-        if (self::allows($actor, Right::TASK_ASSIGN, $scope)) {
-            return true;
-        }
-
-        if (! self::allows($actor, Right::TASK_ASSIGN_SELF, $scope)) {
-            return false;
-        }
-
-        $self = (string) $actor->getKey();
-
-        return (string) $assigneeId === $self
-            || ($assigneeId === null && (string) $currentAssigneeId === $self);
-    }
-
-    /**
      * May this user see the area at all? Users who may view all projects
      * and members can.
      */
     public static function canView(User $user, RightsScope $scope): bool
     {
-        return self::allows($user, Right::PROJECTS_VIEW_ALL)
+        return self::viewsAllAreas($user)
             || $scope->roleIdOf($user) !== null;
     }
 
@@ -305,7 +298,7 @@ final class Rights
             return;
         }
 
-        if (self::allows($user, Right::PROJECTS_VIEW_ALL)) {
+        if (self::viewsAllAreas($user)) {
             return;
         }
 
@@ -318,7 +311,7 @@ final class Rights
      * so instead of a plain "unauthorized"; strangers learn nothing.
      * A right of another kind never holds here, so the archive is not why.
      */
-    public static function refusedByArchive(User $user, Right $right, RightsScope $scope): bool
+    public static function refusedByArchive(User $user, RegisteredRight $right, RightsScope $scope): bool
     {
         return $right->scope() === $scope->rightsKind()
             && ! self::withinArchive($scope, $right)
@@ -327,21 +320,21 @@ final class Rights
 
     /**
      * An archived area allows only the rights that hold when archived
-     * (Right::holdsWhenArchived), for projects.manageAny too.
+     * (RegisteredRight::holdsWhenArchived), for projects.manageAny too.
      */
-    private static function withinArchive(RightsScope $scope, Right $right): bool
+    private static function withinArchive(RightsScope $scope, RegisteredRight $right): bool
     {
         return ! $scope->isArchived() || $right->holdsWhenArchived();
     }
 
     /** The project cap of the user's system role allows this right (null cap = all). */
-    public static function withinCap(User $user, Right $right): bool
+    public static function withinCap(User $user, RegisteredRight $right): bool
     {
         return self::roleWithinCap($user->role_id, $right);
     }
 
     /** The same for the id of a system role. No role: a cap that allows nothing. */
-    public static function roleWithinCap(int|string|null $systemRoleId, Right $right): bool
+    public static function roleWithinCap(int|string|null $systemRoleId, RegisteredRight $right): bool
     {
         $cap = self::grantOf($systemRoleId)['cap'];
 
@@ -353,7 +346,7 @@ final class Rights
      *
      * @return list<int>
      */
-    public static function systemRoleIdsWithinCap(Right $right): array
+    public static function systemRoleIdsWithinCap(RegisteredRight $right): array
     {
         return array_values(array_map(
             fn (Role $role): int => $role->id,

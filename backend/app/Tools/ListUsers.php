@@ -2,7 +2,7 @@
 
 namespace App\Tools;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
@@ -56,7 +56,7 @@ class ListUsers extends Tool
         $search = trim((string) ($validated['query'] ?? ''));
         $limit = (int) ($validated['limit'] ?? 30);
         $cursor = McpCursor::decode($validated['cursor'] ?? null, ['name', 'id']);
-        $canManageUsers = Rights::allows($actor, Right::USERS_MANAGE);
+        $canManageUsers = Rights::allows($actor, CoreRight::USERS_MANAGE);
 
         if ($projectId !== null && $projectId !== '') {
             $project = Project::query()->visibleTo($actor)->find($projectId);

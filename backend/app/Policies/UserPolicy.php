@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Rights;
@@ -15,11 +15,11 @@ use App\Support\Rights;
 class UserPolicy
 {
     /** Rights that somebody must always keep, so the settings stay reachable. */
-    public const PROTECTED_RIGHTS = [Right::USERS_MANAGE, Right::ROLES_MANAGE];
+    public const PROTECTED_RIGHTS = [CoreRight::USERS_MANAGE, CoreRight::ROLES_MANAGE];
 
     public function viewAny(User $user): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE);
+        return Rights::allows($user, CoreRight::USERS_MANAGE);
     }
 
     /**
@@ -29,12 +29,12 @@ class UserPolicy
      */
     public function viewSecurity(User $user, User $target): bool
     {
-        return $user->is($target) || Rights::allows($user, Right::USERS_MANAGE);
+        return $user->is($target) || Rights::allows($user, CoreRight::USERS_MANAGE);
     }
 
     public function create(User $user): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE);
+        return Rights::allows($user, CoreRight::USERS_MANAGE);
     }
 
     /**
@@ -47,7 +47,7 @@ class UserPolicy
      */
     public function update(User $user, User $target, array $input = []): bool
     {
-        if (! Rights::allows($user, Right::USERS_MANAGE)) {
+        if (! Rights::allows($user, CoreRight::USERS_MANAGE)) {
             return false;
         }
 
@@ -75,7 +75,7 @@ class UserPolicy
      */
     public function deleteAvatar(User $user, User $target): bool
     {
-        return $user->is($target) || Rights::allows($user, Right::USERS_MANAGE);
+        return $user->is($target) || Rights::allows($user, CoreRight::USERS_MANAGE);
     }
 
     /**
@@ -86,7 +86,7 @@ class UserPolicy
      */
     public function manageAgentAccess(User $user): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE) || Rights::allows($user, Right::AGENTS_MANAGE);
+        return Rights::allows($user, CoreRight::USERS_MANAGE) || Rights::allows($user, CoreRight::AGENTS_MANAGE);
     }
 
     /**
@@ -95,7 +95,7 @@ class UserPolicy
      */
     public function updateAppSettings(User $user): bool
     {
-        return Rights::allows($user, Right::SETTINGS_MANAGE);
+        return Rights::allows($user, CoreRight::SETTINGS_MANAGE);
     }
 
     /**
@@ -105,7 +105,7 @@ class UserPolicy
      */
     public function manageRoles(User $user): bool
     {
-        return Rights::allows($user, Right::ROLES_MANAGE);
+        return Rights::allows($user, CoreRight::ROLES_MANAGE);
     }
 
     /**
@@ -115,7 +115,7 @@ class UserPolicy
      */
     public function approve(User $user, User $target): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE)
+        return Rights::allows($user, CoreRight::USERS_MANAGE)
             && $target->hasVerifiedEmail()
             && ! $target->isApproved()
             && ! $user->is($target);
@@ -127,7 +127,7 @@ class UserPolicy
      */
     public function reject(User $user, User $target): bool
     {
-        return Rights::allows($user, Right::USERS_MANAGE)
+        return Rights::allows($user, CoreRight::USERS_MANAGE)
             && ! $target->isApproved()
             && ! $user->is($target);
     }
@@ -138,7 +138,7 @@ class UserPolicy
      */
     public function delete(User $user, User $target): bool
     {
-        if (! Rights::allows($user, Right::USERS_MANAGE) || $user->is($target)) {
+        if (! Rights::allows($user, CoreRight::USERS_MANAGE) || $user->is($target)) {
             return false;
         }
 

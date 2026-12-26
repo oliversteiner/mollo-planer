@@ -6,6 +6,7 @@ use App\Assistant\AssistantError;
 use App\Assistant\AssistantSchema;
 use App\Assistant\ClaudeClient;
 use App\Assistant\Glossary;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Idea;
@@ -89,16 +90,16 @@ class DraftPlanTest extends GraphQLTestCase
         ];
     }
 
-    private function giveManagerOnlyProjectRight(Right $right, Right ...$more): void
+    private function giveManagerOnlyProjectRight(RegisteredRight $right, RegisteredRight ...$more): void
     {
         $rights = [$right, ...$more];
-        $key = 'assistant-test-'.implode('-', array_map(fn (Right $one): string => str_replace('.', '-', $one->value), $rights));
+        $key = 'assistant-test-'.implode('-', array_map(fn (RegisteredRight $one): string => str_replace('.', '-', $one->value), $rights));
         $functionId = DB::table('functions')->insertGetId([
             'scope' => Role::SCOPE_PROJECT,
             'key' => $key,
             'names' => json_encode(['de' => 'Test', 'en' => 'Test'], JSON_THROW_ON_ERROR),
         ]);
-        DB::table('function_rights')->insert(array_map(fn (Right $one): array => ['function_id' => $functionId, 'right' => $one->value], $rights));
+        DB::table('function_rights')->insert(array_map(fn (RegisteredRight $one): array => ['function_id' => $functionId, 'right' => $one->value], $rights));
 
         $role = Role::create(['scope' => Role::SCOPE_PROJECT, 'key' => $key, 'names' => ['de' => 'Test', 'en' => 'Test']]);
         DB::table('role_functions')->insert(['role_id' => $role->id, 'function_id' => $functionId]);

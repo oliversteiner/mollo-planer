@@ -2,13 +2,14 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
-use App\Enums\Right;
 use App\Enums\UserRole;
 use App\Models\Project;
 use App\Models\Template;
 use App\Models\User;
 use App\Planer\TemplateSync;
+use App\Support\Rights;
 
 /**
  * Templates (docs/auftrag-m3.md 3.3): everybody signed in reads them, those
@@ -136,7 +137,7 @@ class TemplateTest extends GraphQLTestCase
             'PROJECTS_CREATE', 'TEMPLATES_MANAGE', 'ASSISTANT_USE', 'IDEAS_CREATE', 'SYSTEM_VIEW',
         ]);
         $this->as('lesend')->gql($query)->assertJsonPath('data.viewerRights', ['SYSTEM_VIEW']);
-        $this->as('admin')->gql($query)->assertJsonCount(count(Right::ofScope(Right::SCOPE_SYSTEM)), 'data.viewerRights');
+        $this->as('admin')->gql($query)->assertJsonCount(count(Rights::ofScope(RegisteredRight::SCOPE_SYSTEM)), 'data.viewerRights');
     }
 
     public function test_a_name_is_used_once(): void

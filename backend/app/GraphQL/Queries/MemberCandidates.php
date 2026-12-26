@@ -2,6 +2,7 @@
 
 namespace App\GraphQL\Queries;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Project;
@@ -36,7 +37,7 @@ class MemberCandidates
         if ($projectId !== null) {
             $project = Project::query()->find($projectId);
 
-            if ($project === null || ! Rights::allows($viewer, Right::MEMBERS_MANAGE, $project)) {
+            if ($project === null || ! Rights::allows($viewer, CoreRight::MEMBERS_MANAGE, $project)) {
                 return [];
             }
 

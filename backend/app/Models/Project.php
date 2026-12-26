@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
 use App\Enums\Locale;
-use App\Enums\Right;
 use App\Models\Concerns\VisibleToViewer;
 use App\Observers\ProjectObserver;
 use Database\Factories\ProjectFactory;
@@ -181,7 +181,7 @@ class Project extends Model implements RightsScope
     /** The kind of area a project is (RightsScope): the project rights and project roles count in it. */
     public function rightsKind(): string
     {
-        return Right::SCOPE_PROJECT;
+        return RegisteredRight::SCOPE_PROJECT;
     }
 
     public function roleIdOf(Authenticatable $user): ?int

@@ -2,7 +2,8 @@
 
 namespace App\GraphQL\Queries;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
+use App\Support\Rights;
 
 /**
  * Query.rights: the rights of one scope, in the order of the enum. The list
@@ -12,10 +13,10 @@ class RightsOfScope
 {
     /**
      * @param  array{scope: string}  $args
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public function __invoke(mixed $root, array $args): array
     {
-        return Right::ofScope($args['scope']);
+        return Rights::ofScope($args['scope']);
     }
 }

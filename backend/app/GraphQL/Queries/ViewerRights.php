@@ -2,7 +2,7 @@
 
 namespace App\GraphQL\Queries;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Support\Rights;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -16,7 +16,7 @@ class ViewerRights
 
     /**
      * @param  array<string, mixed>  $args
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public function __invoke(mixed $root, array $args, GraphQLContext $context): array
     {

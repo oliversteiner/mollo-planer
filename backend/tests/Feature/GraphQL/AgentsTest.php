@@ -6,8 +6,8 @@ use App\Assistant\ToolBridge;
 use App\Core\Agents\AgentProfile;
 use App\Core\Agents\AgentTemplate;
 use App\Core\Agents\ShippedAgentTemplates;
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
-use App\Enums\Right;
 use App\Enums\UserRole;
 use App\Models\Project;
 use App\Models\Role;
@@ -81,19 +81,19 @@ class AgentsTest extends GraphQLTestCase
 
     public function test_admins_have_agents_manage_and_agent_accounts_never_even_with_an_admin_role(): void
     {
-        $this->assertTrue(Rights::allows($this->users['admin'], Right::AGENTS_MANAGE));
-        $this->assertFalse(Rights::allows($this->users['owner'], Right::AGENTS_MANAGE));
+        $this->assertTrue(Rights::allows($this->users['admin'], CoreRight::AGENTS_MANAGE));
+        $this->assertFalse(Rights::allows($this->users['owner'], CoreRight::AGENTS_MANAGE));
 
         $agent = User::factory()->agent()->admin()->create();
-        $this->assertFalse(Rights::allows($agent, Right::AGENTS_MANAGE));
-        $this->assertNotContains(Right::AGENTS_MANAGE, Rights::rightsOf($agent));
-        $this->assertTrue(Rights::allows($agent, Right::USERS_MANAGE), 'the role is an admin role; only agents.manage is held back');
+        $this->assertFalse(Rights::allows($agent, CoreRight::AGENTS_MANAGE));
+        $this->assertNotContains(CoreRight::AGENTS_MANAGE, Rights::rightsOf($agent));
+        $this->assertTrue(Rights::allows($agent, CoreRight::USERS_MANAGE), 'the role is an admin role; only agents.manage is held back');
     }
 
     public function test_agents_manage_is_enough_without_users_manage(): void
     {
         $this->grantAgentsToProjektleitung();
-        $this->assertFalse(Rights::allows($this->users['projektleitung'], Right::USERS_MANAGE));
+        $this->assertFalse(Rights::allows($this->users['projektleitung'], CoreRight::USERS_MANAGE));
         $this->agent();
 
         $this->as('projektleitung')->gql(self::AGENTS)->assertJsonPath('data.agents.0.name', 'Bob');

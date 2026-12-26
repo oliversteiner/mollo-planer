@@ -2,6 +2,7 @@
 
 namespace App\Assistant;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Template;
 use App\Models\User;
@@ -551,7 +552,7 @@ class DraftProcessor
             'self' => $viewer->email,
             'byName' => array_map(fn (array $emails): array => array_values(array_unique($emails)), $byName),
             'projectKnown' => $project !== null ? '1' : '',
-            'manage' => Rights::allows($viewer, Right::USERS_MANAGE) ? '1' : '',
+            'manage' => Rights::allows($viewer, CoreRight::USERS_MANAGE) ? '1' : '',
         ];
     }
 

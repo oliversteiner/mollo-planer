@@ -1,5 +1,5 @@
 // What the manual must cover (Auftrag 54 C), read from the code: the pages of the app (frontend/app/pages), the rights
-// (backend/app/Enums/Right.php), the entries of the command palette (their ids) and the tools of the MCP server
+// (backend/app/Core/Rights/CoreRight.php of the base and backend/app/Enums/Right.php of the planner), the entries of the command palette (their ids) and the tools of the MCP server
 // (backend/tests/Fixtures/mcp-tools-list.json, the list the server answers, kept by a backend test).
 //
 // `node scripts/manual-inventory.mjs` prints what no chapter mentions yet, in the form of handbuch/ohne-kapitel.txt.
@@ -30,7 +30,7 @@ export function pages() {
 
 /** Values of the rights: task.create, users.manage, … */
 export function rights() {
-  const source = readFileSync(join(ROOT, 'backend/app/Enums/Right.php'), 'utf8')
+  const source = ['backend/app/Core/Rights/CoreRight.php', 'backend/app/Enums/Right.php'].map(path => readFileSync(join(ROOT, path), 'utf8')).join('\n')
 
   return [...source.matchAll(/case [A-Z_]+ = '([a-zA-Z.]+)';/g)].map(match => match[1]).sort()
 }

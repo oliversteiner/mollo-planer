@@ -17,7 +17,6 @@ use App\Core\Identity\Http\Middleware\EnsureMayAuthorize;
 use App\Core\Identity\Http\Middleware\EnsureStrongAuthenticationForOAuth;
 use App\Core\Identity\OAuthClients;
 use App\Core\Identity\Policies\OAuthClientPolicy;
-use App\Enums\Right;
 use App\Models\Project;
 use App\Models\User;
 use App\Planer\RichText\MarkdownToTiptap;
@@ -34,10 +33,8 @@ use App\Support\RichTextDocument;
  */
 
 return [
-    ['class' => AgentAccounts::class, 'imports' => Right::class, 'until' => 'K2 · rights through a contract and a registration'],
     ['class' => AgentAccounts::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AccountSnapshots::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => AgentAdministration::class, 'imports' => Right::class, 'until' => 'K2 · rights through a contract and a registration'],
     ['class' => AgentAdministration::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentAdministration::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentAdministration::class, 'imports' => ProjectMembership::class, 'until' => 'K2 · area instead of project'],
@@ -50,7 +47,6 @@ return [
     ['class' => AgentInstructions::class, 'imports' => RichTextDocument::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
     ['class' => AgentLaunchConfig::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentLaunchConfig::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => AgentPolicy::class, 'imports' => Right::class, 'until' => 'K2 · rights through a contract and a registration'],
     ['class' => AgentPolicy::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentProfile::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentSharedRules::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
@@ -62,6 +58,5 @@ return [
     ['class' => EnsureMayAuthorize::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => EnsureStrongAuthenticationForOAuth::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => OAuthClients::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => OAuthClientPolicy::class, 'imports' => Right::class, 'until' => 'K2 · rights through a contract and a registration'],
     ['class' => OAuthClientPolicy::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
 ];

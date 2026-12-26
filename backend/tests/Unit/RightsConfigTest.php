@@ -2,7 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
+use App\Support\Rights;
 use Tests\TestCase;
 
 /**
@@ -14,8 +15,8 @@ class RightsConfigTest extends TestCase
 {
     public function test_every_configured_right_is_a_known_right_of_its_scope(): void
     {
-        foreach ([Right::SCOPE_SYSTEM, Right::SCOPE_PROJECT] as $scope) {
-            $values = array_column(Right::ofScope($scope), 'value');
+        foreach ([RegisteredRight::SCOPE_SYSTEM, RegisteredRight::SCOPE_PROJECT] as $scope) {
+            $values = array_column(Rights::ofScope($scope), 'value');
 
             foreach ((array) config("permissions.functions.{$scope}") as $key => $function) {
                 foreach ($function['rights'] as $right) {
@@ -37,14 +38,14 @@ class RightsConfigTest extends TestCase
         }
     }
 
-    public function test_every_right_of_the_enum_is_granted_by_some_function(): void
+    public function test_every_right_is_granted_by_some_function(): void
     {
         $granted = array_merge(
             ...array_map(fn (array $function): array => $function['rights'], array_values((array) config('permissions.functions.system'))),
             ...array_map(fn (array $function): array => $function['rights'], array_values((array) config('permissions.functions.project'))),
         );
 
-        foreach (Right::cases() as $right) {
+        foreach (Rights::catalog()->all() as $right) {
             $this->assertContains($right->value, $granted, "{$right->value} is in no function");
         }
     }
