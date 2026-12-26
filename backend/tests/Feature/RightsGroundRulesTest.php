@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Enums\UserRole;
@@ -178,10 +180,10 @@ class RightsGroundRulesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $userManager = User::factory()->role(UserRole::KOORDINATION)->create();
-        $this->grantRights('system', 'koordination', 'users-only', [Right::USERS_MANAGE]);
+        $this->grantRights('system', 'koordination', 'users-only', [CoreRight::USERS_MANAGE]);
 
-        $this->assertTrue(Rights::allows($userManager, Right::USERS_MANAGE));
-        $this->assertFalse(Rights::allows($userManager, Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($userManager, CoreRight::USERS_MANAGE));
+        $this->assertFalse(Rights::allows($userManager, CoreRight::ROLES_MANAGE));
 
         $this->assertFalse($userManager->can('update', [$admin, ['role' => UserRole::MITGLIED->value]]));
         $this->assertFalse($userManager->can('delete', $admin));
@@ -198,12 +200,12 @@ class RightsGroundRulesTest extends TestCase
         $other = User::factory()->admin()->create();
         User::factory()->admin()->create(['approved_at' => null]);
 
-        $this->assertSame(1, Rights::countUsersWith(Right::ROLES_MANAGE, $admin));
+        $this->assertSame(1, Rights::countUsersWith(CoreRight::ROLES_MANAGE, $admin));
         $this->assertTrue($admin->can('delete', $other));
 
         $other->delete();
 
-        $this->assertSame(0, Rights::countUsersWith(Right::ROLES_MANAGE, $admin));
+        $this->assertSame(0, Rights::countUsersWith(CoreRight::ROLES_MANAGE, $admin));
     }
 
     // Roles of one's own (made in the settings)
@@ -240,7 +242,7 @@ class RightsGroundRulesTest extends TestCase
         $admin = User::factory()->admin()->create();
         $clerk = User::factory()->role($office)->create();
 
-        $this->assertTrue(Rights::allows($clerk, Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($clerk, CoreRight::ROLES_MANAGE));
         $this->assertFalse(Rights::allows($clerk, Right::PROJECTS_CREATE));
 
         // Changing to the role of one's own keeps both rights: allowed.
@@ -313,7 +315,7 @@ class RightsGroundRulesTest extends TestCase
     /**
      * A function of its own (as made in the settings) for one role.
      *
-     * @param  list<Right>  $rights
+     * @param  list<RegisteredRight>  $rights
      */
     private function grantRights(string $scope, string $role, string $function, array $rights): void
     {

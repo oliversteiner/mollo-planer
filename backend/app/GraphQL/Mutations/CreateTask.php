@@ -10,7 +10,7 @@ use App\Services\KanbanOrdering;
 use App\Services\ProjectMembership;
 use App\Services\TaskLabels;
 use App\Services\TaskNotifier;
-use App\Support\Rights;
+use App\Support\TaskAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -42,7 +42,7 @@ class CreateTask
             $project = $todo->owningProject();
             $assigneeId = $args['assigned_user_id'] ?? null;
 
-            if (! Rights::mayAssignTask($viewer, $project, $assigneeId, null)) {
+            if (! TaskAssignment::allows($viewer, $project, $assigneeId, null)) {
                 throw new AuthorizationException;
             }
 

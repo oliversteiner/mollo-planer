@@ -26,7 +26,7 @@ class TaskPolicy
     }
 
     /**
-     * The mutation checks the target person (see Rights::mayAssignTask):
+     * The mutation checks the target person (see TaskAssignment::allows):
      * with only "task.assignSelf" the person may assign the task to themselves.
      */
     public function assign(User $user, Task $task): bool

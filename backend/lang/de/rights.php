@@ -1,14 +1,12 @@
 <?php
 
 /*
- * Short texts of the rights (App\Enums\Right), for the settings page.
+ * Short texts of the rights of the planner (App\Enums\Right), for the settings page. Those of the base: core_rights.php.
  */
 return [
     'project.update' => 'Projekt bearbeiten',
     'project.delete' => 'Projekt löschen',
     'project.archive' => 'Projekt archivieren und zurückholen',
-    'members.manage' => 'Mitglieder verwalten',
-    'owner.manage' => 'Besitzer-Rollen vergeben und entziehen',
     'milestone.create' => 'Milestones anlegen',
     'milestone.update' => 'Milestones bearbeiten',
     'milestone.delete' => 'Milestones löschen',
@@ -35,16 +33,10 @@ return [
     'projects.create' => 'Projekte anlegen',
     'projects.viewAll' => 'Alle Projekte sehen',
     'projects.manageAny' => 'Alle Projekte verwalten',
-    'users.manage' => 'Benutzer verwalten',
-    'roles.manage' => 'Rollen und Funktionen verwalten',
     'templates.manage' => 'Eigene Vorlagen verwalten',
     'templates.manageAny' => 'Alle Vorlagen verwalten',
     'assistant.use' => 'KI-Assistent benutzen',
     'ideas.create' => 'Ideen erfassen',
     'ideas.viewAny' => 'Alle Ideen sehen',
-    'settings.manage' => 'App-Einstellungen ändern',
-    'system.view' => 'Status-Seite sehen',
-    'database.view' => 'Datenbank-Doku sehen',
-    'agents.manage' => 'Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten',
     'billing.manage' => 'Abrechnung: Kunden, Preise und Rechnungen',
 ];

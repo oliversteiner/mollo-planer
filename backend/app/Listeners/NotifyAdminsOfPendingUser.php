@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\User;
 use App\Notifications\UserAwaitingApproval;
 use App\Support\Rights;
@@ -25,7 +25,7 @@ class NotifyAdminsOfPendingUser
         }
 
         $admins = User::query()
-            ->whereIn('role_id', Rights::roleIdsWith(Right::USERS_MANAGE))
+            ->whereIn('role_id', Rights::roleIdsWith(CoreRight::USERS_MANAGE))
             ->whereNotNull('approved_at')
             ->get();
 

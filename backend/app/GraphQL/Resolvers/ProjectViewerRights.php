@@ -2,8 +2,8 @@
 
 namespace App\GraphQL\Resolvers;
 
+use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
-use App\Enums\Right;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Support\Rights;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -17,7 +17,7 @@ class ProjectViewerRights
 
     /**
      * @param  array<string, mixed>  $args
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public function __invoke(RightsScope $scope, array $args, GraphQLContext $context): array
     {

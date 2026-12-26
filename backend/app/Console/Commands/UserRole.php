@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Console\Concerns\ManagesUserAccounts;
+use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Role;
 use App\Models\User;
@@ -100,7 +101,7 @@ class UserRole extends Command implements PromptsForMissingInput
     {
         $newRights = Rights::rightsOfRole($role);
 
-        foreach ([Right::USERS_MANAGE, Right::ROLES_MANAGE] as $right) {
+        foreach ([CoreRight::USERS_MANAGE, CoreRight::ROLES_MANAGE] as $right) {
             if (Rights::allows($user, $right) && ! in_array($right, $newRights, true) && Rights::countUsersWith($right, $user) === 0) {
                 $this->components->error(__('roles.last_holder', ['right' => $right->label()]));
 

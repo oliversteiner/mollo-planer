@@ -3,7 +3,7 @@
 namespace App\Core\Agents;
 
 use App\Core\Accounts\AgentAccounts;
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\AgentAccess;
@@ -237,7 +237,7 @@ class AgentAdministration
             return self::refused('ARCHIVED');
         }
 
-        if (! Rights::allows($actor, Right::MEMBERS_MANAGE, $project)) {
+        if (! Rights::allows($actor, CoreRight::MEMBERS_MANAGE, $project)) {
             // Also for a project the person cannot see: the same answer as for one that does not exist would tell more.
             return self::refused(Rights::canView($actor, $project) ? 'NOT_ALLOWED' : 'NOT_FOUND');
         }

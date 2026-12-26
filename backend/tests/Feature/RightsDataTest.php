@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\PermissionsSyncDefaults;
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Enums\UserRole;
@@ -30,14 +31,14 @@ class RightsDataTest extends TestCase
     public function test_changing_a_function_changes_the_rights_of_its_roles(): void
     {
         $member = User::factory()->create(['role' => UserRole::MITGLIED]);
-        $this->assertFalse(Rights::allows($member, Right::USERS_MANAGE));
+        $this->assertFalse(Rights::allows($member, CoreRight::USERS_MANAGE));
 
         $mitglied = DB::table('roles')->where(['scope' => 'system', 'key' => 'mitglied'])->value('id');
         $benutzer = DB::table('functions')->where(['scope' => 'system', 'key' => 'users-and-roles'])->value('id');
         DB::table('role_functions')->insert(['role_id' => $mitglied, 'function_id' => $benutzer]);
         Rights::clearCache();
 
-        $this->assertTrue(Rights::allows($member, Right::USERS_MANAGE));
+        $this->assertTrue(Rights::allows($member, CoreRight::USERS_MANAGE));
     }
 
     public function test_project_cap_none_blocks_project_rights_of_an_owner(): void

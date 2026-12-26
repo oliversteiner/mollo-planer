@@ -3,8 +3,8 @@
 namespace App\Policies\Concerns;
 
 use App\Core\Rights\InRightsScope;
+use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
-use App\Enums\Right;
 use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -15,7 +15,7 @@ trait ChecksProjectAbilities
      * Ask the rights of the area (a project) the model is or lives in. Refused because
      * the area is archived: the denial says so (Rights::refusedByArchive).
      */
-    protected function allows(User $user, RightsScope|InRightsScope $model, Right $right): bool
+    protected function allows(User $user, RightsScope|InRightsScope $model, RegisteredRight $right): bool
     {
         $scope = $model instanceof RightsScope ? $model : $model->rightsScope();
 

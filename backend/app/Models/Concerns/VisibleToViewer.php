@@ -2,7 +2,6 @@
 
 namespace App\Models\Concerns;
 
-use App\Enums\Right;
 use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,7 +43,7 @@ trait VisibleToViewer
      */
     public function scopeVisibleTo(Builder $query, ?User $user): void
     {
-        if (Rights::allows($user, Right::PROJECTS_VIEW_ALL)) {
+        if (Rights::viewsAllAreas($user)) {
             return;
         }
 

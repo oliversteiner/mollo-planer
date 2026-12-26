@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Http\Middleware\EnsureNotAgent;
@@ -104,7 +105,7 @@ class AgentAccountTest extends TestCase
             $this->assertTrue(Rights::allows($agent, $right, $project), $right->value);
         }
 
-        foreach ([Right::MEMBERS_MANAGE, Right::PROJECT_UPDATE, Right::PROJECT_ARCHIVE, Right::PROJECT_DELETE, Right::TASK_DELETE, Right::PROJECTS_MANAGE_ANY] as $right) {
+        foreach ([CoreRight::MEMBERS_MANAGE, Right::PROJECT_UPDATE, Right::PROJECT_ARCHIVE, Right::PROJECT_DELETE, Right::TASK_DELETE, Right::PROJECTS_MANAGE_ANY] as $right) {
             $this->assertFalse(Rights::allows($agent, $right, $project), $right->value);
         }
     }

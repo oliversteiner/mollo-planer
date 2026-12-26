@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Comment;
@@ -67,7 +69,7 @@ class PolicyTest extends TestCase
         return [
             'project update' => ['update', 'project', Right::PROJECT_UPDATE],
             'project delete' => ['delete', 'project', Right::PROJECT_DELETE],
-            'project manageMembers' => ['manageMembers', 'project', Right::MEMBERS_MANAGE],
+            'project manageMembers' => ['manageMembers', 'project', CoreRight::MEMBERS_MANAGE],
             'project createMilestone' => ['createMilestone', 'project', Right::MILESTONE_CREATE],
             'milestone update' => ['update', 'milestone', Right::MILESTONE_UPDATE],
             'milestone delete' => ['delete', 'milestone', Right::MILESTONE_DELETE],
@@ -83,7 +85,7 @@ class PolicyTest extends TestCase
     }
 
     #[DataProvider('policyAbilities')]
-    public function test_policy_follows_the_permission_table(string $method, string $model, Right $ability): void
+    public function test_policy_follows_the_permission_table(string $method, string $model, RegisteredRight $ability): void
     {
         $target = $this->{$model};
 

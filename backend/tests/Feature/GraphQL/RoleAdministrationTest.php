@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Enums\UserRole;
@@ -58,7 +60,7 @@ class RoleAdministrationTest extends GraphQLTestCase
     {
         $rights = $this->as('member')->gql('{ system: rights(scope: SYSTEM) project: rights(scope: PROJECT) }')->json('data');
 
-        $this->assertSame(array_map(fn (Right $right): string => $right->name, Right::ofScope(Right::SCOPE_SYSTEM)), $rights['system']);
+        $this->assertSame(array_map(fn (RegisteredRight $right): string => $right->name, Rights::ofScope(RegisteredRight::SCOPE_SYSTEM)), $rights['system']);
         $this->assertSame('PROJECT_UPDATE', $rights['project'][0]);
         $this->assertCount(28, $rights['project']);
     }
@@ -310,11 +312,11 @@ class RoleAdministrationTest extends GraphQLTestCase
         ]]);
 
         $this->assertValidation('rights', $response);
-        $this->assertTrue(Rights::allows($this->users['admin'], Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($this->users['admin'], CoreRight::ROLES_MANAGE));
         $this->assertCount(11, Role::resolveOrFail(Role::SCOPE_SYSTEM, UserRole::ADMIN)->functions()->get());
 
         $this->assertValidation('rights', $this->as('admin')->gql(self::UPDATE_FUNCTION, ['id' => $this->functionId('system', 'users-and-roles'), 'input' => ['rights' => ['USERS_MANAGE']]]));
-        $this->assertTrue(Rights::allows($this->users['admin'], Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($this->users['admin'], CoreRight::ROLES_MANAGE));
     }
 
     public function test_somebody_always_keeps_users_manage(): void
@@ -322,13 +324,13 @@ class RoleAdministrationTest extends GraphQLTestCase
         // A clerk who manages roles through a function of their own, so the
         // change below takes nothing away from the clerk.
         $rolesOnly = RoleFunction::create(['scope' => 'system', 'key' => 'roles-only', 'names' => ['de' => 'Rollen', 'en' => 'Roles']]);
-        DB::table('function_rights')->insert(['function_id' => $rolesOnly->id, 'right' => Right::ROLES_MANAGE->value]);
+        DB::table('function_rights')->insert(['function_id' => $rolesOnly->id, 'right' => CoreRight::ROLES_MANAGE->value]);
         $this->users['clerk'] = User::factory()->role($this->ownRole('system', 'clerk', ['roles-only']))->create();
 
         $response = $this->as('clerk')->gql(self::UPDATE_FUNCTION, ['id' => $this->functionId('system', 'users-and-roles'), 'input' => ['rights' => ['ROLES_MANAGE']]]);
 
-        $response->assertJsonPath('errors.0.extensions.validation.rights.0', __('roles.last_holder', ['right' => Right::USERS_MANAGE->label()]));
-        $this->assertTrue(Rights::allows($this->users['admin'], Right::USERS_MANAGE));
+        $response->assertJsonPath('errors.0.extensions.validation.rights.0', __('roles.last_holder', ['right' => CoreRight::USERS_MANAGE->label()]));
+        $this->assertTrue(Rights::allows($this->users['admin'], CoreRight::USERS_MANAGE));
     }
 
     public function test_no_project_loses_its_last_holder_through_a_changed_role(): void

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Core\Rights\InRightsScope;
+use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
@@ -39,7 +40,7 @@ class RightsScopeTest extends TestCase
         $this->stranger = User::factory()->create();
     }
 
-    private function area(bool $archived = false, string $kind = Right::SCOPE_PROJECT): FakeArea
+    private function area(bool $archived = false, string $kind = RegisteredRight::SCOPE_PROJECT): FakeArea
     {
         return new FakeArea([
             $this->owner->id => $this->projectRole(ProjectRole::OWNER)->id,
@@ -87,7 +88,7 @@ class RightsScopeTest extends TestCase
         $admin = User::factory()->create(['role_id' => $this->systemRole(UserRole::ADMIN)->id]);
 
         $this->assertTrue(Rights::allows($admin, Right::PROJECT_DELETE, $this->area()));
-        $this->assertSame(Right::ofScope(Right::SCOPE_PROJECT), Rights::rightsOf($admin, $this->area()));
+        $this->assertSame(Rights::ofScope(RegisteredRight::SCOPE_PROJECT), Rights::rightsOf($admin, $this->area()));
     }
 
     public function test_rights_of_another_kind_grant_nothing(): void

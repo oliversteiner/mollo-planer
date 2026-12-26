@@ -2,26 +2,28 @@
 
 namespace App\Enums;
 
+use App\Core\Rights\RegisteredRight;
+
 /**
- * Every right the code checks (docs/rollen-funktionen-rechte.md, §4). The
- * values match the GraphQL enum Right. A right belongs to exactly one scope:
- * project rights hold within one project, system rights in the whole app.
+ * The rights of the planner (docs/rollen-funktionen-rechte.md, §4); those of
+ * the base (accounts, roles, members, agents, settings) are in
+ * App\Core\Rights\CoreRight. App\Support\PlannerRights registers these with
+ * the base. The values of both match the GraphQL enum Right. A right belongs
+ * to exactly one scope: project rights hold within one project, system rights
+ * in the whole app.
  *
  * Which role has which right is data (tables roles, functions,
  * function_rights, role_functions) and is answered only by
  * App\Support\Rights. The short texts for the settings page are in
  * lang/{de,en}/rights.php.
  */
-enum Right: string
+enum Right: string implements RegisteredRight
 {
     // Project
     case PROJECT_UPDATE = 'project.update';
     case PROJECT_DELETE = 'project.delete';
     /** Archive a project and bring it back. */
     case PROJECT_ARCHIVE = 'project.archive';
-    case MEMBERS_MANAGE = 'members.manage';
-    /** Grant or take away a role that carries project.delete or owner.manage. */
-    case OWNER_MANAGE = 'owner.manage';
     case MILESTONE_CREATE = 'milestone.create';
     case MILESTONE_UPDATE = 'milestone.update';
     case MILESTONE_DELETE = 'milestone.delete';
@@ -58,10 +60,6 @@ enum Right: string
     case PROJECTS_VIEW_ALL = 'projects.viewAll';
     /** Every project right in every project, whatever the membership. */
     case PROJECTS_MANAGE_ANY = 'projects.manageAny';
-    /** Full user list, create, change and delete users. */
-    case USERS_MANAGE = 'users.manage';
-    /** Roles and functions in the settings. */
-    case ROLES_MANAGE = 'roles.manage';
     /** Create and duplicate templates, change and delete one's own. */
     case TEMPLATES_MANAGE = 'templates.manage';
     /** Change and delete the templates of others. */
@@ -69,44 +67,23 @@ enum Right: string
     case ASSISTANT_USE = 'assistant.use';
     case IDEAS_CREATE = 'ideas.create';
     case IDEAS_VIEW_ANY = 'ideas.viewAny';
-    /** App settings, for example the two-factor switch. */
-    case SETTINGS_MANAGE = 'settings.manage';
-    /** The status page. */
-    case SYSTEM_VIEW = 'system.view';
-    /** The database documentation. */
-    case DATABASE_VIEW = 'database.view';
     /**
      * Billing (Auftrag 39): customers, prices of milestones, invoices, the sender and letterhead. Independent of the roles in
      * a project: an owner without it sees neither prices nor customers. Never for an agent account (Rights).
      */
     case BILLING_MANAGE = 'billing.manage';
-    /**
-     * Agents (Auftrag 76): create them, their persona, projects, accesses, deactivate them; templates and shared rules; the
-     * launch configuration for the CLI. Does not need users.manage. Never for an agent account (Rights).
-     */
-    case AGENTS_MANAGE = 'agents.manage';
-
-    public const SCOPE_PROJECT = 'project';
-
-    public const SCOPE_SYSTEM = 'system';
 
     /** Rights that hold in the whole app. Every other right is a project right. */
     private const SYSTEM = [
         self::PROJECTS_CREATE,
         self::PROJECTS_VIEW_ALL,
         self::PROJECTS_MANAGE_ANY,
-        self::USERS_MANAGE,
-        self::ROLES_MANAGE,
         self::TEMPLATES_MANAGE,
         self::TEMPLATES_MANAGE_ANY,
         self::ASSISTANT_USE,
         self::IDEAS_CREATE,
         self::IDEAS_VIEW_ANY,
-        self::SETTINGS_MANAGE,
-        self::SYSTEM_VIEW,
-        self::DATABASE_VIEW,
         self::BILLING_MANAGE,
-        self::AGENTS_MANAGE,
     ];
 
     public function scope(): string
@@ -129,22 +106,15 @@ enum Right: string
         return $this->scope() === self::SCOPE_SYSTEM;
     }
 
+    /** Prices, customers and invoices never reach an agent or the connector (Auftrag 39). */
+    public function isNeverForAgents(): bool
+    {
+        return $this === self::BILLING_MANAGE;
+    }
+
     /** Short text for the settings page. */
     public function label(?string $locale = null): string
     {
         return (string) __('rights.'.$this->value, [], $locale);
-    }
-
-    /**
-     * All rights of one scope, in the order of the enum.
-     *
-     * @return list<self>
-     */
-    public static function ofScope(string $scope): array
-    {
-        return array_values(array_filter(
-            self::cases(),
-            fn (self $right): bool => $right->scope() === $scope,
-        ));
     }
 }

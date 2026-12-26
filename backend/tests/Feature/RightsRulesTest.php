@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Milestone;
@@ -12,6 +13,7 @@ use App\Models\Todo;
 use App\Models\User;
 use App\Services\ProjectMembership;
 use App\Support\Rights;
+use App\Support\TaskAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -75,25 +77,25 @@ class RightsRulesTest extends TestCase
     public function test_member_assigns_only_to_self(): void
     {
         $this->assertTrue($this->member->can('assign', $this->foreignTask));
-        $this->assertTrue(Rights::mayAssignTask($this->member, $this->project, $this->member->id, null));
-        $this->assertFalse(Rights::mayAssignTask($this->member, $this->project, $this->owner->id, null));
+        $this->assertTrue(TaskAssignment::allows($this->member, $this->project, $this->member->id, null));
+        $this->assertFalse(TaskAssignment::allows($this->member, $this->project, $this->owner->id, null));
     }
 
     public function test_member_may_remove_only_their_own_assignment(): void
     {
-        $this->assertTrue(Rights::mayAssignTask($this->member, $this->project, null, $this->member->id));
-        $this->assertFalse(Rights::mayAssignTask($this->member, $this->project, null, $this->otherMember->id));
+        $this->assertTrue(TaskAssignment::allows($this->member, $this->project, null, $this->member->id));
+        $this->assertFalse(TaskAssignment::allows($this->member, $this->project, null, $this->otherMember->id));
     }
 
     public function test_leaving_the_assignment_as_it_is_needs_no_assign_right(): void
     {
-        $this->assertTrue(Rights::mayAssignTask($this->member, $this->project, null, null));
-        $this->assertTrue(Rights::mayAssignTask($this->member, $this->project, $this->otherMember->id, $this->otherMember->id));
+        $this->assertTrue(TaskAssignment::allows($this->member, $this->project, null, null));
+        $this->assertTrue(TaskAssignment::allows($this->member, $this->project, $this->otherMember->id, $this->otherMember->id));
     }
 
     public function test_manager_assigns_anyone(): void
     {
-        $this->assertTrue(Rights::mayAssignTask($this->manager, $this->project, $this->otherMember->id, null));
+        $this->assertTrue(TaskAssignment::allows($this->manager, $this->project, $this->otherMember->id, null));
     }
 
     public function test_guest_reads_and_changes_nothing(): void
@@ -104,7 +106,7 @@ class RightsRulesTest extends TestCase
         $this->assertFalse($this->guest->can('update', $this->foreignTask));
         $this->assertFalse($this->guest->can('move', $this->foreignTask));
         $this->assertFalse($this->guest->can('createComment', $this->foreignTask));
-        $this->assertFalse(Rights::mayAssignTask($this->guest, $this->project, $this->guest->id, null));
+        $this->assertFalse(TaskAssignment::allows($this->guest, $this->project, $this->guest->id, null));
     }
 
     public function test_only_owners_change_owner_memberships(): void
@@ -124,7 +126,7 @@ class RightsRulesTest extends TestCase
 
     public function test_owner_manage_is_a_right_of_the_owner_role(): void
     {
-        $this->assertTrue(Rights::projectRoleAllows($this->projectRole(ProjectRole::OWNER), Right::OWNER_MANAGE));
-        $this->assertFalse(Rights::projectRoleAllows($this->projectRole(ProjectRole::MANAGER), Right::OWNER_MANAGE));
+        $this->assertTrue(Rights::projectRoleAllows($this->projectRole(ProjectRole::OWNER), CoreRight::OWNER_MANAGE));
+        $this->assertFalse(Rights::projectRoleAllows($this->projectRole(ProjectRole::MANAGER), CoreRight::OWNER_MANAGE));
     }
 }

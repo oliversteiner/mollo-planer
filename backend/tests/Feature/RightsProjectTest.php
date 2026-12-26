@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Project;
@@ -69,11 +70,11 @@ class RightsProjectTest extends TestCase
         $admin = User::factory()->admin()->create();
         $project = Project::factory()->create();
 
-        foreach (Right::ofScope(Right::SCOPE_PROJECT) as $ability) {
+        foreach (Rights::ofScope(RegisteredRight::SCOPE_PROJECT) as $ability) {
             $this->assertTrue(Rights::allows($admin, $ability, $project));
         }
 
-        $this->assertSame(Right::ofScope(Right::SCOPE_PROJECT), Rights::rightsOf($admin, $project));
+        $this->assertSame(Rights::ofScope(RegisteredRight::SCOPE_PROJECT), Rights::rightsOf($admin, $project));
     }
 
     public function test_loaded_members_avoid_extra_queries(): void

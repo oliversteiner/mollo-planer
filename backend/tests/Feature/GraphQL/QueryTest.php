@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
-use App\Enums\Right;
 use App\Enums\TaskStatus;
 use App\Models\Comment;
 use App\Models\Milestone;
@@ -11,6 +11,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Todo;
 use App\Models\User;
+use App\Support\Rights;
 use Illuminate\Support\Facades\DB;
 
 class QueryTest extends GraphQLTestCase
@@ -69,7 +70,7 @@ class QueryTest extends GraphQLTestCase
         $response = $this->as('admin')->gql('query ($id: ID!) { project(id: $id) { viewerRole { key } viewerRights } }', ['id' => $this->project->id]);
 
         $response->assertJsonPath('data.project.viewerRole', null)
-            ->assertJsonCount(count(Right::ofScope(Right::SCOPE_PROJECT)), 'data.project.viewerRights');
+            ->assertJsonCount(count(Rights::ofScope(RegisteredRight::SCOPE_PROJECT)), 'data.project.viewerRights');
     }
 
     public function test_progress_on_all_levels(): void

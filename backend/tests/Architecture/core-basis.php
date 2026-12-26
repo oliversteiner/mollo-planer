@@ -42,6 +42,7 @@ use App\GraphQL\Mutations\ResetUserTwoFactor;
 use App\GraphQL\Mutations\UpdateAppSettings;
 use App\GraphQL\Mutations\UpdateMyAvatar;
 use App\GraphQL\Mutations\UpdateMyNotifications;
+use App\GraphQL\Queries\PermissionMatrixQuery;
 use App\GraphQL\Queries\RightsOfScope;
 use App\GraphQL\Queries\RoleFunctions;
 use App\GraphQL\Queries\Roles;
@@ -110,7 +111,9 @@ use App\Support\DeploymentEnvironment;
 use App\Support\McpScopes;
 use App\Support\McpTokens;
 use App\Support\PasswordPolicy;
+use App\Support\PermissionMatrix;
 use App\Support\Rights;
+use App\Support\RightsDefaults;
 use App\Support\StrongAuthentication;
 use App\Support\TextSearch;
 use App\Tools\CreateAgentToken;
@@ -182,6 +185,7 @@ return [
     UpdateMyAvatar::class,
     UpdateMyNotifications::class,
     App\GraphQL\Queries\AppSettings::class,
+    PermissionMatrixQuery::class,
     RightsOfScope::class,
     RoleFunctions::class,
     Roles::class,
@@ -251,7 +255,9 @@ return [
     McpScopes::class,
     McpTokens::class,
     PasswordPolicy::class,
+    PermissionMatrix::class,
     Rights::class,
+    RightsDefaults::class,
     StrongAuthentication::class,
     TextSearch::class,
     CreateAgentToken::class,

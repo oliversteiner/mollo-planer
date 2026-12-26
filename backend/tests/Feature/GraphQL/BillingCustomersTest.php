@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Enums\UserRole;
@@ -238,7 +239,7 @@ class BillingCustomersTest extends GraphQLTestCase
 
         $this->assertFalse(Rights::allows($agent, Right::BILLING_MANAGE));
         $this->assertNotContains(Right::BILLING_MANAGE, Rights::rightsOf($agent));
-        $this->assertTrue(Rights::allows($agent, Right::USERS_MANAGE));
+        $this->assertTrue(Rights::allows($agent, CoreRight::USERS_MANAGE));
     }
 
     public function test_a_role_with_billing_is_refused_for_an_agent_account(): void

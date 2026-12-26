@@ -60,7 +60,7 @@ Frontend im Ordner `frontend/` (Node 24 aus nvm, siehe `frontend/.nvmrc`):
 ## Regeln
 - **Code** (Klassen, Methoden, Variablen, Kommentare im Code) auf Englisch. **UI-Texte und Mails** in Deutsch und Englisch über `lang/de` und `lang/en`, nie hart codiert.
 - GraphQL in camelCase, Datenbank in snake_case (`@rename`).
-- **Rechte nur über `App\Support\Rights`.** Der Code fragt nach einem Recht (Enum `App\Enums\Right`): `Rights::allows($user, Right::X, $project)`. Welche Rolle ein Recht hat, steht in den Tabellen `roles`, `functions`, `function_rights`, `role_functions` (Standard in `config/permissions.php`, Details in `docs/rollen-funktionen-rechte.md`). Keine Rollenprüfung (`role === 'owner'`, `role === 'admin'`) irgendwo sonst, kein `is_admin`.
+- **Rechte nur über `App\Support\Rights`.** Der Code fragt nach einem Recht (Enum `App\Enums\Right` für den Planer, `App\Core\Rights\CoreRight` für die Basis: Benutzer, Rollen, Mitglieder, Agenten, Einstellungen): `Rights::allows($user, Right::X, $project)`. Ein neues Recht des Planers kommt nur in `App\Enums\Right`; angemeldet wird es über `App\Support\PlannerRights`. Welche Rolle ein Recht hat, steht in den Tabellen `roles`, `functions`, `function_rights`, `role_functions` (Standard in `config/permissions.php`, Details in `docs/rollen-funktionen-rechte.md`). Keine Rollenprüfung (`role === 'owner'`, `role === 'admin'`) irgendwo sonst, kein `is_admin`.
 - Lesen filtert der Scope `visibleToViewer`, Schreiben prüft eine Policy per `@can`.
 - Status von ToDo und Milestone wird nur vom Observer berechnet, nie per Eingabe gesetzt.
 - RichText wird als TipTap-JSON gespeichert, **nie HTML**. Frontend zeigt es mit TipTap an, **nie mit `v-html`**.

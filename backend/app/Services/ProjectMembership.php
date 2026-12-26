@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\ProjectRole;
-use App\Enums\Right;
 use App\GraphQL\Errors\MembershipRefusal;
 use App\Models\Document;
 use App\Models\DocumentShare;
@@ -130,7 +130,7 @@ class ProjectMembership
 
         $role = $user === null ? null : self::roleFor($user, Role::defaultOf(Role::SCOPE_PROJECT));
 
-        if ($user === null || $user->approved_at === null || $role === null || ! Rights::allows($actor, Right::MEMBERS_MANAGE, $project)) {
+        if ($user === null || $user->approved_at === null || $role === null || ! Rights::allows($actor, CoreRight::MEMBERS_MANAGE, $project)) {
             throw ValidationException::withMessages([$field => __('projects.assignee_not_member')]);
         }
 

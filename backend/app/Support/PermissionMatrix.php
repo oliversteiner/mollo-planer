@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
 use App\Models\Role;
 
 /**
@@ -13,30 +13,30 @@ use App\Models\Role;
 final class PermissionMatrix
 {
     /**
-     * @return array{system: list<array{right: Right, roles: list<Role>}>, project: list<array{right: Right, roles: list<Role>}>}
+     * @return array{system: list<array{right: RegisteredRight, roles: list<Role>}>, project: list<array{right: RegisteredRight, roles: list<Role>}>}
      */
     public static function build(): array
     {
         return [
-            'system' => self::rows(Right::SCOPE_SYSTEM),
-            'project' => self::rows(Right::SCOPE_PROJECT),
+            'system' => self::rows(RegisteredRight::SCOPE_SYSTEM),
+            'project' => self::rows(RegisteredRight::SCOPE_PROJECT),
         ];
     }
 
     /**
-     * @return list<array{right: Right, roles: list<Role>}>
+     * @return list<array{right: RegisteredRight, roles: list<Role>}>
      */
     private static function rows(string $scope): array
     {
         return array_map(
-            fn (Right $right): array => [
+            fn (RegisteredRight $right): array => [
                 'right' => $right,
                 'roles' => array_values(array_filter(
                     Role::ofScope($scope),
                     fn (Role $role): bool => Rights::roleAllows($role, $right),
                 )),
             ],
-            Right::ofScope($scope),
+            Rights::ofScope($scope),
         );
     }
 }

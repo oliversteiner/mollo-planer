@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
 use App\Support\Rights;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -50,7 +50,7 @@ class RoleFunction extends Model
     /**
      * The rights of the function, in the order of the enum.
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public function getRightsAttribute(): array
     {

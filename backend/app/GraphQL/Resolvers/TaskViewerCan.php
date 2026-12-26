@@ -11,7 +11,7 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
  * Task.viewerCanUpdate / viewerCanAssign / viewerCanAssignSelf /
- * viewerCanDelete, answered by the TaskPolicy and Rights::mayAssignTask.
+ * viewerCanDelete, answered by the TaskPolicy and TaskAssignment::allows.
  * "task.updateOwn" holds per task (created_by), which Project.viewerRights
  * cannot say (docs/fix-m1-f4.md F4.5).
  *

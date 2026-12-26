@@ -2,6 +2,7 @@
 
 namespace App\Assistant;
 
+use App\Core\Rights\CoreRight;
 use App\Core\Search\GlobalSearch;
 use App\Core\Search\RefParser;
 use App\Core\Search\SearchHit;
@@ -258,7 +259,7 @@ class AssistantPrompt
     private function newProject(AssistantRequest $request): string
     {
         $viewer = $request->viewer;
-        $manage = Rights::allows($viewer, Right::USERS_MANAGE);
+        $manage = Rights::allows($viewer, CoreRight::USERS_MANAGE);
         $accounts = User::query()->whereNotNull('approved_at')->orderBy('name')->get(['name', 'email']);
         $people = $manage
             ? $accounts->map(fn (User $user): string => "- {$user->name} <{$user->email}>")->implode("\n")

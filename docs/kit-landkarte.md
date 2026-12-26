@@ -4,6 +4,8 @@ Status: 2026-12-17, Auftrag 123 (K1, replaces step R1 of Auftrag 44). Concept: `
 
 K2a (Auftrag 125, 2026-12-26): areas have a contract (`Core\Rights\RightsScope`), the rows and numbers it touches are updated; units added since 2026-12-17 by other work are not counted yet.
 
+K2b (Auftrag 125, 2026-12-26): the rights are split. The base has its own (`Core\Rights\CoreRight`), the planner registers its rights (`Enums\Right`) in `Core\Rights\RightsCatalog` through `Support\PlannerRights`. The GraphQL enum `Right` is unchanged; splitting the schema is K5.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -19,11 +21,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 128 | 65 | 226 | 23 | 442 |
-| Backend: config | 16 | 2 | 0 | 3 | 21 |
-| Backend: language files | 5 | 4 | 11 | 5 | 25 |
+| Backend: classes | 135 | 65 | 229 | 19 | 448 |
+| Backend: config | 16 | 2 | 1 | 2 | 21 |
+| Backend: language files | 6 | 4 | 12 | 4 | 26 |
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
-| GraphQL: Query and Mutation | 41 | 6 | 109 | 11 | 167 |
+| GraphQL: Query and Mutation | 42 | 6 | 109 | 10 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
 | Frontend: components | 52 | 9 | 55 | 8 | 124 |
 | Frontend: composables | 21 | 3 | 10 | 5 | 39 |
@@ -33,9 +35,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **375** | **108** | **598** | **86** | **1167** |
+| **All** | **384** | **108** | **603** | **79** | **1174** |
 
-`App\Core` today: 72 classes (Accounts 13, Agents 18, Identity 23, Pdf 8, Rights 3, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (30 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 76 classes (Accounts 13, Agents 18, Identity 23, Pdf 8, Rights 7, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (26 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -45,7 +47,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Allowed outside `App\Core`: `backend/tests/Architecture/core-basis.php`, the classes rated core or identity here that K6 has not moved yet. The test checks that each still exists outside `App\Core` and is rated core or identity on this page.
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
 * `App\Core\Search`, `App\Core\Push`, `App\Core\Activity` and `App\Core\Admin` start clean: no exceptions there. The test skips a namespace that does not exist yet.
-* The classes `App\Core` must not use are, in short: `App\Models\User` (until K3), `App\Enums\Right`, `App\Models\Project` and the project membership (until K2), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
+* The classes `App\Core` must not use are, in short: `App\Models\User` (until K3), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (until K2), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
 * Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer does not exist yet; the test is skipped until K4 creates it.
 
 ## Work list: mixed units by step
@@ -66,30 +68,20 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K2 · Rights through a contract and a registration (24)
+#### K2 · Rights through a contract and a registration (14)
 
 * `Core\Agents\AgentAdministration` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
 * `Core\Agents\AgentDirectory` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
 * `Core\Agents\AgentLaunchConfig` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
 * `Core\Agents\GraphQL\AgentFields` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
-* `Enums\Right` (Backend: classes): core rights in the kit, the app registers its rights
 * `GraphQL\Mutations\SetProjectCreatorRole` (Backend: classes): rights in the area through the contract, project part in the app
 * `GraphQL\Queries\MemberCandidates` (Backend: classes): people search in core, area through the contract
-* `GraphQL\Queries\PermissionMatrixQuery` (Backend: classes): rights in the area through the contract, project part in the app
-* `Support\PermissionMatrix` (Backend: classes): tables in the kit, app rights through the registration
-* `Support\RightsDefaults` (Backend: classes): tables in the kit, app rights through the registration
-* `config/permissions.php` (Backend: config): core rights in the kit, the app registers its rights
-* `lang/*/rights.php` (de, en) (Backend: language files): core rights in the kit, app rights in the app
 * `type AgentProjectResult` (agents.graphql) (GraphQL: types): area instead of project
 * `type SetAgentProjectsResult` (agents.graphql) (GraphQL: types): area instead of project
 * `type AgentLaunchProject` (agents.graphql) (GraphQL: types): area instead of project
 * `type AgentLaunchConfig` (agents.graphql) (GraphQL: types): projects through the area contract
-* `enum Right` (enums.graphql) (GraphQL: types): core rights in the kit, the app registers its rights
 * `Mutation.setProjectCreatorRole` (mutations.graphql) (GraphQL: Query and Mutation): rights in the area through the contract, project part in the app
 * `Query.memberCandidates` (queries.graphql) (GraphQL: Query and Mutation): people search in core, area through the contract
-* `Query.permissionMatrix` (queries.graphql) (GraphQL: Query and Mutation): rights in the area through the contract, project part in the app
-* `type PermissionMatrix` (types.graphql) (GraphQL: types): table in the kit, project rows through the contract
-* `type ProjectRightRow` (types.graphql) (GraphQL: types): row per area role
 * `components/agent/ProjectList.vue` (Frontend: components): areas through the contract
 * `components/agent/ProjectsSection.vue` (Frontend: components): areas through the contract
 
@@ -129,8 +121,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `utils/zen-area.ts`, `plugins/zen-colors.ts`, `assets/css/zen.css`, keys `zen.*` (Zen and command palette): zen frame into the kit part after K4, the app registers its areas
 * Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts` (20 entries), `utils/shortcuts.ts`, keys `command.*` (Zen and command palette): palette in the kit, commands as data with a right like the menu entries (K4), the planner registers its own
 
-#### K5 · Split the schema (2)
+#### K5 · Split the schema (5)
 
+* `enum Right` (enums.graphql) (GraphQL: types): core rights in the kit, the app registers its rights (the PHP side is done, K2b)
+* `type PermissionMatrix` (types.graphql) (GraphQL: types): table in the kit, project rows as rows of an area
+* `type ProjectRightRow` (types.graphql) (GraphQL: types): row per area role
 * `Tools\Schema` (Backend: classes): split together with the schema (K5)
 * `lang/*/graphql.php` (de, en) (Backend: language files): split with the schema
 
@@ -207,7 +202,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Accounts\AccountReferences` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AccountsServiceProvider` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AgentAccountCreated` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Accounts\AgentAccounts` | core | save accounts and keep them locally (base package) | `core` package | `Enums\Right`, `Models\User` | K2, K3 |
+| `Core\Accounts\AgentAccounts` | core | save accounts and keep them locally (base package) | `core` package | `Models\User` | K3 |
 | `Core\Accounts\Console\AccountsRestore` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Console\AccountsSave` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Console\LocalLoadDump` | core | save accounts and keep them locally (base package) | `core` package | – | – |
@@ -217,13 +212,13 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Agents\AgentAdministration` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Enums\Right`, `Models\Project`, `Models\User`, `Services\ProjectMembership` | K2 |
+| `Core\Agents\AgentAdministration` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User`, `Services\ProjectMembership` | K2 |
 | `Core\Agents\AgentDirectory` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User` | K2 |
 | `Core\Agents\AgentInstructions` | mixed | agent instructions (core), but uses the RichText of the planner. Split: make the Markdown ↔ TipTap conversion a core service, or store instructions as Markdown | split | `Planer\RichText\MarkdownToTiptap`, `Planer\RichText\Mode`, `Planer\RichText\Profile`, `Planer\RichText\TiptapToMarkdown`, `Support\RichTextDocument` | K6 |
 | `Core\Agents\AgentInstructionsRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\AgentLaunchConfig` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User` | K2 |
 | `Core\Agents\AgentModelRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\AgentPolicy` | core | agent accounts, templates, instructions (base package) | `core` package | `Enums\Right`, `Models\User` | K2, K3 |
+| `Core\Agents\AgentPolicy` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
 | `Core\Agents\AgentProfile` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
 | `Core\Agents\AgentRefusal` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\AgentSharedRules` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
@@ -257,7 +252,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Identity\Oidc\OidcKeys` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\RotatingRefreshTokenGrant` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\UserClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
-| `Core\Identity\Policies\OAuthClientPolicy` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Enums\Right`, `Models\User` | K2, K3 |
+| `Core\Identity\Policies\OAuthClientPolicy` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
 | `Core\Pdf\Letterhead` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadRejected` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadUpload` | core | PDF frame, letterhead (base package) | `core` package | – | – |
@@ -266,8 +261,12 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Pdf\PdfFrame` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\PdfFrameSettings` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\PdfOptions` | core | PDF frame, letterhead (base package) | `core` package | – | – |
+| `Core\Rights\CoreRight` | core | the rights of the base (base package) | `core` package | – | – |
+| `Core\Rights\CoreRightsDefaults` | core | standard functions made only of rights of the base (base package) | `core` package | – | – |
 | `Core\Rights\DefaultsAddMissing` | core | add missing default rights (base package) | `core` package | – | – |
 | `Core\Rights\InRightsScope` | core | contract: lives in an area (base package) | `core` package | – | – |
+| `Core\Rights\RegisteredRight` | core | contract of a right: scope, archive, agents, text (base package) | `core` package | – | – |
+| `Core\Rights\RightsCatalog` | core | all rights of the base and the app, in order (base package) | `core` package | – | – |
 | `Core\Rights\RightsScope` | core | contract of an area: kind, id, role of a person, archived (base package) | `core` package | – | – |
 | `Enums\DocumentAccess` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
 | `Enums\DocumentKind` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
@@ -280,7 +279,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Enums\Locale` | core | language, system role, activity | `core` package | – | K6 |
 | `Enums\ProjectRole` | core | shipped roles in an area; a project is one kind of area (`RightsScope`) | `core` package | – | K6 |
 | `Enums\ReleaseStatus` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
-| `Enums\Right` | mixed | list of all rights: core and app rights in one enum. Split: core rights in the kit, the app registers its rights | split | – | K2 |
+| `Enums\Right` | app | the rights of the planner, registered through `Support\PlannerRights` | – (stays in the planner) | – | – |
 | `Enums\TaskStatus` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
 | `Enums\TwoFactorAction` | identity | 2FA | `identity` module | – | K6 |
 | `Enums\UserActivity` | core | language, system role, activity | `core` package | – | K6 |
@@ -360,14 +359,14 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `GraphQL\Queries\Kanban` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\MemberCandidates` | mixed | people for an area. Split: people search in core, area through the contract | split | `Enums\Right`, `Models\Project`, `Models\User` | K2 |
 | `GraphQL\Queries\MilestoneVersionOrderPlan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Queries\PermissionMatrixQuery` | mixed | rights of the person, today per project. Split: rights in the area through the contract, project part in the app | split | `Support\PermissionMatrix` | K2 |
+| `GraphQL\Queries\PermissionMatrixQuery` | core | table role × right | `core` package | – | K6 |
 | `GraphQL\Queries\ProjectStatistics` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Queries\RightsOfScope` | core | rights of the person, in an area through `RightsScope` | `core` package | `Enums\Right` | K6 |
+| `GraphQL\Queries\RightsOfScope` | core | rights of the person, in an area through `RightsScope` | `core` package | – | K6 |
 | `GraphQL\Queries\RoleFunctions` | core | accounts, tokens, roles, settings | `core` package | – | K6 |
 | `GraphQL\Queries\Roles` | core | accounts, tokens, roles, settings | `core` package | – | K6 |
 | `GraphQL\Queries\Templates` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\Trash` | mixed | trash: flow is core, contents are app. Split: trash in core with registered kinds (project, task, document …) | split | `Enums\Right`, `Models\Project`, `Services\TrashListing` | K6 |
-| `GraphQL\Queries\ViewerRights` | core | rights of the person, in an area through `RightsScope` | `core` package | `Enums\Right` | K6 |
+| `GraphQL\Queries\ViewerRights` | core | rights of the person, in an area through `RightsScope` | `core` package | – | K6 |
 | `GraphQL\Resolvers\CommentViewerCan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\DocumentFields` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\DocumentVersionFields` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -378,7 +377,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `GraphQL\Resolvers\ProgressBatchLoader` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\ProjectCountsBatchLoader` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\ProjectMembers` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Resolvers\ProjectViewerRights` | core | rights of the person, in an area through `RightsScope` | `core` package | `Enums\Right` | K6 |
+| `GraphQL\Resolvers\ProjectViewerRights` | core | rights of the person, in an area through `RightsScope` | `core` package | – | K6 |
 | `GraphQL\Resolvers\ProjectWebhookField` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\TaskViewerCan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\TemplateFile` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -414,7 +413,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Jobs\SendPlanerWebhook` | app | webhook of the plan | – (stays in the planner) | – | – |
 | `Listeners\ConfirmPasswordOnLogin` | identity | sign-in and security | `identity` module | – | K6 |
 | `Listeners\MarkSessionAsStrong` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
-| `Listeners\NotifyAdminsOfPendingUser` | identity | sign-in and security | `identity` module | `Enums\Right`, `Models\User` | K6 |
+| `Listeners\NotifyAdminsOfPendingUser` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\NotifyOfSecurityChange` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\RefuseAgentLogin` | core | agent accounts | `core` package | `Models\User` | K6 |
 | `Listeners\RevokeStrongSessionWithoutFactor` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
@@ -429,7 +428,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Models\Concerns\DerivesProject` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Concerns\HasRole` | core | role and creator | `core` package | – | K6 |
 | `Models\Concerns\RecordsCreator` | core | role and creator | `core` package | – | K6 |
-| `Models\Concerns\VisibleToViewer` | core | read scope of an area and what lives in it; the path to the area is in the model | `core` package | `Enums\Right`, `Models\User` | K6 |
+| `Models\Concerns\VisibleToViewer` | core | read scope of an area and what lives in it; the path to the area is in the model | `core` package | `Models\User` | K6 |
 | `Models\Contracts\BelongsToProject` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Customer` | app | billing (optional module) | billing module (later) | – | – |
 | `Models\Document` | app | domain model | – (stays in the planner) | – | – |
@@ -444,8 +443,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Models\ProjectAiContext` | app | domain model | – (stays in the planner) | – | – |
 | `Models\ProjectMember` | app | domain model | – (stays in the planner) | – | – |
 | `Models\ProjectWebhook` | app | domain model | – (stays in the planner) | – | – |
-| `Models\Role` | core | roles, functions, app settings | `core` package | `Enums\Right` | K6 |
-| `Models\RoleFunction` | core | roles, functions, app settings | `core` package | `Enums\Right` | K6 |
+| `Models\Role` | core | roles, functions, app settings | `core` package | – | K6 |
+| `Models\RoleFunction` | core | roles, functions, app settings | `core` package | – | K6 |
 | `Models\Task` | app | domain model | – (stays in the planner) | – | – |
 | `Models\TaskCommit` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Template` | app | domain model | – (stays in the planner) | – | – |
@@ -494,7 +493,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Planer\Validator` | app | planner format, import, export, RichText | – (stays in the planner) | – | – |
 | `Policies\BillingPolicy` | app | billing (optional module) | billing module (later) | – | – |
 | `Policies\CommentPolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
-| `Policies\Concerns\ChecksProjectAbilities` | core | rights check through `RightsScope` and `InRightsScope` | `core` package | `Enums\Right`, `Models\User` | K6 |
+| `Policies\Concerns\ChecksProjectAbilities` | core | rights check through `RightsScope` and `InRightsScope` | `core` package | `Models\User` | K6 |
 | `Policies\DocumentPolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
 | `Policies\IdeaPolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
 | `Policies\MilestonePolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
@@ -502,7 +501,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Policies\TaskPolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
 | `Policies\TemplatePolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
 | `Policies\TodoPolicy` | app | policy of a domain model | – (stays in the planner) | – | – |
-| `Policies\UserPolicy` | core | manage accounts | `core` package | `Enums\Right`, `Models\User` | K6 |
+| `Policies\UserPolicy` | core | manage accounts | `core` package | `Models\User` | K6 |
 | `Providers\AppServiceProvider` | mixed | registers core and app. Split: core registrations into a provider of the kit, app part stays | split | `Planer\PlanerRevision`, `Services\Billing\InvoicePdf`, `Services\Billing\InvoicePdfRenderer`, `Services\DocumentAccessService`, `Services\TaskNotifier` | K6 |
 | `Providers\FortifyServiceProvider` | identity | Fortify | `identity` module | – | K6 |
 | `Rules\DescriptionRule` | app | rule for domain content | – (stays in the planner) | – | – |
@@ -562,18 +561,20 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Support\McpScopes` | core | settings, build, environment, MCP, search | `core` package | – | K6 |
 | `Support\McpTokens` | core | settings, build, environment, MCP, search | `core` package | `Models\User` | K6 |
 | `Support\PasswordPolicy` | identity | sign-in, password, strong authentication | `identity` module | – | K6 |
-| `Support\PermissionMatrix` | mixed | rights tables for system and project. Split: tables in the kit, app rights through the registration | split | `Enums\Right` | K2 |
+| `Support\PermissionMatrix` | core | table role × right for the system and an area, from the catalog | `core` package | – | K6 |
+| `Support\PlannerRights` | app | registers the rights of the planner with the base | – (stays in the planner) | – | – |
 | `Support\ProjectHolders` | app | who keeps a project alive (last holder) | – (stays in the planner) | – | – |
 | `Support\RichTextDocument` | app | domain helper (commit, document, RichText) | – (stays in the planner) | – | – |
-| `Support\Rights` | core | rights check, knows an area only through `Core\Rights\RightsScope`; `mayAssignTask` and the billing right go to the app with K2b | `core` package | `Enums\Right`, `Models\User` | K6 |
-| `Support\RightsDefaults` | mixed | rights tables for system and project. Split: tables in the kit, app rights through the registration | split | – | K2 |
+| `Support\Rights` | core | rights check, knows an area only through `Core\Rights\RightsScope` and the rights of the app only through `Core\Rights\RightsCatalog` | `core` package | `Models\User` | K6 |
+| `Support\RightsDefaults` | core | writes the standard rights of the configuration into the tables, knows no right by name | `core` package | – | K6 |
 | `Support\StrongAuthentication` | identity | sign-in, password, strong authentication | `identity` module | `Models\User` | K6 |
+| `Support\TaskAssignment` | app | who may assign a task to whom | – (stays in the planner) | – | – |
 | `Support\TextSearch` | core | settings, build, environment, MCP, search | `core` package | – | K6 |
 | `Tools\AddComment` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\CreateAgentToken` | core | tool for accounts and agents | `core` package | `Core\Agents\AgentLaunchConfig`, `Models\User` | K6 |
 | `Tools\CreateIdea` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\ExportPlan` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
-| `Tools\GetAgentLaunchConfig` | core | tool for accounts and agents | `core` package | `Core\Agents\AgentLaunchConfig`, `Enums\Right`, `Models\User` | K6 |
+| `Tools\GetAgentLaunchConfig` | core | tool for accounts and agents | `core` package | `Core\Agents\AgentLaunchConfig`, `Models\User` | K6 |
 | `Tools\GetIdea` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\GetProjectAiContext` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\GetProjectStatistics` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
@@ -583,11 +584,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Tools\ListProjects` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\ListTasks` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\ListTemplates` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
-| `Tools\ListUsers` | core | tool for accounts and agents | `core` package | `Enums\Right`, `Models\Project`, `Models\User` | K6 |
+| `Tools\ListUsers` | core | tool for accounts and agents | `core` package | `Models\Project`, `Models\User` | K6 |
 | `Tools\Reorder` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\RevokeAgentToken` | core | tool for accounts and agents | `core` package | `Models\User` | K6 |
 | `Tools\Schema` | mixed | schema information for tools. Split: split together with the schema (K5) | split | – | K5 |
-| `Tools\Support\ConfirmsAgentAccess` | core | tool layer for MCP and the assistant | `core` package | `Core\Agents\AgentDirectory`, `Core\Agents\AgentLaunchConfig`, `Enums\Right`, `Models\User` | K6 |
+| `Tools\Support\ConfirmsAgentAccess` | core | tool layer for MCP and the assistant | `core` package | `Core\Agents\AgentDirectory`, `Core\Agents\AgentLaunchConfig`, `Models\User` | K6 |
 | `Tools\Support\GraphQLFailed` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
 | `Tools\Support\GraphQLRunner` | core | tool layer for MCP and the assistant | `core` package | `Models\User` | K6 |
 | `Tools\Support\LikeSearch` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
@@ -626,7 +627,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `config/logging.php` | core | Laravel | `core` package | – | – |
 | `config/mail.php` | core | Laravel | `core` package | – | – |
 | `config/mcp.php` | mixed | MCP defaults and the tools of the planner. Split: defaults in the kit, tool list of the app | split | – | K4 |
-| `config/permissions.php` | mixed | default rights for system and project. Split: core rights in the kit, the app registers its rights | split | – | K2 |
+| `config/permissions.php` | app | standard functions and roles of the planner; places the functions of the base (`Core\Rights\CoreRightsDefaults`) | – (stays in the planner) | – | – |
 | `config/queue.php` | core | Laravel | `core` package | – | – |
 | `config/sanctum.php` | core | SPA sign-in | `core` package | – | K6 |
 | `config/services.php` | mixed | services: mail, Claude API. Split: mail in the kit, Claude API with the assistant | split | – | K6 |
@@ -642,6 +643,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `lang/*/auth.php` (de only) | identity | sign-in | `identity` module | – | K6 |
 | `lang/*/billing.php` (de, en) | app | billing (optional module) | – (stays in the planner) | – | – |
 | `lang/*/console.php` (de, en) | mixed | texts of all commands, core and app. Split: each command into the file of its part | split | – | K6 |
+| `lang/*/core_rights.php` (de, en) | core | texts of the rights of the base | `core` package | – | K6 |
 | `lang/*/documents.php` (de, en) | app | documents | – (stays in the planner) | – | – |
 | `lang/*/graphql.php` (de, en) | mixed | error texts of the API, core and app. Split: split with the schema | split | – | K5 |
 | `lang/*/icon.php` (de, en) | core | icon picker | `core` package | – | K6 |
@@ -656,7 +658,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `lang/*/projects.php` (de, en) | app | projects | – (stays in the planner) | – | – |
 | `lang/*/release.php` (de, en) | app | release | – (stays in the planner) | – | – |
 | `lang/*/richtext.php` (de, en) | app | RichText | – (stays in the planner) | – | – |
-| `lang/*/rights.php` (de, en) | mixed | texts of all rights, core and app. Split: core rights in the kit, app rights in the app | split | – | K2 |
+| `lang/*/rights.php` (de, en) | app | texts of the rights of the planner | – (stays in the planner) | – | – |
 | `lang/*/roles.php` (de, en) | core | roles | `core` package | – | K6 |
 | `lang/*/trash.php` (de, en) | mixed | trash. Split: split with the trash | split | – | K6 |
 | `lang/*/validation.php` (de, en) | core | Laravel validation | `core` package | – | K6 |
@@ -706,7 +708,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `extend type Milestone` (billing.graphql) | app | extension in billing.graphql: billing (optional module) | – (stays in the planner) | – | – |
 | `enum Locale` (enums.graphql) | core | core type | `core` package | – | K5 |
 | `enum ItemStatus` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `enum Right` (enums.graphql) | mixed | all rights in one enum. Split: core rights in the kit, the app registers its rights | split | – | K2 |
+| `enum Right` (enums.graphql) | mixed | all rights in one enum. Split: core rights in the kit, the app registers its rights | split | – | K5 |
 | `enum RoleScope` (enums.graphql) | core | core type | `core` package | – | K5 |
 | `enum UserActivity` (enums.graphql) | core | core type | `core` package | – | K5 |
 | `enum LabelColor` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -798,9 +800,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `type Progress` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type KanbanColumn` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type Dashboard` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `type PermissionMatrix` (types.graphql) | mixed | rights table for system and project. Split: table in the kit, project rows through the contract | split | – | K2 |
+| `type PermissionMatrix` (types.graphql) | mixed | rights table for system and project. Split: table in the kit, project rows through the contract | split | – | K5 |
 | `type SystemRightRow` (types.graphql) | core | core type | `core` package | – | K5 |
-| `type ProjectRightRow` (types.graphql) | mixed | rights row per project role. Split: row per area role | split | – | K2 |
+| `type ProjectRightRow` (types.graphql) | mixed | rights row per project role. Split: row per area role | split | – | K5 |
 | `type Role` (types.graphql) | core | core type | `core` package | – | K5 |
 | `type RoleFunction` (types.graphql) | core | core type | `core` package | – | K5 |
 | `type LocalizedName` (types.graphql) | core | core type | `core` package | – | K5 |
@@ -989,7 +991,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Query.roles` (queries.graphql) | core | Resolver `GraphQL\Queries\Roles` | `core` package | – | K6 |
 | `Query.rights` (queries.graphql) | core | Resolver `GraphQL\Queries\RightsOfScope` | `core` package | – | K6 |
 | `Query.roleFunctions` (queries.graphql) | core | Resolver `GraphQL\Queries\RoleFunctions` | `core` package | – | K6 |
-| `Query.permissionMatrix` (queries.graphql) | mixed | Resolver `GraphQL\Queries\PermissionMatrixQuery`. Split: rights in the area through the contract, project part in the app | split | – | K2 |
+| `Query.permissionMatrix` (queries.graphql) | core | Resolver `GraphQL\Queries\PermissionMatrixQuery` | `core` package | – | K6 |
 | `Query.ideas` (queries.graphql) | app | returns `Idea` | – (stays in the planner) | – | – |
 | `Query.idea` (queries.graphql) | app | Resolver `GraphQL\Queries\IdeaQuery` | – (stays in the planner) | – | – |
 | `Query.ideaFilterOptions` (queries.graphql) | app | Resolver `GraphQL\Queries\IdeaFilterOptions` | – (stays in the planner) | – | – |
