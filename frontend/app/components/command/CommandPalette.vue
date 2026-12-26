@@ -24,7 +24,7 @@ const { result } = useQuery(sidebarProjectsQuery, null, { fetchPolicy: 'cache-fi
 
 const query = ref('')
 const route = useRoute()
-/** The project of the page, so «M13» can name its milestone. */
+/** The project of the page, so «M13» is limited to its milestones (without one it means every project the person sees). */
 const pageProjectId = computed(() => /^\/projects\/(\d+)/.exec(route.path)?.[1] ?? null)
 const search = useGlobalSearch(query, pageProjectId)
 const active = ref(0)

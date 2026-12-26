@@ -2,6 +2,7 @@
 import { useMutation } from '@vue/apollo-composable'
 import type { AgentsQuery, AgentTemplatesQuery } from '~/graphql/generated/graphql'
 import { createAgentFullMutation } from '~/graphql/agents'
+import { tokenVariableName } from '~/utils/token-store'
 
 /**
  * Dialog «Agent anlegen» (docs/ux-agenten.md 11): one form, no steps. Template (a text with «Ändern» when it was chosen
@@ -48,6 +49,7 @@ const state = reactive({
 const choosingTemplate = ref(false)
 const token = ref<string | null>(null)
 const tokenName = ref('')
+const tokenSlug = ref('')
 
 const fromCard = computed(() => props.template !== undefined && props.template !== null)
 const currentTemplate = computed(() => props.templates.find(template => template.id === state.templateId) ?? null)
@@ -142,6 +144,7 @@ async function submit(): Promise<void> {
     if (created) {
       token.value = created.plainTextToken
       tokenName.value = created.token.name
+      tokenSlug.value = account.agent!.slug
     } else {
       emit('close')
     }
@@ -181,6 +184,10 @@ async function submit(): Promise<void> {
           <wa-icon name="copy"></wa-icon>
         </wa-button>
       </div>
+      <AgentTokenStoreGuide
+        :name="tokenVariableName(tokenName, state.name)"
+        :slug="tokenSlug"
+      />
     </div>
 
     <form

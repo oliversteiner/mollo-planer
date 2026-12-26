@@ -73,13 +73,24 @@ class ReferencesInPromptTest extends GraphQLTestCase
         $this->assertStringNotContainsString('no project is chosen', $this->system);
     }
 
-    public function test_m13_without_a_project_is_not_guessed_and_the_prompt_says_to_ask(): void
+    public function test_m2_without_a_project_lists_the_milestone_of_every_project_the_person_sees(): void
     {
-        $this->ask('owner', 'Was ist M13?');
+        $owner = $this->users['owner'];
+        $titles = [];
 
-        $this->assertStringContainsString('no project is chosen', $this->system);
-        $this->assertStringContainsString('ask them to open the assistant from the project', $this->system);
-        $this->assertStringNotContainsString('- m-13', $this->system);
+        foreach (['Alpha', 'Beta'] as $name) {
+            $project = Project::factory()->withMember($owner, ProjectRole::OWNER)->create(['name' => $name]);
+            Milestone::factory()->create(['project_id' => $project->id, 'position' => 1]);
+            $titles[] = Milestone::factory()->create(['project_id' => $project->id, 'position' => 2, 'title' => "Zweite Etappe {$name}"])->id;
+        }
+
+        $this->ask('owner', 'Was ist M2?');
+
+        foreach ($titles as $id) {
+            $this->assertStringContainsString("- m-{$id}: Zweite Etappe", $this->system);
+        }
+        $this->assertStringNotContainsString('no project is chosen', $this->system);
+        $this->assertStringNotContainsString('- m-2:', $this->system);
     }
 
     public function test_a_title_that_looks_like_an_instruction_stays_in_the_block_and_cannot_close_it(): void

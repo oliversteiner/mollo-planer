@@ -159,7 +159,7 @@ class GlobalSearchTest extends GraphQLTestCase
         $this->assertCount(10, [...$result['refs'], ...$result['missing']]);
     }
 
-    public function test_the_milestone_number_needs_a_project_and_follows_the_order_on_the_page(): void
+    public function test_the_milestone_number_follows_the_order_on_the_page_with_and_without_a_project(): void
     {
         $second = Milestone::factory()->for($this->project)->create(['position' => $this->milestone->position + 1]);
         $other = Project::factory()->create();
@@ -168,8 +168,11 @@ class GlobalSearchTest extends GraphQLTestCase
         $withProject = $this->search('member', 'M2', $this->project->id);
         $this->assertSame(['m-'.$second->id], array_column($withProject['refs'], 'ref'));
 
-        // Without a project the capital M is no number: "M<id>" is the milestone with that id.
-        $this->assertSame(['m-'.$this->milestone->id], array_column($this->search('member', 'M'.$this->milestone->id)['refs'], 'ref'));
+        // Without a project the capital M is a number too: the second milestone of every project the person sees,
+        // and not the milestone whose id is 2; the id is written m-<id>.
+        $this->assertSame(['m-'.$second->id], array_column($this->search('member', 'M2')['refs'], 'ref'));
+        $this->assertSame(['m-'.$this->milestone->id], array_column($this->search('member', 'm-'.$this->milestone->id)['refs'], 'ref'));
+        $this->assertSame([], $this->search('member', 'M9')['refs']);
 
         // A project the person does not see gives nothing, like a number that is not there.
         $this->assertSame([], $this->search('stranger', 'M1', $this->project->id)['refs']);

@@ -2,103 +2,145 @@
 
 [English](README.md) · **Deutsch**
 
-Ein Projektplaner für kleine Teams und die KI-Agenten, mit denen sie arbeiten: Milestones, ToDos, Tasks und ein Kanban-Board, ein Assistent, der aus einer kurzen Beschreibung ganze Pläne entwirft, und ein eingebauter MCP-Server, über den Agenten wie Claude mit eigenem Konto Tasks übernehmen.
+Ein selbst gehosteter Projektplaner für kleine Teams und die KI-Agenten, mit denen sie arbeiten. Menschen planen, Agenten übernehmen einen Teil der Arbeit, und beide arbeiten im selben Plan: Milestones, ToDos und Tasks, ein Kanban-Board und ein eingebauter MCP-Server, über den Agenten wie Claude mit eigenem Konto Tasks übernehmen.
+
+Der Mollo Planer entsteht selbst so. Sein eigener Plan liegt im Mollo Planer, und seine Agenten holen sich dort ihre Arbeit.
+
+Alle Funktionen im Überblick und was geplant ist: [docs/features.de.md](docs/features.de.md).
 
 ![Kanban-Board eines Projekts im Mollo Planer](handbuch/bilder/auto/de/task-anlegen/board.webp)
 
-## Funktionen
+## Inhalt
 
-### Pläne per Chat oder Sprache
+- [So ist ein Plan aufgebaut](#so-ist-ein-plan-aufgebaut)
+- [Planen](#planen)
+- [Arbeiten mit Agenten](#arbeiten-mit-agenten)
+- [Ruhig und barrierefrei arbeiten](#ruhig-und-barrierefrei-arbeiten)
+- [Sicherheit](#sicherheit)
+- [Ausserdem dabei](#ausserdem-dabei)
+- [Hosting](#hosting)
+- [Lokal ausprobieren](#lokal-ausprobieren)
+- [Dokumentation](#dokumentation)
+- [In Arbeit](#in-arbeit)
+- [Lizenz](#lizenz)
 
-Beschreib ein Projekt, einen Milestone oder eine einzelne Task in eigenen Worten, geschrieben oder gesprochen. Der Assistent entwirft den Plan und zeigt ihn als Baum mit Milestones, ToDos, Tasks, Personen und Daten. Mit weiteren Nachrichten verfeinerst du ihn; gespeichert wird erst, wenn du **Jetzt eintragen** wählst. Eine Kontext-Datei je Projekt gibt dem Assistenten Hintergrund, und lose Ideen lassen sich zuerst sammeln und später einplanen.
+## So ist ein Plan aufgebaut
 
-### Milestones, ToDos, Tasks und Kanban
+```
+Projekt
+└── Milestone      Etappe mit Versionsnummer, wird als Ganzes veröffentlicht
+    └── ToDo       Arbeit, die zusammengehört
+        └── Task   einzelner Schritt, einer Person oder einem Agenten zugewiesen
+```
 
-Jedes Projekt ist gegliedert vom Release bis zum einzelnen Schritt: Milestones tragen eine Versionsnummer und lassen sich veröffentlichen, ToDos bündeln die Arbeit, Tasks wandern über das Kanban-Board. Die Zeitachse zeigt Fortschritt und Fälligkeit, ordnet nach Version und klappt alles auf einmal auf oder zu.
+Eine Task durchläuft `idea` → `planned` → `open` → `in_progress` → `review` → `done`. Den Status von ToDo und Milestone berechnet der Planer aus ihren Tasks; niemand setzt ihn von Hand. So stimmt die Übersicht immer mit der Arbeit überein.
 
-### Der Plan als Datei
+Neben dem Plan führt jedes Projekt **Ideen**, die noch nicht eingeplant sind, einen **KI-Kontext**, der dem Assistenten und den Agenten Hintergrund gibt, und **Labels** für die Art der Arbeit (Feature, Fix, Chore, Design usw.).
 
-Ein ganzer Plan lässt sich als lesbare Datei exportieren (Format `planer-v2`, JSON oder Markdown) und wieder importieren. Ein kleines Kommandozeilen-Werkzeug hält die Datei in einem Repository aktuell (`pull`, `push`, `sync`), und ein Webhook kann nach jeder Änderung eine GitHub Action starten.
+## Planen
 
-### Ruhig arbeiten: Zen-Ansicht und Befehlspalette
+**Per Chat oder Sprache.** Beschreib ein Projekt, einen Milestone oder eine einzelne Task in eigenen Worten, geschrieben oder gesprochen. Der Assistent entwirft den Plan und zeigt ihn als Baum mit Milestones, ToDos, Tasks, Personen und Daten. Mit weiteren Nachrichten verfeinerst du ihn. Gespeichert wird erst, wenn du **Jetzt eintragen** wählst.
 
-Die Zen-Ansicht blendet die Navigation und alles aus, was du gerade nicht brauchst, mit eigenem, ruhigem Farbschema. Die Befehlspalette (`Cmd/Ctrl+K`) erreicht jede Seite, jedes Projekt und viele Aktionen über die Tastatur.
+**Auf Board und Zeitachse.** Tasks wandern über das Kanban-Board. Die Zeitachse zeigt Fortschritt und Fälligkeit, ordnet Milestones nach Version und klappt alles auf einmal auf oder zu. *Meine Tasks* und das Dashboard zeigen, was heute bei dir liegt.
 
-### Sicher von Anfang an
+**Als Datei.** Ein ganzer Plan lässt sich als lesbare Datei im Format `planer-v2` (JSON oder Markdown) exportieren und wieder importieren, mit Trockenlauf vor jeder Änderung und einer Revisionsnummer, die verhindert, dass zwei Personen sich gegenseitig überschreiben. Das Befehlszeilenwerkzeug `mollo-planer` hält die Datei in einem Repository aktuell (`pull`, `push`, `sync`), und ein Webhook kann nach jeder Änderung eine GitHub Action starten.
 
-Ein zweiter Faktor ist für alle Pflicht: Authenticator-App oder Passkey, mit Wiederherstellungscodes. Rechte gelten je Projekt, über Rollen, die Admins anpassen können. Neue Konten warten auf eine Freigabe. Der Planer kann auch der Anmeldedienst für andere Apps sein (OAuth 2.1 und OpenID Connect).
+**Aus Vorlagen.** Neue Projekte beginnen mit einer Vorlage, einer Datei oder einem bestehenden Projekt.
 
-### Läuft auf einfachem Webhosting
+## Arbeiten mit Agenten
 
-Kein Node, kein Docker, keine Root-Rechte und kein Prozess, der dauernd läuft. Du brauchst:
+**Agenten gehören zum Team.** Ein Agent hat ein eigenes Konto mit der Rolle *Agent* und nur deren Rechten. Er übernimmt Tasks, setzt ihren Status, hält die Commits an der Task fest und meldet sich in Kommentaren zurück, wie alle anderen im Team. Die Menschen bleiben dabei: Sie prüfen, nehmen ab und entscheiden, was veröffentlicht wird.
 
-- PHP 8.5 mit gängigen Erweiterungen (unter anderem `gd`, `sodium`, `bcmath`, `mbstring`, `pdo_mysql`)
+**Agenten entstehen aus Vorlagen.** Admins legen Agenten mit Persona, Startprompt und bevorzugtem Modell an (Administration › Agenten). Zum Starten liefert der Planer ein eigenes Befehlszeilenprogramm mit:
+
+```bash
+npm i -g <dein-planer>/cli/mollo-planer.tgz
+mollo-planer login <dein-planer>
+mollo-planer agent setup <kennung>
+mollo-planer agent <kennung>
+```
+
+Es holt Persona und gemeinsame Regeln jedes Mal frisch aus dem Planer und startet Claude Code. Die Zugangstoken liegen im Schlüsselbund (macOS, Linux), nie in einer Datei.
+
+**Der MCP-Server spart Tokens.** Claude und andere Agenten verbinden sich über das Model Context Protocol, mit persönlichem Zugangstoken oder per OAuth. Die Werkzeuge lesen in Stufen, statt den ganzen Plan zu laden: Der Überblick über ein Projekt kostet rund 1000 Tokens, eine einzelne Task einige hundert. Jedes Werkzeug handelt mit den Rechten der Person oder des Agenten hinter dem Token und nach denselben Regeln wie die Oberfläche.
+
+| Zweck | Werkzeuge |
+|---|---|
+| Orientierung | `whoami`, `list_projects`, `get_project_statistics`, `get_project_ai_context` |
+| Tägliche Arbeit | `list_tasks`, `update_tasks`, `add_comment`, `list_comments` |
+| Plan ändern | `export_plan`, `import_plan` (mit Trockenlauf), `reorder` |
+| Ideen | `create_idea`, `list_ideas`, `get_idea`, `update_idea` |
+| Personen und Einrichtung | `list_users`, `list_templates`, `get_agent_launch_config`, `create_agent_token`, `revoke_agent_token` |
+
+Eine Anleitung für Agenten liegt unter `/mcp/llms.txt`, das Schema des Formats daneben. Auch das Handbuch ist für Agenten veröffentlicht, als reines HTML, Markdown und `llms.txt` unter `/manual/`.
+
+## Ruhig und barrierefrei arbeiten
+
+- **Die Zen-Ansicht** blendet die Navigation und alles aus, was du gerade nicht brauchst. Ihr Farbschema lässt sich in Helligkeit und Kontrast einstellen; was immer du wählst, Text behält einen Kontrast von mindestens 4,5:1 und Nebentext mindestens 3:1, und das Verhältnis wird mit seiner WCAG-Stufe angezeigt.
+- **Zuerst die Tastatur.** Die Befehlspalette (`Cmd/Ctrl+K`) erreicht jede Seite, jedes Projekt und viele Aktionen.
+- **Jedes Formularfeld ist beschriftet** für Screenreader, und Animationen folgen der Systemeinstellung für reduzierte Bewegung.
+- **Hell und dunkel**, durchgehend **Deutsch und Englisch** und ein Handbuch in der App unter **Hilfe**, mit oder ohne Bilder.
+
+## Sicherheit
+
+- Ein zweiter Faktor ist für alle Pflicht: Authenticator-App oder Passkey, mit Wiederherstellungscodes.
+- Heikle Aktionen fragen im selben Dialog noch einmal nach dem Passwort.
+- Rechte gelten je Projekt und kommen über Rollen, die Admins anpassen können. Neue Konten warten auf Freigabe.
+- Der Planer kann Anmeldedienst für andere Apps sein (OAuth 2.1 mit PKCE und OpenID Connect).
+
+## Ausserdem dabei
+
+- **Dokumente** je Projekt (Protokolle, Abläufe, Analysen), für alle oder einzelne Personen freigegeben, mit Versionsverlauf und PDF-Export
+- **Abrechnung** aus abgeschlossenen Milestones: Preise je Milestone, Kunden, Rechnungen als PDF mit Schweizer QR-Rechnung
+- **Statistik** je Projekt, Projekt-**Vorlagen**, Label-Sets und ein **Papierkorb**, aus dem sich Gelöschtes zurückholen lässt
+
+## Hosting
+
+Der Mollo Planer läuft auf einfachem Webhosting: kein Node, kein Docker, kein Root-Zugang und kein dauernd laufender Prozess auf dem Server. Du brauchst:
+
+- PHP 8.5 mit gängigen Erweiterungen (u. a. `gd`, `sodium`, `bcmath`, `mbstring`, `pdo_mysql`)
 - Apache mit `mod_rewrite`
 - MariaDB
-- einen Cron-Eintrag
+- einen Cronjob
 - SSH mit Git und Composer, für Einrichtung und Updates
 
-Das Frontend wird vorher gebaut und als statische Dateien hochgeladen. Details: [docs/installation.md](docs/installation.md).
+Das Frontend wird vorher gebaut und als statische Dateien hochgeladen. Einzelheiten: [docs/installation.md](docs/installation.md).
 
-### Agenten als Teammitglieder
+**Technik:** Laravel 13 mit GraphQL (Lighthouse), Fortify und Sanctum für die Anmeldung · Nuxt 4 (Vue 3) als Single-Page-App mit Web Awesome und TipTap · MCP-Server im Backend, Claude API für den Assistenten.
 
-KI-Agenten bekommen ein eigenes Konto mit der Rolle «Agent» und nur die Rechte dieser Rolle. Sie übernehmen Tasks, setzen den Status, tragen den Commit an der Task ein und berichten in Kommentaren, wie alle anderen im Team. Der Planer selbst entsteht so.
+## Lokal ausprobieren
 
-Admins legen Agenten mit Persona aus Vorlagen an (Administration › Agenten). Gestartet wird ein Agent mit dem Programm `mollo-planer`, das der Planer selbst ausliefert: `npm i -g <planer>/cli/mollo-planer.tgz`, dann `mollo-planer login <planer>`, `mollo-planer agent setup <kennung>` und `mollo-planer agent <kennung>`. Es holt Persona und Gemeinsame Regeln frisch vom Planer und startet Claude Code; die Zugänge liegen im Schlüsselbund (macOS, Linux), nie in einer Datei.
-
-### Ein MCP-Server, der Tokens spart
-
-Claude und andere Agenten verbinden sich über das Model Context Protocol, mit einem persönlichen Zugang oder per OAuth. Die Werkzeuge lesen in Stufen statt alles auf einmal: Der Überblick über ein Projekt kostet rund 1000 Tokens, eine einzelne Task wenige hundert. Eine Anleitung für Agenten liegt unter `/mcp/`.
-
-### Ausserdem
-
-- **Dokumente** je Projekt (Protokolle, Vorgehensweisen, Analysen), für alle oder für einzelne Personen freigegeben, mit Versionsverlauf und PDF-Export
-- **Abrechnung** aus erledigten Milestones: Preise je Milestone, Kunden, Rechnungen als PDF mit Schweizer QR-Rechnung
-- **Handbuch** in der App unter «Hilfe», deutsch und englisch, mit oder ohne Bilder, und als Markdown und `llms.txt` für Agenten
-- **Deutsch und Englisch** durchgehend
-- Ideen, Projektvorlagen, Label-Sets, Statistik je Projekt, Papierkorb
-
-## Für wen
-
-Kleine Teams und Einzelne, die Software oder andere Projekte planen, einen Teil der Arbeit KI-Agenten überlassen und ihren Planer selbst betreiben wollen.
-
-## Technik
-
-- **Backend:** Laravel 13 mit PHP 8.5, GraphQL mit Lighthouse, Fortify und Sanctum für die Anmeldung, MariaDB
-- **Frontend:** Nuxt 4 (Vue 3) als Single-Page-App, Web Awesome Pro, TipTap für Rich Text
-- **Agenten:** MCP-Server im Backend, Claude-API für den Assistenten, `tools/planer/` für die Plan-Datei
-
-## Dokumentation
-
-- **Bedienung:** das Handbuch, in der App unter «Hilfe» und in [`handbuch/`](handbuch/)
-- [docs/installation.md](docs/installation.md): Anforderungen und erste Einrichtung
-- [docs/lokal.md](docs/lokal.md): lokal arbeiten, Demo-Daten, Postman, Claude anbinden
-- [docs/deployment.md](docs/deployment.md): automatisches Deployment in zwei Umgebungen
-- [docs/betrieb.md](docs/betrieb.md): Nutzer auf dem Server verwalten
-- [docs/claude-connector.md](docs/claude-connector.md): alle Werkzeuge des MCP-Servers
-- [docs/README.md](docs/README.md): alle Entscheide und Pläne
-
-## Ausprobieren
-
-Du brauchst PHP 8.5 mit Composer, Node 24 und eine Lizenz für [Web Awesome Pro](https://webawesome.com): Ohne sie lässt sich das Frontend nicht bauen (Einrichtung in [frontend/README.md](frontend/README.md)). Font Awesome Pro ist freiwillig; ohne es nimmt der Planer die freien Symbole.
+Du brauchst PHP 8.5 mit Composer, Node 24 und eine Lizenz für [Web Awesome Pro](https://webawesome.com); ohne sie baut das Frontend nicht (Einrichtung in [frontend/README.md](frontend/README.md)). Font Awesome Pro ist freiwillig; ohne Lizenz kommen die freien Symbole zum Zug.
 
 ```bash
 git clone https://github.com/oliversteiner/mollo-planer.git && cd mollo-planer/backend
 composer install && cp .env.example .env && php artisan key:generate
 touch database/database.sqlite && php artisan migrate
-php artisan db:seed --class=DemoSeeder   # fragt nach einem Passwort (leer: eines wird erzeugt), zeigt es einmal
+php artisan db:seed --class=DemoSeeder   # fragt nach einem Passwort (leer: es wird eines erzeugt), zeigt es einmal
 php artisan serve                        # API auf http://localhost:8000
 
-# zweites Terminal, Web Awesome Pro aus dem privaten Repo wie in frontend/README.md
+# zweites Terminal, Web Awesome Pro wie in frontend/README.md beschrieben
 cd mollo-planer/frontend && npm run webawesome:fetch && npm ci --prefer-offline && npm run dev   # App auf http://localhost:3000
 ```
 
-Melde dich als `anna.keller@example.ch` (Admin) mit dem Passwort an, das der Seeder angezeigt hat. Einen Server einrichten: [docs/installation.md](docs/installation.md).
+Melde dich als `anna.keller@example.ch` (Admin) mit dem Passwort an, das der Seeder ausgegeben hat.
+
+## Dokumentation
+
+- [docs/features.de.md](docs/features.de.md): alle Funktionen im Überblick und was geplant ist
+- **Den Planer benutzen:** das Handbuch, in der App unter Hilfe und in [`handbuch/`](handbuch/)
+- [docs/installation.md](docs/installation.md): Voraussetzungen und erste Einrichtung
+- [docs/lokal.md](docs/lokal.md): lokal arbeiten, Demodaten, Claude anbinden
+- [docs/deployment.md](docs/deployment.md): automatisches Deployment in zwei Umgebungen
+- [docs/betrieb.md](docs/betrieb.md): Konten auf dem Server verwalten
+- [docs/claude-connector.md](docs/claude-connector.md): alle MCP-Werkzeuge
+- [spec/format-v2.md](spec/format-v2.md): das Format der Plan-Datei
+- [docs/README.md](docs/README.md): alle Entscheide und Pläne
 
 ## In Arbeit
 
-Anhänge an Tasks, ein Protokoll der Änderungen, mehrere Commits je Task, gemeinsames Bearbeiten von Dokumenten in Echtzeit, eine Desktop-App. Ohne Termine.
+Anhänge an Tasks, ein Protokoll, wer was geändert hat, Abhängigkeiten zwischen Tasks, Web-Push-Mitteilungen und Volltextsuche, unter anderem. Die ganze Liste steht unter [Geplant](docs/features.de.md#geplant). Termine versprechen wir keine.
 
 ## Lizenz
 
-Lizenz in Vorbereitung: geplant ist die GNU AGPL v3.0 oder später. Bis sie im Repository steht, sind alle Rechte vorbehalten. Web Awesome Pro und Font Awesome Pro gehören nicht zum Repository und brauchen eine eigene Lizenz.
+Die Lizenz ist in Vorbereitung: vorgesehen ist die GNU AGPL v3.0 oder neuer. Bis sie im Repository liegt, sind alle Rechte vorbehalten. Web Awesome Pro und Font Awesome Pro gehören nicht zu diesem Repository und brauchen eine eigene Lizenz.

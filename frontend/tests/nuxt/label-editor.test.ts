@@ -23,32 +23,26 @@ async function mountEditor(modelValue: LabelRow[], props: Record<string, unknown
 }
 
 describe('LabelEditor', () => {
-  it('shows a field per language, one of them required', async () => {
+  it('shows a field per language, none of them required', async () => {
     const { editor } = await mountEditor(rows())
     const inputs = editor.findAll('wa-input[data-locale]')
 
     expect(inputs).toHaveLength(4)
     const required = (locale: string) => inputs.filter(input => input.attributes('data-locale') === locale).map(input => (input.element as unknown as { required: boolean }).required)
 
-    expect(required('DE')).toEqual([true, true])
+    expect(required('DE')).toEqual([false, false])
     expect(required('EN')).toEqual([false, false])
   })
 
-  it('shows a message about a language at the field of that language (F6.1)', async () => {
-    const { editor } = await mountEditor(rows(), { errors: { 'labels.1.names.en': 'Doppelt', 'labels.0.names.de': 'Fehlt' } })
-    const error = (locale: string, row: number) => editor.findAll('wa-input[data-locale]').filter(input => input.attributes('data-locale') === locale)[row]!.find('[data-form-error]').exists() ? editor.findAll('wa-input[data-locale]').filter(input => input.attributes('data-locale') === locale)[row]!.find('[data-form-error]').text() : undefined
+  const names = (editor: Awaited<ReturnType<typeof mountEditor>>['editor'], locale: string) => editor.findAll('wa-input[data-locale]').filter(input => input.attributes('data-locale') === locale)
 
-    expect(error('EN', 1)).toBe('Doppelt')
-    expect(error('DE', 1)).toBeUndefined()
-    expect(error('DE', 0)).toBe('Fehlt')
-    expect(error('EN', 0)).toBeUndefined()
-  })
+  it('lists the messages of the server under the labels and marks their fields', async () => {
+    const { editor } = await mountEditor(rows(), { errors: { 'labels.1.names.en': 'Doppelt', 'labels.0.names': 'Etwas' } })
 
-  it('shows a message about the names without a language at the required language', async () => {
-    const { editor } = await mountEditor(rows(), { errors: { 'labels.1.names': 'Etwas' } })
-    const first = editor.findAll('wa-input[data-locale]').filter(input => input.attributes('data-locale') === 'DE')[1]!
-
-    expect(first.find('[data-form-error]').text()).toBe('Etwas')
+    expect(editor.findAll('.label-problems li').map(item => item.text())).toEqual(['Label 2: Doppelt', 'Label 1: Etwas'])
+    expect(names(editor, 'EN')[1]!.attributes('data-invalid')).toBeDefined()
+    expect(names(editor, 'DE')[0]!.attributes('data-invalid')).toBeDefined()
+    expect(names(editor, 'DE')[1]!.attributes('data-invalid')).toBeUndefined()
   })
 
   it('adds a row in the category of the one above, with a free colour', async () => {
@@ -71,12 +65,27 @@ describe('LabelEditor', () => {
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee'])
   })
 
-  it('says what is missing and what a missing translation means', async () => {
-    const missing = rowFromLabel({ key: 'x', names: [{ locale: 'EN', name: 'Only English' }], color: 'RED' })
-    const { editor } = await mountEditor([...rows(), missing])
+  it('marks every wrong key and both of a pair that stands twice, after an attempt to save', async () => {
+    const added = (keyDraft: string, name = '') => ({ ...rowFromLabel({ key: '', names: name ? [{ locale: 'DE', name }] : [], color: 'RED' }), key: undefined, keyDraft })
+    const { editor } = await mountEditor([...rows(), added('spons!'), added('????'), added('bug'), added('')])
 
-    expect(editor.text()).toContain('Der Name in Deutsch fehlt.')
-    expect(editor.text()).toContain('Ohne Namen in Englisch erscheint das Label dort mit dem Namen in Deutsch.')
+    expect(editor.find('.label-problems').exists()).toBe(false)
+
+    expect((editor.vm as unknown as { validate: () => boolean }).validate()).toBe(false)
+    await editor.vm.$nextTick()
+
+    expect(editor.findAll('.label-problems li')).toHaveLength(4)
+    expect(editor.text()).toContain('Der Schlüssel «bug» steht doppelt in der Liste.')
+    expect(editor.text()).toContain('Label 6: Gib einen Schlüssel oder einen Namen ein.')
+    expect(editor.findAll('wa-input.label-row-key[data-invalid]')).toHaveLength(4)
+    expect(editor.findAll('.label-row-key-fixed').map(key => key.text())).toEqual(['bug', 'idee'])
+  })
+
+  it('accepts a label that has only a key', async () => {
+    const only = { ...rowFromLabel({ key: '', names: [], color: 'RED' }), key: undefined, keyDraft: 'solo' }
+    const { editor } = await mountEditor([only])
+
+    expect((editor.vm as unknown as { validate: () => boolean }).validate()).toBe(true)
   })
 
   it('stops adding at 30 labels and shows the message of the server for a row', async () => {
@@ -88,18 +97,19 @@ describe('LabelEditor', () => {
     expect(editor.text()).toContain('Jeder Name darf in einer Sprache nur einmal vorkommen.')
   })
 
-  it('shows the key of a saved label read-only and the suggestion for a new one, with a message from the server', async () => {
+  it('shows the key of a saved label as text and the suggestion for a new one, with a message from the server', async () => {
     const added = { ...rowFromLabel({ names: [{ locale: 'DE', name: 'Dringend' }, { locale: 'EN', name: 'Urgent' }], color: 'RED', key: '' }), key: undefined }
     const { editor, updates } = await mountEditor([...rows(), added], { errors: { 'labels.2.key': 'Schon vergeben' } })
     const keys = editor.findAll('wa-input.label-row-key')
 
-    expect(keys).toHaveLength(3)
-    expect((keys[0]!.element as unknown as { readonly: boolean }).readonly).toBe(true)
-    expect((keys[2]!.element as unknown as { value: string }).value).toBe('urgent')
-    expect(keys[2]!.find('[data-form-error]').text()).toBe('Schon vergeben')
+    expect(editor.findAll('.label-row-key-fixed')).toHaveLength(2)
+    expect(keys).toHaveLength(1)
+    expect((keys[0]!.element as unknown as { value: string }).value).toBe('urgent')
+    expect(keys[0]!.attributes('data-invalid')).toBeDefined()
+    expect(editor.find('.label-problems').text()).toContain('Label 3: Schon vergeben')
 
-    ;(keys[2]!.element as unknown as { value: string }).value = 'high'
-    await keys[2]!.trigger('input')
+    ;(keys[0]!.element as unknown as { value: string }).value = 'high'
+    await keys[0]!.trigger('input')
     expect(added.keyDraft).toBe('high')
     expect(updates).toBeDefined()
   })

@@ -154,6 +154,21 @@ class ImportExcerptTest extends GraphQLTestCase
         $this->assertSame(['feature'], $this->other->fresh()->labels()->pluck('key')->all());
     }
 
+    public function test_a_label_without_names_in_an_excerpt_keeps_the_names_it_has(): void
+    {
+        $label = Label::query()->where('project_id', $this->project->id)->where('key', 'bug')->firstOrFail();
+        $label->forceFill(['color' => 'red'])->save();
+        $excerpt = fn (array $names): array => array_replace_recursive($this->excerpt([]), ['project' => ['labels' => [['key' => 'bug', 'color' => 'blue', ...$names]]]]);
+
+        $this->assertSame([], $this->import($excerpt([]))->errors);
+        $this->assertSame(['de' => 'Fehler', 'en' => 'Bug'], $label->fresh()->names);
+        $this->assertSame('blue', $label->fresh()->color->value);
+
+        // An empty list of names says: no names.
+        $this->assertSame([], $this->import($excerpt(['names' => []]))->errors);
+        $this->assertSame([], $label->fresh()->names);
+    }
+
     public function test_an_outdated_revision_is_not_checked_in_partial_but_base_revision_is(): void
     {
         $document = $this->excerpt([['id' => "t-{$this->todo->id}", 'tasks' => [['id' => "k-{$this->task->id}", 'status' => 'review']]]]);

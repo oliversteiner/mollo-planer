@@ -173,7 +173,7 @@ test.describe('assistant inputs', () => {
         await page.getByRole('button', { name: text.send }).click()
 
         await expect(page.getByRole('heading', { name: text.heading })).toBeVisible()
-        await expect(page.locator('.plan-list', { hasText: key })).toContainText(`Foto ${stamp}`)
+        await expect(page.locator('.plan-labels', { hasText: key })).toContainText(`Foto ${stamp}`)
         await screenshot(page, `${language}-assistent-neue-labels`)
 
         await page.getByRole('button', { name: text.now }).click()

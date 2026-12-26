@@ -18,10 +18,10 @@ The version tells you which state the app is in. The build tells you exactly whi
 
 A build looks like this: **1.1 · Build 412 · a1b2c3d**. That is the version, the running number of the release and the identifier of the commit (the state of the program code).
 
-1. Look in the sidebar below the user menu. The version is there, and below it the build, for example **Build 412 · a1b2c3d**.
-2. Point at the build with the pointer, or move to it with the Tab key. A hint shows when it was built.
-3. To put the build into an error report, choose the button with the copy icon right next to the build (**{{ui:build.copy}}**). The app copies the whole identifier, for example «1.1 · Build 412 · a1b2c3d», and confirms it briefly. Paste it into your report.
-4. To see earlier versions and what they brought, open **{{ui:nav.admin}} → {{ui:nav.version}}**.
+1. Look in the sidebar below the user menu. The version is there, and next to it on the right **MCP**.
+2. Point at the version with the pointer, or move to it with the Tab key. A hint shows the version, the build, when it was built and, except on the live system, the environment (for example «TEST»).
+3. Choose the version. The **{{ui:nav.version}}** page opens. At the top, under **{{ui:build.installation}}**, you see the version, the build, the date and, except on the live system, the environment.
+4. To put the build into an error report, choose the button with the copy icon to the right of it (**{{ui:build.copy}}**). The app copies the whole identifier, for example «1.1 · Build 412 · a1b2c3d», and confirms it briefly. Paste it into your report. Below are the earlier versions and what they brought; turn on **{{ui:systemVersion.showPlanned}}** to see the planned ones too.
 5. To check that everything runs the same state, open **{{ui:nav.admin}} → {{ui:nav.status}}**. The rows **{{ui:systemStatus.frontend}}** and **{{ui:systemStatus.backend}}** each show the build and the commit identifier.
 
 ## Good to know

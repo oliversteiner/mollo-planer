@@ -28,20 +28,25 @@ final class GlobalSearch
      */
     public function search(Authenticatable $viewer, string $query, ?int $projectId = null): array
     {
-        $refs = RefParser::parse($query, $projectId !== null);
+        $refs = RefParser::parse($query);
 
         if ($refs === []) {
             return ['refs' => [], 'missing' => []];
         }
 
+        /** @var array<string, array<int, list<SearchHit>>> $found */
         $found = [];
 
         foreach ($this->group($refs) as $prefix => $numbers) {
             if ($prefix === Ref::NUMBER) {
                 $kind = $this->kinds['m'] ?? null;
-                $found[$prefix] = $kind instanceof SearchesByNumber && $projectId !== null ? $kind->hitsByNumber($viewer, $projectId, $numbers) : [];
+                $found[$prefix] = match (true) {
+                    ! $kind instanceof SearchesByNumber => [],
+                    $projectId !== null => array_map(fn (SearchHit $hit): array => [$hit], $kind->hitsByNumber($viewer, $projectId, $numbers)),
+                    default => $kind->hitsByNumberEverywhere($viewer, $numbers),
+                };
             } else {
-                $found[$prefix] = isset($this->kinds[$prefix]) ? $this->kinds[$prefix]->hits($viewer, $numbers) : [];
+                $found[$prefix] = isset($this->kinds[$prefix]) ? array_map(fn (SearchHit $hit): array => [$hit], $this->kinds[$prefix]->hits($viewer, $numbers)) : [];
             }
         }
 
@@ -49,11 +54,13 @@ final class GlobalSearch
         $missing = [];
 
         foreach ($refs as $ref) {
-            $hit = $found[$ref->prefix][$ref->number] ?? null;
+            $matches = $found[$ref->prefix][$ref->number] ?? [];
 
-            if ($hit === null) {
+            if ($matches === []) {
                 $missing[] = $ref->text();
-            } else {
+            }
+
+            foreach ($matches as $hit) {
                 // "M2" and "m-5" can name the same milestone: it shows once.
                 $hits[$hit->kind.':'.$hit->id] ??= $hit;
             }

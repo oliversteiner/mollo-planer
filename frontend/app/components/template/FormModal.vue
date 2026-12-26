@@ -56,7 +56,13 @@ watch(() => props.target, (target) => {
 const { mutate: createTemplate } = useMutation(createTemplateMutation, templateRefresh)
 const { mutate: updateTemplate } = useMutation(updateTemplateMutation, templateRefresh)
 
+const editor = useTemplateRef<{ validate: () => boolean }>('editor')
+const problems = useTemplateRef<HTMLElement>('problems')
+
 async function submit(): Promise<void> {
+  if (editor.value && !editor.value.validate()) {
+    return
+  }
   const base = { name: state.name.trim(), description: state.description.trim() || null, labels: labelInputs(state.rows) }
   const template = props.target?.template
   const result = await run<unknown>(() => (template
@@ -108,13 +114,19 @@ async function submit(): Promise<void> {
         :error="errors.locale"
       />
       <LabelEditor
+        ref="editor"
         v-model="state.rows"
         :required="state.locale as LabelLocale"
         :errors="errors"
+        :problems-to="problems"
       />
     </form>
 
     <template #footer>
+      <div
+        ref="problems"
+        data-dialog-problems
+      />
       <wa-button
         appearance="plain"
         variant="neutral"

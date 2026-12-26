@@ -118,7 +118,7 @@ test.describe('proposals on the page Ideen', () => {
     await screenshot(page, 'de-dunkel')
   })
 
-  test('load more: ten per step, the button counts, the end has no button', async ({ page }) => {
+  test('load more: eight per step, the button counts, the end has no button', async ({ page }) => {
     artisan('tinker', `--execute=${[
       '$admin = App\\Models\\User::where("email", "admin@e2e.test")->first();',
       'App\\Models\\Idea::factory()->count(23)->create(["user_id" => $admin->id, "status" => App\\Enums\\IdeaState::OPEN]);'
@@ -129,18 +129,29 @@ test.describe('proposals on the page Ideen', () => {
     const more = page.locator('[data-load-more]')
 
     await expect(more).toBeVisible()
-    await expect(page.getByText(/^10 von \d+$/)).toBeVisible()
-    await expect(page.locator('wa-card')).toHaveCount(10)
+    // Eight, not ten: the query limit of the API allows no more (LIST_SIZE in idea/List.vue). The total includes the
+    // proposals of the tests before, so it is read from the page.
+    const shown = page.getByText(/^\d+ von \d+$/)
+
+    await expect(shown).toHaveText(/^8 von \d+$/)
+    const total = Number((await shown.textContent())!.trim().split(' ').at(-1))
+
+    expect(total).toBeGreaterThanOrEqual(23)
+    await expect(page.locator('wa-card')).toHaveCount(8)
+    await more.scrollIntoViewIfNeeded()
     await screenshot(page, 'de-weitere-laden')
 
+    for (let count = 16; count < total; count += 8) {
+      await more.click()
+      await expect(page.locator('wa-card')).toHaveCount(count)
+      await expect(shown).toHaveText(`${count} von ${total}`)
+    }
     await more.click()
-    await expect(page.locator('wa-card')).toHaveCount(20)
-    await more.click()
-    await expect(page.locator('wa-card').nth(22)).toBeVisible()
+    await expect(page.locator('wa-card')).toHaveCount(total)
     await expect(more).toHaveCount(0)
 
     // a filter starts again at the first page
     await page.locator('wa-button', { hasText: 'Offen' }).first().click()
-    await expect(page.locator('wa-card')).toHaveCount(10)
+    await expect(page.locator('wa-card')).toHaveCount(8)
   })
 })

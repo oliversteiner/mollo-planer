@@ -307,10 +307,7 @@ const abilities = computed(() => ({
       data-zen="hide"
     />
 
-    <LoadingState
-      v-if="loading && !result"
-      variant="cards"
-    />
+    <LoadingState v-if="loading && !result" />
     <!-- A failed load does not stay a spinner: say so and offer to try again (Auftrag 114, the pattern for the other pages). -->
     <AppCallout
       v-else-if="error && !result"
