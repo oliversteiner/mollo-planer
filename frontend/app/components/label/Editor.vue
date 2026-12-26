@@ -9,12 +9,15 @@ import { LABEL_COLORS, LABEL_LOCALES, MAX_LABELS, labelProblems, newRow, shownKe
  * exists keeps its key, however it is renamed; a new one shows the key it will get
  * (from its English name) and takes another one if a person types it.
  * Messages stand together under the list; the fields concerned are marked (Auftrag 129).
+ * In a dialog they move to the fixed area above the buttons (problemsTo), so that they are never cut off (Auftrag 148).
  */
 const props = defineProps<{
   /** The language of the project or the template: a key may come from its name. */
   required: LabelLocale
   /** A message about the list from the server (keys like "labels" or "labels.2.names.de"). */
   errors?: Record<string, string>
+  /** Where the messages are shown instead of under the list, e.g. above the buttons of a dialog. */
+  problemsTo?: HTMLElement | null
 }>()
 
 const rows = defineModel<LabelRow[]>({ default: () => [] })
@@ -245,19 +248,24 @@ defineExpose({ validate })
         class="wa-body-s wa-color-text-quiet"
       >{{ t('labels.maxReached', { max: MAX_LABELS }) }}</span>
     </FormField>
-    <ul
-      v-if="messages.length"
-      class="label-problems"
-      data-form-error
-      role="alert"
+    <Teleport
+      :to="problemsTo ?? 'body'"
+      :disabled="!problemsTo"
     >
-      <li
-        v-for="(message, index) in messages"
-        :key="index"
+      <ul
+        v-if="messages.length"
+        class="label-problems"
+        data-form-error
+        role="alert"
       >
-        {{ message }}
-      </li>
-    </ul>
+        <li
+          v-for="(message, index) in messages"
+          :key="index"
+        >
+          {{ message }}
+        </li>
+      </ul>
+    </Teleport>
   </div>
 </template>
 
@@ -281,6 +289,9 @@ defineExpose({ validate })
   padding: 0;
   font-size: var(--wa-font-size-s);
   list-style: none;
+  /* Many messages on a small screen scroll here; the form above keeps its room. */
+  max-block-size: 45dvh;
+  overflow-y: auto;
 }
 
 .label-rows {

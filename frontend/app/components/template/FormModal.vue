@@ -57,6 +57,7 @@ const { mutate: createTemplate } = useMutation(createTemplateMutation, templateR
 const { mutate: updateTemplate } = useMutation(updateTemplateMutation, templateRefresh)
 
 const editor = useTemplateRef<{ validate: () => boolean }>('editor')
+const problems = useTemplateRef<HTMLElement>('problems')
 
 async function submit(): Promise<void> {
   if (editor.value && !editor.value.validate()) {
@@ -117,10 +118,15 @@ async function submit(): Promise<void> {
         v-model="state.rows"
         :required="state.locale as LabelLocale"
         :errors="errors"
+        :problems-to="problems"
       />
     </form>
 
     <template #footer>
+      <div
+        ref="problems"
+        data-dialog-problems
+      />
       <wa-button
         appearance="plain"
         variant="neutral"

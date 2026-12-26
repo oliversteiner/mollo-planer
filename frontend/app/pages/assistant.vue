@@ -6,6 +6,7 @@ import type { DraftPlanMutation, PlanTargetKind } from '~/graphql/generated/grap
 import { manageableProjectsQuery } from '~/graphql/agents'
 import { assistantIdeaQuery, draftPlanMutation } from '~/graphql/assistant'
 import { projectSettingsQuery } from '~/graphql/settings'
+import { sortByName } from '~/utils/project-filter'
 import { createIdeaMutation } from '~/graphql/ideas'
 import { importPlanMutation } from '~/graphql/planer'
 import { classifyApolloError } from '~/utils/api'
@@ -57,9 +58,8 @@ const importError = ref<string | null>(null)
 /** The projects the person may add to: the choices of the field "Projekt". */
 const { result: projectsResult } = useQuery(manageableProjectsQuery, null, { fetchPolicy: 'cache-and-network' })
 // Alphabetical, like the sidebar (Auftrag 121 B).
-const projects = computed(() => (projectsResult.value?.projects ?? [])
-  .filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT'))
-  .sort((a, b) => a.name.localeCompare(b.name)))
+const projects = computed(() => sortByName((projectsResult.value?.projects ?? [])
+  .filter(project => !project.archivedAt && project.viewerRights.includes('PLANER_IMPORT'))))
 const projectItems = computed<FormSelectItem[]>(() => projects.value.map(project => ({ label: project.name, value: project.id })))
 const projectName = computed(() => projects.value.find(project => project.id === projectId.value)?.name ?? null)
 
