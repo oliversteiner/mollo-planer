@@ -72,6 +72,13 @@ class ServerInstructionsTest extends McpTestCase
         $this->assertStringContainsString('https://planer-test.example.com/mcp/format-v2.schema.json', $text);
     }
 
+    public function test_a_proposed_project_draft_brings_its_labels(): void
+    {
+        $text = ServerInstructions::for($this->member);
+
+        $this->assertStringContainsString('Draft "labels" (key, color).', $text);
+    }
+
     public function test_import_plan_names_the_fields_and_the_schema_in_its_parameter(): void
     {
         $tool = collect(ToolRegistry::all())->first(fn ($tool) => $tool->name() === 'import_plan');
