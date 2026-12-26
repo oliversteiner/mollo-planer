@@ -4,10 +4,9 @@ namespace App\Core\Agents;
 
 use App\Core\Accounts\AgentAccounts;
 use App\Core\Rights\CoreRight;
-use App\Models\Project;
+use App\Core\Rights\RightsScope;
 use App\Models\User;
 use App\Services\AgentAccess;
-use App\Services\ProjectMembership;
 use App\Support\McpTokens;
 use App\Support\Rights;
 use GraphQL\Error\ClientAware;
@@ -21,14 +20,14 @@ use Throwable;
 /**
  * Agents with a persona (Auftrag 76 C, docs/ux-agenten.md 7 and 11): create one from a template, change its persona,
  * give and take its projects, deactivate and reactivate it. The right agents.manage is checked by the schema (@can); here
- * the rules on top: projects only where the acting person may manage members (ProjectMembership, like setProjectMember),
+ * the rules on top: projects only where the acting person may manage members (AgentAreas, like setProjectMember),
  * other memberships of the agent stay untouched.
  */
 class AgentAdministration
 {
     public function __construct(
         private readonly AgentAccounts $accounts,
-        private readonly ProjectMembership $membership,
+        private readonly AgentAreas $areas,
         private readonly AgentAccess $access,
     ) {}
 
@@ -67,10 +66,8 @@ class AgentAdministration
                 'template_copied_at' => $template === null ? null : now(),
             ])->save();
 
-            $role = ProjectMembership::agentRole() ?? throw new \RuntimeException('The project role Agent is missing.');
-
             foreach ($projects as $project) {
-                $this->membership->set($actor, $project, $agent, $role);
+                $this->areas->join($actor, $project, $agent);
             }
 
             $token = ($input['createToken'] ?? false)
@@ -206,20 +203,20 @@ class AgentAdministration
 
     /**
      * @param  list<int|string>  $ids
-     * @return list<Project>
+     * @return list<RightsScope>
      *
      * @throws ValidationException
      */
     private function projects(array $ids): array
     {
         $ids = array_values(array_unique(array_map('strval', $ids)));
-        $projects = Project::query()->whereKey($ids)->get();
+        $projects = $this->areas->find($ids);
 
-        if ($projects->count() !== count($ids)) {
+        if (count($projects) !== count($ids)) {
             throw ValidationException::withMessages(['input.projectIds' => __('agents.project_result.NOT_FOUND')]);
         }
 
-        return $projects->all();
+        return $projects;
     }
 
     /**
@@ -227,7 +224,7 @@ class AgentAdministration
      */
     private function changeProject(User $actor, User $agent, string $id, string $action): array
     {
-        $project = Project::query()->find($id);
+        $project = $this->areas->find([$id])[0] ?? null;
 
         if ($project === null) {
             return self::refused('NOT_FOUND');
@@ -245,10 +242,9 @@ class AgentAdministration
         try {
             DB::transaction(function () use ($actor, $agent, $project, $action): void {
                 if ($action === 'ADD') {
-                    $role = ProjectMembership::agentRole() ?? throw new \RuntimeException('The project role Agent is missing.');
-                    $this->membership->set($actor, $project, $agent, $role);
+                    $this->areas->join($actor, $project, $agent);
                 } else {
-                    $this->membership->remove($actor, $project, $agent);
+                    $this->areas->leave($actor, $project, $agent);
                 }
             });
         } catch (AuthorizationException) {

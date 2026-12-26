@@ -6,6 +6,8 @@ K2a (Auftrag 125, 2026-12-26): areas have a contract (`Core\Rights\RightsScope`)
 
 K2b (Auftrag 125, 2026-12-26): the rights are split. The base has its own (`Core\Rights\CoreRight`), the planner registers its rights (`Enums\Right`) in `Core\Rights\RightsCatalog` through `Support\PlannerRights`. The GraphQL enum `Right` is unchanged; splitting the schema is K5.
 
+K2c (Auftrag 125, 2026-12-26): agents know their areas only through `Core\Agents\AgentAreas` (in the planner: `Services\ProjectAgentAreas`). Nothing is left for K2; what needs the user split (member search) is K3, the schema types K5, the two agent components K6.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -21,11 +23,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 135 | 65 | 229 | 19 | 448 |
+| Backend: classes | 141 | 65 | 230 | 14 | 450 |
 | Backend: config | 16 | 2 | 1 | 2 | 21 |
 | Backend: language files | 6 | 4 | 12 | 4 | 26 |
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
-| GraphQL: Query and Mutation | 42 | 6 | 109 | 10 | 167 |
+| GraphQL: Query and Mutation | 43 | 6 | 109 | 9 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
 | Frontend: components | 52 | 9 | 55 | 8 | 124 |
 | Frontend: composables | 21 | 3 | 10 | 5 | 39 |
@@ -35,9 +37,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **384** | **108** | **603** | **79** | **1174** |
+| **All** | **391** | **108** | **604** | **73** | **1176** |
 
-`App\Core` today: 76 classes (Accounts 13, Agents 18, Identity 23, Pdf 8, Rights 7, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (26 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 77 classes (Accounts 13, Agents 19, Identity 23, Pdf 8, Rights 7, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -47,7 +49,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Allowed outside `App\Core`: `backend/tests/Architecture/core-basis.php`, the classes rated core or identity here that K6 has not moved yet. The test checks that each still exists outside `App\Core` and is rated core or identity on this page.
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
 * `App\Core\Search`, `App\Core\Push`, `App\Core\Activity` and `App\Core\Admin` start clean: no exceptions there. The test skips a namespace that does not exist yet.
-* The classes `App\Core` must not use are, in short: `App\Models\User` (until K3), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (until K2), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
+* The classes `App\Core` must not use are, in short: `App\Models\User` (until K3), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
 * Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer does not exist yet; the test is skipped until K4 creates it.
 
 ## Work list: mixed units by step
@@ -68,24 +70,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K2 · Rights through a contract and a registration (14)
-
-* `Core\Agents\AgentAdministration` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
-* `Core\Agents\AgentDirectory` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
-* `Core\Agents\AgentLaunchConfig` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
-* `Core\Agents\GraphQL\AgentFields` (Backend: classes): bind the project part (memberships, launch configuration per project) through the area contract of K2
-* `GraphQL\Mutations\SetProjectCreatorRole` (Backend: classes): rights in the area through the contract, project part in the app
-* `GraphQL\Queries\MemberCandidates` (Backend: classes): people search in core, area through the contract
-* `type AgentProjectResult` (agents.graphql) (GraphQL: types): area instead of project
-* `type SetAgentProjectsResult` (agents.graphql) (GraphQL: types): area instead of project
-* `type AgentLaunchProject` (agents.graphql) (GraphQL: types): area instead of project
-* `type AgentLaunchConfig` (agents.graphql) (GraphQL: types): projects through the area contract
-* `Mutation.setProjectCreatorRole` (mutations.graphql) (GraphQL: Query and Mutation): rights in the area through the contract, project part in the app
-* `Query.memberCandidates` (queries.graphql) (GraphQL: Query and Mutation): people search in core, area through the contract
-* `components/agent/ProjectList.vue` (Frontend: components): areas through the contract
-* `components/agent/ProjectsSection.vue` (Frontend: components): areas through the contract
-
-#### K3 · Separate the user (8)
+#### K3 · Separate the user (10)
 
 * `Models\User` (Backend: classes): account in the kit, app relations in a trait or extension of the app
 * `Observers\UserObserver` (Backend: classes): core part in the kit, app clean-up as a listener of the app
@@ -95,6 +80,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 * `Query.me` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
 * `Query.users` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
 * `type User` (types.graphql) (GraphQL: types): core fields in the kit, app fields as `extend type User` of the app
+* `GraphQL\Queries\MemberCandidates` (Backend: classes): people search in core, area through the contract
+* `Query.memberCandidates` (queries.graphql) (GraphQL: Query and Mutation): people search in core, area through the contract
 
 #### K4 · Menu as data (shell, palette, zen, registrations) (22)
 
@@ -121,15 +108,19 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `utils/zen-area.ts`, `plugins/zen-colors.ts`, `assets/css/zen.css`, keys `zen.*` (Zen and command palette): zen frame into the kit part after K4, the app registers its areas
 * Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts` (20 entries), `utils/shortcuts.ts`, keys `command.*` (Zen and command palette): palette in the kit, commands as data with a right like the menu entries (K4), the planner registers its own
 
-#### K5 · Split the schema (5)
+#### K5 · Split the schema (9)
 
 * `enum Right` (enums.graphql) (GraphQL: types): core rights in the kit, the app registers its rights (the PHP side is done, K2b)
 * `type PermissionMatrix` (types.graphql) (GraphQL: types): table in the kit, project rows as rows of an area
 * `type ProjectRightRow` (types.graphql) (GraphQL: types): row per area role
 * `Tools\Schema` (Backend: classes): split together with the schema (K5)
 * `lang/*/graphql.php` (de, en) (Backend: language files): split with the schema
+* `type AgentProjectResult` (agents.graphql) (GraphQL: types): area instead of project
+* `type SetAgentProjectsResult` (agents.graphql) (GraphQL: types): area instead of project
+* `type AgentLaunchProject` (agents.graphql) (GraphQL: types): area instead of project
+* `type AgentLaunchConfig` (agents.graphql) (GraphQL: types): projects through the area contract
 
-#### K6 · Move (and split trash, mails, language files) (20)
+#### K6 · Move (and split trash, mails, language files) (22)
 
 * `Core\Agents\AgentInstructions` (Backend: classes): make the Markdown ↔ TipTap conversion a core service, or store instructions as Markdown
 * `GraphQL\Mutations\TrashMutations` (Backend: classes): trash in core with registered kinds (project, task, document …)
@@ -151,6 +142,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 * `components/trash/List.vue` (Frontend: components): list with registered kinds
 * `pages/trash.vue` (Frontend: pages): trash with registered kinds
 * `trash.*` (37) (Frontend: language keys (de.json, en.json)): split with the trash
+* `components/agent/ProjectList.vue` (Frontend: components): areas through the contract
+* `components/agent/ProjectsSection.vue` (Frontend: components): areas through the contract
 
 ## Map
 
@@ -212,11 +205,12 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Agents\AgentAdministration` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User`, `Services\ProjectMembership` | K2 |
-| `Core\Agents\AgentDirectory` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User` | K2 |
+| `Core\Agents\AgentAdministration` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentAreas` | core | contract for the areas agents work in (Auftrag 125, K2c) | `core` package | – | – |
+| `Core\Agents\AgentDirectory` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
 | `Core\Agents\AgentInstructions` | mixed | agent instructions (core), but uses the RichText of the planner. Split: make the Markdown ↔ TipTap conversion a core service, or store instructions as Markdown | split | `Planer\RichText\MarkdownToTiptap`, `Planer\RichText\Mode`, `Planer\RichText\Profile`, `Planer\RichText\TiptapToMarkdown`, `Support\RichTextDocument` | K6 |
 | `Core\Agents\AgentInstructionsRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\AgentLaunchConfig` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User` | K2 |
+| `Core\Agents\AgentLaunchConfig` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
 | `Core\Agents\AgentModelRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\AgentPolicy` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
 | `Core\Agents\AgentProfile` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
@@ -225,7 +219,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Agents\AgentTemplate` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\AgentsServiceProvider` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\Console\SyncAgentTemplates` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\GraphQL\AgentFields` | mixed | agent accounts (core), but they know projects as the area. Split: bind the project part (memberships, launch configuration per project) through the area contract of K2 | split | `Models\Project`, `Models\User` | K2 |
+| `Core\Agents\GraphQL\AgentFields` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
 | `Core\Agents\GraphQL\AgentMutations` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
 | `Core\Agents\GraphQL\AgentQueries` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
 | `Core\Agents\GraphQL\AgentTemplateFields` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
@@ -339,7 +333,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `GraphQL\Mutations\ResetUserTwoFactor` | identity | approval and 2FA of accounts | `identity` module | `Models\User` | K6 |
 | `GraphQL\Mutations\RevokeAgentToken` | core | accounts, tokens, roles, settings | `core` package | `Models\User` | K6 |
 | `GraphQL\Mutations\SaveTemplate` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Mutations\SetProjectCreatorRole` | mixed | rights of the person, today per project. Split: rights in the area through the contract, project part in the app | split | `Enums\Right` | K2 |
+| `GraphQL\Mutations\SetProjectCreatorRole` | core | the role of whoever creates an area; asks for the right to delete it through `Core\Rights\RightsCatalog` | `core` package | – | K6 |
 | `GraphQL\Mutations\SetProjectMember` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\SetTaskLabels` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\SortMilestones` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -357,7 +351,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `GraphQL\Queries\IdeaFilterOptions` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\IdeaQuery` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\Kanban` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Queries\MemberCandidates` | mixed | people for an area. Split: people search in core, area through the contract | split | `Enums\Right`, `Models\Project`, `Models\User` | K2 |
+| `GraphQL\Queries\MemberCandidates` | mixed | people for an area. Split: people search in core, area through the contract | split | `Enums\Right`, `Models\Project`, `Models\User` | K3 |
 | `GraphQL\Queries\MilestoneVersionOrderPlan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\PermissionMatrixQuery` | core | table role × right | `core` package | – | K6 |
 | `GraphQL\Queries\ProjectStatistics` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -534,6 +528,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Services\PlanTaskUpdates` | app | domain service | – (stays in the planner) | – | – |
 | `Services\PlanTaskUpdatesRefused` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectLabels` | app | domain service | – (stays in the planner) | – | – |
+| `Services\ProjectAgentAreas` | app | the areas of agents are projects (implements `Core\Agents\AgentAreas`) | – (stays in the planner) | – | – |
 | `Services\ProjectMembership` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectStatistics` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ReleaseRules` | app | domain service | – (stays in the planner) | – | – |
@@ -672,11 +667,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `type Agent` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `type AgentTemplate` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `type AgentSharedRules` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentProjectResult` (agents.graphql) | mixed | assign an agent to a project. Split: area instead of project | split | – | K2 |
-| `type SetAgentProjectsResult` (agents.graphql) | mixed | assign an agent to projects. Split: area instead of project | split | – | K2 |
-| `type AgentLaunchProject` (agents.graphql) | mixed | project in the launch configuration. Split: area instead of project | split | – | K2 |
+| `type AgentProjectResult` (agents.graphql) | mixed | assign an agent to a project. Split: area instead of project | split | – | K5 |
+| `type SetAgentProjectsResult` (agents.graphql) | mixed | assign an agent to projects. Split: area instead of project | split | – | K5 |
+| `type AgentLaunchProject` (agents.graphql) | mixed | project in the launch configuration. Split: area instead of project | split | – | K5 |
 | `type AgentLaunchEntry` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentLaunchConfig` (agents.graphql) | mixed | launch configuration of an agent with projects. Split: projects through the area contract | split | – | K2 |
+| `type AgentLaunchConfig` (agents.graphql) | mixed | launch configuration of an agent with projects. Split: projects through the area contract | split | – | K5 |
 | `inputtype CreateAgentInput` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `inputtype UpdateAgentProfileInput` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `inputtype AgentTemplateInput` (agents.graphql) | core | core type | `core` package | – | K5 |
@@ -894,7 +889,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Mutation.createAgentToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\CreateAgentToken` | `core` package | – | K6 |
 | `Mutation.revokeAgentToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\RevokeAgentToken` | `core` package | – | K6 |
 | `Mutation.updateAppSettings` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateAppSettings` | `core` package | – | K6 |
-| `Mutation.setProjectCreatorRole` (mutations.graphql) | mixed | Resolver `GraphQL\Mutations\SetProjectCreatorRole`. Split: rights in the area through the contract, project part in the app | split | – | K2 |
+| `Mutation.setProjectCreatorRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\SetProjectCreatorRole` | `core` package | – | K6 |
 | `Mutation.createRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
 | `Mutation.updateRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
 | `Mutation.duplicateRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
@@ -971,7 +966,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Mutation.deleteDocument` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
 | `Query.me` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
 | `Query.users` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
-| `Query.memberCandidates` (queries.graphql) | mixed | Resolver `GraphQL\Queries\MemberCandidates`. Split: people search in core, area through the contract | split | – | K2 |
+| `Query.memberCandidates` (queries.graphql) | mixed | Resolver `GraphQL\Queries\MemberCandidates`. Split: people search in core, area through the contract | split | – | K3 |
 | `Query.projects` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.project` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.projectStatistics` (queries.graphql) | app | Resolver `GraphQL\Queries\ProjectStatistics` | – (stays in the planner) | – | – |
@@ -1102,8 +1097,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `components/agent/LaunchSteps.vue` | core | agents | layers/core | `utils/manual.ts`, `utils/share.ts` | K6 |
 | `components/agent/List.vue` | core | agents | layers/core | – | K6 |
 | `components/agent/PersonaForm.vue` | core | agents | layers/core | `components/rich-text/Editor.vue` | K6 |
-| `components/agent/ProjectList.vue` | mixed | agent: assign projects. Split: areas through the contract | split | – | K2 |
-| `components/agent/ProjectsSection.vue` | mixed | agent: assign projects. Split: areas through the contract | split | `components/agent/ProjectList.vue` | K2 |
+| `components/agent/ProjectList.vue` | mixed | agent: assign projects. Split: areas through the contract | split | – | K6 |
+| `components/agent/ProjectsSection.vue` | mixed | agent: assign projects. Split: areas through the contract | split | `components/agent/ProjectList.vue` | K6 |
 | `components/agent/Row.vue` | core | agents | layers/core | `utils/share.ts` | K6 |
 | `components/agent/TemplateCard.vue` | core | agents | layers/core | – | K6 |
 | `components/assistant/Chat.vue` | app | building block of the planner | – (stays in the planner) | – | – |

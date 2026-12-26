@@ -2,7 +2,6 @@
 
 namespace App\GraphQL\Mutations;
 
-use App\Enums\Right;
 use App\GraphQL\Queries\AppSettings as AppSettingsQuery;
 use App\Models\Role;
 use App\Support\AppSettings;
@@ -28,7 +27,7 @@ class SetProjectCreatorRole
         $role = Role::resolve(Role::SCOPE_PROJECT, $args['roleKey'])
             ?? throw ValidationException::withMessages(['roleKey' => __('validation.exists', ['attribute' => 'roleKey'])]);
 
-        if (! Rights::projectRoleAllows($role, Right::PROJECT_DELETE)) {
+        if (! Rights::projectRoleAllows($role, Rights::catalog()->deleteArea)) {
             throw ValidationException::withMessages(['roleKey' => __('graphql.creator_role_needs_delete')]);
         }
 

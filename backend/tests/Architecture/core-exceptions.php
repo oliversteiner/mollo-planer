@@ -17,13 +17,11 @@ use App\Core\Identity\Http\Middleware\EnsureMayAuthorize;
 use App\Core\Identity\Http\Middleware\EnsureStrongAuthenticationForOAuth;
 use App\Core\Identity\OAuthClients;
 use App\Core\Identity\Policies\OAuthClientPolicy;
-use App\Models\Project;
 use App\Models\User;
 use App\Planer\RichText\MarkdownToTiptap;
 use App\Planer\RichText\Mode;
 use App\Planer\RichText\Profile;
 use App\Planer\RichText\TiptapToMarkdown;
-use App\Services\ProjectMembership;
 use App\Support\RichTextDocument;
 
 /*
@@ -35,22 +33,17 @@ use App\Support\RichTextDocument;
 return [
     ['class' => AgentAccounts::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AccountSnapshots::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => AgentAdministration::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentAdministration::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => AgentAdministration::class, 'imports' => ProjectMembership::class, 'until' => 'K2 · area instead of project'],
-    ['class' => AgentDirectory::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentDirectory::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentInstructions::class, 'imports' => MarkdownToTiptap::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
     ['class' => AgentInstructions::class, 'imports' => Mode::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
     ['class' => AgentInstructions::class, 'imports' => Profile::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
     ['class' => AgentInstructions::class, 'imports' => TiptapToMarkdown::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
     ['class' => AgentInstructions::class, 'imports' => RichTextDocument::class, 'until' => 'K6 · decide on the RichText of agent instructions (question in the report of Auftrag 123)'],
-    ['class' => AgentLaunchConfig::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentLaunchConfig::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentPolicy::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentProfile::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentSharedRules::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
-    ['class' => AgentFields::class, 'imports' => Project::class, 'until' => 'K2 · area instead of project'],
     ['class' => AgentFields::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentMutations::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],
     ['class' => AgentQueries::class, 'imports' => User::class, 'until' => 'K3 · separate the user'],

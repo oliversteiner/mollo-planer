@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\ConsoleLocale;
+use App\Core\Agents\AgentAreas;
 use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
 use App\Planer\PlanerRevision;
@@ -16,6 +17,7 @@ use App\Search\TrashVisibility;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoicePdfRenderer;
 use App\Services\DocumentAccessService;
+use App\Services\ProjectAgentAreas;
 use App\Services\TaskNotifier;
 use App\Support\DeploymentEnvironment;
 use App\Support\PasswordPolicy;
@@ -44,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
+
+        // The areas agents work in are the projects (Auftrag 125, K2c).
+        $this->app->bind(AgentAreas::class, ProjectAgentAreas::class);
 
         // The kinds of the search by reference (Auftrag 127); the base (App\Core\Search) knows none of them.
         $this->app->scoped(TrashVisibility::class);
