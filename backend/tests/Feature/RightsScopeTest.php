@@ -99,6 +99,9 @@ class RightsScopeTest extends TestCase
             $this->assertFalse(Rights::allows($user, Right::PROJECT_UPDATE, $club));
             $this->assertSame([], Rights::rightsOf($user, $club));
         }
+
+        $archived = $this->area(archived: true, kind: 'club');
+        $this->assertFalse(Rights::refusedByArchive($this->owner, Right::PROJECT_UPDATE, $archived), 'The kind refuses it, not the archive.');
     }
 
     public function test_policies_ask_the_area_and_what_lives_in_it(): void

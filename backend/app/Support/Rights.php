@@ -316,10 +316,13 @@ final class Rights
      * Refused only because the area is archived: the person sees the
      * area, and the right ends with the archive. The policies then say
      * so instead of a plain "unauthorized"; strangers learn nothing.
+     * A right of another kind never holds here, so the archive is not why.
      */
     public static function refusedByArchive(User $user, Right $right, RightsScope $scope): bool
     {
-        return ! self::withinArchive($scope, $right) && self::canView($user, $scope);
+        return $right->scope() === $scope->rightsKind()
+            && ! self::withinArchive($scope, $right)
+            && self::canView($user, $scope);
     }
 
     /**
