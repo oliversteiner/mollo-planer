@@ -89,6 +89,12 @@ const FINDINGS: Finding[] = [
     title: '«… anlegen»-Dialoge: der Fokus liegt nach dem Öffnen auf dem Dialog, nicht im ersten Feld (k-1297)',
     matches: /^B erstes Feld /,
     pages: ['projekt-anlegen', 'milestone-anlegen', 'task-anlegen', 'todo-anlegen', 'dokument-anlegen', 'kunde-anlegen', 'idee-anlegen', 'agent-anlegen'].map(id => `dialog-${id}`)
+  },
+  {
+    id: 'T9',
+    title: 'Verlauf des Assistenten (rollbarer Bereich): nur der Standardring des Browsers mit 1 px',
+    matches: /^A3 .*· log · Verlauf mit dem Assistenten \(div\.chat-log\)/,
+    pages: ['assistant']
   }
 ]
 
@@ -106,7 +112,8 @@ const MEASURE_LIMITS: { id: string, reason: string, matches: RegExp }[] = [
   { id: 'M6', reason: 'Links der Hilfe: der Hintergrund der Kachel ändert sich mit dem Fokus', matches: /^A3 .*· link · [^(]+\(a\.help-(toc-)?link\)/ },
   { id: 'M7', reason: 'Textfeld mit Hinweis darunter', matches: /^A3 .*· textbox · Text \(wa-textarea\)/ },
   { id: 'M9', reason: 'Benutzermenü unten in der Seitenleiste: nur in der CI oben 0 px (lokal in jedem Lauf 2 px rundum; andere Schrift und Abstände auf dem Runner)', matches: /^A3 kein Ring .*· button · Benutzermenü \(wa-button\.user-menu-button\) · Seiten 0\/[2-9]\/[2-9]\/[2-9]$/ },
-  { id: 'M8', reason: 'Editor (TipTap): der Ring liegt auf dem Rahmen um den Editor, ausserhalb des gemessenen Ausschnitts', matches: /^A3 .*· textbox · [^(]+\(div\.tiptap\.ProseMirror\)/ }
+  { id: 'M8', reason: 'Editor (TipTap): der Ring liegt auf dem Rahmen um den Editor, ausserhalb des gemessenen Ausschnitts', matches: /^A3 .*· textbox · [^(]+\(div\.tiptap\.ProseMirror\)/ },
+  { id: 'M10', reason: 'Aktionen eines ToDos: der Ring berührt links die graue Pille daneben; gegen sie liegt sein geglätteter Rand knapp unter 3:1 (je nach Lage der Zeile)', matches: /^A3 Ring dark · button · Aktionen für ToDo «.+» \(wa-button\) · 1 px, Seiten [2-9]\/[2-9]\/[2-9]\/1$/ }
 ]
 
 function findingOf(problem: string, pageId: string): Pick<Finding, 'id'> | undefined {
