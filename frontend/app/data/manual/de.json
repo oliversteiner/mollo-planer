@@ -738,7 +738,50 @@
                     },
                     {
                       "type": "text",
-                      "text": " legt ihn im Schlüsselbund ab, nie in einer Datei. Einen Zugang zum Kopieren erzeugst du auf der Seite des Agenten unter ",
+                      "text": " legt ihn im Schlüsselbund ab, nie in einer Datei. Mit den Schritten 11 und 12 musst du selbst nichts ablegen: Das erledigt ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent setup",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " auf macOS und Linux.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Einen Zugang zum Kopieren brauchst du nur, wenn du den Agenten von Hand verbindest, zum Beispiel mit einer eigenen ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": ".mcp.json",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " statt mit dem Startbefehl. Erzeuge ihn auf der Seite des Agenten unter ",
                       "marks": []
                     },
                     {
@@ -752,7 +795,63 @@
                     },
                     {
                       "type": "text",
-                      "text": " nur für einen Connector ohne Startbefehl, zum Beispiel Claude Desktop. Er wird nur einmal angezeigt.",
+                      "text": "; er wird nur einmal angezeigt. Darunter findest du ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Token im Schlüsselbund ablegen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", mit den Befehlen für macOS, Linux und WSL 2. Diese Anleitung steht auch im Dialog ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Agent anlegen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", wenn du dort ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Zugang gleich hier erzeugen",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " einschaltest. Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "/mcp/",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ".",
                       "marks": []
                     }
                   ]
