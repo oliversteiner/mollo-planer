@@ -821,6 +821,34 @@
       "launch": "Use an agent",
       "copyLaunch": "Copy launch command",
       "createToken": "Create access"
+    },
+    "tokenStore": {
+      "title": "Store this token in your keychain",
+      "easier": "The easier way: on macOS and Linux this command does all of it itself.",
+      "launchTab": "Open the tab “Use an agent”",
+      "byHand": "By hand: the token goes into the variable {name}. It is the name of the access; if that cannot be a variable name, it is the suggested one for the agent. Your .mcp.json must use the same name.",
+      "systemsLabel": "System",
+      "systems": {
+        "macos": "macOS",
+        "linux-desktop": "Linux (desktop)",
+        "linux-terminal": "Linux (terminal only) / WSL 2"
+      },
+      "steps": {
+        "macStore": "Stores the token in the keychain and replaces an existing entry; enter the token twice when asked, it stays hidden.",
+        "desktopInstall": "Once: installs the tool for the keyring (GNOME Keyring, KWallet). The second command is the one for Fedora.",
+        "desktopStore": "Stores the token in the keyring; enter it when asked, it stays hidden.",
+        "passInstall": "Once: installs the password store pass.",
+        "passInit": "Once: creates a key and the store. The first line lets gpg ask in this terminal; gpg then asks for key type, expiry, name, e-mail address and a passphrase, which protects all entries. Replace the example address with the e-mail address of your key.",
+        "passStore": "Stores the token; enter it twice when asked, it stays hidden.",
+        "load": "Loads the token into the variable.",
+        "loadPass": "Loads the token into the variable; asks for the passphrase."
+      },
+      "check": "Check without showing the token:",
+      "keep": "The variable only applies to this terminal; start the agent in it. The export line may go into ~/.zshrc or ~/.bashrc, it contains no secret.",
+      "keepPass": "The variable only applies to this terminal; start the agent in it. Do not put the export line into ~/.bashrc, otherwise every new terminal asks for the passphrase.",
+      "neverType": "Never enter export {name}= followed by the token: it would end up in the shell history.",
+      "desktopApp": "Claude Desktop does not read a keychain; the guide under /mcp/ applies there.",
+      "windows": "On Windows, use WSL 2; there is no command for Windows without WSL yet."
     }
   },
   "agent": {
