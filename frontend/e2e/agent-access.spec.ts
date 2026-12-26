@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { FRONTEND_URL } from './support/environment'
 import { enterCode, expectAtMostOneDialog, expirePasswordConfirmation, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
@@ -125,6 +126,65 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await expect(content.locator('.access-name', { hasText: suggestedName(agent) })).toBeVisible()
     // The next access already has its suggestion: the name is taken.
     await expect(nameInput(page)).toHaveValue(suggestedName(agent, '_02'))
+  })
+
+  test('Anleitung «Token ablegen»: auf der Seite des Agenten und im Dialog, Reiter wechseln, nie das Token (Auftrag 145)', async ({ page, context }) => {
+    test.setTimeout(150_000)
+    const agent = uniqueAgent()
+
+    await signIn(page)
+    await createAgent(page, agent)
+    await openAgentPage(page, agent)
+    const hideToasts = () => page.addStyleTag({ content: 'wa-toast { display: none !important }' })
+    await hideToasts()
+
+    const guide = accessContent(page).locator('[data-help="agent.storeToken"]')
+    await guide.getByRole('button', { name: 'Token im Schlüsselbund ablegen' }).click()
+    await expect(guide.getByText(/^security add-generic-password|^sudo apt install/).first()).toBeVisible()
+    await guide.locator('wa-tab', { hasText: 'macOS' }).click()
+    await expect(guide.getByText(`security add-generic-password -U -a "$USER" -s ${suggestedName(agent)} -w`)).toBeVisible()
+    await guide.scrollIntoViewIfNeeded()
+    await screenshot(page, 'de-seite-macos')
+
+    await makeAccess(page)
+    await expect(accessContent(page).getByText('Wird nicht mehr angezeigt.')).toBeVisible()
+    const token = await accessContent(page).locator('.access-token input').inputValue()
+    await guide.getByRole('button', { name: 'Token im Schlüsselbund ablegen' }).click()
+    await guide.locator('wa-tab', { hasText: 'nur Terminal' }).click()
+    await expect(guide.getByText(`pass insert ${suggestedName(agent)}`)).toBeVisible()
+    expect(await guide.innerHTML()).not.toContain(token)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await guide.locator('wa-tab-group').scrollIntoViewIfNeeded()
+    await screenshot(page, 'de-seite-terminal-390')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await accessContent(page).getByRole('button', { name: 'Abgelegt', exact: true }).click()
+
+    // The dialog «Agent anlegen» with «Zugang gleich hier erzeugen».
+    await context.addCookies([{ name: 'locale', value: 'en', url: FRONTEND_URL }])
+    await page.goto('/admin/agents')
+    await page.getByRole('button', { name: 'Create agent' }).first().click()
+    await page.locator('#agent-create-form wa-input').first().locator('input').fill(uniqueAgent())
+    const withAccess = page.locator('#agent-create-form wa-checkbox', { hasText: 'Create access here now' })
+    await withAccess.locator('[part~="control"]').click()
+    await expect(withAccess).toHaveJSProperty('checked', true)
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await hideToasts()
+
+    const dialog = page.locator('wa-dialog[open]')
+    const inDialog = dialog.locator('[data-help="agent.storeToken"]')
+    await inDialog.getByRole('button', { name: 'Store this token in your keychain' }).click()
+    await inDialog.locator('wa-tab', { hasText: 'Linux (desktop)' }).click()
+    await expect(inDialog.getByText('sudo apt install libsecret-tools')).toBeVisible()
+    await expectAtMostOneDialog(page)
+    await screenshot(page, 'en-dialog-desktop')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await inDialog.getByText('sudo apt install libsecret-tools').scrollIntoViewIfNeeded()
+    await screenshot(page, 'en-dialog-desktop-390')
+
+    // Closing the details does not close the dialog with the token.
+    await inDialog.getByRole('button', { name: 'Store this token in your keychain' }).click()
+    await expect(inDialog.getByText('sudo apt install libsecret-tools')).toBeHidden()
+    await expect(dialog.getByText('Shown only once.')).toBeVisible()
   })
 
   test('Name des Zugangs: Vorbelegung ändern, leer gibt einen Fehler am Feld und sendet nichts', async ({ page }) => {

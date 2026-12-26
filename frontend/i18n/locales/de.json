@@ -821,6 +821,34 @@
       "launch": "Agent einsetzen",
       "copyLaunch": "Startbefehl kopieren",
       "createToken": "Zugang erzeugen"
+    },
+    "tokenStore": {
+      "title": "Token im Schlüsselbund ablegen",
+      "easier": "Der einfachere Weg: Auf macOS und Linux erledigt dieser Befehl alles selbst.",
+      "launchTab": "Reiter «Agent einsetzen» öffnen",
+      "byHand": "Von Hand: Das Token kommt in die Variable {name}. Das ist der Name des Zugangs; taugt er nicht als Name einer Variable, ist es der Vorschlag für den Agenten. Deine .mcp.json muss denselben Namen verwenden.",
+      "systemsLabel": "System",
+      "systems": {
+        "macos": "macOS",
+        "linux-desktop": "Linux (Desktop)",
+        "linux-terminal": "Linux (nur Terminal) / WSL 2"
+      },
+      "steps": {
+        "macStore": "Speichert das Token im Schlüsselbund und ersetzt einen vorhandenen Eintrag; gib das Token auf Nachfrage zweimal ein, es bleibt verdeckt.",
+        "desktopInstall": "Einmal: installiert das Werkzeug für den Schlüsselbund (GNOME Keyring, KWallet). Der zweite Befehl ist der für Fedora.",
+        "desktopStore": "Speichert das Token im Schlüsselbund; gib es auf Nachfrage ein, es bleibt verdeckt.",
+        "passInstall": "Einmal: installiert den Passwortspeicher pass.",
+        "passInit": "Einmal: erzeugt einen Schlüssel und den Speicher. Die erste Zeile lässt gpg in diesem Terminal fragen; danach fragt gpg nach Schlüsselart, Ablauf, Name, E-Mail-Adresse und einer Passphrase, die alle Einträge schützt. Ersetze die Beispieladresse durch die E-Mail-Adresse deines Schlüssels.",
+        "passStore": "Speichert das Token; gib es auf Nachfrage zweimal ein, es bleibt verdeckt.",
+        "load": "Lädt das Token in die Variable.",
+        "loadPass": "Lädt das Token in die Variable; fragt nach der Passphrase."
+      },
+      "check": "Prüfen, ohne das Token anzuzeigen:",
+      "keep": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Die Zeile mit export darf in ~/.zshrc oder ~/.bashrc stehen, sie enthält kein Geheimnis.",
+      "keepPass": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Schreibe die Zeile mit export nicht in ~/.bashrc, sonst fragt jedes neue Terminal nach der Passphrase.",
+      "neverType": "Gib nie export {name}= mit dem Token ein: Es würde im Shell-Verlauf landen.",
+      "desktopApp": "Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter /mcp/.",
+      "windows": "Unter Windows nimm WSL 2; für Windows ohne WSL gibt es noch keinen Befehl."
     }
   },
   "agent": {

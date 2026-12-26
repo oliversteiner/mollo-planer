@@ -5,6 +5,7 @@ import { createAgentTokenMutation, revokeAgentTokenMutation } from '~/graphql/ad
 import { classifyApolloError } from '~/utils/api'
 import { defaultAccessName } from '~/utils/agent-access'
 import { formatDateTime } from '~/utils/dates'
+import { tokenVariableName } from '~/utils/token-store'
 
 /**
  * The section «Zugänge» on the page of an agent (docs/ux-agenten.md 7.4), taken from the former dialog «Zugang für …»:
@@ -31,6 +32,8 @@ const accessName = ref('')
 const nameTouched = ref(false)
 const nameError = ref('')
 const created = ref<string | null>(null)
+/** The name the token on screen was made with: the field already suggests the next one. */
+const createdName = ref('')
 const revoking = ref<{ tokenId: string, name: string } | null>(null)
 const { errors, run } = useGraphqlForm()
 const createStep = usePasswordStep()
@@ -38,6 +41,7 @@ const revokeStep = usePasswordStep()
 
 /** The name of a new access: the variable the token goes into, changeable (Auftrag 55 D). */
 const suggestedName = computed(() => defaultAccessName(props.agent.name, props.agent.apiTokens.map(token => token.name)))
+const variableName = computed(() => tokenVariableName(created.value === null ? accessName.value.trim() : createdName.value, props.agent.name))
 
 watch(suggestedName, (name) => {
   if (!nameTouched.value) {
@@ -68,7 +72,8 @@ async function createAccess(): Promise<void> {
   nameError.value = ''
 
   await createStep.run(async () => {
-    const result = await run(() => createAgentToken({ userId: props.agent.id, name: accessName.value.trim() }))
+    const name = accessName.value.trim()
+    const result = await run(() => createAgentToken({ userId: props.agent.id, name }))
 
     // The confirmation ran out meanwhile: the step asks again and keeps what is typed here.
     if (errors.value.password) {
@@ -78,6 +83,7 @@ async function createAccess(): Promise<void> {
 
     if (token) {
       created.value = token.plainTextToken
+      createdName.value = name
       nameTouched.value = false
       accessName.value = suggestedName.value
     }
@@ -165,6 +171,10 @@ defineExpose({ showsToken })
           <wa-icon name="copy"></wa-icon>
         </wa-button>
       </div>
+      <AgentTokenStoreGuide
+        :name="variableName"
+        :slug="agent.slug"
+      />
       <div>
         <wa-button
           variant="brand"
@@ -275,6 +285,11 @@ defineExpose({ showsToken })
       </wa-button>
     </form>
     <PasswordConfirmField :step="createStep" />
+    <AgentTokenStoreGuide
+      v-if="!created"
+      :name="variableName"
+      :slug="agent.slug"
+    />
 
     <div class="wa-stack wa-gap-2xs">
       <span class="wa-form-control-label">{{ t('admin.users.access.address') }}</span>

@@ -31,9 +31,10 @@ installElementInternals()
 const claude = {
   id: '3',
   name: 'Claude',
+  slug: 'claude',
   apiTokens: [{ id: '11', name: 'Claude Server', createdAt: '2026-11-03T10:00:00Z', lastUsedAt: null, expiresAt: '2099-02-01T10:00:00Z' }]
 }
-const neu = { id: '4', name: 'Neu Agent', apiTokens: [] }
+const neu = { id: '4', name: 'Neu Agent', slug: 'neu-agent', apiTokens: [] }
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -94,6 +95,25 @@ describe('agent page: section «Zugänge»', () => {
     // The button under the token says what was done: «Abgelegt».
     await section.findAll('wa-button').find(button => button.text() === 'Abgelegt')?.trigger('click')
     await vi.waitFor(() => expect(vm.created).toBeNull())
+  })
+
+  it('has the guide for storing the token, before and after the access was made, without the token (Auftrag 145)', async () => {
+    const { section, vm } = await open()
+    const guides = () => section.findAll('[data-help="agent.storeToken"]')
+
+    expect(guides()).toHaveLength(1)
+    expect(guides()[0]!.text()).toContain('mollo-planer agent setup claude')
+    expect(guides()[0]!.text()).toContain('-s MOLLOPLANER_CLAUDE_TOKEN -w')
+
+    nameField(section).vm.$emit('update:modelValue', 'Mein Laptop')
+    await vm.createAccess()
+    await vi.waitFor(() => expect(section.text()).toContain('Wird nicht mehr angezeigt.'))
+
+    // Only one, below the token; a name that is no variable name is replaced; the token is in no command.
+    expect(guides()).toHaveLength(1)
+    expect(guides()[0]!.text()).toContain('-s MOLLOPLANER_CLAUDE_TOKEN -w')
+    expect(guides()[0]!.text()).not.toContain('Mein Laptop')
+    expect(guides()[0]!.html()).not.toContain('7|geheim')
   })
 
   it('takes the name the person typed, trimmed', async () => {
