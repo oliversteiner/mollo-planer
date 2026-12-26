@@ -738,7 +738,50 @@
                     },
                     {
                       "type": "text",
-                      "text": " keeps it in the keychain, never in a file. Create an access to copy on the agent's page under ",
+                      "text": " keeps it in the keychain, never in a file. With steps 11 and 12 you have nothing to store yourself: ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "mollo-planer agent setup",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " does that on macOS and Linux.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "You only need an access to copy if you connect the agent by hand, for example with a ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": ".mcp.json",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " of your own instead of the start command. Create it on the agent's page under ",
                       "marks": []
                     },
                     {
@@ -752,7 +795,63 @@
                     },
                     {
                       "type": "text",
-                      "text": " only for a connector without the start command, for example Claude Desktop. It is shown only once.",
+                      "text": "; it is shown only once. Below it you find ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Store this token in your keychain",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", with the commands for macOS, Linux and WSL 2. You also find this guide in the ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Create agent",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " dialog, if you turn on ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "Create access here now",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " there. Claude Desktop reads no keychain; the guide under ",
+                      "marks": []
+                    },
+                    {
+                      "type": "text",
+                      "text": "/mcp/",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " applies there.",
                       "marks": []
                     }
                   ]
