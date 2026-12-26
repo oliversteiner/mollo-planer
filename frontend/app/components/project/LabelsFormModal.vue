@@ -26,6 +26,7 @@ const { mutate } = useProjectMutation(updateProjectLabelsMutation)
 const rows = ref<LabelRow[]>([])
 const editor = useTemplateRef<{ validate: () => boolean }>('editor')
 const confirming = ref(false)
+const problems = useTemplateRef<HTMLElement>('problems')
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
@@ -95,10 +96,16 @@ async function save(): Promise<void> {
         v-model="rows"
         :required="locale.toUpperCase() as LabelLocale"
         :errors="errors"
+        :problems-to="problems"
       />
     </form>
 
     <template #footer>
+      <div
+        v-show="!confirming"
+        ref="problems"
+        data-dialog-problems
+      />
       <template v-if="confirming">
         <wa-button
           appearance="plain"

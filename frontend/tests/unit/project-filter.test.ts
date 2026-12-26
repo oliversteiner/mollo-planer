@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterByProject, projectOptions } from '../../app/utils/project-filter'
+import { filterByProject, projectOptions, sortByName } from '../../app/utils/project-filter'
 
 interface Item {
   id: string
@@ -38,5 +38,14 @@ describe('projectOptions', () => {
 
   it('is empty without items', () => {
     expect(projectOptions([], (item: Item) => item.project)).toEqual([])
+  })
+})
+
+describe('sortByName', () => {
+  it('orders by name, umlauts in their place, and leaves the given list as it is', () => {
+    const projects = [{ name: 'Mollo Planer' }, { name: 'Ärzte' }, { name: 'Banderole' }, { name: 'club' }]
+
+    expect(sortByName(projects).map(project => project.name)).toEqual(['Ärzte', 'Banderole', 'club', 'Mollo Planer'])
+    expect(projects[0]!.name).toBe('Mollo Planer')
   })
 })
