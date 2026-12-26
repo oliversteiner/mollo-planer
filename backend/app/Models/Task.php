@@ -245,6 +245,11 @@ class Task extends Model implements BelongsToProject
         return $this->project;
     }
 
+    public function rightsScope(): Project
+    {
+        return $this->owningProject();
+    }
+
     protected function parentProjectId(): int|string
     {
         return Todo::query()->whereKey($this->todo_id)->value('project_id');

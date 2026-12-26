@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Rights\RightsScope;
 use App\Enums\Locale;
+use App\Enums\Right;
 use App\Models\Concerns\VisibleToViewer;
 use App\Observers\ProjectObserver;
 use Database\Factories\ProjectFactory;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['name', 'description', 'icon', 'locale', 'repository'])]
 #[ObservedBy(ProjectObserver::class)]
-class Project extends Model
+class Project extends Model implements RightsScope
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory, SoftDeletes, VisibleToViewer;
@@ -175,11 +178,17 @@ class Project extends Model
         return Role::cached($this->roleIdOf($user));
     }
 
-    public function roleIdOf(User $user): ?int
+    /** The kind of area a project is (RightsScope): the project rights and project roles count in it. */
+    public function rightsKind(): string
+    {
+        return Right::SCOPE_PROJECT;
+    }
+
+    public function roleIdOf(Authenticatable $user): ?int
     {
         $member = $this->relationLoaded('members')
-            ? $this->members->firstWhere('id', $user->getKey())
-            : $this->members()->whereKey($user->getKey())->first();
+            ? $this->members->firstWhere('id', $user->getAuthIdentifier())
+            : $this->members()->whereKey($user->getAuthIdentifier())->first();
 
         $roleId = $member?->membership->role_id;
 

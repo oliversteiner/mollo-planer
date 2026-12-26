@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Support\Arr;
 
@@ -35,7 +36,7 @@ class UserDeletion
             }
         }
 
-        $projects = array_map(fn (Project $project): string => $project->name, Rights::projectsOnlyHeldBy($user, null));
+        $projects = array_map(fn (Project $project): string => $project->name, ProjectHolders::onlyHeldBy($user, null));
 
         if ($projects !== []) {
             return __('projects.only_holder', [

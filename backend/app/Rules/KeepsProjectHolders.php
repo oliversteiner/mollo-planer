@@ -6,7 +6,7 @@ use App\Enums\Right;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
-use App\Support\Rights;
+use App\Support\ProjectHolders;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
@@ -37,7 +37,7 @@ class KeepsProjectHolders implements ValidationRule
             return;
         }
 
-        $projects = array_map(fn (Project $project): string => $project->name, Rights::projectsOnlyHeldBy($this->person, $role));
+        $projects = array_map(fn (Project $project): string => $project->name, ProjectHolders::onlyHeldBy($this->person, $role));
 
         if ($projects !== []) {
             $fail(__('projects.only_holder', [

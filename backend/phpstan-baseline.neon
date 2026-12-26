@@ -243,21 +243,9 @@ parameters:
 			path: app/Models/Milestone.php
 
 		-
-			message: '#^Parameter \#1 \$projects of static method App\\Support\\Rights\:\:constrainToVisibleProjects\(\) expects Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Project\>, Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Milestone\)\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/Milestone.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$membership\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Parameter \#1 \$projects of static method App\\Support\\Rights\:\:constrainToVisibleProjects\(\) expects Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Project\>, Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Project\)\> given\.$#'
-			identifier: argument.type
-			count: 2
 			path: app/Models/Project.php
 
 		-
@@ -273,21 +261,9 @@ parameters:
 			path: app/Models/Task.php
 
 		-
-			message: '#^Parameter \#1 \$projects of static method App\\Support\\Rights\:\:constrainToVisibleProjects\(\) expects Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Project\>, Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Task\)\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/Task.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:parentProjectId\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: app/Models/Todo.php
-
-		-
-			message: '#^Parameter \#1 \$projects of static method App\\Support\\Rights\:\:constrainToVisibleProjects\(\) expects Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Project\>, Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Todo\)\> given\.$#'
-			identifier: argument.type
-			count: 2
 			path: app/Models/Todo.php
 
 		-
@@ -819,12 +795,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/TrashListing.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$membership\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Rights.php
 
 		-
 			message: '#^Cannot call method copy\(\) on string\.$#'

@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Planer\PlanerLimits;
 use App\Planer\PlanerRevision;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
@@ -193,7 +194,7 @@ class ProjectMembership
     private function guardLastHolder(Project $project, User $leaving, string $field): void
     {
         // Admins too (§7.3): every project keeps a member who may delete it.
-        if (Rights::countHolders($project, $leaving) === 0) {
+        if (ProjectHolders::count($project, $leaving) === 0) {
             throw ValidationException::withMessages([$field => __('projects.last_owner')]);
         }
     }
