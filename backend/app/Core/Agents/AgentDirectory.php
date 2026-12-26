@@ -2,12 +2,10 @@
 
 namespace App\Core\Agents;
 
-use App\Models\Project;
 use App\Models\User;
 use App\Support\McpTokens;
-use App\Support\Rights;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
@@ -44,9 +42,7 @@ final class AgentDirectory
         $agents->load([
             'agentProfile.template',
             'tokens' => fn (Relation $tokens) => $tokens->whereJsonContains('abilities', McpTokens::ABILITY)->latest('id'),
-            'projects' => fn (Relation $projects) => $projects
-                ->where(fn (Builder $visible) => Rights::constrainToVisibleProjects($visible, $viewer))
-                ->orderBy('projects.name'),
+            ...app(AgentAreas::class)->visibleTo($viewer),
         ]);
 
         return $agents;
@@ -83,12 +79,12 @@ final class AgentDirectory
     }
 
     /**
-     * The visible projects (loaded by load()).
+     * The visible areas (loaded by load()).
      *
-     * @return Collection<int, Project>
+     * @return Collection<int, covariant Model>
      */
     public static function projects(User $agent): Collection
     {
-        return $agent->projects;
+        return app(AgentAreas::class)->of($agent);
     }
 }
