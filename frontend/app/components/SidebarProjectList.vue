@@ -2,6 +2,7 @@
 import { useQuery } from '@vue/apollo-composable'
 import type { NavItem } from '~/components/NavList.vue'
 import { sidebarProjectsQuery } from '~/graphql/projects'
+import { sortByName } from '~/utils/project-filter'
 
 /**
  * Sidebar category "Projects": every project of the viewer, alphabetical,
@@ -12,8 +13,7 @@ const { t } = useI18n()
 
 const { result, loading } = useQuery(sidebarProjectsQuery, null, { fetchPolicy: 'cache-and-network' })
 
-const items = computed<NavItem[]>(() => [...(result.value?.projects ?? [])]
-  .sort((a, b) => a.name.localeCompare(b.name))
+const items = computed<NavItem[]>(() => sortByName(result.value?.projects ?? [])
   .map(project => ({ label: project.name, icon: project.icon, fallbackIcon: 'folder', to: `/projects/${project.id}` })))
 </script>
 
