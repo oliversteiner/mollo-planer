@@ -5,7 +5,7 @@ namespace Tests\Feature\GraphQL;
 use App\Enums\ProjectRole;
 use App\Models\Project;
 use App\Models\Role;
-use App\Support\Rights;
+use App\Support\ProjectHolders;
 
 /**
  * What the global roles change in practice: who creates projects, what a
@@ -43,7 +43,7 @@ class SystemRolesTest extends GraphQLTestCase
 
         $project = Project::query()->where('name', 'Neues Projekt')->firstOrFail();
         $this->assertSame(ProjectRole::OWNER->value, $project->roleOf($this->users['admin'])?->key);
-        $this->assertSame(1, Rights::countHolders($project));
+        $this->assertSame(1, ProjectHolders::count($project));
     }
 
     public function test_read_only_users_may_change_nothing_even_as_owner(): void

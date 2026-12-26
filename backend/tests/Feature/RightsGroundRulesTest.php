@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\ProjectMembership;
 use App\Support\AppSettings;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\Job;
@@ -78,7 +79,7 @@ class RightsGroundRulesTest extends TestCase
         $this->membership->set($this->owner, $this->project, $this->owner, Role::resolveOrFail(Role::SCOPE_PROJECT, ProjectRole::MEMBER));
 
         $this->assertSame(ProjectRole::MEMBER->value, $this->project->fresh()->roleOf($this->owner)?->key);
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
     }
 
     public function test_the_owner_role_without_project_delete_holds_nothing(): void
@@ -98,7 +99,7 @@ class RightsGroundRulesTest extends TestCase
         $readOnly = User::factory()->role(UserRole::LESEND)->create();
         $this->project->members()->attach($readOnly, ['role_id' => Role::idOf(Role::SCOPE_PROJECT, ProjectRole::OWNER)]);
 
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
 
         $this->expectException(ValidationException::class);
         $this->membership->remove($this->owner, $this->project, $this->owner);
@@ -112,7 +113,7 @@ class RightsGroundRulesTest extends TestCase
             $this->membership->remove($admin, $this->project, $this->owner);
             $this->fail('The last holder was removed.');
         } catch (ValidationException) {
-            $this->assertSame(1, Rights::countHolders($this->project));
+            $this->assertSame(1, ProjectHolders::count($this->project));
         }
     }
 
@@ -215,11 +216,11 @@ class RightsGroundRulesTest extends TestCase
         $this->assertSame('steward', $this->project->fresh()->roleOf($this->member)?->key);
         $this->assertTrue(Rights::allows($this->member, Right::PROJECT_DELETE, $this->project));
         $this->assertFalse(Rights::allows($this->member, Right::TASK_UPDATE, $this->project));
-        $this->assertSame(2, Rights::countHolders($this->project));
+        $this->assertSame(2, ProjectHolders::count($this->project));
 
         // The owner may leave now, the steward keeps the project alive.
         $this->membership->remove($this->owner, $this->project, $this->owner);
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
 
         $this->expectException(ValidationException::class);
         $this->membership->remove($this->member, $this->project, $this->member);

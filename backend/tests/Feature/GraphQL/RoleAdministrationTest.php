@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Models\User;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -337,7 +338,7 @@ class RoleAdministrationTest extends GraphQLTestCase
 
         $this->as('admin')->gql(self::UPDATE_ROLE, ['id' => $owner, 'input' => $withoutOwnership])
             ->assertJsonPath('errors.0.extensions.validation.rights.0', __('roles.project_without_holder', ['count' => 1]));
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
 
         // The cap of the owner's system role would do the same.
         $this->as('admin')->gql(self::UPDATE_ROLE, ['id' => Role::idOf(Role::SCOPE_SYSTEM, UserRole::MITGLIED), 'input' => ['projectCap' => []]])
@@ -350,7 +351,7 @@ class RoleAdministrationTest extends GraphQLTestCase
         $this->as('admin')->gql(self::UPDATE_ROLE, ['id' => $owner, 'input' => $withoutOwnership])->assertJsonMissingPath('errors');
 
         $this->assertFalse(Rights::holdsProject($this->users['owner'], $this->projectRole(ProjectRole::OWNER)));
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
     }
 
     private function assertValidation(string $field, TestResponse $response): void

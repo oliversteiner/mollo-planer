@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Models\User;
 use App\Support\AppSettings;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -342,7 +343,7 @@ final class RoleAdministration
         return [
             'own' => array_values(array_filter(self::PROTECTED_RIGHTS, fn (Right $right): bool => Rights::allows($actor, $right))),
             'counts' => $counts,
-            'held' => Rights::projectIdsWithHolder(),
+            'held' => ProjectHolders::heldProjectIds(),
         ];
     }
 
@@ -363,7 +364,7 @@ final class RoleAdministration
             }
         }
 
-        $lost = count(array_diff($before['held'], Rights::projectIdsWithHolder()));
+        $lost = count(array_diff($before['held'], ProjectHolders::heldProjectIds()));
 
         if ($lost > 0) {
             throw ValidationException::withMessages(['rights' => __('roles.project_without_holder', ['count' => $lost])]);
