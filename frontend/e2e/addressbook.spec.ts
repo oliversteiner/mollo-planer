@@ -76,6 +76,7 @@ for (const account of accounts) {
     const prefix = `Bild-${account.locale}`
     const { swiss, abroad, draft } = seed(prefix)
     await signIn(page, account)
+    await page.context().addCookies([{ name: 'locale', value: account.locale, url: page.url() }])
     // Only the customers of this account: the other one works at the same time.
     const others = accounts.find(other => other.locale !== account.locale)!.locale
     await page.route('**/api', async (route) => {
