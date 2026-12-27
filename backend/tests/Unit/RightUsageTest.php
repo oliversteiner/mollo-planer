@@ -68,7 +68,7 @@ class RightUsageTest extends TestCase
     }
 
     /**
-     * Case names used as Right::NAME or CoreRight::NAME in app/, outside the enums themselves and their registration.
+     * Case names used as Right::NAME, CoreRight::NAME or AddressbookRight::NAME in app/, outside the enums themselves and their registration.
      *
      * @return list<string>
      */
@@ -78,8 +78,8 @@ class RightUsageTest extends TestCase
         $catalog = Rights::catalog();
         $names = [$catalog->viewAllAreas->name, $catalog->manageAllAreas->name, $catalog->deleteArea->name];
 
-        foreach (Finder::create()->files()->in(app_path())->name('*.php')->notPath(['Enums/Right.php', 'Core/Rights/CoreRight.php', 'Support/PlannerRights.php']) as $file) {
-            preg_match_all('/\b(?:Core)?Right::([A-Z_]+)\b/', $file->getContents(), $matches);
+        foreach (Finder::create()->files()->in(app_path())->name('*.php')->notPath(['Enums/Right.php', 'Core/Rights/CoreRight.php', 'Core/Addressbook/AddressbookRight.php', 'Support/PlannerRights.php']) as $file) {
+            preg_match_all('/\b(?:Core|Addressbook)?Right::([A-Z_]+)\b/', $file->getContents(), $matches);
             $names = [...$names, ...$matches[1]];
         }
 

@@ -45,6 +45,9 @@ class RightsConfigTest extends TestCase
             ...array_map(fn (array $function): array => $function['rights'], array_values((array) config('permissions.functions.project'))),
         );
 
+        // A function grants its rights and those they include (billing.manage: the address book).
+        $granted = Rights::catalog()->withIncluded($granted);
+
         foreach (Rights::catalog()->all() as $right) {
             $this->assertContains($right->value, $granted, "{$right->value} is in no function");
         }
