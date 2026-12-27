@@ -1,6 +1,6 @@
 # UX-Entwurf: eigene Themes für das Kit
 
-Auftrag 159 · ToDo `t-1840` · Laura, 27.12.2026 · Stand: **Richtung entschieden (Oliver, 27.12.2026), Werte noch nicht umgesetzt.** Vergleichsseiten, Bilder und die ganze Kontrasttabelle liegen lokal in `next-work/abnahme/159/` (nicht im Repo).
+Auftrag 159 · ToDo `t-1840` · Laura, 27.12.2026 · Stand: **Richtung entschieden (Oliver, 27.12.2026), Werte noch nicht umgesetzt.** Vergleichsseiten, Bilder und die ganze Kontrasttabelle liegen im privaten Arbeits-Repo `mollo-label-core-arbeit` unter `konzepte/mollo-theme/entwuerfe/` (nicht in diesem Repo).
 
 ## Ziel
 
