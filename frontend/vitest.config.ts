@@ -13,7 +13,8 @@ export default defineConfig({
         resolve: {
           alias: {
             '#planer-core': fileURLToPath(new URL('../tools/planer/core', import.meta.url)),
-            '#layers/core': fileURLToPath(new URL('./layers/core', import.meta.url))
+            '#layers/core': fileURLToPath(new URL('./layers/core', import.meta.url)),
+            '#layers/addressbook': fileURLToPath(new URL('./layers/addressbook', import.meta.url))
           }
         },
         test: {

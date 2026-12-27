@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The border between the kit and the planner in the frontend (Auftrag 123, docs/kit-landkarte.md): files of the kit
- * layer import nothing of the app, neither through `~/` or `@/` (in a layer they point at the app) nor through a
- * relative path out of the layer.
+ * The border between the kit and the planner in the frontend (Auftrag 123, docs/kit-landkarte.md): files of the
+ * layers of the kit import nothing of the app, neither through `~/` or `@/` (in a layer they point at the app) nor through
+ * a relative path out of the layer. Every folder in layers/ is a layer of the kit.
  */
-const layer = join(dirname(fileURLToPath(import.meta.url)), '../../layers/core')
+const layers = join(dirname(fileURLToPath(import.meta.url)), '../../layers')
 
 function filesIn(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -47,10 +47,21 @@ describe('kit border in the frontend', () => {
     ])
   })
 
-  it('layers/core imports nothing of the app', () => {
+  it('knows every layer', () => {
+    expect(readdirSync(layers).sort()).toEqual(['addressbook', 'core'])
+  })
+
+  it.each(readdirSync(layers))('layers/%s imports nothing of the app', (name) => {
+    const layer = join(layers, name)
     const found = filesIn(layer).flatMap(file => importsOfTheApp(layer, file, readFileSync(file, 'utf8')))
 
     expect(filesIn(layer).length).toBeGreaterThan(0)
     expect(found).toEqual([])
+  })
+
+  it('layers/core does not know the other layers', () => {
+    const layer = join(layers, 'core')
+
+    expect(filesIn(layer).filter(file => /#layers\/(?!core\/)/.test(readFileSync(file, 'utf8')))).toEqual([])
   })
 })

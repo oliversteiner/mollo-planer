@@ -22,7 +22,7 @@ K5 (Auftrag 156, 2026-12-27): the schema is split into files. `backend/graphql/c
 
 H1 (Auftrag 157, 2026-12-27): the manual is detached. `frontend/scripts/manual/` (build, inventory, Markdown parser) knows no area, path or right of the planner; they come from `handbuch/config.mjs`. The help asks the registration which rights are of the whole app (`rights(scope: SYSTEM)`). `frontend/tests/unit/manual-detached.test.ts` builds a second app with its own configuration. What is left moves the files or needs the split language files, so it is K6.
 
-Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts says the app with the gates `addressbook.view` and `addressbook.manage`; today both follow `billing.manage`.
+Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts says the app with the gates `addressbook.view` and `addressbook.manage`; today both follow `billing.manage`. The pages of the customers use the layer `frontend/layers/addressbook` with words of their own (135 B).
 
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
@@ -45,15 +45,15 @@ Units per kind. To measure progress, count again after each step: core and ident
 | GraphQL: types | 48 | 3 | 110 | 3 | 164 |
 | GraphQL: Query and Mutation | 53 | 6 | 109 | 4 | 172 |
 | Frontend: pages | 15 | 11 | 26 | 1 | 53 |
-| Frontend: components | 60 | 9 | 53 | 3 | 125 |
-| Frontend: composables | 27 | 3 | 12 | 0 | 42 |
-| Frontend: utils | 28 | 1 | 16 | 0 | 45 |
-| Frontend: queries (graphql/*.ts) | 8 | 0 | 14 | 0 | 22 |
+| Frontend: components | 64 | 9 | 53 | 3 | 129 |
+| Frontend: composables | 29 | 3 | 12 | 0 | 44 |
+| Frontend: utils | 29 | 1 | 16 | 0 | 46 |
+| Frontend: queries (graphql/*.ts) | 9 | 0 | 14 | 0 | 23 |
 | Frontend: layouts, plugins, middleware, CSS | 13 | 1 | 6 | 0 | 20 |
-| Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
+| Frontend: language keys (de.json, en.json) | 26 | 3 | 22 | 2 | 53 |
 | Manual: couplings | 1 | 0 | 0 | 3 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **466** | **108** | **616** | **27** | **1217** |
+| **All** | **475** | **108** | **616** | **27** | **1226** |
 
 `App\Core` today: 89 classes (Accounts 14, Addressbook 8, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -66,7 +66,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
 * `App\Core\Search`, `App\Core\Push`, `App\Core\Activity`, `App\Core\Admin` and `App\Core\Mcp` start clean: no exceptions there. The test skips a namespace that does not exist yet.
 * The classes `App\Core` must not use are, in short: `App\Models\User` (until K6: it holds only the account since K3a, but its imports count as core only when the class is in `App\Core`), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`; finding an area and its members: through `Core\Rights\AreaDirectory`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
-* Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer exists since Auftrag 154 B.
+* Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/*` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer `core` exists since Auftrag 154 B, `addressbook` since 135 B; `core` does not know the others.
 
 ## Work list: mixed units by step
 
@@ -1095,6 +1095,10 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `components/UserAvatarGroup.vue` | core | UI building block | layers/core | – | K6 |
 | `components/UserLine.vue` | core | UI building block | layers/core | – | K6 |
 | `components/VersionBadge.vue` | core | UI building block | layers/core | – | K6 |
+| `components/addressbook/ContactCard.vue` | core | address book: address and how to reach the contact | in `layers/addressbook` | – | D (135) |
+| `components/addressbook/ContactFormModal.vue` | core | address book: create and change | in `layers/addressbook` | `components/AppDialog.vue`, `components/form/*`, `composables/useGraphqlForm.ts` (by name) | D (135) |
+| `components/addressbook/ContactList.vue` | core | address book: list with search and archive | in `layers/addressbook` | `components/ActionMenu.vue`, `components/EmptyState.vue`, `components/LoadingState.vue` (by name) | D (135) |
+| `components/addressbook/ContactSelect.vue` | core | address book: choice of a contact | in `layers/addressbook` | – | D (135) |
 | `components/admin/OAuthClientFormModal.vue` | identity | sign-in service, approval | layers/identity | – | K6 |
 | `components/admin/PendingUsers.vue` | identity | sign-in service, approval | layers/identity | – | K6 |
 | `components/admin/UserFormModal.vue` | core | administration | layers/core | – | K6 |
@@ -1111,7 +1115,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `components/assistant/PlanPreview.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/auth/ResendVerification.vue` | identity | sign-in, 2FA, passkeys | layers/identity | – | K6 |
 | `components/auth/SetPasswordForm.vue` | identity | sign-in, 2FA, passkeys | layers/identity | – | K6 |
-| `components/billing/CustomerFormModal.vue` | app | billing (optional module) | billing module (later) | – | – |
+| `components/billing/CustomerFormModal.vue` | app | the form of the address book with the words of the billing | billing module (later) | – | – |
 | `components/billing/InvoiceStatusBadge.vue` | app | billing (optional module) | billing module (later) | – | – |
 | `components/billing/LetterheadCard.vue` | core | letterhead, sender (PDF frame) | layers/core | `composables/useBillingPdf.ts`, `graphql/billing.ts` | K6 |
 | `components/billing/SenderCard.vue` | core | letterhead, sender (PDF frame) | layers/core | `graphql/billing.ts` | K6 |
@@ -1201,6 +1205,8 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `composables/useColorScheme.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useCommands.ts` | core | registration of the commands | in `layers/core` | – | – |
 | `composables/useConfirmedDelete.ts` | core | general helper | layers/core | – | K6 |
+| `composables/useContacts.ts` | core | address book: read | in `layers/addressbook` | – | D (135) |
+| `composables/useContactStore.ts` | core | address book: write, events of the help | in `layers/addressbook` | – | D (135) |
 | `composables/useDebouncedRef.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useDelete.ts` | core | general helper | layers/core | `composables/useTrashRestore.ts` | K6 |
 | `composables/useDocumentExport.ts` | app | helper of the planner | – (stays in the planner) | – | – |
@@ -1253,6 +1259,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `utils/claude.ts` | core | general helper | layers/core | – | K6 |
 | `utils/commands.ts` (layer) | core | commands: types, rights, filter | in `layers/core` | – | – |
 | `utils/commands.ts` | app | entries of the planner: pages, projects, sign out | – (stays in the planner) | – | – |
+| `utils/contact.ts` | core | address book: types, name and lines of the address | in `layers/addressbook` | – | D (135) |
 | `utils/dates.ts` | core | general helper | layers/core | – | K6 |
 | `utils/db-schema.ts` | core | general helper | layers/core | – | K6 |
 | `utils/device-name.ts` | core | general helper | layers/core | – | K6 |
@@ -1295,6 +1302,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `graphql/aicontext.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/assistant.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/billing.ts` | app | queries of the planner | – (stays in the planner) | – | – |
+| `graphql/contacts.ts` | core | address book: queries | in `layers/addressbook` | – | D (135) |
 | `graphql/dashboard.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/documents.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/ideas.ts` | app | queries of the planner | – (stays in the planner) | – | – |
@@ -1363,6 +1371,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `icons.*` (9) | core | core text | layers/core | – | K6 |
 | `kanban.*` (12) | app | text of the planner | – (stays in the planner) | – | – |
 | `task.*` (55) | app | text of the planner | – (stays in the planner) | – | – |
+| `addressbook.*` (28) | core | text of the address book | in `layers/addressbook` | – | D (135) |
 | `agents.*` (200) | core | core text | layers/core | – | K6 |
 | `agent.*` (2) | core | core text | layers/core | – | K6 |
 | `comments.*` (6) | app | text of the planner | – (stays in the planner) | – | – |
@@ -1392,7 +1401,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `documents.*` (92) | app | text of the planner | – (stays in the planner) | – | – |
 | `oauth.*` (16) | identity | sign-in, security | layers/identity | – | K6 |
 | `help.*` (40) | mixed | help. Split: flow in the kit, chapter texts of the app | split | – | K6 |
-| `billing.*` (176) | app | billing (optional module) | – (stays in the planner) | – | – |
+| `billing.*` (166) | app | billing (optional module) | – (stays in the planner) | – | – |
 | `build.*` (7) | core | core text | layers/core | – | K6 |
 
 ### Manual: couplings
