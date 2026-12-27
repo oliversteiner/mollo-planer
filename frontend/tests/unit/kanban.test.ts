@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { findCard, firstOf, milestoneName, moveCard, placeArguments, placeAt } from '../../app/utils/kanban'
+import { fillRows, findCard, firstOf, firstPlace, isUnloaded, milestoneName, moveCard, placeArguments, placeAt } from '../../app/utils/kanban'
 
-const cards = (status: string, ...ids: string[]) => ids.map(id => ({ id, status }))
+const cards = (status: string, ...ids: string[]) => ids.map(id => ({ id, status, todo: { id: 't1' } }))
 const board = () => [
-  { status: 'IDEA', total: 5, scopeTotal: 7, tasks: null },
-  { status: 'OPEN', total: 40, scopeTotal: 40, tasks: cards('OPEN', '1', '2', '3') },
-  { status: 'REVIEW', total: 1, scopeTotal: 1, tasks: cards('REVIEW', '4') },
-  { status: 'DONE', total: 2, scopeTotal: 2, tasks: cards('DONE', '5', '6') }
+  { status: 'IDEA', total: 5, scopeTotal: 7, tasks: null, todoTotal: 0, todos: [] },
+  { status: 'OPEN', total: 40, scopeTotal: 40, tasks: cards('OPEN', '1', '2', '3'), todoTotal: 0, todos: [] },
+  { status: 'REVIEW', total: 1, scopeTotal: 1, tasks: cards('REVIEW', '4'), todoTotal: 0, todos: [] },
+  { status: 'DONE', total: 2, scopeTotal: 2, tasks: cards('DONE', '5', '6'), todoTotal: 0, todos: [] }
 ]
 const ids = (columns: ReturnType<typeof board>) => columns.map(column => column.tasks?.map(task => task.id) ?? null)
 
@@ -70,6 +70,61 @@ describe('moveCard', () => {
     expect(moved[0]).toMatchObject({ total: 6, scopeTotal: 8 })
     expect(ids(columns)).toEqual(ids(board()))
     expect(ids(moveCard(columns, '99', 'DONE', 'first'))).toEqual(ids(board()))
+  })
+})
+
+describe('a grouped board', () => {
+  const card = (id: string, todo: string, status: string) => ({ id, status, todo: { id: todo } })
+  const order = ['a', 'b', 'c']
+  const newRow = (id: string) => ({ row: { id }, isBefore: (other: string) => order.indexOf(id) < order.indexOf(other) })
+  const grouped = () => [
+    { status: 'OPEN', total: 4, scopeTotal: 4, tasks: null, todoTotal: 3, todos: [
+      { todo: { id: 'a' }, total: 1, tasks: [card('1', 'a', 'OPEN')] },
+      { todo: { id: 'b' }, total: 2, tasks: [card('2', 'b', 'OPEN'), card('3', 'b', 'OPEN')] },
+      { todo: { id: 'c' }, total: 1, tasks: null }
+    ] },
+    { status: 'REVIEW', total: 2, scopeTotal: 2, tasks: null, todoTotal: 2, todos: [
+      { todo: { id: 'a' }, total: 1, tasks: [card('5', 'a', 'REVIEW')] },
+      { todo: { id: 'c' }, total: 1, tasks: null }
+    ] },
+    { status: 'DONE', total: 1, scopeTotal: 1, tasks: [card('6', 'b', 'DONE')], todoTotal: 0, todos: [] }
+  ]
+  const shape = (columns: ReturnType<typeof grouped>) => columns.map(column => column.tasks?.map(task => task.id) ?? column.todos.map(row => [row.todo.id, row.total, row.tasks?.map(task => task.id) ?? null]))
+
+  it('takes the neighbours from the same todo only', () => {
+    expect(findCard(grouped(), '2')).toMatchObject({ above: null, below: { id: '3' } })
+    expect(firstPlace(grouped()[1]!, card('1', 'a', 'OPEN'))).toEqual({ before: '5' })
+    expect(firstPlace(grouped()[1]!, card('2', 'b', 'OPEN'))).toBe('first')
+  })
+
+  it('moves into the row of the own todo; an empty row disappears', () => {
+    const moved = moveCard(grouped(), '1', 'REVIEW', { after: '5' }, newRow)
+
+    expect(shape(moved)[0]).toEqual([['b', 2, ['2', '3']], ['c', 1, null]])
+    expect(shape(moved)[1]).toEqual([['a', 2, ['5', '1']], ['c', 1, null]])
+    expect(moved.map(column => column.todoTotal)).toEqual([2, 2, 0])
+  })
+
+  it('adds the row in the order of the project, also for a card from «Done»', () => {
+    expect(shape(moveCard(grouped(), '2', 'REVIEW', 'first', newRow))[1]).toEqual([['a', 1, ['5']], ['b', 1, ['2']], ['c', 1, null]])
+    expect(shape(moveCard(grouped(), '6', 'REVIEW', 'first', newRow))[1]).toEqual([['a', 1, ['5']], ['b', 1, ['6']], ['c', 1, null]])
+  })
+
+  it('moves within a todo and into «Done»', () => {
+    expect(shape(moveCard(grouped(), '2', 'OPEN', { after: '3' }, newRow))[0]).toEqual([['a', 1, ['1']], ['b', 2, ['3', '2']], ['c', 1, null]])
+    expect(shape(moveCard(grouped(), '2', 'DONE', 'first', newRow)).at(-1)).toEqual(['2', '6'])
+  })
+
+  it('fills only rows without cards while the board stands still', () => {
+    const loaded = grouped()
+    loaded[0]!.todos = [{ todo: { id: 'a' }, total: 0, tasks: [] }, { todo: { id: 'c' }, total: 1, tasks: [card('4', 'c', 'OPEN')] }]
+
+    expect(shape(fillRows(grouped(), loaded))[0]).toEqual([['a', 1, ['1']], ['b', 2, ['2', '3']], ['c', 1, ['4']]])
+  })
+
+  it('knows a column that was just opened', () => {
+    expect(isUnloaded({ status: 'IDEA', total: 5, scopeTotal: 5, tasks: null, todoTotal: 0, todos: [] })).toBe(true)
+    expect(grouped().some(column => isUnloaded(column))).toBe(false)
   })
 })
 

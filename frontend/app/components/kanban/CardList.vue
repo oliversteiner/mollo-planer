@@ -42,6 +42,7 @@ function near(taskId: string): 'before' | 'after' | undefined {
       :menu-items="menuItems(task)"
       :movable="!dragOptions.disabled"
       :with-todo="withTodo"
+      :data-todo="task.todo.id"
       :data-near="near(task.id)"
       @open="emit('open', task.id)"
       @edit="emit('edit', task.id)"

@@ -533,7 +533,17 @@
     "commandMine": "only my tasks",
     "commandEveryone": "everyone",
     "commandAll": "all milestones",
-    "commandUnreleased": "unreleased milestones"
+    "commandUnreleased": "unreleased milestones",
+    "view": {
+      "label": "View",
+      "group": "Group by ToDo",
+      "expandAll": "Expand all ToDos",
+      "collapseAll": "Collapse all ToDos"
+    },
+    "showMoreTodos": "Show more ToDos ({count})",
+    "hintOtherTodo": "Moving does not change the ToDo. Select “Edit” for that.",
+    "commandGroup": "group by ToDo",
+    "commandUngroup": "do not group by ToDo"
   },
   "task": {
     "create": "New task",

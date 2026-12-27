@@ -12,15 +12,20 @@ const props = defineProps<{
   movable: boolean
   /** Another scope or filter is loading: the old board stays and turns quiet after a moment. */
   busy: boolean
-  loadingMore: ReadonlySet<TaskStatus>
-  failed: ReadonlySet<TaskStatus>
+  isOpen: (status: TaskStatus, todoId: string, index: number) => boolean
+  loadingMore: ReadonlySet<string>
+  failed: ReadonlySet<string>
   menuItems: (task: KanbanTask) => ActionMenuItem[]
 }>()
 
 const emit = defineEmits<{
   openColumn: [status: TaskStatus]
   closeColumn: [status: TaskStatus]
-  more: [status: TaskStatus]
+  more: [status: TaskStatus, todoId?: string]
+  moreRows: [status: TaskStatus]
+  toggle: [status: TaskStatus, todoId: string, open: boolean]
+  /** A card was held over the row of its todo: open it. */
+  reveal: [status: TaskStatus, todoId: string]
   open: [taskId: string]
   edit: [taskId: string]
   drag: [running: boolean]
@@ -35,7 +40,8 @@ const { dragged, target, dragOptions } = useKanbanDrag(root, {
   enabled: () => props.movable,
   onStart: () => emit('drag', true),
   onEnd: () => emit('drag', false),
-  onDrop: (taskId, status, place) => emit('move', taskId, status, place)
+  onDrop: (taskId, status, place) => emit('move', taskId, status, place),
+  onHold: (status, todoId) => emit('reveal', status, todoId)
 })
 </script>
 
@@ -66,13 +72,16 @@ const { dragged, target, dragOptions } = useKanbanDrag(root, {
         :filtering="filtering"
         :closable="opened.length > 1"
         :drag-options="dragOptions"
-        :loading-more="loadingMore.has(column.status)"
-        :failed="failed.has(column.status)"
+        :is-open="isOpen"
+        :loading-more="loadingMore"
+        :failed="failed"
         :menu-items="menuItems"
         :dragged="dragged"
         :target="target?.status === column.status ? target : null"
         @close="emit('closeColumn', column.status)"
-        @more="emit('more', column.status)"
+        @more="emit('more', column.status, $event)"
+        @more-rows="emit('moreRows', column.status)"
+        @toggle="(todoId, open) => emit('toggle', column.status, todoId, open)"
         @open="emit('open', $event)"
         @edit="emit('edit', $event)"
       />

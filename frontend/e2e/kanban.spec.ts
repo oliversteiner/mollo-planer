@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
-import { largeProject, query, smallProject } from './support/kanban'
+import { largeProject, query, smallProject, wideProject } from './support/kanban'
 
 /**
  * The board of a large project in the real interface (Auftrag 144, docs/ux-kanban.md): 745 tasks in 43 milestones.
@@ -54,6 +54,8 @@ async function drag(from: Locator, to: Locator, at = 0.5, drop = true): Promise<
   await page.mouse.move(start.x + start.width / 2 + 8, start.y + 20, { steps: 4 })
   const end = (await to.boundingBox())!
   await page.mouse.move(end.x + end.width / 2, end.y + end.height * at, { steps: 12 })
+  // A real browser repeats dragover while the hand rests; the remote-controlled one needs another move.
+  await page.mouse.move(end.x + end.width / 2 + 1, end.y + end.height * at)
   await page.waitForTimeout(120)
 
   if (drop) {
@@ -75,7 +77,11 @@ test.beforeAll(async ({ browser }) => {
 test.beforeEach(async () => {
   resetThrottles()
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.evaluate(() => localStorage.clear())
+  // Parts C to E are about columns with one list; the tests of the groups turn them on again.
+  await page.evaluate(() => {
+    localStorage.clear()
+    localStorage.setItem('mollo.kanban.groupByTodo', '0')
+  })
 })
 
 test.afterAll(async () => {
@@ -478,4 +484,217 @@ test('calm view: no controls, and the line of text only while something is left 
   await expect(line()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Filter zurücksetzen' })).toBeVisible()
   await screenshot('de-ruhig-filter')
+})
+
+// ─── Groups by todo (part F) ───
+
+test.describe('grouped by todo (the default)', () => {
+  const rows = (status: string) => column(status).locator('.kanban-group')
+  const row = (status: string, index: number) => rows(status).nth(index)
+  const head = (group: Locator) => group.locator('.kanban-group-head')
+  const inRow = (group: Locator) => group.locator('.task-card')
+  const isOpen = (status: string, index: number) => head(row(status, index)).getAttribute('aria-expanded')
+  const statusOf = (title: string) => stored(title)
+  const openTodos = (status: string) => query(`App\\Models\\Task::where('tasks.project_id', ${large})->where('tasks.status', '${status}')->join('todos', 'todos.id', '=', 'tasks.todo_id')->join('milestones', 'milestones.id', '=', 'todos.milestone_id')->where(fn ($q) => $q->whereNull('milestones.release_status')->orWhere('milestones.release_status', '!=', 'released'))->orderBy('milestones.position')->orderBy('todos.position')->pluck('todos.id')->unique()`)
+  const ids = (status: string) => rows(status).evaluateAll(list => list.map(one => (one as HTMLElement).dataset.kanbanTodo!))
+
+  /** Both ends of a drag must be in the window; scrolling at the edge is SortableJS's own matter. */
+  const tall = { width: 1440, height: 2600 }
+
+  test.beforeEach(async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.evaluate(() => localStorage.clear())
+  })
+
+  test('all todos as rows in the order of the project, only the first one open; the board is short', async () => {
+    await open()
+    expect(await ids('OPEN')).toEqual(openTodos('open'))
+    expect(await ids('REVIEW')).toEqual(openTodos('review'))
+    await expect(rows('DONE')).toHaveCount(0)
+    expect(await rows('OPEN').locator('[aria-expanded="true"]').count()).toBe(1)
+    expect(await isOpen('OPEN', 0)).toBe('true')
+    // The row says the todo, the card does not repeat it.
+    await expect(row('OPEN', 0).locator('.task-card-todo')).toHaveCount(0)
+
+    const size = await page.evaluate(() => ({ cards: document.querySelectorAll('.kanban-board .task-card').length, height: Math.round(document.querySelector('.kanban-board')!.getBoundingClientRect().height) }))
+    console.log('SIZE', JSON.stringify(size))
+    expect(size.cards).toBeLessThanOrEqual(26)
+    expect(size.height).toBeLessThan(6000)
+    await screenshot('de-hell-gruppen')
+  })
+
+  test('opening a row loads its cards; Enter and Space toggle, the focus stays, a reload of the data keeps it', async () => {
+    await open()
+    const second = row('OPEN', 1)
+    const count = Number((await head(second).locator('wa-badge').innerText()).match(/\d+/)![0])
+    await head(second).focus()
+    await page.keyboard.press('Enter')
+    await expect(inRow(second)).toHaveCount(count)
+    await expect(head(second)).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(inRow(second)).toHaveCount(0)
+    await expect(head(second)).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(inRow(second)).toHaveCount(count)
+
+    // Someone else adds a task; the polling (30 s) brings it and leaves the row open.
+    const id = await second.getAttribute('data-kanban-todo')
+    query(`[App\\Models\\Task::factory()->for(App\\Models\\Todo::find(${id}))->create(['title' => 'Von jemand anderem', 'status' => 'open'])->id]`)
+    await expect(second.getByText('Von jemand anderem')).toBeVisible({ timeout: 45_000 })
+    await expect(inRow(second)).toHaveCount(count + 1)
+  })
+
+  test('into another column: the card goes to its own todo there, the row appears or opens', async () => {
+    await page.setViewportSize(tall)
+    await open()
+    const source = row('OPEN', 0)
+    const todo = (await source.getAttribute('data-kanban-todo'))!
+    const [first, second] = await titles(source)
+
+    // Nothing is in progress: the whole column is the target, the row appears.
+    await drag(card(first!), column('IN_PROGRESS'), 0.05, false)
+    await expect(column('IN_PROGRESS')).toHaveAttribute('data-over', '')
+    await page.mouse.up()
+    await expect(rows('IN_PROGRESS')).toHaveCount(1)
+    expect(await ids('IN_PROGRESS')).toEqual([todo])
+    await expect(card(first!)).toBeVisible()
+    await expect.poll(() => statusOf(first!)).toBe('in_progress')
+
+    // On a card of the same todo it takes the place beside it.
+    await drag(card(second!), card(first!), 0.9)
+    await expect.poll(() => titles(row('IN_PROGRESS', 0))).toEqual([first, second])
+    await expect.poll(() => statusOf(second!)).toBe('in_progress')
+
+    // On another todo of another column: its own one, first place.
+    await drag(card(second!), rows('REVIEW').last(), 0.5)
+    await expect.poll(() => statusOf(second!)).toBe('review')
+    await expect(rows('REVIEW').locator(`xpath=self::*[@data-kanban-todo="${todo}"]`).locator('.task-card').first()).toContainText(second!)
+  })
+
+  test('onto another todo of the same column nothing changes, and a hint says why; within the todo it moves', async () => {
+    await page.setViewportSize(tall)
+    await open()
+    const source = row('OPEN', 1)
+    await head(source).click()
+    await expect(inRow(source).first()).toBeVisible()
+    const before = await titles(source)
+    await drag(card(before[0]!), head(row('OPEN', 0)), 0.5, false)
+    await expect(column('OPEN').getByText('Verschieben ändert das ToDo nicht. Wähle dafür «Bearbeiten».')).toBeVisible()
+    await screenshot('de-hell-hinweis-anderes-todo')
+    await page.mouse.up()
+    await expect(column('OPEN').locator('.kanban-hint')).toHaveCount(0)
+    expect(await titles(source)).toEqual(before)
+
+    await drag(card(before[0]!), inRow(source).nth(1), 0.9)
+    await expect.poll(() => titles(source)).toEqual([before[1], before[0], ...before.slice(2)])
+  })
+
+  test('the closed row of its own todo opens after 600 ms, and the card can take a place there', async () => {
+    await page.setViewportSize(tall)
+    await open()
+    // A todo with cards in «Offen» and «Review», closed in «Review».
+    const shared = (await ids('REVIEW')).slice(1).find(id => openTodos('open').includes(id))!
+    const source = column('OPEN').locator(`[data-kanban-todo="${shared}"]`)
+    const destination = column('REVIEW').locator(`[data-kanban-todo="${shared}"]`)
+    await head(source).click()
+    await expect(inRow(source).first()).toBeVisible()
+    const [moving] = await titles(source)
+    await expect(inRow(destination)).toHaveCount(0)
+    await drag(card(moving!), head(destination), 0.5, false)
+    await expect(inRow(destination).first()).toBeVisible()
+    const [neighbour] = await titles(destination)
+    const box = (await inRow(destination).first().boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.9, { steps: 6 })
+    await expect(inRow(destination).first()).toHaveAttribute('data-near', 'after')
+    await screenshot('de-hell-ziehen-ins-todo')
+    await page.mouse.up()
+    await expect.poll(() => titles(destination).then(list => list.slice(0, 2))).toEqual([neighbour, moving])
+    await expect.poll(() => statusOf(moving!)).toBe('review')
+  })
+
+  test('the menu of a card: first place of its todo in the other column, up and down within the todo', async () => {
+    await open()
+    const source = row('OPEN', 0)
+    const list = await titles(source)
+    await card(list[0]!).locator('wa-dropdown > wa-button').click()
+    await expect(card(list[0]!).locator('wa-dropdown-item', { hasText: 'Nach oben' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await fromMenu(list.at(-1)!, 'Verschieben nach «Geplant»')
+    await expect.poll(() => statusOf(list.at(-1)!)).toBe('planned')
+    await page.getByRole('button', { name: 'Zeigen', exact: true }).click()
+    await expect(card(list.at(-1)!).locator('.task-card-title')).toBeFocused()
+  })
+
+  test('the menu «Ansicht»: expand and collapse all, grouping off and remembered', async () => {
+    await open()
+    const view = page.locator('.kanban-view')
+    const choose = async (label: string) => {
+      await view.click()
+      await page.locator('.kanban-controls wa-dropdown-item', { hasText: label }).click()
+    }
+
+    await view.click()
+    await screenshot('de-hell-ansicht-menue')
+    await page.keyboard.press('Escape')
+    await choose('Alle ToDos zuklappen')
+    await expect(page.locator('.kanban-group-head[aria-expanded="true"]')).toHaveCount(0)
+    await screenshot('de-hell-alle-zu')
+    await choose('Alle ToDos aufklappen')
+    await expect(page.locator('.kanban-group-head[aria-expanded="false"]')).toHaveCount(0)
+    await expect.poll(() => cards('OPEN').count()).toBeGreaterThan(120)
+
+    await choose('Nach ToDo gruppieren')
+    await expect(rows('OPEN')).toHaveCount(0)
+    await expect(cards('OPEN')).toHaveCount(30)
+    await expect(cards('OPEN').first().locator('.task-card-todo')).toBeVisible()
+    await open()
+    await expect(rows('OPEN')).toHaveCount(0)
+    await choose('Nach ToDo gruppieren')
+    await expect(rows('OPEN').first()).toBeVisible()
+  })
+
+  test('more than 30 cards in a todo and more than 50 todos: «Weitere anzeigen»', async () => {
+    const wide = wideProject()
+    await page.goto(`/projects/${wide}/kanban`)
+    await expect(inRow(row('OPEN', 0))).toHaveCount(30)
+    await row('OPEN', 0).getByRole('button', { name: 'Weitere anzeigen (10)' }).click()
+    await expect(inRow(row('OPEN', 0))).toHaveCount(40)
+    await expect(inRow(row('OPEN', 0)).nth(30).locator('.task-card-title')).toBeFocused()
+
+    await expect(rows('OPEN')).toHaveCount(50)
+    await column('OPEN').getByRole('button', { name: 'Weitere ToDos anzeigen (10)' }).click()
+    await expect(rows('OPEN')).toHaveCount(60)
+    await expect(head(row('OPEN', 50))).toBeFocused()
+  })
+
+  test('one todo: no rows and no menu', async () => {
+    const small = smallProject('Probelauf')
+    await page.goto(`/projects/${small}/kanban`)
+    await expect(cards('OPEN')).toHaveCount(3)
+    await expect(page.locator('.kanban-group')).toHaveCount(0)
+    await expect(page.locator('.kanban-view')).toHaveCount(0)
+    await screenshot('de-hell-kleines-projekt')
+  })
+
+  test('pictures: every width, light and dark, no overflow', async () => {
+    test.setTimeout(120_000)
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme })
+      for (const width of [1440, 820, 390]) {
+        resetThrottles()
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
+        await open()
+        const overflow = await page.evaluate(() => ({
+          page: document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth,
+          inside: [...document.querySelectorAll<HTMLElement>('.kanban-column-head, .task-card, .kanban-group-head')].filter(one => one.scrollWidth > one.clientWidth + 1).length
+        }))
+        expect(overflow, `${width} px`).toEqual({ page: 0, inside: 0 })
+        await screenshot(`de-${scheme === 'light' ? 'hell' : 'dunkel'}-gruppen-${width}`)
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.locator('html').evaluate(root => root.setAttribute('data-view', 'calm'))
+    await screenshot('de-dunkel-ruhig-gruppen')
+    await page.emulateMedia({ colorScheme: 'light' })
+  })
 })

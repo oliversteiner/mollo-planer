@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ActionMenuItem } from '~/components/ActionMenu.vue'
-import type { KanbanColumn, KanbanTask } from '~/composables/useKanbanBoard'
+import { listKey, type KanbanColumn, type KanbanTask } from '~/composables/useKanbanBoard'
 import type { DragOptions, DropTarget } from '~/composables/useKanbanDrag'
+import type { TaskStatus } from '~/graphql/generated/graphql'
 import { HELP_KANBAN_COLUMN } from '~/composables/useKanbanColumns'
-import { BY_DATE } from '~/utils/kanban'
+import { BY_DATE, isUnloaded, listsOf } from '~/utils/kanban'
 import { STATUS_ICONS } from '~/utils/status'
 
 /** One open column of the board: its head with the real number, the loaded cards and the way to the rest. */
@@ -13,20 +14,30 @@ const props = defineProps<{
   /** false for the last open column. */
   closable: boolean
   dragOptions: DragOptions
-  loadingMore: boolean
-  failed: boolean
+  isOpen: (status: TaskStatus, todoId: string, index: number) => boolean
+  /** Lists that are loading or could not be loaded, by listKey. */
+  loadingMore: ReadonlySet<string>
+  failed: ReadonlySet<string>
   menuItems: (task: KanbanTask) => ActionMenuItem[]
   dragged: string | null
   /** Where the dragged card would land, when that is in this column. */
   target: DropTarget | null
 }>()
 
-const emit = defineEmits<{ close: [], more: [], open: [taskId: string], edit: [taskId: string] }>()
+const emit = defineEmits<{
+  close: []
+  more: [todoId?: string]
+  moreRows: []
+  toggle: [todoId: string, open: boolean]
+  open: [taskId: string]
+  edit: [taskId: string]
+}>()
 
 const { t } = useI18n()
 
 const byDate = computed(() => props.column.status === BY_DATE)
 const cards = computed(() => props.column.tasks ?? [])
+const missingRows = computed(() => (props.column.todos.length ? props.column.todoTotal - props.column.todos.length : 0))
 const missing = computed(() => (props.column.tasks ? props.column.total - cards.value.length : 0))
 /** Does the head stick to the top? Then its corners are square, so that no card shows through beside them. */
 const stuck = ref(false)
@@ -47,7 +58,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 
-const comesFromHere = computed(() => cards.value.some(task => task.id === props.dragged))
+const comesFromHere = computed(() => listsOf(props.column).flat().some(task => task.id === props.dragged))
 </script>
 
 <template>
@@ -104,37 +115,72 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
         class="kanban-hint"
       >
         <wa-icon name="circle-info"></wa-icon>
-        {{ t('kanban.hintByDate') }}
+        {{ t(target.hint === 'byDate' ? 'kanban.hintByDate' : 'kanban.hintOtherTodo') }}
       </p>
     </header>
 
-    <LoadingState
-      v-if="!column.tasks"
-      variant="inline"
-    />
+    <template v-if="isUnloaded(column)">
+      <KanbanMoreButton
+        v-if="failed.has(column.status)"
+        label=""
+        :loading="false"
+        failed
+        @more="emit('more')"
+      />
+      <LoadingState
+        v-else
+        variant="inline"
+      />
+    </template>
     <p
-      v-else-if="!cards.length"
+      v-else-if="column.total === 0"
       class="kanban-empty"
     >
       {{ t(filtering ? 'kanban.emptyFiltered' : 'kanban.empty') }}
     </p>
-    <KanbanCardList
-      v-else
-      :tasks="cards"
-      :drag-options="dragOptions"
-      :menu-items="menuItems"
-      with-todo
-      :place="byDate ? null : target?.place ?? null"
-      @open="emit('open', $event)"
-      @edit="emit('edit', $event)"
-    />
-    <KanbanMoreButton
-      v-if="missing > 0"
-      :label="t(byDate ? 'kanban.showOlder' : 'kanban.showMore', { count: missing })"
-      :loading="loadingMore"
-      :failed="failed"
-      @more="emit('more')"
-    />
+    <template v-else-if="column.tasks">
+      <KanbanCardList
+        :tasks="cards"
+        :drag-options="dragOptions"
+        :menu-items="menuItems"
+        with-todo
+        :place="byDate ? null : target?.place ?? null"
+        @open="emit('open', $event)"
+        @edit="emit('edit', $event)"
+      />
+      <KanbanMoreButton
+        v-if="missing > 0"
+        :label="t(byDate ? 'kanban.showOlder' : 'kanban.showMore', { count: missing })"
+        :loading="loadingMore.has(column.status)"
+        :failed="failed.has(column.status)"
+        @more="emit('more')"
+      />
+    </template>
+    <template v-else>
+      <KanbanGroup
+        v-for="(row, index) in column.todos"
+        :key="row.todo.id"
+        :row="row"
+        :status="column.status"
+        :open="isOpen(column.status, row.todo.id, index)"
+        :drag-options="dragOptions"
+        :menu-items="menuItems"
+        :place="target?.row === row.todo.id ? target.place : null"
+        :loading-more="loadingMore.has(listKey(column.status, row.todo.id))"
+        :failed="failed.has(listKey(column.status, row.todo.id))"
+        @toggle="emit('toggle', row.todo.id, $event)"
+        @more="emit('more', row.todo.id)"
+        @open-task="emit('open', $event)"
+        @edit="emit('edit', $event)"
+      />
+      <KanbanMoreButton
+        v-if="missingRows > 0"
+        :label="t('kanban.showMoreTodos', { count: missingRows })"
+        :loading="loadingMore.has(listKey(column.status, 'rows'))"
+        :failed="failed.has(listKey(column.status, 'rows'))"
+        @more="emit('moreRows')"
+      />
+    </template>
   </section>
 </template>
 

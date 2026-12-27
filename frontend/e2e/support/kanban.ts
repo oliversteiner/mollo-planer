@@ -76,3 +76,20 @@ echo ' PROJECT:'.$project->id;`)
 export function query(php: string): string[] {
   return (artisan('tinker', `--execute=echo 'ROWS:'.collect(${php})->implode('|');`).split('ROWS:')[1] ?? '').trim().split('|')
 }
+
+/** 60 todos with open tasks, 40 of them in the first one: past the limits of rows (50) and of cards in a row (30). */
+export function wideProject(name = 'Archivumzug'): string {
+  return run(name, `
+$admin = App\\Models\\User::where('email', 'admin@e2e.test')->first();
+$project = App\\Models\\Project::factory()->withMember($admin, App\\Enums\\ProjectRole::OWNER)->create(['name' => $name, 'description' => null]);
+$milestone = App\\Models\\Milestone::factory()->for($project)->create(['title' => 'Umzug']);
+$rows = []; $n = 0;
+for ($t = 0; $t < 60; $t++) {
+  $todo = DB::table('todos')->insertGetId(['milestone_id' => $milestone->id, 'project_id' => $project->id, 'position' => $t, 'title' => 'Regal '.($t + 1), 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
+  for ($i = 0; $i < ($t === 0 ? 40 : 1); $i++) {
+    $rows[] = ['todo_id' => $todo, 'project_id' => $project->id, 'title' => 'Schachtel '.(++$n), 'status' => 'open', 'without_commit' => false, 'board_position' => $n, 'position' => $i, 'created_at' => now(), 'updated_at' => now()];
+  }
+}
+foreach (array_chunk($rows, 40) as $chunk) { DB::table('tasks')->insert($chunk); }
+echo ' PROJECT:'.$project->id;`)
+}

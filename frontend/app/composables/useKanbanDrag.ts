@@ -6,7 +6,9 @@ import { BY_DATE, placeAt, type Place } from '~/utils/kanban'
 export interface DropTarget {
   status: TaskStatus
   place: Place | null
-  hint: 'byDate' | null
+  hint: 'byDate' | 'otherTodo' | null
+  /** The row of the card's own todo that the pointer is over; closed, it opens after a moment. */
+  row?: string
 }
 
 /** For SortableJS, one instance per list of cards (kanban/CardList.vue). */
@@ -17,7 +19,8 @@ export type DragOptions = Pick<UseDraggableOptions<unknown>, 'draggable' | 'disa
  * an element, the board is Vue's alone. Where the card would land is read from the pointer: the column below it and the
  * visible cards above and below (docs/ux-kanban.md §8.1).
  *
- * The root holds columns `[data-kanban-column]` with cards `.task-card[data-id]`, and tabs `[data-kanban-tab]` of closed
+ * The root holds columns `[data-kanban-column]` with cards `.task-card[data-id][data-todo]`, in grouped columns inside
+ * `[data-kanban-todo]`, and tabs `[data-kanban-tab]` of closed
  * columns.
  */
 export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
@@ -25,6 +28,8 @@ export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
   onStart: () => void
   onEnd: () => void
   onDrop: (taskId: string, status: TaskStatus, place: Place) => void
+  /** The card was held over the row of its own todo (as on the project page). */
+  onHold: (status: TaskStatus, todoId: string) => void
 }) {
   const dragged = ref<string | null>(null)
   const target = shallowRef<DropTarget | null>(null)
@@ -48,15 +53,36 @@ export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
     if (status === BY_DATE) {
       return column.contains(card) ? { status, place: null, hint: 'byDate' } : { status, place: 'first', hint: null }
     }
-    const cards = [...column.querySelectorAll<HTMLElement>('.task-card')]
+    const group = below?.closest<HTMLElement>('[data-kanban-todo]')
+    const todoId = card.dataset.todo!
+
+    // Grouped: the card keeps its todo, so only the cards of its own row are neighbours.
+    if (column.querySelector('[data-kanban-todo]') && group?.dataset.kanbanTodo !== todoId) {
+      const stays = column.contains(card)
+
+      return { status, place: stays ? null : 'first', hint: stays && group ? 'otherTodo' : null }
+    }
+    const cards = [...(group ?? column).querySelectorAll<HTMLElement>('.task-card')]
     const index = cards.filter((other) => {
       const box = other.getBoundingClientRect()
 
       return other !== card && box.top + box.height / 2 < y
     }).length
 
-    return { status, place: placeAt(cards.map(other => other.dataset.id!), dragged.value!, index), hint: null }
+    return { status, place: placeAt(cards.map(other => other.dataset.id!), dragged.value!, index), hint: null, ...(group ? { row: todoId } : {}) }
   }
+
+  let holding: ReturnType<typeof setTimeout> | undefined
+
+  /** Another row or none: the waiting starts again. */
+  watch(() => (target.value?.row ? `${target.value.status}:${target.value.row}` : null), () => {
+    clearTimeout(holding)
+    const { status, row } = target.value ?? {}
+
+    if (status && row) {
+      holding = setTimeout(() => options.onHold(status, row), 600)
+    }
+  })
 
   function follow(event: MouseEvent | TouchEvent): void {
     const point = 'touches' in event ? event.touches[0] : event
@@ -117,7 +143,10 @@ export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
     }
   }))
 
-  onBeforeUnmount(unlisten)
+  onBeforeUnmount(() => {
+    unlisten()
+    clearTimeout(holding)
+  })
 
   return { dragged: readonly(dragged), target, dragOptions }
 }

@@ -2,12 +2,12 @@
 import { useQuery } from '@vue/apollo-composable'
 import type { ActionMenuItem } from '~/components/ActionMenu.vue'
 import type { CreatedTask, TaskFormTarget } from '~/components/task/FormModal.vue'
-import type { KanbanTask } from '~/composables/useKanbanBoard'
+import type { KanbanRow, KanbanTask } from '~/composables/useKanbanBoard'
 import type { ToastOptions } from '~/composables/useToast'
 import type { KanbanFilterInput, TaskStatus } from '~/graphql/generated/graphql'
 import { projectTodosQuery } from '~/graphql/project'
 import { deleteTaskMutation, projectMembersQuery, TASK_STATUSES, taskQuery } from '~/graphql/task'
-import { BY_DATE, findCard, firstOf, type Place } from '~/utils/kanban'
+import { BY_DATE, findCard, firstPlace, type NewRow, type Place } from '~/utils/kanban'
 import type { Command } from '~/utils/commands'
 import { STATUS_ICONS } from '~/utils/status'
 
@@ -59,12 +59,32 @@ if (route.query.ideas === '1') {
   open('IDEA')
 }
 
-const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, move, hold, settled } = useKanbanBoard({
+const groups = useKanbanGroups()
+/** One todo needs no rows and no menu for them (UX rule 3). */
+const manyTodos = computed(() => todos.value.filter(todo => scope.includes(todo.milestone.id)).length > 1)
+
+/** The todos in the order of the board: by milestone, then by their place in it. */
+const todoOrder = computed(() => scope.milestones.value.flatMap(milestone => todos.value.filter(todo => todo.milestone.id === milestone.id).map(todo => ({ todo, milestone }))))
+
+function newRow(todoId: string): NewRow<KanbanRow['todo']> | null {
+  const rank = (id: string) => todoOrder.value.findIndex(one => one.todo.id === id)
+  const found = todoOrder.value[rank(todoId)]
+
+  return found
+    ? { row: { id: todoId, title: found.todo.title, milestone: found.milestone }, isBefore: other => rank(todoId) < rank(other) }
+    : null
+}
+
+const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, loadMoreRows, move, hold, settled } = useKanbanBoard({
   projectId,
   ready: computed(() => scope.ready.value && filters.ready.value),
   filter,
+  grouped: groups.grouped,
   isClosed,
+  isOpen: groups.isOpen,
+  openedIn: groups.openedIn,
   statuses: TASK_STATUSES,
+  newRow,
   onChanged: () => {
     scope.confirm()
     filters.confirm()
@@ -107,12 +127,21 @@ async function focusCard(taskId: string, scroll = false): Promise<void> {
 }
 
 /** The button moves down with the list, so the focus goes to the first new card. */
-async function showMore(status: TaskStatus): Promise<void> {
-  const added = await loadMore(status)
+async function showMore(status: TaskStatus, todoId?: string): Promise<void> {
+  const added = await loadMore(status, todoId)
 
   if (added?.[0]) {
     announcement.value = t('kanban.loaded', { count: added.length }, added.length)
-    await focusCard(added[0].id)
+    await focusCard(added[0])
+  }
+}
+
+async function showMoreRows(status: TaskStatus): Promise<void> {
+  const added = await loadMoreRows(status)
+
+  if (added?.[0]) {
+    await nextTick()
+    document.querySelector<HTMLElement>(`[data-kanban-column="${status}"] [data-kanban-todo="${added[0]}"] .kanban-group-head`)?.focus({ preventScroll: true })
   }
 }
 
@@ -142,15 +171,19 @@ function onDrag(running: boolean): void {
 }
 
 async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise<boolean> {
-  const title = findCard(columns.value, taskId)?.card.title ?? ''
+  const { title = '', todo } = findCard(columns.value, taskId)?.card ?? {}
   const column = t(`status.${status}`)
+  // The row it lands in is open, so the card stays in sight.
+  if (todo && status !== BY_DATE) {
+    groups.reveal(status, todo.id)
+  }
   const moved = await move(taskId, status, place)
 
   if (moved && isClosed(status)) {
     toast.add({
       title: t('kanban.movedTo', { title, column }),
       color: 'success',
-      action: { label: t('kanban.show'), run: () => showInColumn(taskId, status) }
+      action: { label: t('kanban.show'), run: () => showInColumn(taskId, status, todo?.id) }
     })
   } else if (moved) {
     announcement.value = t('kanban.movedTo', { title, column })
@@ -170,8 +203,11 @@ async function showCard(taskId: string): Promise<void> {
   }
 }
 
-function showInColumn(taskId: string, status: TaskStatus): void {
+function showInColumn(taskId: string, status: TaskStatus, todoId?: string): void {
   open(status)
+  if (todoId && status !== BY_DATE) {
+    groups.reveal(status, todoId)
+  }
   void showCard(taskId)
 }
 
@@ -221,7 +257,7 @@ function moveItems(task: KanbanTask): ActionMenuItem[] {
       .map(column => ({
         label: t('kanban.moveTo', { column: t(`status.${column.status}`) }),
         icon: 'arrow-right',
-        onSelect: () => moveFromMenu(task.id, column.status, firstOf(column.tasks ?? [], task.id))
+        onSelect: () => moveFromMenu(task.id, column.status, firstPlace<KanbanTask>(column, task))
       }))
   ]
 }
@@ -283,6 +319,30 @@ useCommands(() => [
     group: 'action',
     visible: () => scope.milestones.value.length > 1 && (scope.scope.value !== 'all' || scope.withReleases.value),
     run: () => scope.choose(scope.scope.value === 'all' ? 'unreleased' : 'all')
+  },
+  {
+    id: 'kanban-group',
+    label: t('kanban.command', { action: t(groups.grouped.value ? 'kanban.commandUngroup' : 'kanban.commandGroup') }),
+    icon: 'layer-group',
+    group: 'action',
+    visible: () => manyTodos.value,
+    run: () => groups.setGrouped(!groups.grouped.value)
+  },
+  {
+    id: 'kanban-expand-all',
+    label: t('kanban.command', { action: t('kanban.view.expandAll') }),
+    icon: 'chevron-down',
+    group: 'action',
+    visible: () => manyTodos.value && groups.grouped.value,
+    run: () => groups.setAll(true)
+  },
+  {
+    id: 'kanban-collapse-all',
+    label: t('kanban.command', { action: t('kanban.view.collapseAll') }),
+    icon: 'chevron-right',
+    group: 'action',
+    visible: () => manyTodos.value && groups.grouped.value,
+    run: () => groups.setAll(false)
   },
   ...columns.value
     .filter(column => isClosed(column.status) || canClose.value)
@@ -346,7 +406,7 @@ async function reportLeft(taskId: string): Promise<void> {
         run: async () => {
           await filters.reset()
           // The status may have changed too, into a closed column.
-          showInColumn(taskId, task.status)
+          showInColumn(taskId, task.status, task.todo.id)
         }
       }
     })
@@ -472,6 +532,13 @@ const abilities = computed(() => ({
           class="kanban-filter kanban-label"
           :accent="filters.labelAccent.value"
         />
+        <KanbanViewMenu
+          v-if="manyTodos"
+          :grouped="groups.grouped.value"
+          @group="groups.setGrouped"
+          @expand-all="groups.setAll(true)"
+          @collapse-all="groups.setAll(false)"
+        />
       </div>
 
       <!-- In the calm view only while something is left out: tasks would seem to be missing otherwise. -->
@@ -532,12 +599,16 @@ const abilities = computed(() => ({
         :filtering="filters.active.value"
         :movable="canMove"
         :busy="changing"
+        :is-open="groups.isOpen"
         :loading-more="loadingMore"
         :failed="failed"
         :menu-items="menuItems"
         @open-column="openColumn"
         @close-column="closeColumn"
         @more="showMore"
+        @more-rows="showMoreRows"
+        @toggle="groups.toggle"
+        @reveal="groups.reveal"
         @open="openTask"
         @edit="editTask"
         @drag="onDrag"

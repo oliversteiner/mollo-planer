@@ -32,11 +32,11 @@ const STATUSES = ['IDEA', 'PLANNED', 'OPEN', 'IN_PROGRESS', 'REVIEW', 'DONE']
 
 /** One answer for every query of the page: the board, one milestone with one todo, no members. */
 function board(tasks: Record<string, Card[]>) {
-  const columns = STATUSES.map(status => ({ status, total: tasks[status]?.length ?? 0, scopeTotal: tasks[status]?.length ?? 0, tasks: tasks[status] ?? [] }))
+  const columns = STATUSES.map(status => ({ status, total: tasks[status]?.length ?? 0, scopeTotal: tasks[status]?.length ?? 0, tasks: tasks[status] ?? [], todoTotal: 0, todos: [] }))
   const total = columns.reduce((sum, column) => sum + column.total, 0)
 
   return {
-    kanbanBoard: { milestoneCount: 1, total, scopeTotal: total, formerMembers: [], columns },
+    kanbanBoard: { milestoneCount: 1, total, scopeTotal: total, grouped: false, formerMembers: [], columns },
     project: { id: '1', members: [], milestones: [{ id: '7', title: 'Fest', release: null }] },
     todos: [{ id: '3', title: 'Programm', milestone: { id: '7', title: 'Fest' } }]
   }
