@@ -68,14 +68,19 @@ export function useKanbanBoard(options: {
     }
   }
 
-  async function load(): Promise<boolean> {
-    try {
-      await refetch(variables())
+  let latest: Promise<boolean> = Promise.resolve(true)
 
-      return true
-    } catch {
-      return false
-    }
+  function load(): Promise<boolean> {
+    latest = Promise.resolve(refetch(variables())).then(() => true, () => false)
+
+    return latest
+  }
+
+  /** The answer to what was just changed (filter, open columns) is on the board. */
+  async function settled(): Promise<void> {
+    await nextTick()
+    await latest
+    await nextTick()
   }
 
   // ─── Scope, filter, closed columns ─────────────────────────────
@@ -177,6 +182,7 @@ export function useKanbanBoard(options: {
     failed,
     loadMore,
     move,
-    hold
+    hold,
+    settled
   }
 }

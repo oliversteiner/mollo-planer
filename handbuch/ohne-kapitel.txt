@@ -93,6 +93,9 @@ command document-transfer
 command documents-create
 command focus-leave
 command ideas-new
+command kanban-mine
+command kanban-reset-filters
+command kanban-scope
 command logout
 command milestone-create
 command milestones-collapse

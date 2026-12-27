@@ -36,7 +36,7 @@ function board(tasks: Record<string, Card[]>) {
   const total = columns.reduce((sum, column) => sum + column.total, 0)
 
   return {
-    kanbanBoard: { milestoneCount: 1, total, scopeTotal: total, columns },
+    kanbanBoard: { milestoneCount: 1, total, scopeTotal: total, formerMembers: [], columns },
     project: { id: '1', members: [], milestones: [{ id: '7', title: 'Fest', release: null }] },
     todos: [{ id: '3', title: 'Programm', milestone: { id: '7', title: 'Fest' } }]
   }

@@ -20,9 +20,10 @@ export function useKanbanScope(projectId: Ref<string>) {
   const { result } = useQuery(kanbanMilestonesQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
 
   const milestones = computed(() => result.value?.project?.milestones ?? [])
-  const isReleased = (milestone: (typeof milestones.value)[number]) => milestone.release?.status === 'RELEASED'
+  const isReleasedOne = (milestone: (typeof milestones.value)[number]) => milestone.release?.status === 'RELEASED'
+  const isReleased = (milestoneId: string) => milestones.value.some(one => one.id === milestoneId && isReleasedOne(one))
   /** Without a release nobody has to know what one is: the board shows all milestones. */
-  const withReleases = computed(() => milestones.value.some(isReleased))
+  const withReleases = computed(() => milestones.value.some(isReleasedOne))
   const standard = computed(() => (withReleases.value ? 'unreleased' : 'all'))
 
   const key = computed(() => `mollo.kanban.${projectId.value}.scope`)
@@ -95,10 +96,19 @@ export function useKanbanScope(projectId: Ref<string>) {
     return [
       { value: 'unreleased', label: t('kanban.scope.unreleased') },
       all,
-      ...milestones.value.filter(milestone => !isReleased(milestone)).map(milestone => item(milestone, t('kanban.scope.groupUnreleased'))),
-      ...milestones.value.filter(isReleased).map(milestone => item(milestone, t('kanban.scope.groupReleased')))
+      ...milestones.value.filter(milestone => !isReleasedOne(milestone)).map(milestone => item(milestone, t('kanban.scope.groupUnreleased'))),
+      ...milestones.value.filter(isReleasedOne).map(milestone => item(milestone, t('kanban.scope.groupReleased')))
     ]
   })
+
+  /** Does the board show the tasks of this milestone? */
+  function includes(milestoneId: string): boolean {
+    if (milestone.value) {
+      return milestone.value.id === milestoneId
+    }
+
+    return scope.value === 'all' || !isReleased(milestoneId)
+  }
 
   /** The scope in the line of text, for example «17 unreleased milestones». */
   function describe(count: number): string {
@@ -109,5 +119,5 @@ export function useKanbanScope(projectId: Ref<string>) {
     return t(scope.value === 'unreleased' ? 'kanban.line.scopeUnreleased' : 'kanban.line.scopeAll', { count }, count)
   }
 
-  return { ready, scope, milestone, milestones, withReleases, filter, items, choose, confirm, describe }
+  return { ready, scope, milestone, milestones, withReleases, filter, items, choose, confirm, describe, includes, isReleased }
 }

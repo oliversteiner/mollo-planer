@@ -520,7 +520,20 @@
     "show": "Zeigen",
     "closeColumn": "Spalte «{column}» schliessen",
     "openColumn": "Spalte «{column}» öffnen, {count} Task | Spalte «{column}» öffnen, {count} Tasks",
-    "command": "Kanban: {action}"
+    "command": "Kanban: {action}",
+    "person": {
+      "label": "Person",
+      "everyone": "Alle Personen",
+      "me": "Meine Tasks",
+      "none": "Nicht zugewiesen",
+      "members": "Mitglieder"
+    },
+    "leftFilter": "«{title}» ist nicht mehr in diesem Filter.",
+    "created": "Task «{title}» angelegt.",
+    "commandMine": "nur meine Tasks",
+    "commandEveryone": "alle Personen",
+    "commandAll": "alle Milestones",
+    "commandUnreleased": "nicht veröffentlichte Milestones"
   },
   "task": {
     "create": "Task anlegen",

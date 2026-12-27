@@ -32,10 +32,10 @@ const stored = (title: string) => query(`App\\Models\\Task::where('project_id', 
 
 async function open(path = ''): Promise<void> {
   await page.goto(`/projects/${large}/kanban${path}`)
-  await expect(cards('DONE').first()).toBeVisible()
+  await expect(page.locator('.kanban-board .task-card').first()).toBeVisible()
 }
 
-async function choose(field: 'scope' | 'filter', option: string): Promise<void> {
+async function choose(field: 'scope' | 'person' | 'label', option: string): Promise<void> {
   await page.locator(`wa-select.kanban-${field}`).click()
   await page.locator(`wa-select.kanban-${field} wa-option`, { hasText: option }).first().click()
 }
@@ -152,7 +152,7 @@ test('the scope: all, one milestone, address and memory', async () => {
 
 test('dragging with a filter: the card lands between the visible ones, the hidden ones keep their order', async () => {
   await open()
-  await choose('filter', 'Fehler')
+  await choose('label', 'Fehler')
   await expect(line()).toContainText(/Gefiltert nach «Fehler»: \d+ von 405 Tasks aus 17/)
   await screenshot('de-hell-filter-fehler')
 
@@ -197,6 +197,7 @@ test('a small project has no choice of milestones', async () => {
   await page.goto(`/projects/${small}/kanban`)
   await expect(cards('OPEN')).toHaveCount(3)
   await expect(page.locator('.kanban-scope')).toHaveCount(0)
+  await expect(page.locator('.kanban-person')).toHaveCount(0)
   await expect(line()).toContainText('3 Tasks aus 1 Milestone.')
   await screenshot('de-hell-kleines-projekt')
 })
@@ -319,4 +320,162 @@ test('one to six open columns fit at every width, light and dark, German and Eng
     await screenshot(`de-${scheme === 'light' ? 'hell' : 'dunkel'}-sechs-spalten-1440`)
   }
   await page.emulateMedia({ colorScheme: 'light' })
+})
+
+// ─── Person, coloured filters, messages (part E) ───
+
+const field = (name: string) => page.locator(`wa-select.kanban-${name}`)
+/** The relation of two colours of the page as WCAG counts it; the page resolves them, also color-mix. */
+async function contrasts(name: string): Promise<{ edge: number, text: number, line: number }> {
+  return page.evaluate((selector) => {
+    const pixel = (color: string): number[] => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d')!
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+
+      return [...context.getImageData(0, 0, 1, 1).data]
+    }
+    const luminance = (color: string) => {
+      const [r, g, b] = pixel(color).slice(0, 3).map((value) => {
+        const part = value / 255
+
+        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+      })
+
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    const ratio = (a: string, b: string) => {
+      const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+
+      return Math.round(((high! + 0.05) / (low! + 0.05)) * 10) / 10
+    }
+    let behind: Element | null = document.querySelector('.kanban')
+    while (behind && pixel(getComputedStyle(behind).backgroundColor)[3] === 0) {
+      behind = behind.parentElement
+    }
+    const ground = getComputedStyle(behind ?? document.body).backgroundColor
+    const box = getComputedStyle(document.querySelector(selector)!.shadowRoot!.querySelector('[part~="combobox"]')!)
+
+    return { edge: ratio(box.borderTopColor, ground), text: ratio(box.color, box.backgroundColor), line: ratio(getComputedStyle(document.querySelector('.kanban-line')!).color, ground) }
+  }, `wa-select.kanban-${name}`)
+}
+
+test('person and label together: address, reload, not remembered, reset', async () => {
+  await open()
+  await expect(field('person')).not.toHaveAttribute('data-accent', '')
+  await choose('person', 'Bot Beispiel')
+  await expect(line()).toContainText('Gefiltert nach «Bot Beispiel»:')
+  await choose('label', 'Fehler')
+  await expect(line()).toContainText(/Gefiltert nach «Bot Beispiel», «Fehler»: \d+ von 405 Tasks aus 17/)
+  await expect(page).toHaveURL(/person=\d+/)
+  await expect(page).toHaveURL(/label=\d+/)
+  await expect(field('person')).toHaveAttribute('data-accent', '')
+  await expect(field('label').locator('> .form-select-dot')).toBeVisible()
+  await screenshot('de-hell-person-und-label')
+
+  const shown = Number((await line().innerText()).match(/: (\d+) von/)![1])
+  const [expected] = query(`[App\\Models\\Task::where('project_id', ${large})->whereHas('assignee', fn ($q) => $q->where('name', 'Bot Beispiel'))->whereHas('labels', fn ($q) => $q->where('key', 'bug'))->whereHas('todo.milestone', fn ($q) => $q->whereNull('release_status')->orWhere('release_status', '!=', 'released'))->count()]`)
+  expect(shown).toBe(Number(expected))
+
+  await page.reload()
+  await expect(line()).toContainText('Gefiltert nach «Bot Beispiel», «Fehler»')
+  await field('label').click()
+  await expect(field('label').locator('wa-option .form-select-dot')).toHaveCount(4)
+  await screenshot('de-hell-label-liste')
+  await page.keyboard.press('Escape')
+  await field('person').click()
+  await expect(field('person').locator('wa-option', { hasText: 'Bot Beispiel' }).locator('wa-badge')).toBeVisible()
+  await screenshot('de-hell-person-liste')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click()
+  await expect(line()).toContainText('405 Tasks aus 17')
+  await expect(page).not.toHaveURL(/person|label/)
+
+  await choose('person', 'Nicht zugewiesen')
+  await expect(line()).toContainText('Gefiltert nach «Nicht zugewiesen»')
+  await expect(page.locator('.kanban-board .task-card wa-avatar')).toHaveCount(0)
+  await open()
+  await expect(line()).toContainText('405 Tasks aus 17')
+  // What does not exist is no filter.
+  await open('?person=999999&label=999999')
+  await expect(line()).toContainText('405 Tasks aus 17')
+})
+
+test('the coloured fields and the line of text have enough contrast, light and dark', async () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const labels = query(`App\\Models\\Label::where('project_id', ${large})->pluck('id')`)
+
+    for (const id of labels) {
+      resetThrottles()
+      await page.goto(`/projects/${large}/kanban?person=me&label=${id}`)
+      await expect(line()).toContainText('Gefiltert nach')
+      for (const name of ['person', 'label']) {
+        const measured = await contrasts(name)
+        console.log(scheme, name, id, JSON.stringify(measured))
+        expect(measured.edge).toBeGreaterThanOrEqual(3)
+        expect(measured.text).toBeGreaterThanOrEqual(4.5)
+        expect(measured.line).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    await screenshot(`de-${scheme === 'light' ? 'hell' : 'dunkel'}-filter-aktiv`)
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+})
+
+test('changed so that the filter no longer matches: a message, and «Zeigen» brings the card back', async () => {
+  await open('?person=me')
+  await expect(line()).toContainText('Gefiltert nach «Meine Tasks»')
+  const [title] = await titles(column('OPEN'))
+  await card(title!).locator('.task-card-title').click()
+  const drawer = page.locator('wa-drawer.task-drawer[open]')
+  await expect(drawer.locator('wa-combobox').first()).toBeVisible()
+  await drawer.locator('wa-combobox').first().click()
+  await drawer.locator('wa-option', { hasText: 'Mia Muster' }).click()
+  await expect(card(title!)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  await expect(page.getByText(`«${title}» ist nicht mehr in diesem Filter.`).first()).toBeVisible()
+  await screenshot('de-hell-meldung-filter')
+  await page.getByRole('button', { name: 'Zeigen', exact: true }).click()
+  await expect(line()).toContainText('405 Tasks aus 17')
+  await expect(card(title!).locator('.task-card-title')).toBeFocused()
+})
+
+test('a new task the filter hides says so, and «Zeigen» opens its details', async () => {
+  await open('?person=none')
+  await choose('label', 'Fehler')
+  await page.getByRole('button', { name: 'Task anlegen' }).click()
+  await page.locator('#task-form wa-input').first().locator('input').fill('Neue Aufgabe ohne Label')
+  await page.locator('wa-dialog[open]').getByRole('button', { name: 'Speichern' }).click()
+
+  await expect(page.getByText('Task «Neue Aufgabe ohne Label» angelegt.').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Zeigen', exact: true }).click()
+  await expect(page.locator('wa-drawer.task-drawer[open]')).toContainText('Neue Aufgabe ohne Label')
+})
+
+test('a new task in a released todo is refused, and the reason stands at the todo', async () => {
+  await open()
+  await page.getByRole('button', { name: 'Task anlegen' }).click()
+  await page.locator('#task-form wa-select').first().click()
+  await page.locator('#task-form wa-select wa-option').first().click()
+  await page.locator('#task-form wa-input').first().locator('input').fill('Zu spät')
+  await page.locator('wa-dialog[open]').getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.locator('#task-form [data-form-error]').first()).toContainText('veröffentlichten Version')
+})
+
+test('calm view: no controls, and the line of text only while something is left out', async () => {
+  await open()
+  await page.locator('html').evaluate(root => root.setAttribute('data-view', 'calm'))
+  await expect(page.locator('.kanban-controls')).toBeHidden()
+  await expect(line()).toBeHidden()
+
+  await open('?person=me')
+  await page.locator('html').evaluate(root => root.setAttribute('data-view', 'calm'))
+  await expect(line()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Filter zurücksetzen' })).toBeVisible()
+  await screenshot('de-ruhig-filter')
 })

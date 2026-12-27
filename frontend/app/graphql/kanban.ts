@@ -7,6 +7,7 @@ export const kanbanBoardQuery = graphql(`
       milestoneCount
       total
       scopeTotal
+      formerMembers { id name avatarUrl isAgent }
       columns {
         status
         total

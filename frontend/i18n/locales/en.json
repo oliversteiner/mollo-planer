@@ -520,7 +520,20 @@
     "show": "Show",
     "closeColumn": "Close column “{column}”",
     "openColumn": "Open column “{column}”, {count} task | Open column “{column}”, {count} tasks",
-    "command": "Kanban: {action}"
+    "command": "Kanban: {action}",
+    "person": {
+      "label": "Person",
+      "everyone": "Everyone",
+      "me": "My tasks",
+      "none": "Unassigned",
+      "members": "Members"
+    },
+    "leftFilter": "“{title}” is no longer in this filter.",
+    "created": "Task “{title}” created.",
+    "commandMine": "only my tasks",
+    "commandEveryone": "everyone",
+    "commandAll": "all milestones",
+    "commandUnreleased": "unreleased milestones"
   },
   "task": {
     "create": "New task",

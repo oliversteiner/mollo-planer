@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useQuery } from '@vue/apollo-composable'
 import type { ActionMenuItem } from '~/components/ActionMenu.vue'
-import type { TaskFormTarget } from '~/components/task/FormModal.vue'
+import type { CreatedTask, TaskFormTarget } from '~/components/task/FormModal.vue'
 import type { KanbanTask } from '~/composables/useKanbanBoard'
+import type { ToastOptions } from '~/composables/useToast'
 import type { KanbanFilterInput, TaskStatus } from '~/graphql/generated/graphql'
 import { projectTodosQuery } from '~/graphql/project'
 import { deleteTaskMutation, projectMembersQuery, TASK_STATUSES, taskQuery } from '~/graphql/task'
@@ -33,25 +34,21 @@ const withoutTodos = computed(() => todosResult.value !== undefined && todos.val
 
 const scope = useKanbanScope(projectId)
 
-/** Filter by label ("all": none). */
-const labelFilter = ref('all')
-const filterItems = computed(() => [
-  { label: t('labels.allLabels'), value: 'all' },
-  ...[...(project.value?.labels ?? [])]
-    .sort((a, b) => a.position - b.position)
-    .map(label => ({ label: label.name, value: label.id }))
-])
-const filterNames = computed(() => filterItems.value.filter(item => item.value !== 'all' && item.value === labelFilter.value).map(item => item.label))
-const filtering = computed(() => filterNames.value.length > 0)
+/** Comes with the board, which in turn asks for the filter. */
+const former = shallowRef<{ id: string, name: string, avatarUrl?: string | null, isAgent: boolean }[] | null>(null)
+const filters = useKanbanFilter({
+  members: computed(() => (membersResult.value ? members.value : null)),
+  former,
+  labels: computed(() => project.value?.labels ?? null)
+})
 
 const filter = computed<KanbanFilterInput>(() => ({
   ...scope.filter.value,
-  labelId: filtering.value ? labelFilter.value : null
+  ...(filters.person.value === 'me' || filters.person.value === 'none'
+    ? { person: filters.person.value === 'me' ? 'ME' : 'NONE' }
+    : { assigneeId: filters.person.value }),
+  labelId: filters.label.value?.id ?? null
 }))
-
-function resetFilters(): void {
-  labelFilter.value = 'all'
-}
 
 // ─── Board ───────────────────────────────────────────────────────
 
@@ -62,14 +59,21 @@ if (route.query.ideas === '1') {
   open('IDEA')
 }
 
-const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, move, hold } = useKanbanBoard({
+const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, move, hold, settled } = useKanbanBoard({
   projectId,
-  ready: scope.ready,
+  ready: computed(() => scope.ready.value && filters.ready.value),
   filter,
   isClosed,
   statuses: TASK_STATUSES,
-  onChanged: scope.confirm
+  onChanged: () => {
+    scope.confirm()
+    filters.confirm()
+  }
 })
+
+watch(board, (shown) => {
+  former.value = shown?.formerMembers ?? null
+}, { immediate: true })
 
 const columns = computed(() => board.value?.columns ?? [])
 
@@ -81,8 +85,8 @@ const summary = computed(() => {
   const { total, scopeTotal } = board.value
   const from = scope.describe(board.value.milestoneCount)
 
-  return filtering.value
-    ? t('kanban.line.filtered', { names: filterNames.value.map(title => t('kanban.line.scopeOne', { title })).join(', '), count: total, total: scopeTotal, scope: from }, scopeTotal)
+  return filters.active.value
+    ? t('kanban.line.filtered', { names: filters.names.value.map(title => t('kanban.line.scopeOne', { title })).join(', '), count: total, total: scopeTotal, scope: from }, scopeTotal)
     : t('kanban.line.tasks', { count: total, scope: from }, total)
 })
 
@@ -90,6 +94,9 @@ const chosenScope = computed({
   get: () => scope.scope.value,
   set: (value: string | null) => value && scope.choose(value)
 })
+/** «Unreleased» and «all» are the usual views; a single milestone is a filter and is coloured. */
+const scopeAccent = computed(() => (scope.milestone.value ? 'var(--wa-color-brand-60)' : undefined))
+
 /** For screen readers: what happened on the board. */
 const announcement = ref('')
 
@@ -152,19 +159,20 @@ async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise
   return moved
 }
 
-/** The card that gets the focus as soon as it is on the board. */
-const awaited = ref<string | null>(null)
+/** «Show» in a message: the card gets the focus; where the board does not reach it (too far down), its details open. */
+async function showCard(taskId: string): Promise<void> {
+  await settled()
 
-watch([columns, awaited], () => {
-  if (awaited.value && findCard(columns.value, awaited.value)) {
-    void focusCard(awaited.value, true)
-    awaited.value = null
+  if (findCard(columns.value, taskId)) {
+    await focusCard(taskId, true)
+  } else {
+    openTask(taskId)
   }
-})
+}
 
 function showInColumn(taskId: string, status: TaskStatus): void {
   open(status)
-  awaited.value = taskId
+  void showCard(taskId)
 }
 
 /** From the menu: the focus stays with the card, also when it is a new element in another column. */
@@ -252,6 +260,30 @@ useCommands(() => [
     visible: () => can('TASK_CREATE') && todos.value.length > 0 && !project.value?.archivedAt,
     run: () => startCreating()
   },
+  {
+    id: 'kanban-mine',
+    label: t('kanban.command', { action: t(filters.person.value === 'me' ? 'kanban.commandEveryone' : 'kanban.commandMine') }),
+    icon: 'user',
+    group: 'action',
+    visible: () => filters.personItems.value.some(item => item.value === 'me') && members.value.length > 1,
+    run: () => filters.choosePerson(filters.person.value === 'me' ? null : 'me')
+  },
+  {
+    id: 'kanban-reset-filters',
+    label: t('kanban.line.reset'),
+    icon: 'filter-circle-xmark',
+    group: 'action',
+    visible: () => filters.active.value,
+    run: () => filters.reset()
+  },
+  {
+    id: 'kanban-scope',
+    label: t('kanban.command', { action: scope.scope.value === 'all' ? t('kanban.commandUnreleased') : t('kanban.commandAll') }),
+    icon: 'flag',
+    group: 'action',
+    visible: () => scope.milestones.value.length > 1 && (scope.scope.value !== 'all' || scope.withReleases.value),
+    run: () => scope.choose(scope.scope.value === 'all' ? 'unreleased' : 'all')
+  },
   ...columns.value
     .filter(column => isClosed(column.status) || canClose.value)
     .map<Command>((column) => {
@@ -268,9 +300,11 @@ useCommands(() => [
     })
 ])
 
+/** The first todo the board is about: the very first one of a large project is long released and takes no open task. */
 function startCreating(): void {
+  const usable = todos.value.filter(todo => scope.includes(todo.milestone.id))
   closeTask()
-  editing.value = {}
+  editing.value = { todoId: (usable.find(todo => !scope.isReleased(todo.milestone.id)) ?? usable[0])?.id }
 }
 
 function startEditing(task: NonNullable<TaskFormTarget['task']>): void {
@@ -294,6 +328,56 @@ function closeEditing(): void {
 }
 
 const { $apollo } = useNuxtApp()
+
+/** The task whose details are open, if it was on the board then. */
+let shown: string | null = null
+
+/** Changed in the details so that it no longer passes the filter: the card is gone, so say it (UX 25). */
+async function reportLeft(taskId: string): Promise<void> {
+  const { data } = await $apollo.query({ query: taskQuery, variables: { id: taskId }, context: { silentErrors: true } })
+  const task = data.task
+
+  if (task && !filters.matches({ assigneeId: task.assignee?.id ?? null, labelIds: task.labels.map(label => label.id) })) {
+    toast.add({
+      title: t('kanban.leftFilter', { title: task.title }),
+      color: 'info',
+      action: {
+        label: t('kanban.show'),
+        run: async () => {
+          await filters.reset()
+          // The status may have changed too, into a closed column.
+          showInColumn(taskId, task.status)
+        }
+      }
+    })
+  }
+}
+
+watch(openTaskId, (taskId, before) => {
+  if (taskId) {
+    if (taskId !== shown) {
+      shown = findCard(columns.value, taskId) ? taskId : null
+    }
+  } else if (before && before === shown && !returnToTaskId.value) {
+    shown = null
+    void reportLeft(before).catch(() => {})
+  }
+})
+
+/** A new task that the board does not show: outside the scope, or the filter does not match. */
+function createdMessage(task: CreatedTask): ToastOptions | null {
+  const milestoneId = todos.value.find(todo => todo.id === task.todoId)?.milestone.id
+
+  if (milestoneId && scope.includes(milestoneId) && filters.matches(task)) {
+    return null
+  }
+
+  return {
+    title: t('kanban.created', { title: task.title }),
+    color: 'success',
+    action: { label: t('kanban.show'), run: () => openTask(task.id) }
+  }
+}
 
 /**
  * Double-click or menu: edit the task. The board does not load the
@@ -366,30 +450,43 @@ const abilities = computed(() => ({
           :label="t('kanban.scope.label')"
           hide-label
           class="kanban-scope"
+          :accent="scopeAccent"
           :data-help="HELP_KANBAN_SCOPE"
         />
         <FormSelect
-          v-if="filterItems.length > 1"
-          v-model="labelFilter"
-          :items="filterItems"
+          v-if="members.length > 1"
+          v-model="filters.chosenPerson.value"
+          :items="filters.personItems.value"
+          :label="t('kanban.person.label')"
+          hide-label
+          class="kanban-filter kanban-person"
+          :accent="filters.personAccent.value"
+          :data-help="HELP_KANBAN_PERSON"
+        />
+        <FormSelect
+          v-if="filters.labelItems.value.length > 1"
+          v-model="filters.chosenLabel.value"
+          :items="filters.labelItems.value"
           :label="t('labels.filter')"
           hide-label
-          class="kanban-filter"
+          class="kanban-filter kanban-label"
+          :accent="filters.labelAccent.value"
         />
       </div>
 
+      <!-- In the calm view only while something is left out: tasks would seem to be missing otherwise. -->
       <p
         v-if="summary && !failedToLoad"
         class="kanban-line"
-        data-zen="hide"
+        :data-zen="filters.active.value || scope.milestone.value ? undefined : 'hide'"
       >
         {{ summary }}
         <wa-button
-          v-if="filtering"
+          v-if="filters.active.value"
           size="s"
           appearance="plain"
           variant="brand"
-          @click="resetFilters"
+          @click="filters.reset()"
         >
           {{ t('kanban.line.reset') }}
         </wa-button>
@@ -432,7 +529,7 @@ const abilities = computed(() => ({
         v-else
         :columns="columns"
         :closed="closed"
-        :filtering="filtering"
+        :filtering="filters.active.value"
         :movable="canMove"
         :busy="changing"
         :loading-more="loadingMore"
@@ -466,6 +563,7 @@ const abilities = computed(() => ({
       :target="editing"
       :todos="todos"
       :members="members"
+      :created-message="createdMessage"
       @close="closeEditing"
     />
   </div>
