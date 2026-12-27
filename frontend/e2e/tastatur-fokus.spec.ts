@@ -323,7 +323,8 @@ async function checkPage(page: Page, pageCase: PageCase): Promise<PageResult> {
 test.describe('A, C · Tastatur, Fokus und Kontrast je Seite', () => {
   for (const pageCase of PAGES) {
     test(pageCase.id, async ({ page }) => {
-      test.setTimeout(90_000)
+      // The project settings alone take more than a minute: every stop is measured on four pictures.
+      test.setTimeout(180_000)
       const result = await checkPage(page, pageCase)
 
       expect(result.walk.stops.length, 'the page has tab stops').toBeGreaterThan(0)
