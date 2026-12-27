@@ -597,11 +597,13 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     await target.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
-    const box = await target.boundingBox()
 
     for (const scheme of ['light', 'dark'] as const) {
       await setScheme(page, scheme)
       await page.waitForTimeout(250)
+      // Measured now: content that came later has moved the element, and the page may have to follow it.
+      await target.scrollIntoViewIfNeeded()
+      const box = await target.boundingBox()
 
       if (box) {
         await page.screenshot({ path: join(SHOTS!, `de-${scheme === 'light' ? 'hell' : 'dunkel'}-${name}.png`), clip: { x: Math.max(0, box.x - 16), y: Math.max(0, box.y - 16), width: box.width + 32, height: box.height + 32 } })
