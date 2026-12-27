@@ -403,4 +403,6 @@ Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das 
 
 135 A umgesetzt (Branch `refactor/addressbook-core`): Kunden sind Kontakte des Moduls `addressbook` (`App\Core\Addressbook`, Tabelle `addressbook_contacts`, neu mit Art und Telefon). Die Tabelle wurde umbenannt, die IDs bleiben. `customers` und `Customer` bleiben in der API. **Vor dem Merge:** Probelauf der Migration auf einer Kopie der TEST-Daten (Stuard P).
 
+135 B umgesetzt (Branch `feature/addressbook-layer`): Layer `frontend/layers/addressbook` mit Liste, Formular, Adresskarte und Auswahl. Die Kundenseiten nutzen ihn mit eigenen Worten, neu sichtbar sind Art und Telefon.
+
 135 C umgesetzt (Branch `feature/addressbook-rights`): Rechte `addressbook.view` und `addressbook.manage`, nie für Agent-Konten. `billing.manage` schliesst beide ein.
