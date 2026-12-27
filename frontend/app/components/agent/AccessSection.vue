@@ -169,10 +169,12 @@ defineExpose({ showsToken })
         <wa-button
           appearance="outlined"
           variant="neutral"
-          :aria-label="t('admin.users.agent.copyToken')"
           @click="copy(created)"
         >
-          <wa-icon name="copy"></wa-icon>
+          <wa-icon
+            name="copy"
+            :label="t('admin.users.agent.copyToken')"
+          ></wa-icon>
         </wa-button>
       </div>
       <AgentTokenStoreGuide
@@ -214,10 +216,12 @@ defineExpose({ showsToken })
           appearance="plain"
           variant="neutral"
           size="s"
-          :aria-label="t('admin.users.agent.revoke', { name: token.name })"
           @click="askRevoke(token)"
         >
-          <wa-icon name="trash"></wa-icon>
+          <wa-icon
+            name="trash"
+            :label="t('admin.users.agent.revoke', { name: token.name })"
+          ></wa-icon>
         </wa-button>
         <div
           v-else
@@ -308,10 +312,12 @@ defineExpose({ showsToken })
         <wa-button
           appearance="outlined"
           variant="neutral"
-          :aria-label="t('admin.users.access.copyAddress')"
           @click="copy(serverAddress)"
         >
-          <wa-icon name="copy"></wa-icon>
+          <wa-icon
+            name="copy"
+            :label="t('admin.users.access.copyAddress')"
+          ></wa-icon>
         </wa-button>
       </div>
       <a

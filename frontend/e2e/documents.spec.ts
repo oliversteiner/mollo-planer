@@ -82,7 +82,7 @@ test('a document: create, edit with table and code block, save, reload, conflict
 
   // Share with the member (only members of the project can be chosen).
   await page.getByRole('button', { name: 'Bearbeiten beenden' }).click()
-  await page.locator('wa-button[aria-label="Aktionen"]').click()
+  await page.locator('wa-button:has(wa-icon[aria-label="Aktionen"])').click()
   await page.locator('wa-dropdown-item', { hasText: 'Freigeben' }).click()
   await expectAtMostOneDialog(page)
   await page.getByLabel('Person hinzufügen').first().click()
@@ -98,7 +98,7 @@ test('a document: create, edit with table and code block, save, reload, conflict
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
 
   // History: compare two versions, bring the first one back.
-  await page.locator('wa-button[aria-label="Aktionen"]').click()
+  await page.locator('wa-button:has(wa-icon[aria-label="Aktionen"])').click()
   const historyEntry = page.locator('wa-dropdown-item', { hasText: 'Verlauf' })
   await expect(historyEntry).toBeVisible()
   await historyEntry.click()

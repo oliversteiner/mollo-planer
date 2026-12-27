@@ -69,6 +69,7 @@ It fetches the persona and the shared rules fresh from the planner and starts Cl
 | Orientation | `whoami`, `list_projects`, `get_project_statistics`, `get_project_ai_context` |
 | Daily work | `list_tasks`, `update_tasks`, `add_comment`, `list_comments` |
 | Changing the plan | `export_plan`, `import_plan` (with dry run), `reorder` |
+| Documents | `list_documents`, `get_document`, `create_document`, `update_document` |
 | Ideas | `create_idea`, `list_ideas`, `get_idea`, `update_idea` |
 | People and setup | `list_users`, `list_templates`, `get_agent_launch_config`, `create_agent_token`, `revoke_agent_token` |
 

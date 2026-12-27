@@ -63,12 +63,19 @@ function isCurrent(tab: { to: string, exact?: boolean }): boolean {
 </template>
 
 <style scoped>
+/*
+ * The bar scrolls sideways and cuts what goes beyond it: a rim on every side, taken back by the margin, leaves room for the
+ * focus ring around a tab. The base line is a background, so the underline of the current tab can lie on it.
+ */
 .project-tabs {
+  --rim: var(--wa-space-2xs);
+
   display: flex;
   gap: var(--wa-space-l);
+  margin: calc(-1 * var(--rim));
+  padding: var(--rim);
   overflow: auto hidden;
-  /* The base line is a shadow, so the underline of the current tab can lie on it without overflowing. */
-  box-shadow: inset 0 calc(var(--wa-border-width-s) * -1) 0 var(--wa-color-surface-border);
+  background: linear-gradient(var(--wa-color-surface-border), var(--wa-color-surface-border)) content-box bottom / 100% var(--wa-border-width-s) no-repeat;
   scrollbar-width: thin;
 }
 
@@ -88,7 +95,7 @@ function isCurrent(tab: { to: string, exact?: boolean }): boolean {
 
 .project-tab:focus-visible {
   outline: var(--wa-focus-ring);
-  outline-offset: var(--wa-focus-ring-offset);
+  outline-offset: var(--wa-space-3xs);
 }
 
 .project-tab[aria-current='page'] {

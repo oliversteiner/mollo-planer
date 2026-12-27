@@ -131,14 +131,17 @@ const items = computed<ActionMenuItem[][]>(() => {
         class="agent-access"
         :data-state="state"
         :data-agent-access="agent.id"
-        :aria-label="accessLabel"
         @click="navigateTo(`/admin/agents/${agent.id}#zugaenge`)"
       >
         <wa-icon
           slot="start"
           name="key"
+          :label="accessLabel"
         ></wa-icon>
-        <span class="agent-access-text">{{ accessLabel }}</span>
+        <span
+          class="agent-access-text"
+          aria-hidden="true"
+        >{{ accessLabel }}</span>
       </wa-button>
       <span
         v-if="agent.isActive"

@@ -5,6 +5,7 @@ import FormInput from '~/components/form/Input.vue'
 import FormSelect from '~/components/form/Select.vue'
 import FormSwitch from '~/components/form/Switch.vue'
 import FormTextarea from '~/components/form/Textarea.vue'
+import { iconLabel } from './support/names'
 
 /** A wa-* element as Vue sets it: properties, not attributes. */
 type Field = HTMLElement & { value: string, label: string, hint: string, checked: boolean, required: boolean, type: string, name: string }
@@ -103,20 +104,28 @@ describe('FormInput', () => {
     expect(messages).toEqual([])
   })
 
+  it('writes autofocus as an attribute, wa-dialog looks for it (Auftrag 151, T8)', async () => {
+    const input = await mountSuspended(FormInput, { attrs: { autofocus: '' } })
+    const other = await mountSuspended(FormInput)
+
+    expect(input.get('wa-input').attributes('autofocus')).toBe('')
+    expect(other.get('wa-input').attributes('autofocus')).toBeUndefined()
+  })
+
   it('toggles password visibility without changing the value', async () => {
     const input = await mountSuspended(FormInput, { props: { modelValue: 'secret' }, attrs: { type: 'password' } })
     const button = input.get('wa-button')
 
     expect(field(input).type).toBe('password')
     expect((button.element as HTMLElement & { type: string }).type).toBe('button')
-    expect(button.attributes('aria-label')).toBe('Passwort anzeigen')
+    expect(iconLabel(button)).toBe('Passwort anzeigen')
     expect((button.get('wa-icon').element as HTMLElement & { name: string }).name).toBe('eye')
 
     await button.trigger('click')
 
     expect(field(input).type).toBe('text')
     expect(field(input).value).toBe('secret')
-    expect(button.attributes('aria-label')).toBe('Passwort verbergen')
+    expect(iconLabel(button)).toBe('Passwort verbergen')
     expect((button.get('wa-icon').element as HTMLElement & { name: string }).name).toBe('eye-slash')
 
     await button.trigger('click')

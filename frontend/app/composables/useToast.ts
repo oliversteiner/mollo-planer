@@ -54,6 +54,25 @@ export function openOverlays(): Overlay[] {
   return [...document.querySelectorAll<Overlay>('wa-dialog, wa-drawer')].filter(overlay => overlay.open === true)
 }
 
+/**
+ * Overlays that are closing: they are still `open` until their animation ends, but a message put into them now would
+ * disappear with them.
+ */
+const closing = new WeakSet<EventTarget>()
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('wa-hide', (event) => {
+    const overlay = event.target
+    // After the listeners: one of them may keep the overlay open.
+    queueMicrotask(() => {
+      if (overlay && !event.defaultPrevented) {
+        closing.add(overlay)
+      }
+    })
+  }, true)
+  document.addEventListener('wa-show', event => event.target && closing.delete(event.target), true)
+}
+
 function stackIn(host: HTMLElement): HTMLElement {
   let element = host.querySelector<HTMLElement>(':scope > wa-toast')
 
@@ -72,7 +91,7 @@ function stackIn(host: HTMLElement): HTMLElement {
  * When that overlay closes, its messages move on to the page's stack.
  */
 function stack(): HTMLElement {
-  const overlay = openOverlays().at(-1)
+  const overlay = openOverlays().filter(candidate => !closing.has(candidate)).at(-1)
 
   if (!overlay) {
     return stackIn(document.body)

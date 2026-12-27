@@ -98,7 +98,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     // Step 1 is done: no second dialog, the row is marked and shows «Zugang einrichten».
     const row = page.locator('.agent-row', { hasText: agent })
     await expect(row).toHaveAttribute('data-new', '')
-    await expect(row.locator('[data-agent-access]')).toHaveAttribute('aria-label', 'Zugang einrichten')
+    await expect(row.locator('[data-agent-access] wa-icon')).toHaveAttribute('aria-label', 'Zugang einrichten')
     await screenshot(page, '1-agent-created-row')
 
     await openAgentPage(page, agent)
@@ -118,7 +118,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     const token = await content.locator('.access-token input').inputValue()
     expect(token).toMatch(/^\d+\|/)
-    await content.locator('wa-button[aria-label="Zugang kopieren"]').click()
+    await content.locator('wa-button:has(wa-icon[aria-label="Zugang kopieren"])').click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token)
 
     await content.getByRole('button', { name: 'Abgelegt', exact: true }).click()
@@ -140,7 +140,8 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     const guide = accessContent(page).locator('[data-help="agent.storeToken"]')
     await guide.getByRole('button', { name: 'Token im Schlüsselbund ablegen' }).click()
-    await expect(guide.getByText(/^security add-generic-password|^sudo apt install/).first()).toBeVisible()
+    // The open tab is the one of the system the browser runs on.
+    await expect(guide.getByText(/^security add-generic-password|^sudo apt install/).filter({ visible: true }).first()).toBeVisible()
     await guide.locator('wa-tab', { hasText: 'macOS' }).click()
     await expect(guide.getByText(`security add-generic-password -U -a "$USER" -s ${suggestedName(agent)} -w`)).toBeVisible()
     await guide.scrollIntoViewIfNeeded()
@@ -297,7 +298,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     const row = content.locator('.access-row', { hasText: suggestedName(agent) })
 
     // Cancel: the question goes, nothing is revoked.
-    await row.locator('wa-button[aria-label^="Zugang"]').click()
+    await row.locator('wa-button:has(wa-icon[aria-label^="Zugang"])').click()
     await expect(content.locator('.access-question')).toContainText('widerrufen?')
     await expectAtMostOneDialog(page)
     await screenshot(page, '7-revoke-question')
@@ -307,7 +308,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     // Confirm with an old password confirmation: the field is in the row, no dialog at all.
     expirePasswordConfirmation()
-    await row.locator('wa-button[aria-label^="Zugang"]').click()
+    await row.locator('wa-button:has(wa-icon[aria-label^="Zugang"])').click()
     await content.locator('.access-question').getByRole('button', { name: 'Widerrufen' }).click()
     const field = content.locator('.access-question .password-confirm')
 

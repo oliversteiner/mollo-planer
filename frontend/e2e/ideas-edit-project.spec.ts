@@ -106,14 +106,14 @@ test.describe('ideas per project', () => {
     await expect(page).toHaveURL(/\/projects\/1\/kanban\?ideas=1/)
     await expect(page.getByText(`Task-Idee ${stamp}`)).toBeVisible()
 
-    // The hint with the number when ideas are hidden on the tasks.
-    await page.evaluate(() => localStorage.setItem('mollo.kanban.showIdeas', '0'))
+    // A closed column says how many ideas there are, and opens.
+    await page.evaluate(() => localStorage.removeItem('mollo.kanban.closedColumns'))
     await page.goto('/projects/1/kanban')
-    const hint = page.locator('[data-help="kanban-hidden-hint"]')
+    const ideas = page.locator('[data-kanban-tab="IDEA"]')
 
-    await expect(hint).toContainText(/\d+ Ideen? ausgeblendet/)
+    await expect(ideas).toHaveAccessibleName(/^Spalte «Idee» öffnen, \d+ Tasks?$/)
     await screenshot(page, 'de-tasks-hinweis')
-    await hint.getByRole('button', { name: 'Anzeigen' }).click()
+    await ideas.click()
     await expect(page.getByText(`Task-Idee ${stamp}`)).toBeVisible()
   })
 })

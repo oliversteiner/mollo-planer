@@ -12,10 +12,10 @@ function toggle(): void {
   <wa-button
     appearance="plain"
     variant="neutral"
-    :aria-label="t('settings.colorMode')"
     @click="toggle"
   >
     <wa-icon
+      :label="t('settings.colorMode')"
       :name="dark ? 'sun-bright' : 'moon'"
     ></wa-icon>
   </wa-button>

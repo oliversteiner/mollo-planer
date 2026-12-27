@@ -99,6 +99,20 @@ class ProjectLabels
     }
 
     /**
+     * The labels of the template as a planer document writes them (project.labels), with a name in $locale: for a
+     * document that becomes a new project in that language.
+     *
+     * @return list<array{key: string, names?: array<string, string>, category?: string, color: string}>
+     */
+    public function documentLabels(Template $template, string $locale): array
+    {
+        return array_map(
+            static fn (array $label): array => array_filter($label, static fn (mixed $value): bool => $value !== null && $value !== []),
+            $this->fromTemplate($template, $locale),
+        );
+    }
+
+    /**
      * The labels of the template in an existing project. APPEND adds those
      * whose key is missing. REPLACE sets the labels of the template: those with
      * the same key are updated (the tasks keep them), labels with tasks that are

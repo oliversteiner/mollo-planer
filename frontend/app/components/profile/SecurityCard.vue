@@ -182,10 +182,12 @@ async function onTwoFactorDone(): Promise<void> {
               appearance="plain"
               variant="neutral"
               size="s"
-              :aria-label="t('security.passkeys.remove', { name: passkey.name })"
               @click="confirming = { kind: 'passkey', id: passkey.id, name: passkey.name }"
             >
-              <wa-icon name="trash"></wa-icon>
+              <wa-icon
+                name="trash"
+                :label="t('security.passkeys.remove', { name: passkey.name })"
+              ></wa-icon>
             </wa-button>
           </li>
         </ul>

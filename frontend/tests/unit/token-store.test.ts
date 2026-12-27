@@ -16,10 +16,10 @@ describe('token store guide (Auftrag 145)', () => {
     expect(tokenVariableName('Mein Laptop', 'Kim', ['MOLLOPLANER_KIM_TOKEN'])).toBe('MOLLOPLANER_KIM_TOKEN_02')
   })
 
-  it('chooses the tab from the system of the browser, WSL 2 on Windows', () => {
+  it('chooses the tab from the system of the browser, none on Windows', () => {
     expect(tokenStoreSystem('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('macos')
     expect(tokenStoreSystem('Mozilla/5.0 (X11; Linux x86_64)')).toBe('linux-desktop')
-    expect(tokenStoreSystem('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('linux-terminal')
+    expect(tokenStoreSystem('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBeNull()
   })
 
   it('writes the commands of the order, character by character', () => {

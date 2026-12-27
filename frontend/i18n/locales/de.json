@@ -284,6 +284,7 @@
     "loading": "Wird geladen …",
     "loadError": "Das Laden hat nicht geklappt.",
     "retry": "Erneut versuchen",
+    "moreAbout": "Mehr zu: {name}",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "edit": "Ändern",
@@ -485,18 +486,67 @@
     "close": "Schliessen"
   },
   "kanban": {
-    "showIdeas": "Ideen und Geplantes anzeigen",
-    "showIdeasHint": "Aus, bleibt das Board für die tägliche Arbeit schlank. Gespeichert im Browser.",
     "moveMenu": "Aktionen für «{title}»",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
     "moveTo": "Verschieben nach «{column}»",
     "comments": "Kommentare",
-    "hiddenShow": "Anzeigen",
-    "hiddenIdeasCount": "{count} Idee | {count} Ideen",
-    "hiddenPlannedCount": "{count} geplanter Task | {count} geplante Tasks",
-    "hiddenJoin": "{ideas} und {planned}",
-    "hiddenSentence": "{list} ausgeblendet."
+    "scope": {
+      "label": "Milestones",
+      "unreleased": "Nicht veröffentlichte Milestones",
+      "all": "Alle Milestones",
+      "groupUnreleased": "Nicht veröffentlicht",
+      "groupReleased": "Veröffentlicht"
+    },
+    "line": {
+      "tasks": "{count} Task aus {scope}. | {count} Tasks aus {scope}.",
+      "filtered": "Gefiltert nach {names}: {count} von {total} Task aus {scope}. | Gefiltert nach {names}: {count} von {total} Tasks aus {scope}.",
+      "scopeUnreleased": "{count} nicht veröffentlichten Milestone | {count} nicht veröffentlichten Milestones",
+      "scopeAll": "{count} Milestone | {count} Milestones",
+      "scopeOne": "«{title}»",
+      "reset": "Filter zurücksetzen"
+    },
+    "newestFirst": "Neueste zuerst",
+    "tasksWord": "Task | Tasks",
+    "showMore": "Weitere anzeigen ({count})",
+    "showOlder": "Ältere anzeigen ({count})",
+    "loaded": "{count} weiterer Task geladen. | {count} weitere Tasks geladen.",
+    "loadMoreError": "Diese Tasks konnten nicht geladen werden.",
+    "empty": "Kein Task",
+    "emptyFiltered": "Kein Task passt zum Filter.",
+    "emptyMilestone": "In diesem Milestone gibt es noch keine Tasks.",
+    "emptyProject": "Tasks gehören zu einem ToDo. Beginne mit einem Milestone.",
+    "hintByDate": "Hier gilt das Datum: Neueste zuerst.",
+    "movedTo": "«{title}» ist jetzt in «{column}».",
+    "show": "Zeigen",
+    "closeColumn": "Spalte «{column}» schliessen",
+    "openColumn": "Spalte «{column}» öffnen, {count} Task | Spalte «{column}» öffnen, {count} Tasks",
+    "command": "Kanban: {action}",
+    "person": {
+      "label": "Person",
+      "everyone": "Alle Personen",
+      "me": "Meine Tasks",
+      "none": "Nicht zugewiesen",
+      "members": "Mitglieder"
+    },
+    "leftFilter": "«{title}» ist nicht mehr in diesem Filter.",
+    "created": "Task «{title}» angelegt.",
+    "commandMine": "nur meine Tasks",
+    "commandEveryone": "alle Personen",
+    "commandAll": "alle Milestones",
+    "commandUnreleased": "nicht veröffentlichte Milestones",
+    "view": {
+      "label": "Ansicht",
+      "group": "Nach ToDo gruppieren",
+      "expandAll": "Alle ToDos aufklappen",
+      "collapseAll": "Alle ToDos zuklappen"
+    },
+    "showMoreTodos": "Weitere ToDos anzeigen ({count})",
+    "hintOtherTodo": "Verschieben ändert das ToDo nicht. Wähle dafür «Bearbeiten».",
+    "commandGroup": "nach ToDo gruppieren",
+    "commandUngroup": "nicht nach ToDo gruppieren",
+    "loadedTodos": "{count} weiteres ToDo geladen. | {count} weitere ToDos geladen.",
+    "toMilestones": "Zu den Milestones"
   },
   "task": {
     "create": "Task anlegen",
@@ -848,7 +898,7 @@
       "keepPass": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Schreibe die Zeile mit export nicht in ~/.bashrc, sonst fragt jedes neue Terminal nach der Passphrase.",
       "neverType": "Gib nie export {name}= mit dem Token ein: Es würde im Shell-Verlauf landen.",
       "desktopApp": "Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter /mcp/.",
-      "windows": "Unter Windows nimm WSL 2; für Windows ohne WSL gibt es noch keinen Befehl."
+      "windows": "Für Windows gibt es noch keinen eigenen Befehl. Wenn du WSL 2 nutzt, folge dort den Reitern für Linux."
     }
   },
   "agent": {
@@ -2742,6 +2792,10 @@
       "name": "Projektname",
       "nameHint": "Du kannst ihn später ändern.",
       "target": "Der Vorschlag ergänzt das Projekt {project}.",
+      "labelsLabel": "Labels",
+      "labelsDraft": "Aus dem Entwurf",
+      "labelsHint": "Der Entwurf hat keine eigenen Labels. Wähle eine Vorlage aus, um ihre Labels zum Projekt hinzuzufügen.",
+      "labelsFromDraft": "Labels aus dem Entwurf ({count})",
       "invalid": "Der Entwurf geht nicht hinein",
       "invalidHint": "Passe den Entwurf im Assistenten an.",
       "checkFailed": "Der Entwurf konnte nicht geprüft werden. Versuche es später noch einmal.",

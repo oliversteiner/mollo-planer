@@ -140,7 +140,7 @@ describe('icon picker, few requests (Auftrag 36 B)', () => {
     const view = await opened()
     const tile = view.find('[data-icon="rocket"]')
 
-    expect(tile.attributes('aria-label')).toBe('Rocket')
+    expect(tile.get('.icon-picker-pending').attributes('aria-label')).toBe('Rocket')
 
     await tile.trigger('click')
     expect(view.emitted('update:modelValue')?.[0]).toEqual(['rocket'])

@@ -122,6 +122,21 @@ enum TaskStatus {
   DONE @enum(value: "done")
 }
 
+"Which milestones the board shows"
+enum KanbanScope {
+  "Not released yet, or without a version"
+  UNRELEASED @enum(value: "unreleased")
+  ALL @enum(value: "all")
+}
+
+"Whose tasks the board shows"
+enum KanbanPerson {
+  "The logged-in person"
+  ME @enum(value: "me")
+  "Tasks without an assignee"
+  NONE @enum(value: "none")
+}
+
 "Wie die Labels einer Vorlage in ein bestehendes Projekt kommen"
 enum TemplateLabelMode {
   "Die Labels der Vorlage setzen; Labels, die an Tasks hängen und nicht in der Vorlage stehen, bleiben am Ende"

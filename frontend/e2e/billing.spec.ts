@@ -112,7 +112,7 @@ test('from billable milestones to the downloaded invoice', async ({ page }) => {
 
   // 4. The price in the form of the milestone.
   await page.goto(`/projects/${projectId}`)
-  await page.locator('wa-button[aria-label="Aktionen für Milestone «Version 1.0»"]').click()
+  await page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Milestone «Version 1.0»"])').click()
   await page.locator('wa-dropdown-item', { hasText: 'Ändern' }).first().click()
   const form = page.locator('wa-dialog').filter({ has: page.locator('wa-input[name="price"]') })
   await form.locator('wa-input[name="price"] input').fill('1’500.50')

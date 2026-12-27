@@ -41,62 +41,8 @@ interface Finding {
   pages: string[]
 }
 
-const FINDINGS: Finding[] = [
-  {
-    id: 'T1',
-    title: 'Tasten nur mit Symbol: das Label am wa-button erreicht die innere Taste nicht (button-name)',
-    matches: /^C button-name /,
-    pages: ['*']
-  },
-  {
-    id: 'T2',
-    title: 'Reiter des Projekts: der Fokusring wird oben und unten abgeschnitten',
-    matches: /^A3 .*· link · (Milestones|ToDo|Tasks|Dokumente|Mitglieder|Statistik|Ideen|Einstellungen|Papierkorb) \(a\./,
-    pages: ['*']
-  },
-  {
-    id: 'T3',
-    title: 'Projekte in der Seitenleiste: der Fokusring wird an der Kante der Liste abgeschnitten',
-    matches: /^A3 .*· link · E2E (Dokumente|Zeitachse) \(a\./,
-    pages: ['*']
-  },
-  {
-    id: 'T4',
-    title: 'Rechte-Tabelle (rollbarer Bereich): der Fokusring ist nur rechts sichtbar',
-    matches: /^A3 .*· region · Rechte je Rolle /,
-    pages: ['system-rights', 'admin-roles']
-  },
-  {
-    id: 'T5',
-    title: 'Zweiter Sprunglink «Skip to content» von wa-page: bekommt den Fokus, zeigt sich aber nicht',
-    matches: /^A3 .*· link · Skip to content /,
-    pages: ['*']
-  },
-  {
-    id: 'T6',
-    title: 'Anmeldeseiten dunkel: Beschriftung der Felder und Auswahl der Sprache unter 4.5:1 (color-contrast)',
-    matches: /^C color-contrast dark /,
-    pages: ['login', 'register', 'forgot-password']
-  },
-  {
-    id: 'T7',
-    title: 'Versteckte Dateiauswahl ohne Beschriftung (label)',
-    matches: /^C label /,
-    pages: ['project-settings', 'billing-settings', 'templates']
-  },
-  {
-    id: 'T8',
-    title: '«… anlegen»-Dialoge: der Fokus liegt nach dem Öffnen auf dem Dialog, nicht im ersten Feld (k-1297)',
-    matches: /^B erstes Feld /,
-    pages: ['projekt-anlegen', 'milestone-anlegen', 'task-anlegen', 'todo-anlegen', 'dokument-anlegen', 'kunde-anlegen', 'idee-anlegen', 'agent-anlegen'].map(id => `dialog-${id}`)
-  },
-  {
-    id: 'T9',
-    title: 'Verlauf des Assistenten (rollbarer Bereich): nur der Standardring des Browsers mit 1 px',
-    matches: /^A3 .*· log · Verlauf mit dem Assistenten \(div\.chat-log\)/,
-    pages: ['assistant']
-  }
-]
+// Empty: T1 to T9 are corrected (Auftrag 151), the checks of the pages and dialogs hold them now. A new finding goes here.
+const FINDINGS: Finding[] = []
 
 /**
  * Limits of the measure, not findings: the picture shows a full ring of 2 px with 3:1 here (checked by eye on the
@@ -377,7 +323,8 @@ async function checkPage(page: Page, pageCase: PageCase): Promise<PageResult> {
 test.describe('A, C · Tastatur, Fokus und Kontrast je Seite', () => {
   for (const pageCase of PAGES) {
     test(pageCase.id, async ({ page }) => {
-      test.setTimeout(90_000)
+      // The project settings alone take more than a minute: every stop is measured on four pictures.
+      test.setTimeout(180_000)
       const result = await checkPage(page, pageCase)
 
       expect(result.walk.stops.length, 'the page has tab stops').toBeGreaterThan(0)
@@ -417,17 +364,17 @@ const DIALOGS: OverlayCase[] = [
   { id: 'todo-anlegen', url: ids => `/projects/${ids.project}/todos`, trigger: page => page.locator('main').getByRole('button', { name: 'ToDo anlegen', exact: true }).first(), firstField: /^(Titel|Name)/ },
   { id: 'task-details', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.getByRole('button', { name: 'Symbol wählen', exact: true }).first() },
   { id: 'dokument-anlegen', url: ids => `/projects/${ids.project}/documents`, trigger: page => page.getByRole('button', { name: 'Dokument anlegen' }).first(), firstField: /^(Titel|Name)/ },
-  { id: 'kunde-anlegen', url: () => '/billing/customers', trigger: page => page.getByRole('button', { name: 'Kunde anlegen' }).first(), firstField: /^(Titel|Name)/ },
+  { id: 'kunde-anlegen', url: () => '/billing/customers', trigger: page => page.getByRole('button', { name: 'Kunde anlegen' }).first(), firstField: /^Firma/ },
   { id: 'idee-anlegen', url: () => '/ideas', trigger: page => page.getByRole('button', { name: 'Neue Idee' }).first(), firstField: /^(Titel|Name)/ },
   { id: 'agent-anlegen', url: () => '/admin/agents', trigger: page => page.getByRole('button', { name: 'Agent anlegen' }).first(), firstField: /^(Titel|Name)/ },
-  { id: 'suche', url: () => '/', trigger: page => page.locator('wa-button[aria-label="Suche öffnen"]').first() },
-  { id: 'mitglied-entfernen', url: ids => `/projects/${ids.project}/members`, trigger: page => page.locator('wa-button[aria-label="Mia Member entfernen"]').first() }
+  { id: 'suche', url: () => '/', trigger: page => page.locator('wa-button:has(wa-icon[aria-label="Suche öffnen"])').first() },
+  { id: 'mitglied-entfernen', url: ids => `/projects/${ids.project}/members`, trigger: page => page.locator('wa-button:has(wa-icon[aria-label="Mia Member entfernen"])').first() }
 ]
 
 const MENUS: OverlayCase[] = [
   { id: 'benutzermenue', url: () => '/', trigger: page => page.locator('wa-button.user-menu-button').first() },
-  { id: 'task-aktionen', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.locator('wa-button[aria-label="Aktionen für «Symbol wählen»"]').first() },
-  { id: 'benutzer-aktionen', url: () => '/admin/users', trigger: page => page.locator('wa-button[aria-label="Aktionen für Mia Member"]').first() }
+  { id: 'task-aktionen', url: ids => `/projects/${ids.project}/kanban`, trigger: page => page.locator('wa-button:has(wa-icon[aria-label="Aktionen für «Symbol wählen»"])').first() },
+  { id: 'benutzer-aktionen', url: () => '/admin/users', trigger: page => page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Mia Member"])').first() }
 ]
 
 async function checkDialog(page: Page, dialog: OverlayCase): Promise<{ focusAt: string, focusBackAt: string, problems: string[] }> {
@@ -619,20 +566,23 @@ test.describe('Befunde (fixme bis zur Korrektur)', () => {
 
 test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
   test.skip(!SHOTS, 'only for the report: KEYBOARD_SHOTS_DIR')
-  test.setTimeout(120_000)
+  test.setTimeout(300_000)
   const project = seededIds().project
   const places: [string, string, (p: Page) => Locator][] = [
+    ['sprunglink', '/', p => p.locator('wa-page [part="skip-to-content"]')],
     ['navigation-link', '/', p => p.locator('nav a', { hasText: 'Dashboard' }).first()],
     ['taste-primaer', '/projects', p => p.locator('main').getByRole('button', { name: 'Projekt anlegen' }).first()],
-    ['taste-symbol', '/', p => p.locator('wa-button[aria-label="Suche öffnen"]').first()],
+    ['taste-symbol', '/', p => p.locator('wa-button:has(wa-icon[aria-label="Suche öffnen"])').first()],
     ['eingabefeld', '/admin/users', p => p.locator('wa-input.users-search').first()],
-    ['auswahl', '/profile', p => p.locator('wa-select.profile-select').first()],
-    ['schalter', `/projects/${project}/kanban`, p => p.locator('wa-switch').first()],
+    ['auswahl', '/profile', p => p.locator('wa-select.profile-select [role="combobox"]').first()],
+    ['schalter', '/my-tasks', p => p.locator('wa-switch').first()],
     ['karte-link', '/', p => p.locator('main a', { hasText: 'E2E Dokumente' }).last()],
     ['reiter', '/admin/agents', p => p.locator('wa-tab').first()],
     ['projekt-reiter-aktiv', `/projects/${project}/members`, p => p.locator('a.project-tab', { hasText: 'Mitglieder' }).first()],
     ['projekt-reiter', `/projects/${project}/members`, p => p.locator('a.project-tab', { hasText: 'Milestones' }).first()],
     ['tabelle-rollbar', '/system/rechte', p => p.locator('.rights-matrix-scroll').first()],
+    ['seitenleiste-projekt', '/', p => p.locator('.sidebar-project-list a').first()],
+    ['chat-verlauf', '/assistant', p => p.locator('.chat-log').first()],
     ['reiter-rechte', '/system/rechte', p => p.locator('wa-tab').nth(1)]
   ]
 
@@ -647,11 +597,20 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     await target.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
-    const box = await target.boundingBox()
+    await expect(target).toBeFocused()
 
     for (const scheme of ['light', 'dark'] as const) {
       await setScheme(page, scheme)
       await page.waitForTimeout(250)
+      // Measured now: content that came later has moved the element, and the page may have to follow it.
+      await target.scrollIntoViewIfNeeded()
+      // A part inside a component is shown with its whole component, the ring included.
+      const frame = await target.evaluateHandle((element) => {
+        const root = element.getRootNode()
+
+        return root instanceof ShadowRoot ? root.host : element
+      })
+      const box = await frame.asElement()!.boundingBox()
 
       if (box) {
         await page.screenshot({ path: join(SHOTS!, `de-${scheme === 'light' ? 'hell' : 'dunkel'}-${name}.png`), clip: { x: Math.max(0, box.x - 16), y: Math.max(0, box.y - 16), width: box.width + 32, height: box.height + 32 } })

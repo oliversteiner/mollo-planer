@@ -111,20 +111,24 @@ async function saveEdit(): Promise<void> {
                 appearance="plain"
                 variant="neutral"
                 size="s"
-                :aria-label="t('common.edit')"
                 @click="startEditing(comment)"
               >
-                <wa-icon name="pen"></wa-icon>
+                <wa-icon
+                  name="pen"
+                  :label="t('common.edit')"
+                ></wa-icon>
               </wa-button>
               <wa-button
                 v-if="comment.viewerCanDelete"
                 appearance="plain"
                 variant="neutral"
                 size="s"
-                :aria-label="t('common.delete')"
                 @click="deletion.remove(comment.id)"
               >
-                <wa-icon name="trash"></wa-icon>
+                <wa-icon
+                  name="trash"
+                  :label="t('common.delete')"
+                ></wa-icon>
               </wa-button>
             </span>
           </div>

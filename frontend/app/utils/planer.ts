@@ -7,7 +7,8 @@ import { renderPlaner } from '#planer-core/render-planer.mjs'
 
 export interface PlanerLabel {
   key: string
-  names: Record<string, string>
+  /** Free: without a name the key is shown. */
+  names?: Record<string, string>
   category?: string | null
   color: string
 }

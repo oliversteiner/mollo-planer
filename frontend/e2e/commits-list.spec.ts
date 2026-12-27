@@ -47,7 +47,7 @@ test('commits: two are listed, one more is added, one is removed', async ({ page
   await page.waitForTimeout(1000)
   await screenshot(page, 'de-commit-hinzugefuegt')
 
-  await page.locator('wa-button[aria-label="Commit 9c45cb9 entfernen"]:visible').click()
+  await page.locator('wa-button:has(wa-icon[aria-label="Commit 9c45cb9 entfernen"]):visible').click()
   await expect(items).toHaveText(['83258dd', 'abc1234'])
   await page.waitForTimeout(1000)
 
@@ -66,6 +66,6 @@ test('commits: two are listed, one more is added, one is removed', async ({ page
   await context.addCookies([{ name: 'locale', value: 'en', url: FRONTEND_URL }])
   // The open task is in the address, so the details open again after the reload.
   await page.reload()
-  await expect(page.locator('wa-button[aria-label="Remove commit 83258dd"]:visible')).toBeVisible()
+  await expect(page.locator('wa-button:has(wa-icon[aria-label="Remove commit 83258dd"]):visible')).toBeVisible()
   await screenshot(page, 'en-commits')
 })

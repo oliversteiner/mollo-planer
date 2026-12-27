@@ -142,7 +142,8 @@ class McpOAuthTest extends TestCase
         $names = $this->tools($token);
         $this->assertContains('export_plan', $names);
         $this->assertContains('list_projects', $names);
-        foreach (['import_plan', 'update_tasks', 'add_comment', 'create_idea'] as $writing) {
+        $this->assertContains('get_document', $names);
+        foreach (['import_plan', 'update_tasks', 'add_comment', 'create_idea', 'create_document', 'update_document'] as $writing) {
             $this->assertNotContains($writing, $names);
         }
 

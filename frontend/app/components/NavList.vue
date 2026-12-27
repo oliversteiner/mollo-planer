@@ -102,9 +102,10 @@ ul {
   inline-size: 1.25em;
 }
 
+/* Inside the link: the list of the projects scrolls and would cut the ring of its first and last entry. */
 .nav-link:focus-visible {
   outline: var(--wa-focus-ring);
-  outline-offset: var(--wa-focus-ring-offset);
+  outline-offset: calc(-1 * var(--wa-focus-ring-width));
 }
 
 .nav-link-active,

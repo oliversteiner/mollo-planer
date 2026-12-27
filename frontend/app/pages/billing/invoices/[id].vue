@@ -341,10 +341,12 @@ const address = computed(() => {
                     size="s"
                     appearance="plain"
                     variant="neutral"
-                    :aria-label="t('billing.invoice.removeItem', { title: item.title })"
                     @click="removing = { id: item.id, title: item.title }"
                   >
-                    <wa-icon name="xmark"></wa-icon>
+                    <wa-icon
+                      name="xmark"
+                      :label="t('billing.invoice.removeItem', { title: item.title })"
+                    ></wa-icon>
                   </wa-button>
                 </div>
                 <FormTextarea

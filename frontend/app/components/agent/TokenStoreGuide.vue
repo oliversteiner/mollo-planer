@@ -18,6 +18,8 @@ const toast = useToast()
 
 const guideUrl = computed(() => (locale.value === 'en' ? '/mcp/' : '/mcp/de/'))
 const preselected = tokenStoreSystem(navigator.userAgent)
+/** wa-tab-group opens its first tab when none is named; the name of no tab leaves all of them closed. */
+const NO_TAB = 'none'
 const systems = computed(() => TOKEN_STORE_SYSTEMS.map(system => ({ system, steps: tokenStoreSteps(system, props.name) })))
 
 async function copy(text: string): Promise<void> {
@@ -43,10 +45,12 @@ async function copy(text: string): Promise<void> {
         <wa-button
           appearance="outlined"
           variant="neutral"
-          :aria-label="t('agents.launch.copy')"
           @click="copy(`mollo-planer agent setup ${slug}`)"
         >
-          <wa-icon name="copy"></wa-icon>
+          <wa-icon
+            name="copy"
+            :label="t('agents.launch.copy')"
+          ></wa-icon>
         </wa-button>
       </div>
       <NuxtLink
@@ -56,9 +60,12 @@ async function copy(text: string): Promise<void> {
         {{ t('agents.tokenStore.launchTab') }}
       </NuxtLink>
       <p>{{ t('agents.tokenStore.byHand', { name }) }}</p>
+      <p v-if="!preselected">
+        {{ t('agents.tokenStore.windows') }}
+      </p>
 
       <wa-tab-group
-        :active="preselected"
+        :active="preselected ?? NO_TAB"
         :aria-label="t('agents.tokenStore.systemsLabel')"
         @wa-tab-show.stop
       >
@@ -90,10 +97,12 @@ async function copy(text: string): Promise<void> {
                 <wa-button
                   appearance="outlined"
                   variant="neutral"
-                  :aria-label="t('agents.launch.copy')"
                   @click="copy(command)"
                 >
-                  <wa-icon name="copy"></wa-icon>
+                  <wa-icon
+                    name="copy"
+                    :label="t('agents.launch.copy')"
+                  ></wa-icon>
                 </wa-button>
               </div>
             </li>
@@ -105,10 +114,12 @@ async function copy(text: string): Promise<void> {
               <wa-button
                 appearance="outlined"
                 variant="neutral"
-                :aria-label="t('agents.launch.copy')"
                 @click="copy(tokenCheckCommand(name))"
               >
-                <wa-icon name="copy"></wa-icon>
+                <wa-icon
+                  name="copy"
+                  :label="t('agents.launch.copy')"
+                ></wa-icon>
               </wa-button>
             </div>
             <p>{{ t(entry.system === 'linux-terminal' ? 'agents.tokenStore.keepPass' : 'agents.tokenStore.keep') }}</p>
@@ -125,7 +136,9 @@ async function copy(text: string): Promise<void> {
           rel="noopener"
         >{{ t('admin.users.access.guide') }}</a>
       </p>
-      <p>{{ t('agents.tokenStore.windows') }}</p>
+      <p v-if="preselected">
+        {{ t('agents.tokenStore.windows') }}
+      </p>
     </div>
   </wa-details>
 </template>

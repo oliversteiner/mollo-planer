@@ -88,10 +88,12 @@ async function confirmRevoke(): Promise<void> {
             <wa-button
               appearance="outlined"
               variant="neutral"
-              :aria-label="t('claude.copyToken')"
               @click="copy(created.plainTextToken)"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('claude.copyToken')"
+              ></wa-icon>
             </wa-button>
           </div>
         </FormField>
@@ -104,10 +106,12 @@ async function confirmRevoke(): Promise<void> {
             <wa-button
               appearance="outlined"
               variant="neutral"
-              :aria-label="t('claude.copyCommand')"
               @click="copy(command)"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('claude.copyCommand')"
+              ></wa-icon>
             </wa-button>
           </div>
         </FormField>
@@ -120,10 +124,12 @@ async function confirmRevoke(): Promise<void> {
             <wa-button
               appearance="outlined"
               variant="neutral"
-              :aria-label="t('claude.copyDesktop')"
               @click="copy(desktopConfig)"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('claude.copyDesktop')"
+              ></wa-icon>
             </wa-button>
           </div>
         </FormField>
@@ -187,10 +193,12 @@ async function confirmRevoke(): Promise<void> {
             appearance="plain"
             variant="neutral"
             size="s"
-            :aria-label="t('claude.revoke', { name: token.name })"
             @click="revoking = { id: token.id, name: token.name }"
           >
-            <wa-icon name="trash"></wa-icon>
+            <wa-icon
+              name="trash"
+              :label="t('claude.revoke', { name: token.name })"
+            ></wa-icon>
           </wa-button>
         </li>
       </ul>

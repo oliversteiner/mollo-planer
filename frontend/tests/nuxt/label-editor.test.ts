@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import LabelEditor from '~/components/label/Editor.vue'
 import type { LabelRow } from '~/utils/labels'
 import { rowFromLabel } from '~/utils/labels'
+import { buttonsNamed } from './support/names'
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -58,11 +59,20 @@ describe('LabelEditor', () => {
   it('moves and removes rows', async () => {
     const { editor, updates } = await mountEditor(rows())
 
-    await editor.find('wa-button[aria-label="«Idee» nach oben"]').trigger('click')
+    await buttonsNamed(editor, '«Idee» nach oben')[0]!.trigger('click')
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee', 'bug'])
 
-    await editor.find('wa-button[aria-label="«Fehler» entfernen"]').trigger('click')
+    await buttonsNamed(editor, '«Fehler» entfernen')[0]!.trigger('click')
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee'])
+  })
+
+  it('turns off capital letters, correction and spelling for a new key (Auftrag 153)', async () => {
+    const { editor } = await mountEditor([{ ...rows()[0]!, key: undefined, keyDraft: 'neu' }])
+    const field = editor.find('wa-input.label-row-key')
+    const setting = (name: string) => String((field.element as unknown as Record<string, unknown>)[name] ?? field.attributes(name))
+
+    // wa-input holds the last two as booleans and writes them as «off» and «false» on the inner field.
+    expect(['autocapitalize', 'autocorrect', 'spellcheck'].map(setting)).toEqual(['off', 'false', 'false'])
   })
 
   it('marks every wrong key and both of a pair that stands twice, after an attempt to save', async () => {

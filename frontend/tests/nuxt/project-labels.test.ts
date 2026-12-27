@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import ProjectLabelsFormModal from '~/components/project/LabelsFormModal.vue'
 import ProjectTemplateLabelsModal from '~/components/project/TemplateLabelsModal.vue'
 import { installElementInternals } from './support/element-internals'
+import { buttonsNamed } from './support/names'
 
 const { update, apply, templates } = vi.hoisted(() => ({ update: vi.fn(), apply: vi.fn(), templates: { value: { templates: [] as unknown[] } } }))
 
@@ -37,8 +38,8 @@ describe('ProjectLabelsFormModal', () => {
   it('asks before taking labels away and names the labels and the tasks', async () => {
     const form = await mountSuspended(ProjectLabelsFormModal, { props: { open: true, projectId: '5', locale: 'de', labels } })
 
-    await form.find('wa-button[aria-label="«Fehler» entfernen"]').trigger('click')
-    await form.find('wa-button[aria-label="«Idee» entfernen"]').trigger('click')
+    await buttonsNamed(form, '«Fehler» entfernen')[0]!.trigger('click')
+    await buttonsNamed(form, '«Idee» entfernen')[0]!.trigger('click')
     await form.find('form').trigger('submit')
     await flushPromises()
 

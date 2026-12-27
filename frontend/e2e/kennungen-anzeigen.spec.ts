@@ -69,9 +69,9 @@ test('references show as a pill, mark as a whole and open nothing', async ({ pag
   await todoRef.dblclick()
   expect(await selection(page)).toBe(`t-${todoId}`)
 
-  // Kanban card: the reference is in front of the todo name; a double-click opens no edit dialog.
+  // Kanban card: the reference is in the first row, the todo has its own line; a double-click opens no edit dialog.
   await page.goto(`/projects/${projectId}/kanban`)
-  const cardRef = page.locator('.task-card-todo .item-ref-text', { hasText: `k-${taskId}` })
+  const cardRef = page.locator('.task-card .item-ref-text', { hasText: `k-${taskId}` })
   await expect(cardRef).toBeVisible()
   await expect(page.locator('.task-card-todo')).toContainText('Kennungs-ToDo')
   await screenshot(page, 'de-hell-kanban-kennung')
@@ -115,6 +115,6 @@ test('references show as a pill, mark as a whole and open nothing', async ({ pag
   await expect(darkRef).toBeVisible()
   await screenshot(page, 'de-dunkel-390-zeitachse-kennungen')
   await page.goto(`/projects/${projectId}/kanban`)
-  await expect(page.locator('.task-card-todo .item-ref-text')).toBeVisible()
+  await expect(page.locator('.task-card .item-ref-text')).toBeVisible()
   await screenshot(page, 'de-dunkel-390-kanban-kennung')
 })

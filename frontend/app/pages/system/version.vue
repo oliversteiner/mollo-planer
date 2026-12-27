@@ -101,10 +101,12 @@ const KIND_VARIANT: Record<ChangeKind, 'success' | 'brand' | 'warning'> = {
             appearance="plain"
             variant="neutral"
             data-help="system.copyBuild"
-            :aria-label="t('build.copy')"
             @click="copyIdentifier"
           >
-            <wa-icon name="copy"></wa-icon>
+            <wa-icon
+              name="copy"
+              :label="t('build.copy')"
+            ></wa-icon>
           </wa-button>
           <wa-tooltip :for="copyButtonId">
             {{ t('build.copy') }}

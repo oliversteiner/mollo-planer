@@ -270,3 +270,33 @@ input DocumentShareInput {
   userId: ID!
   access: DocumentShareAccess!
 }
+
+"What the board is about. Person and label must both match."
+input KanbanFilterInput {
+  scope: KanbanScope = UNRELEASED
+  "Only this milestone (then scope does not count). One of another project gives an empty board, like an unknown one."
+  milestoneId: ID
+  person: KanbanPerson
+  "Only tasks of this person (when person is not given)"
+  assigneeId: ID
+  labelId: ID
+}
+
+"What the page shows of a column of the board"
+input KanbanColumnInput {
+  status: TaskStatus!
+  "Only the numbers, no cards and no rows"
+  closed: Boolean = false
+  "Flat column: how many cards. Default: 20 in DONE, 30 in the others."
+  first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  "Grouped column: how many todo rows. Default: 50."
+  todoRows: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  "Grouped column: the opened todos. The first one always brings its cards."
+  todos: [KanbanOpenTodoInput!]
+}
+
+input KanbanOpenTodoInput {
+  id: ID!
+  "Default: 30"
+  first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+}

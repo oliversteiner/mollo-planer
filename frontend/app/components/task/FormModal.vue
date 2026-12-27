@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { createTaskMutation, updateTaskMutation } from '~/graphql/task'
+import type { ToastOptions } from '~/composables/useToast'
 import { isEmptyDocument } from '~/utils/rich-text'
 
 export interface TaskFormTarget {
@@ -21,6 +22,14 @@ export interface TaskFormTarget {
   }
 }
 
+export interface CreatedTask {
+  id: string
+  title: string
+  todoId: string
+  assigneeId: string | null
+  labelIds: readonly string[]
+}
+
 /**
  * Create a task (with todo and assignee) or change one (title, icon, due
  * date, description). Assignment of an existing task is in the details.
@@ -29,6 +38,8 @@ const props = defineProps<{
   target: TaskFormTarget | null
   todos: { id: string, title: string, milestone: { title: string } }[]
   members: { id: string, name: string }[]
+  /** Another message for a new task, for example where the page does not show it; null: the usual one. */
+  createdMessage?: (task: CreatedTask) => ToastOptions | null
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -103,12 +114,21 @@ async function submit(): Promise<void> {
   }
   const task = props.target?.task
   const joining = !task && assignee.willJoin(state.assigneeId)
-  const result = await run<unknown>(() => task
-    ? updateTask({ id: task.id, input: fields })
-    : createTask({ input: { ...fields, todoId: state.todoId, assigneeId: state.assigneeId, labelIds: state.labelIds } }))
+  let created: CreatedTask | null = null
+  const result = await run<unknown>(async () => {
+    if (task) {
+      return updateTask({ id: task.id, input: fields })
+    }
+    const choice = { todoId: state.todoId, assigneeId: state.assigneeId, labelIds: [...state.labelIds] }
+    const answer = await createTask({ input: { ...fields, ...choice } })
+    const id = answer?.data?.createTask.id
+    created = id ? { id, title: fields.title, ...choice } : null
+
+    return answer
+  })
 
   if (result) {
-    toast.add({ title: t('task.saved'), color: 'success' })
+    toast.add((created && props.createdMessage?.(created)) ?? { title: t('task.saved'), color: 'success' })
     if (joining && state.assigneeId) {
       assignee.announceJoined(state.assigneeId)
     }
@@ -134,7 +154,7 @@ async function submit(): Promise<void> {
         name="todoId"
         :items="todoItems"
         :label="t('task.todo')"
-        :error="errors.todoId"
+        :error="errors.todoId ?? errors.status"
         required
       />
 

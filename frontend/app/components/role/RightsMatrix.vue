@@ -171,9 +171,14 @@ function has(row: MatrixRow, role: { key: string }): boolean {
   background-color: var(--wa-color-surface-default);
 }
 
+/* The ring goes around the frame: inside, the head and the first column (sticky) would cover it. */
 .rights-matrix-scroll:focus-visible {
+  outline: none;
+}
+
+.rights-matrix-frame:has(> .rights-matrix-scroll:focus-visible) {
   outline: var(--wa-focus-ring);
-  outline-offset: calc(-1 * var(--wa-focus-ring-width));
+  outline-offset: var(--wa-focus-ring-offset);
 }
 
 .rights-matrix {

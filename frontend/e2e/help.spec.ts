@@ -34,7 +34,7 @@ test('help: overview, chapter, copy a prompt, switch the pictures', async ({ pag
 
   // Copy the first prompt.
   await page.locator('[data-copy-prompt]').first().click()
-  await expect(page.getByText('Prompt kopiert.')).toBeVisible()
+  await expect(page.locator('wa-toast-item', { hasText: 'Prompt kopiert.' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   await expect(page.locator('.help-prompt-text').first()).toHaveText(copied)
 

@@ -253,10 +253,12 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
             appearance="plain"
             variant="danger"
             size="s"
-            :aria-label="t('common.delete')"
             @click="task && deletion.remove(task.id)"
           >
-            <wa-icon name="trash"></wa-icon>
+            <wa-icon
+              name="trash"
+              :label="t('common.delete')"
+            ></wa-icon>
           </wa-button>
         </div>
       </div>

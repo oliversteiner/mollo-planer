@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import TaskDetail from '~/components/task/Detail.vue'
+import { buttonsNamed } from './support/names'
 
 /** Auftrag 120 B: the task details give the repository of the project to the commit list. */
 const answer = ref<Record<string, unknown>>({})
@@ -37,8 +38,7 @@ describe('TaskDetail: link button of the commits', () => {
     const detail = await mountSuspended(TaskDetail, { props })
     await flushPromises()
 
-    const link = detail.find('wa-button[aria-label="Commit 83258dd auf GitHub öffnen"]')
-    expect(link.exists()).toBe(true)
+    const link = buttonsNamed(detail, 'Commit 83258dd auf GitHub öffnen')[0]!
     expect((link.element as unknown as { href: string }).href).toBe('https://github.com/owner/name/commit/83258dd0aa11')
   })
 
@@ -48,6 +48,6 @@ describe('TaskDetail: link button of the commits', () => {
     await flushPromises()
 
     expect(detail.find('.commit-item').exists()).toBe(true)
-    expect(detail.find('wa-button[aria-label$="auf GitHub öffnen"]').exists()).toBe(false)
+    expect(buttonsNamed(detail, /auf GitHub öffnen$/)).toHaveLength(0)
   })
 })

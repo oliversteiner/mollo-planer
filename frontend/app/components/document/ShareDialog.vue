@@ -139,10 +139,12 @@ async function submit(): Promise<void> {
               appearance="plain"
               variant="neutral"
               size="s"
-              :aria-label="t('documents.sharing.remove', { name: share.name })"
               @click="shares = shares.filter(entry => entry.userId !== share.userId)"
             >
-              <wa-icon name="xmark"></wa-icon>
+              <wa-icon
+                name="xmark"
+                :label="t('documents.sharing.remove', { name: share.name })"
+              ></wa-icon>
             </wa-button>
           </li>
         </ul>

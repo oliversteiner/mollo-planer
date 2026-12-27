@@ -16,6 +16,8 @@ return [
         'recipient_right_plan' => ':name may not import plans into the project “:project”.',
         'project_required' => 'An addition needs the project it belongs to.',
         'limit' => 'You already have :limit open proposals. Wait until one is adopted or discarded.',
+        'template_new_project' => 'Labels of a template are only for a new project.',
+        'template_unused' => 'The draft has labels of its own. The template “:template” is not used.',
         'no_draft' => 'The proposal has no draft. Adjust it in the assistant.',
         'project_gone' => 'The project of this proposal no longer exists.',
         'project_archived' => 'The project “:project” is archived.',

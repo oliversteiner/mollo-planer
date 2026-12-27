@@ -162,10 +162,12 @@ function actions(client: Client): ActionMenuItem[][] {
             <wa-button
               appearance="outlined"
               variant="neutral"
-              :aria-label="t('admin.oauthClients.copySecret')"
               @click="copySecret"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('admin.oauthClients.copySecret')"
+              ></wa-icon>
             </wa-button>
           </div>
         </FormField>

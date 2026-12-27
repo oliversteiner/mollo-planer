@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import * as OTPAuth from 'otpauth'
-import { backendEnv, E2E_PASSWORD, E2E_RECOVERY_CODES, E2E_TOTP_SECRET, MAILPIT_URL } from './environment'
+import { backendEnv, E2E_PASSWORD, E2E_RECOVERY_CODES, E2E_TOTP_SECRET, LAST_CODES, MAILPIT_URL } from './environment'
 
 export const PASSWORD = E2E_PASSWORD
 export const TOTP_SECRET = E2E_TOTP_SECRET
@@ -186,18 +187,20 @@ export async function addVirtualAuthenticator(page: Page): Promise<void> {
 
 // ─── Accounts and codes ──────────────────────────────────────────
 
-let lastCode: { secret: string, code: string } | null = null
-
-/** A code the server has not seen yet: Fortify refuses a code a second time, so wait for the next 30 seconds. */
+/**
+ * A code the server has not seen yet: Fortify refuses a code a second time, so wait for the next 30 seconds. The last code
+ * is kept in a file: the test after a failed one runs in a new process and would send the same code again.
+ */
 export async function freshTotp(secret: string): Promise<string> {
+  const lastCodes: Record<string, string> = existsSync(LAST_CODES) ? JSON.parse(readFileSync(LAST_CODES, 'utf8')) : {}
   let code = totp(secret)
 
-  if (lastCode?.secret === secret && lastCode.code === code) {
+  if (lastCodes[secret] === code) {
     await new Promise(resolve => setTimeout(resolve, 30_500 - (Date.now() % 30_000)))
     code = totp(secret)
   }
 
-  lastCode = { secret, code }
+  writeFileSync(LAST_CODES, JSON.stringify({ ...lastCodes, [secret]: code }))
 
   return code
 }
@@ -297,7 +300,7 @@ export async function resetTwoFactorInUi(adminPage: Page, email: string, name = 
   await adminPage.goto('/admin/users')
   const row = adminPage.locator('li').filter({ hasText: email })
 
-  await row.locator(`wa-button[aria-label="Aktionen für ${name}"]`).click()
+  await row.locator(`wa-button:has(wa-icon[aria-label="Aktionen für ${name}"])`).click()
   await row.locator('wa-dropdown-item', { hasText: '2FA zurücksetzen' }).click()
   await expect(adminPage.getByText(`Hast du auf anderem Weg geprüft, dass die Anfrage wirklich von ${name} kommt (Anruf, persönlich)?`)).toBeVisible()
   await expectAtMostOneDialog(adminPage)
@@ -312,7 +315,7 @@ export async function approveInUi(adminPage: Page, email: string): Promise<void>
 
   await row.getByRole('button', { name: 'Freigeben' }).click()
   await expect(row.getByRole('button', { name: 'Freigeben' })).toHaveCount(0)
-  await expect(row.locator('wa-button[aria-label^="Aktionen für"]')).toHaveCount(1)
+  await expect(row.locator('wa-button:has(wa-icon[aria-label^="Aktionen für"])')).toHaveCount(1)
 }
 
 /** The admin rejects a person (with the question before): the row is gone. */

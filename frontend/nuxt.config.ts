@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { appPackages } from './scripts/app-packages.mjs'
 import { resolveIconSource } from './scripts/icon-source.mjs'
 
 // Icons: Font Awesome Pro "Duotone Light" from frontend/vendor (private repository, `npm run icons:fetch`), else
@@ -55,7 +56,7 @@ export default defineNuxtConfig({
   },
 
   // Web Awesome (theme, native styles, utilities), then the own styles.
-  css: ['~/assets/css/webawesome.css', '~/assets/css/base.css', '~/assets/css/rich-text.css', '~/assets/css/animations.css', '~/assets/css/zen.css'],
+  css: ['~/assets/css/webawesome.css', '~/assets/css/base.css', '~/assets/css/rich-text.css', '~/assets/css/animations.css', '~/assets/css/status.css', '~/assets/css/zen.css'],
 
   // Web Awesome components are custom elements (wa-*), not Vue components.
   vue: {
@@ -99,7 +100,9 @@ export default defineNuxtConfig({
       fs: { allow: ['..'] },
       // The dev server answers to the IP of the Mac too (Vite blocks unknown host names otherwise).
       allowedHosts: true
-    }
+    },
+    // All packages at the start, not on the first visit of a page (see scripts/app-packages.mjs).
+    optimizeDeps: { include: appPackages(fileURLToPath(new URL('./app', import.meta.url))) }
   },
 
   hooks: {
