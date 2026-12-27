@@ -39,7 +39,7 @@ function contrasts(page: Page): Promise<{ track: number, arcOnTrack: number }> {
     const resolved = (name: string) => {
       const probe = document.createElement('i')
       probe.style.color = `var(${name})`
-      spinner.append(probe)
+      spinner.shadowRoot!.append(probe)
       const color = getComputedStyle(probe).color
       probe.remove()
 
@@ -128,6 +128,8 @@ test('the guide for tokens on Windows: the note first, no tab chosen, the tabs s
     for (const language of ['de', 'en'] as const) {
       await context.addCookies([{ name: 'locale', value: language, url: page.url() }])
       await page.goto(`/admin/agents/${agent}#zugaenge`)
+      // The same address with a hash does not load again by itself: the language would stay.
+      await page.reload()
       const guide = page.locator('[data-help="agent.storeToken"]')
       await guide.getByRole('button', { name: language === 'de' ? 'Token im Schlüsselbund ablegen' : 'Store this token in your keychain' }).click()
       const note = guide.getByText(language === 'de' ? 'Für Windows gibt es noch keinen eigenen Befehl.' : 'There is no command for Windows itself yet.')
