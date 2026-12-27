@@ -66,6 +66,15 @@ describe('LabelEditor', () => {
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee'])
   })
 
+  it('turns off capital letters, correction and spelling for a new key (Auftrag 153)', async () => {
+    const { editor } = await mountEditor([{ ...rows()[0]!, key: undefined, keyDraft: 'neu' }])
+    const field = editor.find('wa-input.label-row-key')
+    const setting = (name: string) => String((field.element as unknown as Record<string, unknown>)[name] ?? field.attributes(name))
+
+    // wa-input holds the last two as booleans and writes them as «off» and «false» on the inner field.
+    expect(['autocapitalize', 'autocorrect', 'spellcheck'].map(setting)).toEqual(['off', 'false', 'false'])
+  })
+
   it('marks every wrong key and both of a pair that stands twice, after an attempt to save', async () => {
     const added = (keyDraft: string, name = '') => ({ ...rowFromLabel({ key: '', names: name ? [{ locale: 'DE', name }] : [], color: 'RED' }), key: undefined, keyDraft })
     const { editor } = await mountEditor([...rows(), added('spons!'), added('????'), added('bug'), added('')])

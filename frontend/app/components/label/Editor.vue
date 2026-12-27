@@ -184,6 +184,9 @@ defineExpose({ validate })
             hide-label
             :placeholder="t('labels.key')"
             :maxlength="MAX_KEY_LENGTH"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
             :invalid="isInvalid(row, 'key')"
             class="label-row-key"
             @update:model-value="setKey(row, $event)"
