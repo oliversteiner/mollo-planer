@@ -8,7 +8,9 @@ K2b (Auftrag 125, 2026-12-26): the rights are split. The base has its own (`Core
 
 K2c (Auftrag 125, 2026-12-26): agents know their areas only through `Core\Agents\AgentAreas` (in the planner: `Services\ProjectAgentAreas`). Nothing is left for K2; what needs the user split (member search) is K3, the schema types K5, the two agent components K6.
 
-K3a (Auftrag 126, 2026-12-27): `Models\User` holds only the account; what the planner adds is in the trait `Models\Concerns\HasPlannerRelations`. `GraphQL\Queries\MemberCandidates` is core: it knows the area only through `Core\Rights\AreaDirectory` (in the planner: `Services\ProjectAreaDirectory`) and the right to create one only through `RightsCatalog::$createArea`. The cut through `type User` is written down under K5. K3b (deleting an account through an event) is still open.
+K3a (Auftrag 126, 2026-12-27): `Models\User` holds only the account; what the planner adds is in the trait `Models\Concerns\HasPlannerRelations`. `GraphQL\Queries\MemberCandidates` is core: it knows the area only through `Core\Rights\AreaDirectory` (in the planner: `Services\ProjectAreaDirectory`) and the right to create one only through `RightsCatalog::$createArea`. The cut through `type User` is written down under K5.
+
+K3b (Auftrag 126, 2026-12-27): deleting an account is core (`Services\UserDeletion`, `Observers\UserObserver`, moved with K6). What the app holds for an account, and why it keeps one, it registers through `Core\Accounts\AccountHoldings` (in the planner: `Services\PlannerAccountHoldings`). The app's data still follows the account through its foreign keys, so there is nothing to clean up in code and no event of its own.
 
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
@@ -25,7 +27,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 143 | 65 | 232 | 13 | 453 |
+| Backend: classes | 146 | 65 | 233 | 11 | 455 |
 | Backend: config | 16 | 2 | 1 | 2 | 21 |
 | Backend: language files | 6 | 4 | 12 | 4 | 26 |
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
@@ -39,9 +41,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **394** | **108** | **606** | **71** | **1179** |
+| **All** | **397** | **108** | **607** | **69** | **1181** |
 
-`App\Core` today: 78 classes (Accounts 13, Agents 19, Identity 23, Pdf 8, Rights 8, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 79 classes (Accounts 14, Agents 19, Identity 23, Pdf 8, Rights 8, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -71,11 +73,6 @@ Units per kind. To measure progress, count again after each step: core and ident
 #### H2 · Help anchors into the kit part (1)
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
-
-#### K3 · Separate the user (2, both K3b)
-
-* `Observers\UserObserver` (Backend: classes): core part in the kit, app clean-up as a listener of the app
-* `Services\UserDeletion` (Backend: classes): core deletes the account, the app registers its clean-up
 
 #### K4 · Menu as data (shell, palette, zen, registrations) (22)
 
@@ -203,6 +200,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Console\Concerns\AsksBeforeWriting` | core | helpers for all commands | `core` package | `Models\User` | K6 |
 | `Console\Concerns\ManagesUserAccounts` | core | helpers for all commands | `core` package | `Models\User` | K6 |
 | `Console\ConsoleLocale` | core | helpers for all commands | `core` package | – | K6 |
+| `Core\Accounts\AccountHoldings` | core | contract: what the app holds for an account that is to be deleted (Auftrag 126, K3b) | `core` package | – | – |
 | `Core\Accounts\AccountReferences` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AccountsServiceProvider` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AgentAccountCreated` | core | save accounts and keep them locally (base package) | `core` package | – | – |
@@ -456,7 +454,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Models\TaskCommit` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Template` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Todo` | app | domain model | – (stays in the planner) | – | – |
-| `Models\User` | mixed | account (core); the relations of the planner come from the trait `Models\Concerns\HasPlannerRelations` (K3a). Split done, the class moves with K6 | split | `Models\Concerns\HasPlannerRelations`, `Observers\UserObserver` | K6 |
+| `Models\User` | mixed | account (core); the relations of the planner come from the trait `Models\Concerns\HasPlannerRelations` (K3a). Split done, the class moves with K6 | split | `Models\Concerns\HasPlannerRelations` | K6 |
 | `Notifications\AccountApproved` | identity | mails about account and security | `identity` module | – | K6 |
 | `Notifications\AccountRejected` | identity | mails about account and security | `identity` module | – | K6 |
 | `Notifications\AgentAccessChange` | core | invitation, agent access | `core` package | – | K6 |
@@ -475,7 +473,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Observers\ProjectObserver` | app | status and revision of the plan | – (stays in the planner) | – | – |
 | `Observers\TaskObserver` | app | status and revision of the plan | – (stays in the planner) | – | – |
 | `Observers\TodoObserver` | app | status and revision of the plan | – (stays in the planner) | – | – |
-| `Observers\UserObserver` | mixed | account events, also cleans up app data. Split: core part in the kit, app clean-up as a listener of the app | split | `Models\User` | K3 |
+| `Observers\UserObserver` | core | account events: avatar and tokens go with the account | `core` package | `Models\User` | K6 |
 | `Planer\Canonical` | app | planner format, import, export, RichText | – (stays in the planner) | – | – |
 | `Planer\Export` | app | planner format, import, export, RichText | – (stays in the planner) | – | – |
 | `Planer\ExportFilter` | app | planner format, import, export, RichText | – (stays in the planner) | – | – |
@@ -541,6 +539,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Services\PlanTaskUpdates` | app | domain service | – (stays in the planner) | – | – |
 | `Services\PlanTaskUpdatesRefused` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectLabels` | app | domain service | – (stays in the planner) | – | – |
+| `Services\PlannerAccountHoldings` | app | what the planner holds for an account (Auftrag 126, K3b) | – (stays in the planner) | – | – |
 | `Services\ProjectAgentAreas` | app | the areas of agents are projects (implements `Core\Agents\AgentAreas`) | – (stays in the planner) | – | – |
 | `Services\ProjectAreaDirectory` | app | the areas are projects (implements `Core\Rights\AreaDirectory`) | – (stays in the planner) | – | – |
 | `Services\ProjectMembership` | app | domain service | – (stays in the planner) | – | – |
@@ -552,7 +551,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Services\TaskNotifier` | app | domain service | – (stays in the planner) | – | – |
 | `Services\TrashListing` | mixed | trash: flow is core, almost everything else app. Split: trash in core with registered kinds | split | `Enums\DocumentAccess`, `Models\Comment`, `Models\Document`, `Models\Idea`, `Models\Milestone`, `Models\Project`, `Models\Task`, `Models\Todo`, `Models\User`, `Support\RichTextDocument` | K6 |
 | `Services\UserAvatar` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
-| `Services\UserDeletion` | mixed | deletes an account, also cleans up app data. Split: core deletes the account, the app registers its clean-up | split | `Enums\Right`, `Models\Comment`, `Models\Idea`, `Models\Project`, `Models\Task`, `Models\User`, `Support\ProjectHolders` | K3 |
+| `Services\UserDeletion` | core | deletes an account; the app takes part through `Core\Accounts\AccountHoldings` (Auftrag 126, K3b) | `core` package | `Models\User` | K6 |
 | `Services\UserInvitation` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
 | `Services\UserSecurity` | identity | security state of an account | `identity` module | `Models\User` | K6 |
 | `Support\AccountReadiness` | identity | sign-in, password, strong authentication | `identity` module | – | K6 |
