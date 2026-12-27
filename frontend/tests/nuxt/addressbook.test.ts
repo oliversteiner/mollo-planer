@@ -34,8 +34,8 @@ beforeEach(() => {
 describe('contact form', () => {
   const mount = (props: Record<string, unknown>) => mountSuspended(ContactFormModal, { props: { open: true, ...props } as never })
   type Form = Awaited<ReturnType<typeof mount>>
-  const type = async (form: Form, name: string, value: string) => {
-    form.findAllComponents({ name: 'FormInput' }).find(field => field.attributes('name') === name)!.vm.$emit('update:modelValue', value)
+  const type = async (form: Form, label: string, value: string) => {
+    form.findAllComponents({ name: 'FormInput' }).find(field => field.props('label') === label)!.vm.$emit('update:modelValue', value)
     await form.vm.$nextTick()
   }
   const kind = (form: Form) => form.findAllComponents({ name: 'FormSelect' })[0]!
@@ -44,18 +44,18 @@ describe('contact form', () => {
     const form = await mount({})
     expect(kind(form).props('modelValue')).toBe('PERSON')
 
-    await type(form, 'company', 'Alpen AG')
+    await type(form, 'Firma', 'Alpen AG')
     expect(kind(form).props('modelValue')).toBe('ORGANIZATION')
 
     kind(form).vm.$emit('update:modelValue', 'PERSON')
-    await type(form, 'company', 'Alpen AG Bern')
+    await type(form, 'Firma', 'Alpen AG Bern')
     expect(kind(form).props('modelValue')).toBe('PERSON')
   })
 
   it('sends type and phone, and tells the help and the page after the answer', async () => {
     const form = await mount({})
-    await type(form, 'name', 'Anna Beispiel')
-    await type(form, 'phone', ' 031 000 00 00 ')
+    await type(form, 'Name', 'Anna Beispiel')
+    await type(form, 'Telefon', ' 031 000 00 00 ')
     await form.find('form').trigger('submit')
     await vi.waitFor(() => expect(form.emitted('saved')).toEqual([['9', 'Anna Beispiel']]))
 
