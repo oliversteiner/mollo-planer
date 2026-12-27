@@ -67,20 +67,24 @@ class ListDocuments extends Tool
             return ToolResult::error('Project not found or not accessible.');
         }
 
-        $documents = Document::query()
+        $query = Document::query()
             ->select(['id', 'project_id', 'owner_id', 'title', 'kind', 'project_access', 'revision', 'updated_at', 'deleted_at'])
             ->visibleTo($actor)
             ->where('documents.project_id', $project->getKey())
             ->with('owner:id,name,is_agent')
             ->when(isset($validated['kind']), fn (Builder $query) => $query->where('documents.kind', $validated['kind']))
-            ->when(isset($validated['query']) && trim($validated['query']) !== '', fn (Builder $query) => LikeSearch::where($query, 'documents.title', trim($validated['query'])))
             ->when($cursor !== null, fn (Builder $query) => $query->where(fn (Builder $after) => $after
                 ->where('documents.updated_at', '<', $cursor['at'])
                 ->orWhere(fn (Builder $same) => $same->where('documents.updated_at', $cursor['at'])->where('documents.id', '<', (int) $cursor['id']))))
             ->orderByDesc('documents.updated_at')
             ->orderByDesc('documents.id')
-            ->limit($limit + 1)
-            ->get();
+            ->limit($limit + 1);
+
+        if (trim($validated['query'] ?? '') !== '') {
+            LikeSearch::where($query, 'documents.title', trim($validated['query']));
+        }
+
+        $documents = $query->get();
 
         $hasMore = $documents->count() > $limit;
         $documents = $documents->take($limit)->values()->each(fn (Document $document) => $document->setRelation('project', $project));
