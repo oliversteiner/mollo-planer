@@ -2,8 +2,9 @@
 import type { FormSelectItem } from '~/components/form/Select.vue'
 import type { PlanTargetKind } from '~/graphql/generated/graphql'
 /**
- * Chat with the AI assistant: messages, then three inputs below each other
- * (Auftrag 121 B1): the project, what to plan and the text with voice input.
+ * Chat with the AI assistant: messages, then three inputs (Auftrag 121 B1, 152):
+ * the project and what to plan, side by side where there is room, and below them
+ * the text with voice input.
  * Enter sends, Shift+Enter makes a new line. When an answer comes, the focus
  * goes to its first button (or back to the text field), so the next step is
  * one key away (G3).
@@ -66,19 +67,15 @@ const projectItems = computed<FormSelectItem[]>(() => [
 ])
 
 const projectHint = computed(() => {
-  const hint = props.projectNamed && props.projectId
-    ? t('assistant.chat.projectNamed')
-    : props.projectId ? t('assistant.chat.projectHint') : t('assistant.chat.projectHintAutomatic')
+  if (props.projectNamed && props.projectId) {
+    return t('assistant.chat.projectNamed')
+  }
 
-  return props.targetKindLocked ? `${hint} ${t('assistant.chat.locked')}` : hint
+  return props.projectId ? t('assistant.chat.projectHint') : t('assistant.chat.projectHintAutomatic')
 })
 
 /** The hint says what the current choice does (A-11). */
-const targetHint = computed(() => {
-  const hint = t(`assistant.chat.targetHints.${props.targetKind ?? 'AUTOMATIC'}`)
-
-  return props.targetKindLocked ? `${hint} ${t('assistant.chat.locked')}` : hint
-})
+const targetHint = computed(() => t(`assistant.chat.targetHints.${props.targetKind ?? 'AUTOMATIC'}`))
 
 const input = ref('')
 const list = ref<HTMLElement | null>(null)
@@ -121,6 +118,12 @@ function send() {
   speech.stop()
   emit('send', text)
   input.value = ''
+  resetHeight()
+}
+
+/** A height the person dragged is a style on the inner text field: the next message starts at the usual height. */
+function resetHeight(): void {
+  form.value?.querySelector('wa-textarea')?.shadowRoot?.querySelector('textarea')?.style.removeProperty('height')
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -255,33 +258,49 @@ watch(() => props.choices, () => {
         @submit.prevent="send"
       >
         <div class="chat-targets">
-          <FormSelect
-            :model-value="projectId ?? ''"
-            :items="projectItems"
-            :searchable="projectItems.length > 8"
-            :label="t('assistant.chat.project')"
-            :hint="projectHint"
-            :disabled="targetKindLocked || pending"
-            data-testid="assistant-project"
-            @update:model-value="emit('update:projectId', $event ? String($event) : null)"
-          />
-          <FormSelect
-            :model-value="targetKind ?? ''"
-            :items="targetKindItems"
-            :label="t('assistant.chat.targetKind')"
-            :hint="targetHint"
-            :disabled="targetKindLocked || pending"
-            data-testid="assistant-target"
-            @update:model-value="emit('update:targetKind', $event ? $event as PlanTargetKind : null)"
-          />
+          <div class="chat-target">
+            <FormSelect
+              :model-value="projectId ?? ''"
+              :items="projectItems"
+              :searchable="projectItems.length > 8"
+              :label="t('assistant.chat.project')"
+              :disabled="targetKindLocked || pending"
+              data-testid="assistant-project"
+              @update:model-value="emit('update:projectId', $event ? String($event) : null)"
+            />
+            <InfoHint
+              :about="t('assistant.chat.project')"
+              :text="projectHint"
+            />
+          </div>
+          <div class="chat-target">
+            <FormSelect
+              :model-value="targetKind ?? ''"
+              :items="targetKindItems"
+              :label="t('assistant.chat.targetKind')"
+              :disabled="targetKindLocked || pending"
+              data-testid="assistant-target"
+              @update:model-value="emit('update:targetKind', $event ? $event as PlanTargetKind : null)"
+            />
+            <InfoHint
+              :about="t('assistant.chat.targetKind')"
+              :text="targetHint"
+            />
+          </div>
         </div>
+        <p
+          v-if="targetKindLocked"
+          class="wa-caption-s chat-locked"
+        >
+          {{ t('assistant.chat.locked') }}
+        </p>
         <FormTextarea
           v-model="shown"
           :placeholder="speech.listening.value ? t('assistant.chat.listening') : t('assistant.chat.placeholder')"
           :label="t('assistant.chat.placeholder')"
           hide-label
-          :rows="2"
-          resize="auto"
+          resize="vertical"
+          class="chat-text"
           :disabled="pending"
           @keydown="onKeydown"
         />
@@ -444,6 +463,44 @@ watch(() => props.choices, () => {
   gap: var(--wa-space-xs);
 }
 
+.chat-target {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  /* The focus ring of the «i» needs its room beside the field. */
+  gap: var(--wa-space-xs);
+  min-inline-size: 0;
+}
+
+.chat-target > :first-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.chat-locked {
+  margin: 0;
+  color: var(--wa-color-text-quiet);
+}
+
+/*
+ * The text grows with what is written, up to a height that leaves room for the chat, and has a handle to drag. Browsers
+ * without field-sizing keep the first height and the handle. Web Awesome copies a dragged height to the frame, which would
+ * go beyond the limit: the frame follows the text field instead.
+ */
+.chat-text {
+  --lines: 3;
+}
+
+.chat-text::part(textarea) {
+  field-sizing: content;
+  min-block-size: calc(var(--lines) * 1lh + 2 * var(--wa-form-control-padding-block) - (1lh - 1em));
+  max-block-size: 40dvh;
+}
+
+.chat-text::part(base) {
+  block-size: auto !important;
+}
+
 .chat-voice-hint {
   margin: 0;
   color: var(--wa-color-text-quiet);
@@ -460,7 +517,27 @@ watch(() => props.choices, () => {
   }
 }
 
+/* Room for both (the room of the chat counts, not the window): side by side, and the row they save goes to the text. */
+@container chat-input (min-width: 36rem) {
+  .chat-targets {
+    flex-direction: row;
+    gap: var(--wa-space-m);
+  }
+
+  .chat-text {
+    --lines: 5;
+  }
+}
+
+/* A low window, wide or not: the chat and the buttons need the height. */
+@media (max-height: 44rem) {
+  .chat-text {
+    --lines: 2;
+  }
+}
+
 .chat-input {
+  container: chat-input / inline-size;
   padding: var(--wa-space-m);
   border-block-start: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
 }

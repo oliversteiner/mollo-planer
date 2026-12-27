@@ -284,6 +284,7 @@
     "loading": "Loading …",
     "loadError": "Loading did not work.",
     "retry": "Try again",
+    "moreAbout": "More about: {name}",
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",

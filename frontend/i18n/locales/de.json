@@ -284,6 +284,7 @@
     "loading": "Wird geladen …",
     "loadError": "Das Laden hat nicht geklappt.",
     "retry": "Erneut versuchen",
+    "moreAbout": "Mehr zu: {name}",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "edit": "Ändern",
