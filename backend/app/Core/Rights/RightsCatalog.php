@@ -9,8 +9,8 @@ use InvalidArgumentException;
  * one catalog in its service provider; App\Support\Rights reads it. The order is the one of the settings page and of
  * the GraphQL enum Right.
  *
- * The base also needs to know three rights of the app by what they mean, not by name: seeing every area, managing
- * every area, and deleting an area (who may delete it keeps it alive).
+ * The base also needs to know four rights of the app by what they mean, not by name: seeing every area, managing
+ * every area, deleting an area (who may delete it keeps it alive), and creating one (who may choose its members).
  */
 final readonly class RightsCatalog
 {
@@ -22,6 +22,7 @@ final readonly class RightsCatalog
      * @param  RegisteredRight  $viewAllAreas  see every area, even without membership (system)
      * @param  RegisteredRight  $manageAllAreas  every right in every area, whatever the membership (system)
      * @param  RegisteredRight  $deleteArea  delete the area (a right in the area)
+     * @param  RegisteredRight  $createArea  create an area (system)
      * @param  array<string, RegisteredRight>  $coreBefore  value of a CoreRight => the right of the app it is listed before; the others come last
      */
     public function __construct(
@@ -29,6 +30,7 @@ final readonly class RightsCatalog
         public RegisteredRight $viewAllAreas,
         public RegisteredRight $manageAllAreas,
         public RegisteredRight $deleteArea,
+        public RegisteredRight $createArea,
         array $coreBefore = [],
     ) {
         $ordered = [];
@@ -54,7 +56,7 @@ final readonly class RightsCatalog
             $rights[$right->value] = $right;
         }
 
-        foreach ([[$viewAllAreas, true], [$manageAllAreas, true], [$deleteArea, false]] as [$right, $isSystem]) {
+        foreach ([[$viewAllAreas, true], [$manageAllAreas, true], [$deleteArea, false], [$createArea, true]] as [$right, $isSystem]) {
             if (($rights[$right->value] ?? null) !== $right || $right->isSystem() !== $isSystem) {
                 throw new InvalidArgumentException("The right {$right->value} is not registered or has the wrong scope.");
             }

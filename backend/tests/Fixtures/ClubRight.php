@@ -10,6 +10,7 @@ enum ClubRight: string implements RegisteredRight
     case CLUB_DELETE = 'club.delete';
     case CLUBS_VIEW_ALL = 'clubs.viewAll';
     case CLUBS_MANAGE_ANY = 'clubs.manageAny';
+    case CLUBS_CREATE = 'clubs.create';
 
     public function scope(): string
     {

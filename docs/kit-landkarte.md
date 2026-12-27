@@ -8,6 +8,8 @@ K2b (Auftrag 125, 2026-12-26): the rights are split. The base has its own (`Core
 
 K2c (Auftrag 125, 2026-12-26): agents know their areas only through `Core\Agents\AgentAreas` (in the planner: `Services\ProjectAgentAreas`). Nothing is left for K2; what needs the user split (member search) is K3, the schema types K5, the two agent components K6.
 
+K3a (Auftrag 126, 2026-12-27): `Models\User` holds only the account; what the planner adds is in the trait `Models\Concerns\HasPlannerRelations`. `GraphQL\Queries\MemberCandidates` is core: it knows the area only through `Core\Rights\AreaDirectory` (in the planner: `Services\ProjectAreaDirectory`) and the right to create one only through `RightsCatalog::$createArea`. The cut through `type User` is written down under K5. K3b (deleting an account through an event) is still open.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -23,11 +25,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 141 | 65 | 230 | 14 | 450 |
+| Backend: classes | 143 | 65 | 232 | 13 | 453 |
 | Backend: config | 16 | 2 | 1 | 2 | 21 |
 | Backend: language files | 6 | 4 | 12 | 4 | 26 |
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
-| GraphQL: Query and Mutation | 43 | 6 | 109 | 9 | 167 |
+| GraphQL: Query and Mutation | 44 | 6 | 109 | 8 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
 | Frontend: components | 52 | 9 | 55 | 8 | 124 |
 | Frontend: composables | 21 | 3 | 10 | 5 | 39 |
@@ -37,9 +39,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **391** | **108** | **604** | **73** | **1176** |
+| **All** | **394** | **108** | **606** | **71** | **1179** |
 
-`App\Core` today: 77 classes (Accounts 13, Agents 19, Identity 23, Pdf 8, Rights 7, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 78 classes (Accounts 13, Agents 19, Identity 23, Pdf 8, Rights 8, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -49,7 +51,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Allowed outside `App\Core`: `backend/tests/Architecture/core-basis.php`, the classes rated core or identity here that K6 has not moved yet. The test checks that each still exists outside `App\Core` and is rated core or identity on this page.
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
 * `App\Core\Search`, `App\Core\Push`, `App\Core\Activity` and `App\Core\Admin` start clean: no exceptions there. The test skips a namespace that does not exist yet.
-* The classes `App\Core` must not use are, in short: `App\Models\User` (until K3), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
+* The classes `App\Core` must not use are, in short: `App\Models\User` (until K6: it holds only the account since K3a, but its imports count as core only when the class is in `App\Core`), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`; finding an area and its members: through `Core\Rights\AreaDirectory`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
 * Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer does not exist yet; the test is skipped until K4 creates it.
 
 ## Work list: mixed units by step
@@ -70,18 +72,10 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K3 · Separate the user (10)
+#### K3 · Separate the user (2, both K3b)
 
-* `Models\User` (Backend: classes): account in the kit, app relations in a trait or extension of the app
 * `Observers\UserObserver` (Backend: classes): core part in the kit, app clean-up as a listener of the app
 * `Services\UserDeletion` (Backend: classes): core deletes the account, the app registers its clean-up
-* `Mutation.updateUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Mutation.deleteUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Query.me` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Query.users` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `type User` (types.graphql) (GraphQL: types): core fields in the kit, app fields as `extend type User` of the app
-* `GraphQL\Queries\MemberCandidates` (Backend: classes): people search in core, area through the contract
-* `Query.memberCandidates` (queries.graphql) (GraphQL: Query and Mutation): people search in core, area through the contract
 
 #### K4 · Menu as data (shell, palette, zen, registrations) (22)
 
@@ -108,7 +102,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `utils/zen-area.ts`, `plugins/zen-colors.ts`, `assets/css/zen.css`, keys `zen.*` (Zen and command palette): zen frame into the kit part after K4, the app registers its areas
 * Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts` (20 entries), `utils/shortcuts.ts`, keys `command.*` (Zen and command palette): palette in the kit, commands as data with a right like the menu entries (K4), the planner registers its own
 
-#### K5 · Split the schema (9)
+#### K5 · Split the schema (14)
 
 * `enum Right` (enums.graphql) (GraphQL: types): core rights in the kit, the app registers its rights (the PHP side is done, K2b)
 * `type PermissionMatrix` (types.graphql) (GraphQL: types): table in the kit, project rows as rows of an area
@@ -119,9 +113,26 @@ Units per kind. To measure progress, count again after each step: core and ident
 * `type SetAgentProjectsResult` (agents.graphql) (GraphQL: types): area instead of project
 * `type AgentLaunchProject` (agents.graphql) (GraphQL: types): area instead of project
 * `type AgentLaunchConfig` (agents.graphql) (GraphQL: types): projects through the area contract
+* `Mutation.updateUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
+* `Mutation.deleteUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
+* `Query.me` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
+* `Query.users` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
+* `type User` (types.graphql) (GraphQL: types): core fields in the kit, app fields as `extend type User` of the app
 
-#### K6 · Move (and split trash, mails, language files) (22)
+The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5):
 
+| Part | Fields |
+|---|---|
+| core: account | `id`, `name`, `email`, `role`, `activity`, `notifyByEmail`, `avatarUrl`, `createdAt`, `isAgent`, `apiTokens` |
+| core: agents (already `extend type User` in `agents.graphql`) | `agent` |
+| identity | `twoFactorConfirmed`, `hasPasskey`, `passkeys`, `approved`, `emailVerified` |
+| app (becomes `extend type User` of the planner) | `projects`, `assignedTasks`, `openProposalsForMe` |
+
+`Query.me`, `Query.users`, `Mutation.updateUser` and `Mutation.deleteUser` only return `User`, so they are core as soon as the type is split. `MemberCandidate` has no app field; the argument `projectId` of `Query.memberCandidates` stays for the clients.
+
+#### K6 · Move (and split trash, mails, language files) (23)
+
+* `Models\User` (Backend: classes): move the account; the trait `HasPlannerRelations` stays in the app (its place is decided with the move, the user model is set in `config/auth.php`)
 * `Core\Agents\AgentInstructions` (Backend: classes): make the Markdown ↔ TipTap conversion a core service, or store instructions as Markdown
 * `GraphQL\Mutations\TrashMutations` (Backend: classes): trash in core with registered kinds (project, task, document …)
 * `GraphQL\Queries\Trash` (Backend: classes): trash in core with registered kinds (project, task, document …)
@@ -195,36 +206,36 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Accounts\AccountReferences` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AccountsServiceProvider` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\AgentAccountCreated` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Accounts\AgentAccounts` | core | save accounts and keep them locally (base package) | `core` package | `Models\User` | K3 |
+| `Core\Accounts\AgentAccounts` | core | save accounts and keep them locally (base package) | `core` package | `Models\User` | K6 |
 | `Core\Accounts\Console\AccountsRestore` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Console\AccountsSave` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Console\LocalLoadDump` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Accounts\Local\AccountSnapshots` | core | save accounts and keep them locally (base package) | `core` package | `Models\User` | K3 |
+| `Core\Accounts\Local\AccountSnapshots` | core | save accounts and keep them locally (base package) | `core` package | `Models\User` | K6 |
 | `Core\Accounts\Local\AccountTables` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\DumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
-| `Core\Agents\AgentAdministration` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentAdministration` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentAreas` | core | contract for the areas agents work in (Auftrag 125, K2c) | `core` package | – | – |
-| `Core\Agents\AgentDirectory` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentDirectory` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentInstructions` | mixed | agent instructions (core), but uses the RichText of the planner. Split: make the Markdown ↔ TipTap conversion a core service, or store instructions as Markdown | split | `Planer\RichText\MarkdownToTiptap`, `Planer\RichText\Mode`, `Planer\RichText\Profile`, `Planer\RichText\TiptapToMarkdown`, `Support\RichTextDocument` | K6 |
 | `Core\Agents\AgentInstructionsRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\AgentLaunchConfig` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentLaunchConfig` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentModelRule` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\AgentPolicy` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
-| `Core\Agents\AgentProfile` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentPolicy` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K6 |
+| `Core\Agents\AgentProfile` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentRefusal` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\AgentSharedRules` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
+| `Core\Agents\AgentSharedRules` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentTemplate` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\AgentsServiceProvider` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\Console\SyncAgentTemplates` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Agents\GraphQL\AgentFields` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K3 |
-| `Core\Agents\GraphQL\AgentMutations` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
-| `Core\Agents\GraphQL\AgentQueries` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K3 |
+| `Core\Agents\GraphQL\AgentFields` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
+| `Core\Agents\GraphQL\AgentMutations` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K6 |
+| `Core\Agents\GraphQL\AgentQueries` | core | agent accounts, templates, instructions (base package) | `core` package | `Models\User` | K6 |
 | `Core\Agents\GraphQL\AgentTemplateFields` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
 | `Core\Agents\ShippedAgentTemplates` | core | agent accounts, templates, instructions (base package) | `core` package | – | – |
-| `Core\Identity\AuthorizationEligibility` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
+| `Core\Identity\AuthorizationEligibility` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
 | `Core\Identity\GraphQL\CreateOAuthClient` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\GraphQL\OAuthClients` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\GraphQL\RevokeOAuthClient` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
@@ -233,12 +244,12 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Identity\Http\Controllers\DiscoveryController` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Http\Controllers\JwksController` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Http\Controllers\UserInfoController` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
-| `Core\Identity\Http\Middleware\EnsureMayAuthorize` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
-| `Core\Identity\Http\Middleware\EnsureStrongAuthenticationForOAuth` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
+| `Core\Identity\Http\Middleware\EnsureMayAuthorize` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
+| `Core\Identity\Http\Middleware\EnsureStrongAuthenticationForOAuth` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
 | `Core\Identity\Http\Middleware\RefuseUnsupportedGrants` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Http\Middleware\RememberAuthorizationClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\IdentityServiceProvider` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
-| `Core\Identity\OAuthClients` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
+| `Core\Identity\OAuthClients` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
 | `Core\Identity\OAuthUser` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\AuthorizationClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\IdTokenResponse` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
@@ -246,7 +257,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Identity\Oidc\OidcKeys` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\RotatingRefreshTokenGrant` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\UserClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
-| `Core\Identity\Policies\OAuthClientPolicy` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K3 |
+| `Core\Identity\Policies\OAuthClientPolicy` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
 | `Core\Pdf\Letterhead` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadRejected` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadUpload` | core | PDF frame, letterhead (base package) | `core` package | – | – |
@@ -255,6 +266,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Core\Pdf\PdfFrame` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\PdfFrameSettings` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\PdfOptions` | core | PDF frame, letterhead (base package) | `core` package | – | – |
+| `Core\Rights\AreaDirectory` | core | contract: finds an area and its members (Auftrag 126, K3a) | `core` package | – | – |
 | `Core\Rights\CoreRight` | core | the rights of the base (base package) | `core` package | – | – |
 | `Core\Rights\CoreRightsDefaults` | core | standard functions made only of rights of the base (base package) | `core` package | – | – |
 | `Core\Rights\DefaultsAddMissing` | core | add missing default rights (base package) | `core` package | – | – |
@@ -351,7 +363,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `GraphQL\Queries\IdeaFilterOptions` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\IdeaQuery` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\Kanban` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
-| `GraphQL\Queries\MemberCandidates` | mixed | people for an area. Split: people search in core, area through the contract | split | `Enums\Right`, `Models\Project`, `Models\User` | K3 |
+| `GraphQL\Queries\MemberCandidates` | core | people for an area, which it knows only through `Core\Rights\AreaDirectory` | `core` package | `Models\User` | K6 |
 | `GraphQL\Queries\MilestoneVersionOrderPlan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Queries\PermissionMatrixQuery` | core | table role × right | `core` package | – | K6 |
 | `GraphQL\Queries\ProjectStatistics` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -420,6 +432,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Models\BillingSetting` | app | billing (optional module) | billing module (later) | – | – |
 | `Models\Comment` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Concerns\DerivesProject` | app | domain model | – (stays in the planner) | – | – |
+| `Models\Concerns\HasPlannerRelations` | app | relations of an account to the planner (Auftrag 126, K3a) | – (stays in the planner) | – | – |
 | `Models\Concerns\HasRole` | core | role and creator | `core` package | – | K6 |
 | `Models\Concerns\RecordsCreator` | core | role and creator | `core` package | – | K6 |
 | `Models\Concerns\VisibleToViewer` | core | read scope of an area and what lives in it; the path to the area is in the model | `core` package | `Models\User` | K6 |
@@ -443,7 +456,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Models\TaskCommit` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Template` | app | domain model | – (stays in the planner) | – | – |
 | `Models\Todo` | app | domain model | – (stays in the planner) | – | – |
-| `Models\User` | mixed | account (core) with relations to projects, tasks, ideas. Split: account in the kit, app relations in a trait or extension of the app | split | `Observers\UserObserver` | K3 |
+| `Models\User` | mixed | account (core); the relations of the planner come from the trait `Models\Concerns\HasPlannerRelations` (K3a). Split done, the class moves with K6 | split | `Models\Concerns\HasPlannerRelations`, `Observers\UserObserver` | K6 |
 | `Notifications\AccountApproved` | identity | mails about account and security | `identity` module | – | K6 |
 | `Notifications\AccountRejected` | identity | mails about account and security | `identity` module | – | K6 |
 | `Notifications\AgentAccessChange` | core | invitation, agent access | `core` package | – | K6 |
@@ -529,6 +542,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Services\PlanTaskUpdatesRefused` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectLabels` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectAgentAreas` | app | the areas of agents are projects (implements `Core\Agents\AgentAreas`) | – (stays in the planner) | – | – |
+| `Services\ProjectAreaDirectory` | app | the areas are projects (implements `Core\Rights\AreaDirectory`) | – (stays in the planner) | – | – |
 | `Services\ProjectMembership` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ProjectStatistics` | app | domain service | – (stays in the planner) | – | – |
 | `Services\ReleaseRules` | app | domain service | – (stays in the planner) | – | – |
@@ -676,7 +690,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `inputtype UpdateAgentProfileInput` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `inputtype AgentTemplateInput` (agents.graphql) | core | core type | `core` package | – | K5 |
 | `inputtype AgentSharedRulesInput` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `extend type User` (agents.graphql) | core | extension in agents.graphql: account with fields about projects, tasks, ideas | `core` package | – | K3 |
+| `extend type User` (agents.graphql) | core | extension in agents.graphql: account with fields about projects, tasks, ideas | `core` package | – | K5 |
 | `type Customer` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `type BillingSettings` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `inputtype CustomerInput` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
@@ -762,7 +776,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `scalar DateTime` (scalars.graphql) | core | core type | `core` package | – | K5 |
 | `scalar RichText` (scalars.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `scalar Upload` (scalars.graphql) | core | core type | `core` package | – | K5 |
-| `type User` (types.graphql) | mixed | account with fields about projects, tasks, ideas. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
+| `type User` (types.graphql) | mixed | account with fields about projects, tasks, ideas. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
 | `type Passkey` (types.graphql) | identity | sign-in service, passkeys | `identity` module | – | K5 |
 | `type ApiToken` (types.graphql) | core | core type | `core` package | – | K5 |
 | `type NewApiToken` (types.graphql) | core | core type | `core` package | – | K5 |
@@ -876,11 +890,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Mutation.createOAuthClient` (identity.graphql) | identity | Resolver `Core\Identity\GraphQL\CreateOAuthClient` | `identity` module | – | K5 |
 | `Mutation.revokeOAuthClient` (identity.graphql) | identity | Resolver `Core\Identity\GraphQL\RevokeOAuthClient` | `identity` module | – | K5 |
 | `Mutation.createUser` (mutations.graphql) | core | Resolver `GraphQL\Mutations\CreateUser` | `core` package | – | K6 |
-| `Mutation.updateUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
+| `Mutation.updateUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
 | `Mutation.resetUserTwoFactor` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ResetUserTwoFactor` | `identity` module | – | K6 |
 | `Mutation.approveUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ApproveUser` | `identity` module | – | K6 |
 | `Mutation.rejectUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\RejectUser` | `identity` module | – | K6 |
-| `Mutation.deleteUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
+| `Mutation.deleteUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
 | `Mutation.updateMyNotifications` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyNotifications` | `core` package | – | K6 |
 | `Mutation.updateMyAvatar` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyAvatar` | `core` package | – | K6 |
 | `Mutation.deleteUserAvatar` (mutations.graphql) | core | Resolver `GraphQL\Mutations\DeleteUserAvatar` | `core` package | – | K6 |
@@ -964,9 +978,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | `Mutation.setDocumentSharing` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
 | `Mutation.transferDocument` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
 | `Mutation.deleteDocument` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
-| `Query.me` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
-| `Query.users` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K3 |
-| `Query.memberCandidates` (queries.graphql) | mixed | Resolver `GraphQL\Queries\MemberCandidates`. Split: people search in core, area through the contract | split | – | K3 |
+| `Query.me` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
+| `Query.users` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
+| `Query.memberCandidates` (queries.graphql) | core | Resolver `GraphQL\Queries\MemberCandidates` | `core` package | – | K6 |
 | `Query.projects` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.project` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.projectStatistics` (queries.graphql) | app | Resolver `GraphQL\Queries\ProjectStatistics` | – (stays in the planner) | – | – |
