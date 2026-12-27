@@ -1,0 +1,8 @@
+- button "Alma Agent Alma Agent menu-agent@e2e.test Admin" [expanded]:
+  - img "Alma Agent": AA
+  - text: Alma Agent menu-agent@e2e.test Admin
+- menu:
+  - heading "menu-agent@e2e.test" [level=3]
+  - menuitem "Profil"
+  - menuitem "Hilfe"
+  - menuitem "Abmelden"

@@ -5,7 +5,7 @@
 // which hold the state of 26.11.2026. THE EXCEPTION LISTS MAY ONLY GET SHORTER: never add an entry, replace the Pro part
 // with the free one (or with our own component, Auftrag 82) and remove the entry.
 //
-// Checked in the tracked files of frontend/ (app, plugins, nuxt.config.ts, scripts excluded):
+// Checked in the tracked files of frontend/ (app, layers, plugins, nuxt.config.ts, scripts excluded):
 //  - imports of `@web.awesome.me/webawesome-pro/dist/...` (components, styles, translations)
 //  - tags `<wa-...>` (a Pro component is also caught when it is not imported yet)
 //  - theme and palette classes `wa-theme-*`, `wa-palette-*`
@@ -196,7 +196,7 @@ export function findNewPro(sources, { free, allowed = allowedPro, freeIcons = nu
  * @returns {{ file: string, text: string }[]} the tracked text files of frontend/ that hold app code
  */
 export function appSources(repoRoot) {
-  return execFileSync('git', ['ls-files', '-z', 'frontend/app', 'frontend/plugins', 'frontend/nuxt.config.ts'], { cwd: repoRoot })
+  return execFileSync('git', ['ls-files', '-z', 'frontend/app', 'frontend/layers', 'frontend/plugins', 'frontend/nuxt.config.ts'], { cwd: repoRoot })
     .toString('utf8')
     .split('\0')
     .filter(file => /\.(vue|ts|css|mjs)$/.test(file) && !file.endsWith('.d.ts'))

@@ -4,11 +4,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import ColorModeSwitch from '~/components/ColorModeSwitch.vue'
 import FormSelect from '~/components/form/Select.vue'
 import LocaleSwitch from '~/components/LocaleSwitch.vue'
-import NavList from '~/components/NavList.vue'
+import NavList from '../../layers/core/app/components/NavList.vue'
 
 vi.mock('@vue/apollo-composable', () => ({
   useQuery: () => ({
-    result: ref({ projects: [{ id: '1', name: 'Website-Relaunch', icon: 'globe' }, { id: '2', name: 'Sommerfest', icon: null }] }),
+    result: ref({ projects: [{ id: '1', name: 'Website-Relaunch', icon: 'globe' }, { id: '2', name: 'Sommerfest', icon: null }], trash: [] }),
     loading: ref(false)
   })
 }))
@@ -105,11 +105,16 @@ describe('NavList on a sub page', () => {
   })
 })
 
-describe('SidebarProjectList', () => {
+describe('the menu of the planner in the shell', () => {
   it('lists the projects alphabetically with their icon, a folder without one', async () => {
-    const { default: SidebarProjectList } = await import('~/components/SidebarProjectList.vue')
-    const list = await mountSuspended(SidebarProjectList)
-    const links = list.findAll('a')
+    const { default: DefaultLayout } = await import('~/layouts/default.vue')
+    const { default: menu } = await import('~/plugins/menu')
+    const app = useNuxtApp()
+    // Without a server the start of the app stops at the API; the menu is registered here.
+    Object.assign(app, { $menuProviders: undefined })
+    await app.runWithContext(() => menu(app))
+    const layout = await mountSuspended(DefaultLayout, { route: '/login' })
+    const links = layout.findAll('.sidebar-list a')
 
     expect(links.map(link => link.text())).toEqual(['Sommerfest', 'Website-Relaunch'])
     expect(links.map(link => link.attributes('href'))).toEqual(['/projects/2', '/projects/1'])

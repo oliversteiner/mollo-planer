@@ -1,0 +1,11 @@
+- navigation "Administration":
+  - list:
+    - listitem:
+      - link "Status":
+        - /url: /system/status
+    - listitem:
+      - link "Version":
+        - /url: /system/version
+    - listitem:
+      - link "Vorlagen":
+        - /url: /templates

@@ -70,7 +70,7 @@ Zen ist eine Darstellungsschicht, keine zweite App.
 - **Baustein:** `components/command/CommandPalette.vue` auf Basis `AppDialog`/`wa-dialog`, für die Person „Suche“ genannt (Titel „Suche“, Platzhalter „Seite, Projekt, Aktion oder ‚Zen‘ …“), mit Suchfeld und Ergebnisliste. Bedienung mit Pfeilen, Enter und Esc. Die Suche ignoriert Akzente (`utils/text-search.ts`).
 - **Quellen:**
   - Seiten aus `utils/route-rights.ts` und dem Menü (RF5)
-  - Projekte (`SidebarProjectList`)
+  - Projekte (wie in der Seitenleiste, `plugins/menu.ts`)
   - Aktionen der aktuellen Seite
 - **Aktionen:** Seiten melden sie über `useCommands([{ id, label, icon, right, run }])` an. Einträge ohne Recht erscheinen nicht. Beim Verlassen der Seite verschwinden sie.
 - Die Palette gibt es auch im Normalmodus.

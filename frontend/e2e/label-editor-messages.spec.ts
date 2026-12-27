@@ -99,7 +99,7 @@ test('assistant: the projects in the order of the sidebar', async ({ page }) => 
   await signIn(page)
   await page.goto('/assistant')
 
-  const sidebar = page.locator('.sidebar-project-list a')
+  const sidebar = page.locator('.sidebar-list-entries a')
   await expect(sidebar.filter({ hasText: 'Zebra' })).toBeVisible()
 
   // A select, or a combobox with search when the list is long.

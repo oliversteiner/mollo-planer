@@ -10,6 +10,8 @@ const pages = {
 }
 const llms = readFileSync(fileURLToPath(new URL('../../public/mcp/llms.txt', import.meta.url)), 'utf8')
 const defaultLayout = readFileSync(fileURLToPath(new URL('../../app/layouts/default.vue', import.meta.url)), 'utf8')
+const appShell = readFileSync(fileURLToPath(new URL('../../layers/core/app/components/AppShell.vue', import.meta.url)), 'utf8')
+const menu = readFileSync(fileURLToPath(new URL('../../app/plugins/menu.ts', import.meta.url)), 'utf8')
 const authLayout = readFileSync(fileURLToPath(new URL('../../app/layouts/auth.vue', import.meta.url)), 'utf8')
 
 describe('static MCP guide', () => {
@@ -78,15 +80,15 @@ describe('static MCP guide', () => {
   })
 
   it('offers the guide from both footer layouts without adding a navigation item', () => {
-    const mainItems = defaultLayout.match(/const mainItems = computed<NavItem\[]>\(\(\) => \[[\s\S]*?\.filter\(allowed\)\)/)?.[0]
-
     expect(defaultLayout).toContain('href="/mcp/"')
     expect(defaultLayout).toContain('class="app-mcp-link"')
-    expect(defaultLayout).toMatch(/slot="navigation-footer"[\s\S]*?class="app-mcp-link"/)
+    // The slot `meta` of the shell stands in the footer of the navigation.
+    expect(defaultLayout).toMatch(/<template #meta>[\s\S]*?class="app-mcp-link"/)
+    expect(appShell).toMatch(/slot="navigation-footer"[\s\S]*?<slot name="meta">/)
     expect(authLayout).toContain('<footer')
     expect(authLayout).toContain('<a href="/mcp/">MCP</a>')
-    expect(mainItems).toBeDefined()
-    expect(mainItems).not.toContain('MCP')
+    expect(menu).toContain('key: \'main\'')
+    expect(menu).not.toContain('MCP')
   })
 })
 
