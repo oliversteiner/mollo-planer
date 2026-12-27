@@ -89,7 +89,7 @@ class ContactsMigrationTest extends TestCase
         $stop = null;
 
         DB::listen(function (QueryExecuted $query) use (&$stop): void {
-            if ($stop !== null && preg_match('/^\s*(alter|create|update|drop|insert)/i', $query->sql) === 1 && --$stop === 0) {
+            if ($stop !== null && preg_match('/^\s*(alter|create|update|drop|insert|rename)/i', $query->sql) === 1 && --$stop === 0) {
                 throw new RuntimeException('interrupted');
             }
         });
