@@ -486,7 +486,6 @@
   },
   "kanban": {
     "showIdeas": "Show ideas and planned tasks",
-    "showIdeasHint": "Off keeps the board lean for daily work. Stored in the browser.",
     "moveMenu": "Actions for “{title}”",
     "moveUp": "Move up",
     "moveDown": "Move down",
@@ -496,7 +495,35 @@
     "hiddenIdeasCount": "{count} idea | {count} ideas",
     "hiddenPlannedCount": "{count} planned task | {count} planned tasks",
     "hiddenJoin": "{ideas} and {planned}",
-    "hiddenSentence": "{list} hidden."
+    "hiddenSentence": "{list} hidden.",
+    "scope": {
+      "label": "Milestones",
+      "unreleased": "Unreleased milestones",
+      "all": "All milestones",
+      "groupUnreleased": "Unreleased",
+      "groupReleased": "Released"
+    },
+    "line": {
+      "tasks": "{count} task from {scope}. | {count} tasks from {scope}.",
+      "filtered": "Filtered by {names}: {count} of {total} task from {scope}. | Filtered by {names}: {count} of {total} tasks from {scope}.",
+      "scopeUnreleased": "{count} unreleased milestone | {count} unreleased milestones",
+      "scopeAll": "{count} milestone | {count} milestones",
+      "scopeOne": "“{title}”",
+      "reset": "Reset filters"
+    },
+    "newestFirst": "Newest first",
+    "tasksWord": "task | tasks",
+    "showMore": "Show more ({count})",
+    "showOlder": "Show older ({count})",
+    "loaded": "{count} more task loaded. | {count} more tasks loaded.",
+    "loadMoreError": "These tasks could not be loaded.",
+    "empty": "No tasks",
+    "emptyFiltered": "No task matches the filter.",
+    "emptyMilestone": "There are no tasks in this milestone yet.",
+    "emptyProject": "Tasks belong to a ToDo. Start with a milestone.",
+    "hintByDate": "Sorted by date: newest first.",
+    "movedTo": "“{title}” is now in “{column}”.",
+    "show": "Show"
   },
   "task": {
     "create": "New task",

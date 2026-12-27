@@ -26,14 +26,26 @@ function card(id: string, viewerCanDelete: boolean) {
   }
 }
 
-const answer = ref({
-  kanban: [{ status: 'OPEN', tasks: [card('1', true), card('2', false)] }],
-  project: { id: '1', members: [] },
-  todos: []
-})
+type Card = ReturnType<typeof card>
+
+const STATUSES = ['IDEA', 'PLANNED', 'OPEN', 'IN_PROGRESS', 'REVIEW', 'DONE']
+
+/** One answer for every query of the page: the board, one milestone with one todo, no members. */
+function board(tasks: Record<string, Card[]>) {
+  const columns = STATUSES.map(status => ({ status, total: tasks[status]?.length ?? 0, scopeTotal: tasks[status]?.length ?? 0, tasks: tasks[status] ?? [] }))
+  const total = columns.reduce((sum, column) => sum + column.total, 0)
+
+  return {
+    kanbanBoard: { milestoneCount: 1, total, scopeTotal: total, columns },
+    project: { id: '1', members: [], milestones: [{ id: '7', title: 'Fest', release: null }] },
+    todos: [{ id: '3', title: 'Programm', milestone: { id: '7', title: 'Fest' } }]
+  }
+}
+
+const answer = ref(board({ OPEN: [card('1', true), card('2', false)] }))
 
 vi.mock('@vue/apollo-composable', () => ({
-  useQuery: () => ({ result: answer, loading: ref(false), refetch: vi.fn() }),
+  useQuery: () => ({ result: answer, loading: ref(false), error: ref(null), refetch: vi.fn() }),
   useMutation: () => ({ mutate: vi.fn() }),
   useApolloClient: () => ({ resolveClient: () => ({ readQuery: () => null, query: async () => ({ data: null }), refetchQueries: async () => [] }) })
 }))
@@ -74,15 +86,11 @@ describe('Kanban card menu', () => {
 describe('Kanban: hidden ideas and planned tasks (Auftrag 90)', () => {
   it('says how many ideas and planned tasks the switch hides, and shows them with «Anzeigen»', async () => {
     localStorage.removeItem('mollo.kanban.showIdeas')
-    answer.value = {
-      kanban: [
-        { status: 'IDEA', tasks: [card('5', true), card('6', true), card('7', true)] },
-        { status: 'PLANNED', tasks: Array.from({ length: 5 }, (_, index) => card(String(index + 10), true)) },
-        { status: 'OPEN', tasks: [card('1', true)] }
-      ],
-      project: { id: '1', members: [] },
-      todos: []
-    }
+    answer.value = board({
+      IDEA: [card('5', true), card('6', true), card('7', true)],
+      PLANNED: Array.from({ length: 5 }, (_, index) => card(String(index + 10), true)),
+      OPEN: [card('1', true)]
+    })
     const page = await mountSuspended(KanbanPage, { global: { stubs: { TaskDetail: true, TaskFormModal: true, Teleport: true } } })
     await flushPromises()
 

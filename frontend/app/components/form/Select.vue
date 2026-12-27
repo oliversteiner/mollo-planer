@@ -6,6 +6,8 @@ export interface FormSelectItem {
   /** A quiet second line under the label (the label alone is shown in the closed field). */
   description?: string
   disabled?: boolean
+  /** Items with the same group stand together under this title, after a line; '' gives the line alone. */
+  group?: string
 }
 
 defineProps<{
@@ -39,19 +41,26 @@ function onChange(event: Event) {
     :data-invalid="error ? '' : undefined"
     @change="onChange"
   >
-    <wa-option
-      v-for="item in items"
+    <template
+      v-for="(item, index) in items"
       :key="item.value"
-      :value="item.value"
-      :label="item.label"
-      :disabled="item.disabled"
     >
-      {{ item.label }}
-      <span
-        v-if="item.description"
-        class="form-select-description"
-      >{{ item.description }}</span>
-    </wa-option>
+      <template v-if="item.group !== undefined && item.group !== items[index - 1]?.group">
+        <wa-divider></wa-divider>
+        <small v-if="item.group">{{ item.group }}</small>
+      </template>
+      <wa-option
+        :value="item.value"
+        :label="item.label"
+        :disabled="item.disabled"
+      >
+        {{ item.label }}
+        <span
+          v-if="item.description"
+          class="form-select-description"
+        >{{ item.description }}</span>
+      </wa-option>
+    </template>
     <span
       v-if="error"
       slot="hint"

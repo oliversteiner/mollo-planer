@@ -19,8 +19,8 @@ defineProps<{
     labels?: readonly TaskLabelItem[]
   }
   menuItems: ActionMenuItem[]
-  /** May the viewer edit it (double-click)? */
-  editable?: boolean
+  /** Can it be dragged? */
+  movable?: boolean
 }>()
 
 const emit = defineEmits<{ open: [], edit: [] }>()
@@ -58,6 +58,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
     class="task-card"
     :data-id="task.id"
     :data-status="task.status"
+    :data-movable="movable ? '' : undefined"
     data-zen-row
     @dblclick="onDoubleClick"
   >
@@ -126,6 +127,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
 .task-card {
   --status-color: var(--wa-color-gray-60);
 
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-xs);
@@ -135,6 +137,9 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
   border-radius: var(--wa-border-radius-m);
   background-color: var(--wa-color-surface-default);
   box-shadow: var(--wa-shadow-s);
+}
+
+.task-card[data-movable] {
   cursor: grab;
 }
 
@@ -163,7 +168,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
   border-inline-start-color: var(--status-color);
 }
 
-.task-card:active {
+.task-card[data-movable]:active {
   cursor: grabbing;
 }
 
@@ -189,6 +194,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
   font: inherit;
   font-weight: var(--wa-font-weight-semibold);
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: inherit;
 }
 

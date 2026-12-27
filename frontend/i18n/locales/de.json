@@ -486,7 +486,6 @@
   },
   "kanban": {
     "showIdeas": "Ideen und Geplantes anzeigen",
-    "showIdeasHint": "Aus, bleibt das Board für die tägliche Arbeit schlank. Gespeichert im Browser.",
     "moveMenu": "Aktionen für «{title}»",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
@@ -496,7 +495,35 @@
     "hiddenIdeasCount": "{count} Idee | {count} Ideen",
     "hiddenPlannedCount": "{count} geplanter Task | {count} geplante Tasks",
     "hiddenJoin": "{ideas} und {planned}",
-    "hiddenSentence": "{list} ausgeblendet."
+    "hiddenSentence": "{list} ausgeblendet.",
+    "scope": {
+      "label": "Milestones",
+      "unreleased": "Nicht veröffentlichte Milestones",
+      "all": "Alle Milestones",
+      "groupUnreleased": "Nicht veröffentlicht",
+      "groupReleased": "Veröffentlicht"
+    },
+    "line": {
+      "tasks": "{count} Task aus {scope}. | {count} Tasks aus {scope}.",
+      "filtered": "Gefiltert nach {names}: {count} von {total} Task aus {scope}. | Gefiltert nach {names}: {count} von {total} Tasks aus {scope}.",
+      "scopeUnreleased": "{count} nicht veröffentlichten Milestone | {count} nicht veröffentlichten Milestones",
+      "scopeAll": "{count} Milestone | {count} Milestones",
+      "scopeOne": "«{title}»",
+      "reset": "Filter zurücksetzen"
+    },
+    "newestFirst": "Neueste zuerst",
+    "tasksWord": "Task | Tasks",
+    "showMore": "Weitere anzeigen ({count})",
+    "showOlder": "Ältere anzeigen ({count})",
+    "loaded": "{count} weiterer Task geladen. | {count} weitere Tasks geladen.",
+    "loadMoreError": "Diese Tasks konnten nicht geladen werden.",
+    "empty": "Kein Task",
+    "emptyFiltered": "Kein Task passt zum Filter.",
+    "emptyMilestone": "In diesem Milestone gibt es noch keine Tasks.",
+    "emptyProject": "Tasks gehören zu einem ToDo. Beginne mit einem Milestone.",
+    "hintByDate": "Hier gilt das Datum: Neueste zuerst.",
+    "movedTo": "«{title}» ist jetzt in «{column}».",
+    "show": "Zeigen"
   },
   "task": {
     "create": "Task anlegen",
