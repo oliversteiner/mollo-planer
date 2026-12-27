@@ -33,7 +33,8 @@ export default defineConfig({
       timeout: 60_000
     },
     {
-      command: 'npx nuxt dev --port 3100 --host 127.0.0.1',
+      // What `npm run dev` does before (predev): the help pages and public/build.json of this state.
+      command: 'node scripts/manual.mjs && node scripts/build-info.mjs && npx nuxt dev --port 3100 --host 127.0.0.1',
       url: FRONTEND_URL,
       env: { NUXT_PUBLIC_API_BASE: BACKEND_URL, NUXT_BUILD_DIR: '.nuxt-e2e', NUXT_IGNORE_LOCK: '1' },
       reuseExistingServer: false,
