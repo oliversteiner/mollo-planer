@@ -29,7 +29,7 @@ describe('static MCP guide', () => {
     expect(pages.en).toContain('next_cursor')
     expect(pages.de).toContain('base_revision')
     expect(pages.en).toContain('base_revision')
-    for (const tool of ['list_projects', 'list_templates', 'list_users', 'export_plan', 'import_plan', 'update_tasks', 'add_comment', 'list_comments', 'create_idea', 'list_ideas', 'get_project_ai_context']) {
+    for (const tool of ['list_projects', 'list_templates', 'list_users', 'export_plan', 'import_plan', 'update_tasks', 'add_comment', 'list_comments', 'create_idea', 'list_ideas', 'list_documents', 'get_document', 'create_document', 'update_document', 'get_project_ai_context']) {
       expect(pages.de).toContain(tool)
       expect(pages.en).toContain(tool)
     }
@@ -111,7 +111,7 @@ describe('MCP documentation for agents', () => {
   })
 
   it('says the right number of tools', () => {
-    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'], 16: ['sixteen', 'sechzehn'], 17: ['seventeen', 'siebzehn'], 18: ['eighteen', 'achtzehn'] }
+    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'], 16: ['sixteen', 'sechzehn'], 17: ['seventeen', 'siebzehn'], 18: ['eighteen', 'achtzehn'], 22: ['twenty-two', 'zweiundzwanzig'] }
     const [en, de] = words[toolNames.length] ?? ['', '']
 
     expect(en, 'extend the table of number words').not.toBe('')
@@ -122,7 +122,8 @@ describe('MCP documentation for agents', () => {
   })
 
   it('has a short Markdown file for agents that the pages point to', () => {
-    expect(llms.length).toBeLessThanOrEqual(4000)
+    // 4000 until Auftrag 124 A: the four tools for documents add about 380 characters.
+    expect(llms.length).toBeLessThanOrEqual(4400)
     expect(llms.startsWith('# Mollo Planer MCP')).toBe(true)
     expect(llms).toContain(`${PLACEHOLDER}/mcp`)
     expect(llms).toMatch(/## Work cheaply/)

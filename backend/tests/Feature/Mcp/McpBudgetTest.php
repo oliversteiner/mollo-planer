@@ -30,8 +30,9 @@ class McpBudgetTest extends McpTestCase
      * 15200 with Auftrag 48: add_commit and commits in update_tasks, commits in the fields of a task (about 150 tokens).
      * 15500 with Auftrag 130: draft is required with for (create_idea) and the smallest draft in the instructions (about 70 tokens).
      * 16300 with Auftrag 140: the tool search and one line in the instructions (about 170 tokens).
+     * 18800 with Auftrag 124 A: the four tools for documents and one line in the instructions (about 600 tokens).
      */
-    private const FIXED_CEILING = 16300;
+    private const FIXED_CEILING = 18800;
 
     private const OUTLINE_CEILING = 6000;
 

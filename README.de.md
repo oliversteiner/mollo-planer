@@ -69,6 +69,7 @@ Es holt Persona und gemeinsame Regeln jedes Mal frisch aus dem Planer und starte
 | Orientierung | `whoami`, `list_projects`, `get_project_statistics`, `get_project_ai_context` |
 | Tägliche Arbeit | `list_tasks`, `update_tasks`, `add_comment`, `list_comments` |
 | Plan ändern | `export_plan`, `import_plan` (mit Trockenlauf), `reorder` |
+| Dokumente | `list_documents`, `get_document`, `create_document`, `update_document` |
 | Ideen | `create_idea`, `list_ideas`, `get_idea`, `update_idea` |
 | Personen und Einrichtung | `list_users`, `list_templates`, `get_agent_launch_config`, `create_agent_token`, `revoke_agent_token` |
 
