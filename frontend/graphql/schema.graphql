@@ -239,6 +239,49 @@ type Comment {
  "Darfst du den Text ändern? Nur die Autorin oder der Autor."
  viewerCanEdit: Boolean!
 }
+"A person or an organization with a structured address, as the Swiss QR bill needs it."
+type Contact {
+ archived: Boolean!
+ archivedAt: DateTime
+ city: String!
+ company: String
+ "ISO code of the country, two letters, for example CH"
+ country: String!
+ createdAt: DateTime!
+ email: String
+ houseNumber: String
+ id: ID!
+ kind: ContactKind!
+ "Language in which to write to this contact"
+ locale: Locale!
+ name: String!
+ "Internal note"
+ notes: String
+ phone: String
+ postalCode: String!
+ street: String!
+}
+input ContactInput {
+ city: String!
+ company: String
+ "Without it: the country of the configuration"
+ country: String
+ email: String
+ houseNumber: String
+ "Without it: an organization if there is a company, else a person"
+ kind: ContactKind
+ "Without it: the language of the configuration"
+ locale: Locale
+ name: String!
+ notes: String
+ phone: String
+ postalCode: String!
+ street: String!
+}
+enum ContactKind {
+ ORGANIZATION
+ PERSON
+}
 "Ein neuer Agent. Die Kennung macht der Planer aus dem Namen (<name>@agent.invalid). Konto, Persona (Kopie der Vorlage) und Mitgliedschaften entstehen in einer Transaktion."
 input CreateAgentInput {
  "Gleich einen Zugang erzeugen (Standard: nein; normalerweise richtet der Startbefehl ihn ein)"
@@ -359,11 +402,13 @@ type Customer {
  email: String
  houseNumber: String
  id: ID!
+ kind: ContactKind!
  "Sprache der Rechnungen an diesen Kunden"
  locale: Locale!
  name: String!
  "Interne Notiz, erscheint nie auf einer Rechnung"
  notes: String
+ phone: String
  postalCode: String!
  "Projekte des Kunden, auch archivierte"
  projects: [Project!]!
@@ -375,9 +420,13 @@ input CustomerInput {
  country: String!
  email: String
  houseNumber: String
+ "Ohne Angabe beim Anlegen: Organisation, wenn eine Firma da ist, sonst Person. Beim Ändern bleibt die Art."
+ kind: ContactKind
  locale: Locale!
  name: String!
  notes: String
+ "Fehlt das Feld, bleibt die Nummer, wie sie ist."
+ phone: String
  postalCode: String!
  street: String!
 }
@@ -956,6 +1005,8 @@ type Mutation {
  applyTemplateLabels(mode: TemplateLabelMode!, projectId: ID!, templateId: ID!): Project!
  "Gibt ein selbst registriertes Konto frei, nachdem die E-Mail bestätigt ist. Nur Admins."
  approveUser(id: ID!): User!
+ "Archives a contact or brings it back. Contacts are never deleted."
+ archiveContact(archived: Boolean!, id: ID!): Contact!
  "Archiviert einen Kunden oder holt ihn zurück. Kunden werden nicht gelöscht."
  archiveCustomer(archived: Boolean!, id: ID!): Customer!
  "Archiviert ein Projekt: danach nur lesbar, außer Zurückholen und Wiederherstellen aus dem Papierkorb. Fehlt in Dashboard, Seitenleiste und „Meine Tasks“."
@@ -972,6 +1023,7 @@ type Mutation {
  createAgentToken(name: String!, userId: ID!): NewApiToken!
  "Erzeugt einen Zugang für Claude (MCP), 90 Tage gültig. Den Klartext gibt es nur in der Antwort."
  createApiToken(name: String!): NewApiToken!
+ createContact(input: ContactInput!): Contact!
  createCustomer(input: CustomerInput!): Customer!
  "Legt ein Dokument an (document.create im Projekt). Der Owner bist du."
  createDocument(input: CreateDocumentInput!): Document!
@@ -1170,6 +1222,8 @@ type Mutation {
  "Absender und Bedingungen ändern. Braucht eine frische Passwortbestätigung."
  updateBillingSettings(input: BillingSettingsInput!): BillingSettings!
  updateComment(id: ID!, input: UpdateCommentInput!): Comment!
+ "Changes the fields of the input; a field left out stays as it is."
+ updateContact(id: ID!, input: ContactInput!): Contact!
  "Ersetzt alle Angaben des Kunden. Ausgestellte Rechnungen behalten ihre Adresse."
  updateCustomer(id: ID!, input: CustomerInput!): Customer!
  "Ändert Titel, Art und Inhalt (Stufe EDIT und document.update). revision ist die geladene; weicht sie ab, kommt DOCUMENT_CONFLICT und nichts wird gesichert. Ohne Änderung entsteht keine neue Fassung."
@@ -1591,6 +1645,9 @@ type Query {
  billingOverview(customerId: ID): BillingOverview!
  "Absender und Bedingungen der Abrechnung"
  billingSettings: BillingSettings!
+ contact(id: ID!): Contact
+ "Contacts by name (the company, else the person). Without archived only the active ones, with archived: true only the archived ones."
+ contacts(archived: Boolean = false): [Contact!]!
  customer(id: ID!): Customer
  "Kunden, nach Name. Ohne archived nur die aktiven, mit archived: true nur die archivierten."
  customers(archived: Boolean = false): [Customer!]!

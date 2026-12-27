@@ -2,7 +2,7 @@
 
 namespace App\GraphQL\Validators;
 
-use App\Rules\PostalCode;
+use App\Core\Addressbook\PostalCode;
 use App\Rules\SwissIban;
 use Nuwave\Lighthouse\Validation\Validator;
 

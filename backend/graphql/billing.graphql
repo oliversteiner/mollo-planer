@@ -4,9 +4,11 @@
 # Projekt. Ohne das Recht sind Project.customer und Milestone.priceCents null.
 # Agent-Konten haben das Recht nie. Beträge immer in ganzen Rappen.
 
+# Ein Kontakt des Adressbuchs (addressbook/addressbook.graphql), unter diesem Namen für die bestehenden Clients.
 "Kunde der Abrechnung. Strukturierte Adresse, wie sie die QR-Rechnung verlangt."
 type Customer {
   id: ID!
+  kind: ContactKind!
   "Firma, optional"
   company: String
   name: String!
@@ -17,6 +19,7 @@ type Customer {
   "Land als ISO-Code mit zwei Buchstaben, zum Beispiel CH"
   country: String!
   email: String
+  phone: String
   "Sprache der Rechnungen an diesen Kunden"
   locale: Locale!
   "Interne Notiz, erscheint nie auf einer Rechnung"
@@ -52,6 +55,8 @@ type BillingSettings {
 }
 
 input CustomerInput @validator {
+  "Ohne Angabe beim Anlegen: Organisation, wenn eine Firma da ist, sonst Person. Beim Ändern bleibt die Art."
+  kind: ContactKind
   company: String
   name: String!
   street: String!
@@ -60,6 +65,8 @@ input CustomerInput @validator {
   city: String!
   country: String!
   email: String
+  "Fehlt das Feld, bleibt die Nummer, wie sie ist."
+  phone: String
   locale: Locale!
   notes: String
 }

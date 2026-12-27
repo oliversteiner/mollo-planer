@@ -1,0 +1,73 @@
+# Address book of the kit (App\Core\Addressbook, Auftrag 135). Who may use it says ContactPolicy: the abilities
+# addressbook.view and addressbook.manage, which the app gives to its people. Names no type of the app; the app adds its
+# own fields with `extend type Contact`.
+
+enum ContactKind {
+  PERSON @enum(value: "person")
+  ORGANIZATION @enum(value: "organization")
+}
+
+"A person or an organization with a structured address, as the Swiss QR bill needs it."
+type Contact @model(class: "App\\Core\\Addressbook\\Contact") {
+  id: ID!
+  kind: ContactKind!
+  company: String
+  name: String!
+  street: String!
+  houseNumber: String @rename(attribute: "house_number")
+  postalCode: String! @rename(attribute: "postal_code")
+  city: String!
+  "ISO code of the country, two letters, for example CH"
+  country: String!
+  email: String
+  phone: String
+  "Language in which to write to this contact"
+  locale: Locale!
+  "Internal note"
+  notes: String
+  archived: Boolean! @method(name: "isArchived")
+  archivedAt: DateTime @rename(attribute: "archived_at")
+  createdAt: DateTime! @rename(attribute: "created_at")
+}
+
+input ContactInput @validator(class: "App\\Core\\Addressbook\\GraphQL\\ContactInputValidator") {
+  "Without it: an organization if there is a company, else a person"
+  kind: ContactKind
+  company: String
+  name: String!
+  street: String!
+  houseNumber: String @rename(attribute: "house_number")
+  postalCode: String! @rename(attribute: "postal_code")
+  city: String!
+  "Without it: the country of the configuration"
+  country: String
+  email: String
+  phone: String
+  "Without it: the language of the configuration"
+  locale: Locale
+  notes: String
+}
+
+extend type Query @guard {
+  "Contacts by name (the company, else the person). Without archived only the active ones, with archived: true only the archived ones."
+  contacts(archived: Boolean = false): [Contact!]!
+    @can(ability: "viewAny", model: "App\\Core\\Addressbook\\Contact")
+    @field(resolver: "App\\Core\\Addressbook\\GraphQL\\ContactQueries@contacts")
+  contact(id: ID! @whereKey): Contact
+    @can(ability: "viewAny", model: "App\\Core\\Addressbook\\Contact")
+    @find
+}
+
+extend type Mutation @guard {
+  createContact(input: ContactInput!): Contact!
+    @can(ability: "create", model: "App\\Core\\Addressbook\\Contact")
+    @field(resolver: "App\\Core\\Addressbook\\GraphQL\\ContactMutations@create")
+  "Changes the fields of the input; a field left out stays as it is."
+  updateContact(id: ID!, input: ContactInput!): Contact!
+    @can(ability: "update", model: "App\\Core\\Addressbook\\Contact")
+    @field(resolver: "App\\Core\\Addressbook\\GraphQL\\ContactMutations@update")
+  "Archives a contact or brings it back. Contacts are never deleted."
+  archiveContact(id: ID!, archived: Boolean!): Contact!
+    @can(ability: "update", model: "App\\Core\\Addressbook\\Contact")
+    @field(resolver: "App\\Core\\Addressbook\\GraphQL\\ContactMutations@archive")
+}

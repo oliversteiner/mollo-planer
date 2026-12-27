@@ -78,7 +78,7 @@ class GraphqlEnumBindingTest extends TestCase
     {
         $schema = implode("\n", array_map(
             fn (string $file): string => (string) file_get_contents($file),
-            glob(__DIR__.'/../../graphql/{,core/,identity/}*.graphql', GLOB_BRACE) ?: [],
+            glob(__DIR__.'/../../graphql/{,core/,identity/,addressbook/}*.graphql', GLOB_BRACE) ?: [],
         ));
 
         $this->assertSame(

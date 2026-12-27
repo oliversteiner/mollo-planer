@@ -22,6 +22,8 @@ K5 (Auftrag 156, 2026-12-27): the schema is split into files. `backend/graphql/c
 
 H1 (Auftrag 157, 2026-12-27): the manual is detached. `frontend/scripts/manual/` (build, inventory, Markdown parser) knows no area, path or right of the planner; they come from `handbuch/config.mjs`. The help asks the registration which rights are of the whole app (`rights(scope: SYSTEM)`). `frontend/tests/unit/manual-detached.test.ts` builds a second app with its own configuration. What is left moves the files or needs the split language files, so it is K6.
 
+Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts says the app with the gates `addressbook.view` and `addressbook.manage`; today both follow `billing.manage`.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -37,11 +39,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 151 | 65 | 236 | 7 | 459 |
-| Backend: config | 17 | 2 | 1 | 1 | 21 |
-| Backend: language files | 7 | 4 | 12 | 3 | 26 |
-| GraphQL: types | 45 | 3 | 110 | 3 | 161 |
-| GraphQL: Query and Mutation | 48 | 6 | 109 | 4 | 167 |
+| Backend: classes | 151 | 65 | 235 | 7 | 458 |
+| Backend: config | 18 | 2 | 1 | 1 | 22 |
+| Backend: language files | 8 | 4 | 12 | 3 | 27 |
+| GraphQL: types | 48 | 3 | 110 | 3 | 164 |
+| GraphQL: Query and Mutation | 53 | 6 | 109 | 4 | 172 |
 | Frontend: pages | 15 | 11 | 26 | 1 | 53 |
 | Frontend: components | 60 | 9 | 53 | 3 | 125 |
 | Frontend: composables | 27 | 3 | 12 | 0 | 42 |
@@ -51,9 +53,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
 | Manual: couplings | 1 | 0 | 0 | 3 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **448** | **108** | **617** | **27** | **1200** |
+| **All** | **458** | **108** | **616** | **27** | **1209** |
 
-`App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 89 classes (Accounts 14, Addressbook 8, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -407,7 +409,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Models\Concerns\RecordsCreator` | core | role and creator | `core` package | – | K6 |
 | `Models\Concerns\VisibleToViewer` | core | read scope of an area and what lives in it; the path to the area is in the model | `core` package | `Models\User` | K6 |
 | `Models\Contracts\BelongsToProject` | app | domain model | – (stays in the planner) | – | – |
-| `Models\Customer` | app | billing (optional module) | billing module (later) | – | – |
+| `Models\Customer` | app | a contact of the module `addressbook` with its projects: billing (optional module) | billing module (later) | – | – |
 | `Models\Document` | app | domain model | – (stays in the planner) | – | – |
 | `Models\DocumentShare` | app | domain model | – (stays in the planner) | – | – |
 | `Models\DocumentVersion` | app | domain model | – (stays in the planner) | – | – |
@@ -487,7 +489,6 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Rules\KeepsProjectHolders` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\NoAgentIdentifier` | core | rule for accounts or icons | `core` package | `Models\User` | K6 |
 | `Rules\NoBillingForAgents` | app | billing (optional module) | billing module (later) | – | – |
-| `Rules\PostalCode` | app | billing (optional module) | billing module (later) | – | – |
 | `Rules\RichTextRule` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\SwissIban` | app | billing (optional module) | billing module (later) | – | – |
 | `Services\AgentAccess` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
@@ -595,6 +596,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `config/api.php` | core | API limits | `core` package | – | K6 |
 | `config/app.php` | core | App-Grundwerte | `core` package | – | K6 |
 | `config/auth.php` | identity | guards, passwords, OAuth | `identity` module | – | K6 |
+| `config/addressbook.php` | core | defaults of the address book | module `addressbook` | – | D (135) |
 | `config/boost.php` | core | development (Laravel Boost) | `core` package | – | – |
 | `config/build.php` | core | build information | `core` package | – | K6 |
 | `config/cache.php` | core | Laravel | `core` package | – | – |
@@ -621,6 +623,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `lang/*/ai_context.php` (de, en) | app | AI context of the project | – (stays in the planner) | – | – |
 | `lang/*/assistant.php` (de, en) | app | assistant | – (stays in the planner) | – | – |
 | `lang/*/auth.php` (de only) | identity | sign-in | `identity` module | – | K6 |
+| `lang/*/addressbook.php` (de, en) | core | texts of the address book | module `addressbook` | – | D (135) |
 | `lang/*/billing.php` (de, en) | app | billing (optional module) | – (stays in the planner) | – | – |
 | `lang/*/console.php` (de, en) | mixed | texts of all commands, core and app. Split: each command into the file of its part | split | – | K6 |
 | `lang/*/core_rights.php` (de, en) | core | texts of the rights of the base | `core` package | – | K6 |
@@ -663,6 +666,9 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `inputtype AgentSharedRulesInput` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
 | `extend type User` (core/agents.graphql) | core | the agent of an account | in `graphql/core` | – | – |
 | `extend type User`, `extend type Agent` (account.graphql) | app | projects, tasks and proposals of an account | – (stays in the planner) | – | – |
+| `enum ContactKind` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `type Contact` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `inputtype ContactInput` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
 | `type Customer` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `type BillingSettings` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `inputtype CustomerInput` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
@@ -830,6 +836,11 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Mutation.deleteAgentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
 | `Mutation.resetAgentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
 | `Mutation.updateAgentSharedRules` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Query.contacts` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `Query.contact` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `Mutation.createContact` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `Mutation.updateContact` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
+| `Mutation.archiveContact` (addressbook/addressbook.graphql) | core | address book | module `addressbook` | – | D (135) |
 | `Query.customers` (billing.graphql) | app | Resolver `GraphQL\Billing\CustomerQueries` | – (stays in the planner) | – | – |
 | `Query.customer` (billing.graphql) | app | returns `Customer` | – (stays in the planner) | – | – |
 | `Query.billingSettings` (billing.graphql) | app | Resolver `GraphQL\Billing\BillingSettingsMutations` | – (stays in the planner) | – | – |

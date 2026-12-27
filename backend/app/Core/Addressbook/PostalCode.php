@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Rules;
+namespace App\Core\Addressbook;
 
 use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
@@ -40,7 +40,7 @@ class PostalCode implements DataAwareRule, ValidationRule
         $pattern = in_array($country, ['CH', 'LI'], true) ? '/^\d{4}$/' : '/^[A-Za-z0-9][A-Za-z0-9 \-]{1,15}$/';
 
         if (preg_match($pattern, $value) !== 1) {
-            $fail(__('billing.postal_code', ['country' => $country]));
+            $fail(__('addressbook.postal_code', ['country' => $country]));
         }
     }
 }
