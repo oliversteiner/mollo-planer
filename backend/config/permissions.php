@@ -7,8 +7,8 @@ use App\Core\Rights\CoreRightsDefaults;
  * seed for the tables roles, functions, function_rights and role_functions.
  * App\Support\RightsDefaults writes it; App\Support\Rights reads the tables.
  *
- * A right is a value of App\Core\Rights\CoreRight (base) or App\Enums\Right
- * (planner). A function is a named set of rights of one scope; the functions
+ * A right is a value of App\Core\Rights\CoreRight (base), App\Enums\Right
+ * (planner) or App\Core\Addressbook\AddressbookRight (address book, included in billing.manage). A function is a named set of rights of one scope; the functions
  * made only of rights of the base come from there (CoreRightsDefaults). A role is a named set of functions of one scope.
  * 'project_cap' limits the project rights of a system role (null = all, [] =
  * none). projects.manageAny overrides the cap.

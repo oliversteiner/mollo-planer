@@ -23,6 +23,7 @@ final readonly class RightsCatalog
      * @param  RegisteredRight  $deleteArea  delete the area (a right in the area)
      * @param  RegisteredRight  $createArea  create an area (system)
      * @param  array<string, RegisteredRight>  $coreBefore  value of a CoreRight => the right of the app it is listed before; the others come last
+     * @param  array<string, list<RegisteredRight>>  $includes  value of a right => the rights whoever has it also has (same scope)
      */
     public function __construct(
         array $appRights,
@@ -31,6 +32,7 @@ final readonly class RightsCatalog
         public RegisteredRight $deleteArea,
         public RegisteredRight $createArea,
         array $coreBefore = [],
+        private array $includes = [],
     ) {
         $ordered = [];
         foreach ($appRights as $right) {
@@ -61,6 +63,14 @@ final readonly class RightsCatalog
             }
         }
 
+        foreach ($includes as $value => $included) {
+            foreach ($included as $right) {
+                if (($rights[$right->value] ?? null) !== $right || ($rights[$value] ?? null)?->scope() !== $right->scope()) {
+                    throw new InvalidArgumentException("The right {$value} cannot include {$right->value}: not registered or another scope.");
+                }
+            }
+        }
+
         $this->rights = $rights;
     }
 
@@ -80,6 +90,28 @@ final readonly class RightsCatalog
     public function ofScope(string $scope): array
     {
         return array_values(array_filter($this->rights, fn (RegisteredRight $right): bool => $right->scope() === $scope));
+    }
+
+    /**
+     * These rights and every right they include, directly or through another one.
+     *
+     * @param  list<string>  $values
+     * @return list<string>
+     */
+    public function withIncluded(array $values): array
+    {
+        $all = array_values(array_unique($values));
+
+        // The list grows while it is read, so what is included by an included right is found too.
+        for ($index = 0; $index < count($all); $index++) {
+            foreach ($this->includes[$all[$index]] ?? [] as $right) {
+                if (! in_array($right->value, $all, true)) {
+                    $all[] = $right->value;
+                }
+            }
+        }
+
+        return $all;
     }
 
     /** The right with this value, null if there is none. */

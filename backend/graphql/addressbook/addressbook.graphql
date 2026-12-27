@@ -1,6 +1,13 @@
-# Address book of the kit (App\Core\Addressbook, Auftrag 135). Who may use it says ContactPolicy: the abilities
-# addressbook.view and addressbook.manage, which the app gives to its people. Names no type of the app; the app adds its
+# Address book of the kit (App\Core\Addressbook, Auftrag 135). Who may use it says ContactPolicy: the rights
+# addressbook.view and addressbook.manage (AddressbookRight), which the app gives to its people. Names no type of the app; the app adds its
 # own fields with `extend type Contact`.
+
+extend enum Right {
+  "See the contacts of the address book. Never for agent accounts. Included in addressbook.manage."
+  ADDRESSBOOK_VIEW @enum(value: "addressbook.view")
+  "Create, change and archive contacts. Never for agent accounts. In the planner included in billing.manage."
+  ADDRESSBOOK_MANAGE @enum(value: "addressbook.manage")
+}
 
 enum ContactKind {
   PERSON @enum(value: "person")

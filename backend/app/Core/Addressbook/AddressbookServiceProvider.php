@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * The address book of the kit (Auftrag 135). The app gives people the abilities of ContactPolicy.
+ * The address book of the kit (Auftrag 135). The app registers AddressbookRight with its rights and defines the gates.
  */
 class AddressbookServiceProvider extends ServiceProvider
 {

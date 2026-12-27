@@ -1,8 +1,8 @@
 <?php
 
 /*
- * The address book of the kit (App\Core\Addressbook). Who may use it is not set here: the app defines the gates
- * addressbook.view and addressbook.manage.
+ * The address book of the kit (App\Core\Addressbook). Who may use it is not set here, it is a question of rights
+ * (AddressbookRight).
  */
 
 return [

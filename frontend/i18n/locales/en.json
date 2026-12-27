@@ -2424,7 +2424,9 @@
       "SYSTEM_VIEW": "See the status page",
       "DATABASE_VIEW": "See the database documentation",
       "BILLING_MANAGE": "Billing: customers, prices and invoices",
-      "AGENTS_MANAGE": "Manage agents, their templates and shared rules"
+      "AGENTS_MANAGE": "Manage agents, their templates and shared rules",
+      "ADDRESSBOOK_VIEW": "See contacts",
+      "ADDRESSBOOK_MANAGE": "Manage contacts"
     }
   },
   "roleSettings": {

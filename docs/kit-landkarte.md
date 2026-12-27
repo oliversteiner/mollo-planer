@@ -22,7 +22,7 @@ K5 (Auftrag 156, 2026-12-27): the schema is split into files. `backend/graphql/c
 
 H1 (Auftrag 157, 2026-12-27): the manual is detached. `frontend/scripts/manual/` (build, inventory, Markdown parser) knows no area, path or right of the planner; they come from `handbuch/config.mjs`. The help asks the registration which rights are of the whole app (`rights(scope: SYSTEM)`). `frontend/tests/unit/manual-detached.test.ts` builds a second app with its own configuration. What is left moves the files or needs the split language files, so it is K6.
 
-Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts says the app with the gates `addressbook.view` and `addressbook.manage`; today both follow `billing.manage`. The pages of the customers use the layer `frontend/layers/addressbook` with words of their own (135 B).
+Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts say the rights `addressbook.view` and `addressbook.manage` (`Core\Addressbook\AddressbookRight`, 135 C), registered by the app; in the planner `billing.manage` includes both, and agents never have them. The pages of the customers use the layer `frontend/layers/addressbook` with words of their own (135 B).
 
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
@@ -39,9 +39,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 159 | 65 | 235 | 7 | 466 |
+| Backend: classes | 160 | 65 | 235 | 7 | 467 |
 | Backend: config | 18 | 2 | 1 | 1 | 22 |
-| Backend: language files | 8 | 4 | 12 | 3 | 27 |
+| Backend: language files | 9 | 4 | 12 | 3 | 28 |
 | GraphQL: types | 48 | 3 | 110 | 3 | 164 |
 | GraphQL: Query and Mutation | 53 | 6 | 109 | 4 | 172 |
 | Frontend: pages | 15 | 11 | 26 | 1 | 53 |
@@ -53,9 +53,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 26 | 3 | 22 | 2 | 53 |
 | Manual: couplings | 1 | 0 | 0 | 3 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **475** | **108** | **616** | **27** | **1226** |
+| **All** | **477** | **108** | **616** | **27** | **1228** |
 
-`App\Core` today: 89 classes (Accounts 14, Addressbook 8, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 90 classes (Accounts 14, Addressbook 9, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -184,6 +184,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
+| `Core\Addressbook\AddressbookRight` | core | the rights of the address book, never for agents | module `addressbook` | – | D (135) |
 | `Core\Addressbook\AddressbookServiceProvider` | core | provider of the address book | module `addressbook` | – | D (135) |
 | `Core\Addressbook\Contact` | core | a contact: person or organization with a structured address | module `addressbook` | – | D (135) |
 | `Core\Addressbook\ContactKind` | core | person or organization | module `addressbook` | – | D (135) |
@@ -627,6 +628,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
+| `lang/*/addressbook_rights.php` (de, en) | core | texts of the rights of the address book | module `addressbook` | – | D (135) |
 | `lang/*/agents.php` (de, en) | core | agents | `core` package | – | K6 |
 | `lang/*/ai_context.php` (de, en) | app | AI context of the project | – (stays in the planner) | – | – |
 | `lang/*/assistant.php` (de, en) | app | assistant | – (stays in the planner) | – | – |
