@@ -574,7 +574,7 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     ['taste-primaer', '/projects', p => p.locator('main').getByRole('button', { name: 'Projekt anlegen' }).first()],
     ['taste-symbol', '/', p => p.locator('wa-button:has(wa-icon[aria-label="Suche öffnen"])').first()],
     ['eingabefeld', '/admin/users', p => p.locator('wa-input.users-search').first()],
-    ['auswahl', '/profile', p => p.locator('wa-select.profile-select').first()],
+    ['auswahl', '/profile', p => p.locator('wa-select.profile-select [role="combobox"]').first()],
     ['schalter', '/my-tasks', p => p.locator('wa-switch').first()],
     ['karte-link', '/', p => p.locator('main a', { hasText: 'E2E Dokumente' }).last()],
     ['reiter', '/admin/agents', p => p.locator('wa-tab').first()],
@@ -597,13 +597,20 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     await target.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
+    await expect(target).toBeFocused()
 
     for (const scheme of ['light', 'dark'] as const) {
       await setScheme(page, scheme)
       await page.waitForTimeout(250)
       // Measured now: content that came later has moved the element, and the page may have to follow it.
       await target.scrollIntoViewIfNeeded()
-      const box = await target.boundingBox()
+      // A part inside a component is shown with its whole component, the ring included.
+      const frame = await target.evaluateHandle((element) => {
+        const root = element.getRootNode()
+
+        return root instanceof ShadowRoot ? root.host : element
+      })
+      const box = await frame.asElement()!.boundingBox()
 
       if (box) {
         await page.screenshot({ path: join(SHOTS!, `de-${scheme === 'light' ? 'hell' : 'dunkel'}-${name}.png`), clip: { x: Math.max(0, box.x - 16), y: Math.max(0, box.y - 16), width: box.width + 32, height: box.height + 32 } })
