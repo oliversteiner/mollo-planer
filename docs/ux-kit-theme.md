@@ -27,7 +27,7 @@ Das Theme `app` hat **eine** Farbwelt (die von C) und **eine** Schrift (**Inter*
 
 Kompakt zeigt höchstens doppelt so viel wie normal. Zeilen mit Piktogramm brauchen Luft um das Bild.
 
-**Schriften im Theme `web`:** Grundschrift **Inter**, für H1 und H2 **Aleo** (beide SIL OFL 1.1, mitgeliefert; Oliver, 27.12.2026). In Aleo stehen Seitentitel, Abschnitte, Milestones und der Titel der Task-Details. H1 28 px (Handy 25 px), Abschnitte und Milestones 16 px, Titel der Task-Details 18 px. Kleine Titel wie Kanban-Spalten und Navigation bleiben in Inter. Die Tabelle der ersten Runde unten nennt noch Hanken Grotesk.
+**Schriften im Theme `web`:** Grundschrift **Inter**, für H1 und H2 **Aleo** (beide SIL OFL 1.1, mitgeliefert; Oliver, 27.12.2026). In Aleo stehen Seitentitel, Abschnitte, Milestones und der Titel der Task-Details. H1 28 px (Handy 25 px), Abschnitte und Milestones 16 px, Titel der Task-Details 18 px. Kleine Titel wie Kanban-Spalten und Navigation bleiben in Inter.
 
 **Schriftgrössen im Theme `web`** folgen der heutigen App, weil der Planer viel Text zeigt (Oliver, 27.12.2026). Inter läuft 7 bis 8 % breiter als Wix Madefor Text, darum sind die Pixelwerte kleiner: 14 px für Navigation, Titel in Listen, Felder und Lesetext (App 16 px), 13 px für die Zeilen der Milestones, Titel der Karten und Kommentare (App 14 px), 12 px für Kennung, Status, Labels und Datum. Darunter nur Zähler und Initialen. Zeile in den Milestones 38 px.
 
@@ -57,11 +57,13 @@ Kompakt zeigt höchstens doppelt so viel wie normal. Zeilen mit Piktogramm brauc
 
 1. **Ausgangspunkt ist das freie Theme «Default»** aus `@awesome.me/webawesome` (MIT). Darüber liegen nur eigene Werte für `--wa-*`. Aus Pro-Themes und Pro-Paletten wird nichts übernommen. Frei sind die Themes Default, Awesome und Shoelace und die Paletten Default, Bright und Shoelace (Stand 3.16.0).
 2. **Ein Akzent je App, ein einziger Wert** (`--kit-accent`). Das Theme leitet Text, Haupttaste, Fortschritt, Auswahl und Fokusring in OKLCH daraus ab und bestimmt die Helligkeit selbst, damit der Kontrast für jede Farbe stimmt. Der Wert kommt aus dem App-Icon: Mollo Planer `#564A7E`, Banderole `#D7A068`, Glyph Atelier `#6280AA`.
-3. **Kontrast nach WCAG 2.2 AA, gemessen, hell und dunkel:** Text mindestens 4.5:1 auf jedem Untergrund, auch auf Hover und Auswahl. Linien, die etwas tragen (Rand von Textfeldern, Fortschritt, Auswahl, Fokus), mindestens 3:1. Feine Trennlinien dürfen darunter liegen, wenn Abstand oder Einzug dasselbe sagen.
+3. **Kontrast nach WCAG 2.2 AA, gemessen, hell und dunkel:** Text mindestens 4.5:1 auf jedem Untergrund, auch auf Hover und Auswahl. Linien, die etwas tragen (Rand von Textfeldern, Fortschritt, Auswahl, Fokus), mindestens 3:1. Feine Trennlinien dürfen darunter liegen, wenn Abstand oder Einzug dasselbe sagen. **Ausnahme:** Der Rahmen von Dropdowns und Tasten im Theme `web` darf unter 3:1 liegen (hell 2.1, dunkel 2.0). WCAG 1.4.11 verlangt 3:1 nur für das, was man zum Erkennen braucht; das sind hier Wert und Pfeil oder die Beschriftung, beide mindestens 4.5:1. Ein Bedienelement ohne sichtbaren Inhalt, etwa ein leeres Textfeld, fällt nie unter die Ausnahme.
 4. **Status nie nur durch Farbe:** immer Symbol und Wort.
 5. **Schrift frei lizenziert und mitgeliefert** (SIL OFL 1.1) oder die Systemschrift; kein Aufruf bei fremden Servern.
 
-## Die fünf Richtungen der ersten Runde
+## Die fünf Richtungen der ersten Runde (überholt)
+
+Nur zum Nachlesen, wie der Entscheid entstand. **Es gelten die Werte im Abschnitt «Entscheid»**, auch wo diese Tabelle andere nennt: Schriften, Masse und Hintergrund von A, B und C sind ersetzt.
 
 | | A · Heimat | B · Leinen | C · Raster | D · Tinte | E · Fläche |
 |---|---|---|---|---|---|
