@@ -773,7 +773,7 @@ test.describe('grouped by todo (the default)', () => {
 
     await open()
     // By the button: a plugin sets the colours of the zen view.
-    await page.getByRole('button', { name: 'Zen', exact: true }).click()
+    await page.getByRole('button', { name: 'Zen starten', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('data-view', 'calm')
     await screenshot('de-ruhig-gruppen')
   })
