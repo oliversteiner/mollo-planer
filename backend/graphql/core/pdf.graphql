@@ -1,0 +1,63 @@
+# Basis: Briefpapier und Satzspiegel für PDFs (die Abfragen und Änderungen dazu hat heute die Abrechnung, billing.graphql)
+
+"Satzspiegel eines Briefs in mm (Basis, Auftrag 39 F)"
+type PdfLayout {
+  "Textbeginn Seite 1, von oben"
+  topFirst: Float!
+  "Textbeginn der Folgeseiten, von oben"
+  topFollowing: Float!
+  "Textende, vom unteren Rand"
+  bottom: Float!
+  left: Float!
+  right: Float!
+  "Adressfeld: Abstand von links"
+  addressLeft: Float!
+  "Adressfeld: Abstand von oben"
+  addressTop: Float!
+  addressWidth: Float!
+  addressHeight: Float!
+}
+
+"Hochgeladenes Briefpapier"
+type Letterhead {
+  fileName: String!
+  "1: nur Seite 1; 2: Seite 1 und Folgeseiten"
+  pages: Int!
+  uploadedAt: DateTime!
+}
+
+type PdfFont {
+  key: String!
+  name: String!
+}
+
+"Briefpapier, Satzspiegel und Schrift für PDFs (Rechnungen; Dokumente auf Wunsch)"
+type PdfFrame {
+  letterhead: Letterhead
+  layout: PdfLayout!
+  "Schrift des Texts (Schlüssel aus fonts)"
+  font: String!
+  fonts: [PdfFont!]!
+  "Fenster des Couverts: left oder right"
+  addressWindow: String!
+  "Vorgaben des Satzspiegels (Anleitung docs/briefpapier/)"
+  defaults: PdfLayout!
+}
+
+input PdfLayoutInput {
+  topFirst: Float!
+  topFollowing: Float!
+  bottom: Float!
+  left: Float!
+  right: Float!
+  addressLeft: Float!
+  addressTop: Float!
+  addressWidth: Float!
+  addressHeight: Float!
+}
+
+input PdfFrameInput @validator {
+  layout: PdfLayoutInput!
+  font: String!
+  addressWindow: String!
+}

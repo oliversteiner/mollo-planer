@@ -18,6 +18,8 @@ K4b (Auftrag 154 B, 2026-12-27): the layer `frontend/layers/core` exists. The sh
 
 K4b (Auftrag 155, 2026-12-27): command palette and zen view are in the layer. The app registers entries, headings and its search (`registerCommands`, `registerCommandGroup`, `registerCommandSearch`; in the planner: `plugins/commands.ts`), its content areas and what the address calls an element in focus (`registerZenAreas`, `registerFocusTarget`; `plugins/zen.ts`) and gives the title of the zen frame. What only the planner styles in zen is in `assets/css/zen-planner.css`. The palette and the mood drawer still use `AppDialog`, `AppDrawer` and `FormInput` of the app by their component names; these three and the keys `zen.*` and `command.*` move with K6.
 
+K5 (Auftrag 156, 2026-12-27): the schema is split into files. `backend/graphql/core/` (scalars, accounts, rights, settings, agents, search, pdf) and `backend/graphql/identity/` belong to the kit, the files beside them to the planner. The planner adds its part with `extend type User` and `extend type Agent` (`account.graphql`) and `extend enum Right` (`enums.graphql`). The printed schema is unchanged. `tests/Architecture/SchemaBoundaryTest.php` keeps the line; the one known exception (`RichText` in the agents) is in `core-schema-exceptions.php`. The names with «project» in the types of the agents (`AgentProjectResult`, `AgentLaunchProject`, `projectIds`) stay, because the clients use them; renaming them to areas is a question for K6. The trash stays with the planner until K6.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -33,11 +35,11 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 150 | 65 | 236 | 8 | 459 |
+| Backend: classes | 151 | 65 | 236 | 7 | 459 |
 | Backend: config | 17 | 2 | 1 | 1 | 21 |
-| Backend: language files | 6 | 4 | 12 | 4 | 26 |
-| GraphQL: types | 36 | 3 | 110 | 11 | 160 |
-| GraphQL: Query and Mutation | 44 | 6 | 109 | 8 | 167 |
+| Backend: language files | 7 | 4 | 12 | 3 | 26 |
+| GraphQL: types | 45 | 3 | 110 | 3 | 161 |
+| GraphQL: Query and Mutation | 48 | 6 | 109 | 4 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
 | Frontend: components | 58 | 9 | 53 | 5 | 125 |
 | Frontend: composables | 27 | 3 | 12 | 0 | 42 |
@@ -47,7 +49,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **426** | **108** | **617** | **47** | **1198** |
+| **All** | **441** | **108** | **617** | **33** | **1199** |
 
 `App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -84,33 +86,20 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 Done (Auftrag 154 and 155).
 
-#### K5 · Split the schema (14)
+#### K5 · Split the schema (0)
 
-* `enum Right` (enums.graphql) (GraphQL: types): core rights in the kit, the app registers its rights (the PHP side is done, K2b)
-* `type PermissionMatrix` (types.graphql) (GraphQL: types): table in the kit, project rows as rows of an area
-* `type ProjectRightRow` (types.graphql) (GraphQL: types): row per area role
-* `Tools\Schema` (Backend: classes): split together with the schema (K5)
-* `lang/*/graphql.php` (de, en) (Backend: language files): split with the schema
-* `type AgentProjectResult` (agents.graphql) (GraphQL: types): area instead of project
-* `type SetAgentProjectsResult` (agents.graphql) (GraphQL: types): area instead of project
-* `type AgentLaunchProject` (agents.graphql) (GraphQL: types): area instead of project
-* `type AgentLaunchConfig` (agents.graphql) (GraphQL: types): projects through the area contract
-* `Mutation.updateUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Mutation.deleteUser` (mutations.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Query.me` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `Query.users` (queries.graphql) (GraphQL: Query and Mutation): core fields in the kit, app fields as `extend type User` of the app
-* `type User` (types.graphql) (GraphQL: types): core fields in the kit, app fields as `extend type User` of the app
+Done (Auftrag 156).
 
-The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5):
+The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 
 | Part | Fields |
 |---|---|
 | core: account | `id`, `name`, `email`, `role`, `activity`, `notifyByEmail`, `avatarUrl`, `createdAt`, `isAgent`, `apiTokens` |
-| core: agents (already `extend type User` in `agents.graphql`) | `agent` |
+| core: agents (`extend type User` in `core/agents.graphql`) | `agent` |
 | identity | `twoFactorConfirmed`, `hasPasskey`, `passkeys`, `approved`, `emailVerified` |
-| app (becomes `extend type User` of the planner) | `projects`, `assignedTasks`, `openProposalsForMe` |
+| app (`extend type User` in `account.graphql`) | `projects`, `assignedTasks`, `openProposalsForMe` |
 
-`Query.me`, `Query.users`, `Mutation.updateUser` and `Mutation.deleteUser` only return `User`, so they are core as soon as the type is split. `MemberCandidate` has no app field; the argument `projectId` of `Query.memberCandidates` stays for the clients.
+`Query.me`, `Query.users`, `Mutation.updateUser` and `Mutation.deleteUser` only return `User`, so they are core. `MemberCandidate` has no app field; the argument `projectId` of `Query.memberCandidates` stays for the clients.
 
 #### K6 · Move (and split trash, mails, language files) (23)
 
@@ -584,7 +573,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Tools\ListUsers` | core | tool for accounts and agents | `core` package | `Models\Project`, `Models\User` | K6 |
 | `Tools\Reorder` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\RevokeAgentToken` | core | tool for accounts and agents | `core` package | `Models\User` | K6 |
-| `Tools\Schema` | mixed | schema information for tools. Split: split together with the schema (K5) | split | – | K5 |
+| `Tools\Schema` | core | JSON Schema of the tool inputs, knows no app | `core` package | – | K6 |
 | `Tools\Support\ConfirmsAgentAccess` | core | tool layer for MCP and the assistant | `core` package | `Core\Agents\AgentDirectory`, `Core\Agents\AgentLaunchConfig`, `Models\User` | K6 |
 | `Tools\Support\GraphQLFailed` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
 | `Tools\Support\GraphQLRunner` | core | tool layer for MCP and the assistant | `core` package | `Models\User` | K6 |
@@ -619,7 +608,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `config/database.php` | core | Laravel | `core` package | – | – |
 | `config/filesystems.php` | core | Laravel | `core` package | – | – |
 | `config/fortify.php` | identity | Fortify | `identity` module | – | K6 |
-| `config/lighthouse.php` | core | GraphQL server (namespaces, middleware) | `core` package | – | K5 |
+| `config/lighthouse.php` | core | GraphQL server (namespaces, middleware) | `core` package | – | K6 |
 | `config/local_accounts.php` | core | local accounts | `core` package | – | K6 |
 | `config/logging.php` | core | Laravel | `core` package | – | – |
 | `config/mail.php` | core | Laravel | `core` package | – | – |
@@ -642,7 +631,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `lang/*/console.php` (de, en) | mixed | texts of all commands, core and app. Split: each command into the file of its part | split | – | K6 |
 | `lang/*/core_rights.php` (de, en) | core | texts of the rights of the base | `core` package | – | K6 |
 | `lang/*/documents.php` (de, en) | app | documents | – (stays in the planner) | – | – |
-| `lang/*/graphql.php` (de, en) | mixed | error texts of the API, core and app. Split: split with the schema | split | – | K5 |
+| `lang/*/graphql.php` (de, en) | core | error texts of the API; `creator_role_needs_delete` belongs to `SetProjectCreatorRole` and names a project | `core` package | – | K6 |
 | `lang/*/icon.php` (de, en) | core | icon picker | `core` package | – | K6 |
 | `lang/*/ideas.php` (de, en) | app | ideas | – (stays in the planner) | – | – |
 | `lang/*/labels.php` (de, en) | app | labels | – (stays in the planner) | – | – |
@@ -665,20 +654,21 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
-| `enum AgentAccessState` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type Agent` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentTemplate` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentSharedRules` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentProjectResult` (agents.graphql) | mixed | assign an agent to a project. Split: area instead of project | split | – | K5 |
-| `type SetAgentProjectsResult` (agents.graphql) | mixed | assign an agent to projects. Split: area instead of project | split | – | K5 |
-| `type AgentLaunchProject` (agents.graphql) | mixed | project in the launch configuration. Split: area instead of project | split | – | K5 |
-| `type AgentLaunchEntry` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `type AgentLaunchConfig` (agents.graphql) | mixed | launch configuration of an agent with projects. Split: projects through the area contract | split | – | K5 |
-| `inputtype CreateAgentInput` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype UpdateAgentProfileInput` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype AgentTemplateInput` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype AgentSharedRulesInput` (agents.graphql) | core | core type | `core` package | – | K5 |
-| `extend type User` (agents.graphql) | core | extension in agents.graphql: account with fields about projects, tasks, ideas | `core` package | – | K5 |
+| `enum AgentAccessState` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type Agent` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentTemplate` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentSharedRules` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentProjectResult` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type SetAgentProjectsResult` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentLaunchProject` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentLaunchEntry` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `type AgentLaunchConfig` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype CreateAgentInput` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype UpdateAgentProfileInput` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype AgentTemplateInput` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype AgentSharedRulesInput` (core/agents.graphql) | core | core type | in `graphql/core` | – | – |
+| `extend type User` (core/agents.graphql) | core | the agent of an account | in `graphql/core` | – | – |
+| `extend type User`, `extend type Agent` (account.graphql) | app | projects, tasks and proposals of an account | – (stays in the planner) | – | – |
 | `type Customer` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `type BillingSettings` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `inputtype CustomerInput` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
@@ -695,19 +685,19 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `type BillingHint` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `type BillingOverview` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
 | `inputtype InvoiceItemInput` (billing.graphql) | app | billing (optional module) | billing module (later) | – | – |
-| `type PdfLayout` (billing.graphql) | core | core type | `core` package | – | K5 |
-| `type Letterhead` (billing.graphql) | core | core type | `core` package | – | K5 |
-| `type PdfFont` (billing.graphql) | core | core type | `core` package | – | K5 |
-| `type PdfFrame` (billing.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype PdfLayoutInput` (billing.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype PdfFrameInput` (billing.graphql) | core | core type | `core` package | – | K5 |
+| `type PdfLayout` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
+| `type Letterhead` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
+| `type PdfFont` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
+| `type PdfFrame` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype PdfLayoutInput` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype PdfFrameInput` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
 | `extend type Project` (billing.graphql) | app | extension in billing.graphql: billing (optional module) | – (stays in the planner) | – | – |
 | `extend type Milestone` (billing.graphql) | app | extension in billing.graphql: billing (optional module) | – (stays in the planner) | – | – |
-| `enum Locale` (enums.graphql) | core | core type | `core` package | – | K5 |
+| `enum Locale` (core/settings.graphql) | core | core type | in `graphql/core` | – | – |
 | `enum ItemStatus` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `enum Right` (enums.graphql) | mixed | all rights in one enum. Split: core rights in the kit, the app registers its rights | split | – | K5 |
-| `enum RoleScope` (enums.graphql) | core | core type | `core` package | – | K5 |
-| `enum UserActivity` (enums.graphql) | core | core type | `core` package | – | K5 |
+| `enum Right` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `enum RoleScope` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `enum UserActivity` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
 | `enum LabelColor` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum ReleaseStatus` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum TrashItemType` (enums.graphql) | mixed | kinds in the trash. Split: registered kinds | split | – | K6 |
@@ -721,10 +711,10 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `enum DocumentAccess` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum DocumentShareAccess` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum DocumentKind` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `type OAuthClient` (identity.graphql) | identity | sign-in service, passkeys | `identity` module | – | K5 |
-| `type NewOAuthClient` (identity.graphql) | identity | sign-in service, passkeys | `identity` module | – | K5 |
-| `inputtype CreateUserInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype UpdateUserInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
+| `type OAuthClient` (identity/identity.graphql) | identity | sign-in service, passkeys | in `graphql/identity` | – | – |
+| `type NewOAuthClient` (identity/identity.graphql) | identity | sign-in service, passkeys | in `graphql/identity` | – | – |
+| `inputtype CreateUserInput` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype UpdateUserInput` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
 | `inputtype CreateProjectInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype ProjectMemberInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype UpdateProjectInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -741,11 +731,11 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `inputtype UpdateTaskInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype AddCommentInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype UpdateCommentInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `inputtype LocalizedNameInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype CreateRoleInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype UpdateRoleInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype CreateRoleFunctionInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
-| `inputtype UpdateRoleFunctionInput` (inputs.graphql) | core | core type | `core` package | – | K5 |
+| `inputtype LocalizedNameInput` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype CreateRoleInput` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype UpdateRoleInput` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype CreateRoleFunctionInput` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `inputtype UpdateRoleFunctionInput` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
 | `inputtype ProjectWebhookInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype CreateIdeaInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype UpdateIdeaInput` (inputs.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -760,17 +750,17 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `enum PlanChatRole` (plan.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `inputtype PlanChatMessageInput` (plan.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum PlanTargetKind` (plan.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `scalar Date` (scalars.graphql) | core | core type | `core` package | – | K5 |
-| `scalar DateTime` (scalars.graphql) | core | core type | `core` package | – | K5 |
+| `scalar Date` (core/scalars.graphql) | core | core type | in `graphql/core` | – | – |
+| `scalar DateTime` (core/scalars.graphql) | core | core type | in `graphql/core` | – | – |
 | `scalar RichText` (scalars.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `scalar Upload` (scalars.graphql) | core | core type | `core` package | – | K5 |
-| `type User` (types.graphql) | mixed | account with fields about projects, tasks, ideas. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
-| `type Passkey` (types.graphql) | identity | sign-in service, passkeys | `identity` module | – | K5 |
-| `type ApiToken` (types.graphql) | core | core type | `core` package | – | K5 |
-| `type NewApiToken` (types.graphql) | core | core type | `core` package | – | K5 |
+| `scalar Upload` (core/scalars.graphql) | core | core type | in `graphql/core` | – | – |
+| `type User` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
+| `type Passkey` (identity/identity.graphql) | identity | sign-in service, passkeys | in `graphql/identity` | – | – |
+| `type ApiToken` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
+| `type NewApiToken` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
 | `type Project` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type ProjectMember` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `type MemberCandidate` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
+| `type MemberCandidate` (core/accounts.graphql) | core | core type | in `graphql/core` | – | – |
 | `type Release` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type Milestone` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type Todo` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -784,7 +774,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `type TemplateOutlineTodo` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type TemplateOutlineTask` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type Comment` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `type AppSettings` (types.graphql) | core | core type | `core` package | – | K5 |
+| `type AppSettings` (core/settings.graphql) | core | core type | in `graphql/core` | – | – |
 | `type ProjectCounts` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type ProjectStatistics` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type WeekCount` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -797,12 +787,12 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `type Progress` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type KanbanColumn` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `type Dashboard` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
-| `type PermissionMatrix` (types.graphql) | mixed | rights table for system and project. Split: table in the kit, project rows through the contract | split | – | K5 |
-| `type SystemRightRow` (types.graphql) | core | core type | `core` package | – | K5 |
-| `type ProjectRightRow` (types.graphql) | mixed | rights row per project role. Split: row per area role | split | – | K5 |
-| `type Role` (types.graphql) | core | core type | `core` package | – | K5 |
-| `type RoleFunction` (types.graphql) | core | core type | `core` package | – | K5 |
-| `type LocalizedName` (types.graphql) | core | core type | `core` package | – | K5 |
+| `type PermissionMatrix` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `type SystemRightRow` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `type ProjectRightRow` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `type Role` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `type RoleFunction` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
+| `type LocalizedName` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
 | `type TrashItem` (types.graphql) | mixed | entry in the trash. Split: registered kinds | split | – | K6 |
 | `type TrashChildCount` (types.graphql) | mixed | trash. Split: registered kinds | split | – | K6 |
 | `type ImportResult` (types.graphql) | app | domain type | – (stays in the planner) | – | – |
@@ -830,22 +820,22 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
-| `Query.agents` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agent` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agentTemplates` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agentTemplate` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agentSharedRules` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agentModels` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Query.agentLaunchConfig` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | K5 |
-| `Mutation.createAgent` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.updateAgentProfile` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.setAgentProjects` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.deactivateAgent` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.reactivateAgent` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.upsertAgentTemplate` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.deleteAgentTemplate` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.resetAgentTemplate` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
-| `Mutation.updateAgentSharedRules` (agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | K5 |
+| `Query.agents` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agent` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agentTemplates` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agentSharedRules` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agentModels` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Query.agentLaunchConfig` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentQueries` | `core` package | – | – |
+| `Mutation.createAgent` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.updateAgentProfile` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.setAgentProjects` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.deactivateAgent` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.reactivateAgent` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.upsertAgentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.deleteAgentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.resetAgentTemplate` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
+| `Mutation.updateAgentSharedRules` (core/agents.graphql) | core | Resolver `Core\Agents\GraphQL\AgentMutations` | `core` package | – | – |
 | `Query.customers` (billing.graphql) | app | Resolver `GraphQL\Billing\CustomerQueries` | – (stays in the planner) | – | – |
 | `Query.customer` (billing.graphql) | app | returns `Customer` | – (stays in the planner) | – | – |
 | `Query.billingSettings` (billing.graphql) | app | Resolver `GraphQL\Billing\BillingSettingsMutations` | – (stays in the planner) | – | – |
@@ -874,35 +864,35 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Mutation.removeLetterhead` (billing.graphql) | app | Resolver `GraphQL\Billing\PdfFrameMutations` | – (stays in the planner) | – | – |
 | `Mutation.updatePdfFrame` (billing.graphql) | app | Resolver `GraphQL\Billing\PdfFrameMutations` | – (stays in the planner) | – | – |
 | `Mutation.sampleInvoicePdf` (billing.graphql) | app | Resolver `GraphQL\Billing\PdfFrameMutations` | – (stays in the planner) | – | – |
-| `Query.oauthClients` (identity.graphql) | identity | Resolver `Core\Identity\GraphQL\OAuthClients` | `identity` module | – | K5 |
-| `Mutation.createOAuthClient` (identity.graphql) | identity | Resolver `Core\Identity\GraphQL\CreateOAuthClient` | `identity` module | – | K5 |
-| `Mutation.revokeOAuthClient` (identity.graphql) | identity | Resolver `Core\Identity\GraphQL\RevokeOAuthClient` | `identity` module | – | K5 |
-| `Mutation.createUser` (mutations.graphql) | core | Resolver `GraphQL\Mutations\CreateUser` | `core` package | – | K6 |
-| `Mutation.updateUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
-| `Mutation.resetUserTwoFactor` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ResetUserTwoFactor` | `identity` module | – | K6 |
-| `Mutation.approveUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ApproveUser` | `identity` module | – | K6 |
-| `Mutation.rejectUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\RejectUser` | `identity` module | – | K6 |
-| `Mutation.deleteUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
-| `Mutation.updateMyNotifications` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyNotifications` | `core` package | – | K6 |
-| `Mutation.updateMyAvatar` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyAvatar` | `core` package | – | K6 |
-| `Mutation.deleteUserAvatar` (mutations.graphql) | core | Resolver `GraphQL\Mutations\DeleteUserAvatar` | `core` package | – | K6 |
-| `Mutation.createApiToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\CreateApiToken` | `core` package | – | K6 |
-| `Mutation.deleteApiToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\DeleteApiToken` | `core` package | – | K6 |
-| `Mutation.createAgentToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\CreateAgentToken` | `core` package | – | K6 |
-| `Mutation.revokeAgentToken` (mutations.graphql) | core | Resolver `GraphQL\Mutations\RevokeAgentToken` | `core` package | – | K6 |
-| `Mutation.updateAppSettings` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateAppSettings` | `core` package | – | K6 |
-| `Mutation.setProjectCreatorRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\SetProjectCreatorRole` | `core` package | – | K6 |
-| `Mutation.createRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.updateRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.duplicateRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.deleteRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.setDefaultRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.resetRole` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
-| `Mutation.createRoleFunction` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
-| `Mutation.updateRoleFunction` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
-| `Mutation.duplicateRoleFunction` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
-| `Mutation.deleteRoleFunction` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
-| `Mutation.resetRoleFunction` (mutations.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
+| `Query.oauthClients` (identity/identity.graphql) | identity | Resolver `Core\Identity\GraphQL\OAuthClients` | `identity` module | – | – |
+| `Mutation.createOAuthClient` (identity/identity.graphql) | identity | Resolver `Core\Identity\GraphQL\CreateOAuthClient` | `identity` module | – | – |
+| `Mutation.revokeOAuthClient` (identity/identity.graphql) | identity | Resolver `Core\Identity\GraphQL\RevokeOAuthClient` | `identity` module | – | – |
+| `Mutation.createUser` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\CreateUser` | `core` package | – | K6 |
+| `Mutation.updateUser` (core/accounts.graphql) | core | returns `User` | `core` package | – | K6 |
+| `Mutation.resetUserTwoFactor` (identity/identity.graphql) | identity | Resolver `GraphQL\Mutations\ResetUserTwoFactor` | `identity` module | – | K6 |
+| `Mutation.approveUser` (identity/identity.graphql) | identity | Resolver `GraphQL\Mutations\ApproveUser` | `identity` module | – | K6 |
+| `Mutation.rejectUser` (identity/identity.graphql) | identity | Resolver `GraphQL\Mutations\RejectUser` | `identity` module | – | K6 |
+| `Mutation.deleteUser` (core/accounts.graphql) | core | returns `User` | `core` package | – | K6 |
+| `Mutation.updateMyNotifications` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyNotifications` | `core` package | – | K6 |
+| `Mutation.updateMyAvatar` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyAvatar` | `core` package | – | K6 |
+| `Mutation.deleteUserAvatar` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\DeleteUserAvatar` | `core` package | – | K6 |
+| `Mutation.createApiToken` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\CreateApiToken` | `core` package | – | K6 |
+| `Mutation.deleteApiToken` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\DeleteApiToken` | `core` package | – | K6 |
+| `Mutation.createAgentToken` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\CreateAgentToken` | `core` package | – | K6 |
+| `Mutation.revokeAgentToken` (core/accounts.graphql) | core | Resolver `GraphQL\Mutations\RevokeAgentToken` | `core` package | – | K6 |
+| `Mutation.updateAppSettings` (core/settings.graphql) | core | Resolver `GraphQL\Mutations\UpdateAppSettings` | `core` package | – | K6 |
+| `Mutation.setProjectCreatorRole` (core/settings.graphql) | core | Resolver `GraphQL\Mutations\SetProjectCreatorRole` | `core` package | – | K6 |
+| `Mutation.createRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.updateRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.duplicateRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.deleteRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.setDefaultRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.resetRole` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoles` | `core` package | – | K6 |
+| `Mutation.createRoleFunction` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
+| `Mutation.updateRoleFunction` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
+| `Mutation.duplicateRoleFunction` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
+| `Mutation.deleteRoleFunction` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
+| `Mutation.resetRoleFunction` (core/rights.graphql) | core | Resolver `GraphQL\Mutations\ManageRoleFunctions` | `core` package | – | K6 |
 | `Mutation.createTemplate` (mutations.graphql) | app | Resolver `GraphQL\Mutations\SaveTemplate` | – (stays in the planner) | – | – |
 | `Mutation.createTemplateFromProject` (mutations.graphql) | app | Resolver `GraphQL\Mutations\TemplateFromPlan` | – (stays in the planner) | – | – |
 | `Mutation.createTemplateFromFile` (mutations.graphql) | app | Resolver `GraphQL\Mutations\TemplateFromPlan` | – (stays in the planner) | – | – |
@@ -966,9 +956,9 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Mutation.setDocumentSharing` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
 | `Mutation.transferDocument` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
 | `Mutation.deleteDocument` (mutations.graphql) | app | Resolver `GraphQL\Mutations\DocumentMutations` | – (stays in the planner) | – | – |
-| `Query.me` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
-| `Query.users` (queries.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
-| `Query.memberCandidates` (queries.graphql) | core | Resolver `GraphQL\Queries\MemberCandidates` | `core` package | – | K6 |
+| `Query.me` (core/accounts.graphql) | core | returns `User` | `core` package | – | K6 |
+| `Query.users` (core/accounts.graphql) | core | returns `User` | `core` package | – | K6 |
+| `Query.memberCandidates` (core/accounts.graphql) | core | Resolver `GraphQL\Queries\MemberCandidates` | `core` package | – | K6 |
 | `Query.projects` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.project` (queries.graphql) | app | returns `Project` | – (stays in the planner) | – | – |
 | `Query.projectStatistics` (queries.graphql) | app | Resolver `GraphQL\Queries\ProjectStatistics` | – (stays in the planner) | – | – |
@@ -984,15 +974,15 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Query.dashboard` (queries.graphql) | app | Resolver `GraphQL\Queries\Dashboard` | – (stays in the planner) | – | – |
 | `Query.templates` (queries.graphql) | app | Resolver `GraphQL\Queries\Templates` | – (stays in the planner) | – | – |
 | `Query.template` (queries.graphql) | app | returns `Template` | – (stays in the planner) | – | – |
-| `Query.viewerRights` (queries.graphql) | core | Resolver `GraphQL\Queries\ViewerRights` | `core` package | – | K6 |
-| `Query.roles` (queries.graphql) | core | Resolver `GraphQL\Queries\Roles` | `core` package | – | K6 |
-| `Query.rights` (queries.graphql) | core | Resolver `GraphQL\Queries\RightsOfScope` | `core` package | – | K6 |
-| `Query.roleFunctions` (queries.graphql) | core | Resolver `GraphQL\Queries\RoleFunctions` | `core` package | – | K6 |
-| `Query.permissionMatrix` (queries.graphql) | core | Resolver `GraphQL\Queries\PermissionMatrixQuery` | `core` package | – | K6 |
+| `Query.viewerRights` (core/rights.graphql) | core | Resolver `GraphQL\Queries\ViewerRights` | `core` package | – | K6 |
+| `Query.roles` (core/rights.graphql) | core | Resolver `GraphQL\Queries\Roles` | `core` package | – | K6 |
+| `Query.rights` (core/rights.graphql) | core | Resolver `GraphQL\Queries\RightsOfScope` | `core` package | – | K6 |
+| `Query.roleFunctions` (core/rights.graphql) | core | Resolver `GraphQL\Queries\RoleFunctions` | `core` package | – | K6 |
+| `Query.permissionMatrix` (core/rights.graphql) | core | Resolver `GraphQL\Queries\PermissionMatrixQuery` | `core` package | – | K6 |
 | `Query.ideas` (queries.graphql) | app | returns `Idea` | – (stays in the planner) | – | – |
 | `Query.idea` (queries.graphql) | app | Resolver `GraphQL\Queries\IdeaQuery` | – (stays in the planner) | – | – |
 | `Query.ideaFilterOptions` (queries.graphql) | app | Resolver `GraphQL\Queries\IdeaFilterOptions` | – (stays in the planner) | – | – |
-| `Query.appSettings` (queries.graphql) | core | Resolver `GraphQL\Queries\AppSettings` | `core` package | – | K6 |
+| `Query.appSettings` (core/settings.graphql) | core | Resolver `GraphQL\Queries\AppSettings` | `core` package | – | K6 |
 | `Query.trash` (queries.graphql) | mixed | Resolver `GraphQL\Queries\Trash`. Split: trash in core with registered kinds (project, task, document …) | split | – | K6 |
 | `Query.documents` (queries.graphql) | app | Resolver `GraphQL\Queries\DocumentQueries` | – (stays in the planner) | – | – |
 | `Query.document` (queries.graphql) | app | Resolver `GraphQL\Queries\DocumentQueries` | – (stays in the planner) | – | – |
@@ -1287,8 +1277,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
-| `graphql/admin.ts` | core | core queries | layers/core | – | K5 |
-| `graphql/agents.ts` | core | core queries | layers/core | – | K5 |
+| `graphql/admin.ts` | core | core queries | layers/core | – | K6 |
+| `graphql/agents.ts` | core | core queries | layers/core | – | K6 |
 | `graphql/aicontext.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/assistant.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/billing.ts` | app | queries of the planner | – (stays in the planner) | – | – |
@@ -1297,17 +1287,17 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `graphql/ideas.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/labels.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/planer.ts` | app | queries of the planner | – (stays in the planner) | – | – |
-| `graphql/profile.ts` | core | core queries | layers/core | – | K5 |
+| `graphql/profile.ts` | core | core queries | layers/core | – | K6 |
 | `graphql/project.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/projects.ts` | app | queries of the planner | – (stays in the planner) | – | – |
-| `graphql/rights.ts` | core | core queries | layers/core | – | K5 |
-| `graphql/roles.ts` | core | core queries | layers/core | – | K5 |
-| `graphql/security.ts` | core | core queries | layers/core | – | K5 |
-| `graphql/settings.ts` | core | core queries | layers/core | – | K5 |
+| `graphql/rights.ts` | core | core queries | layers/core | – | K6 |
+| `graphql/roles.ts` | core | core queries | layers/core | – | K6 |
+| `graphql/security.ts` | core | core queries | layers/core | – | K6 |
+| `graphql/settings.ts` | core | core queries | layers/core | – | K6 |
 | `graphql/statistics.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/task.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 | `graphql/trash.ts` | app | queries of the planner | – (stays in the planner) | – | – |
-| `graphql/viewer.ts` | core | core queries | layers/core | – | K5 |
+| `graphql/viewer.ts` | core | core queries | layers/core | – | K6 |
 | `graphql/zen.ts` | app | queries of the planner | – (stays in the planner) | – | – |
 
 ### Frontend: layouts, plugins, middleware, CSS

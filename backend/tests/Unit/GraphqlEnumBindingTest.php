@@ -2,12 +2,14 @@
 
 namespace Tests\Unit;
 
+use App\Core\Rights\CoreRight;
 use App\Enums\IdeaKind;
 use App\Enums\InvoiceStatus;
 use App\Enums\ItemStatus;
 use App\Enums\KanbanPerson;
 use App\Enums\KanbanScope;
 use App\Enums\Locale;
+use App\Enums\Right;
 use App\Enums\TaskStatus;
 use App\Support\PlannerRights;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,15 +47,19 @@ class GraphqlEnumBindingTest extends TestCase
     }
 
     /**
-     * The enum Right is composed of the rights of the base (CoreRight) and those of the planner (App\Enums\Right):
-     * together exactly the values of the schema, in its order. The schema is the contract, so nothing is lost in a move.
+     * The enum Right is composed of the rights of the base (CoreRight, core/rights.graphql) and those of the planner
+     * (App\Enums\Right, `extend enum Right`): each part exactly the values of its PHP enum, in its order, and together
+     * the registered ones. The schema is the contract, so nothing is lost in a move.
      */
     public function test_registered_rights_match_the_graphql_enum_right(): void
     {
-        $inSchema = $this->inSchema('Right');
+        $core = $this->inSchema('Right');
+        $planner = $this->inSchema('Right', 'extend enum');
 
-        $this->assertCount(43, $inSchema);
-        $this->assertSame($inSchema, $this->namesAndValues(PlannerRights::catalog()->all()));
+        $this->assertSame($this->namesAndValues(CoreRight::cases()), $core);
+        $this->assertSame($this->namesAndValues(Right::cases()), $planner);
+        $this->assertCount(43, [...$core, ...$planner]);
+        $this->assertEqualsCanonicalizing([...$core, ...$planner], $this->namesAndValues(PlannerRights::catalog()->all()));
     }
 
     /**
@@ -68,16 +74,16 @@ class GraphqlEnumBindingTest extends TestCase
     /**
      * @return array<string, string> name => value
      */
-    private function inSchema(string $graphqlName): array
+    private function inSchema(string $graphqlName, string $keyword = 'enum'): array
     {
         $schema = implode("\n", array_map(
             fn (string $file): string => (string) file_get_contents($file),
-            glob(__DIR__.'/../../graphql/*.graphql') ?: [],
+            glob(__DIR__.'/../../graphql/{,core/,identity/}*.graphql', GLOB_BRACE) ?: [],
         ));
 
         $this->assertSame(
             1,
-            preg_match('/^enum '.$graphqlName.' \{(.*?)^\}/ms', $schema, $block),
+            preg_match('/^'.$keyword.' '.$graphqlName.' \{(.*?)^\}/ms', $schema, $block),
             "Enum {$graphqlName} not found in the schema.",
         );
         preg_match_all('/^\s*([A-Z_]+) @enum\(value: "([^"]+)"\)/m', $block[1], $matches);
