@@ -75,9 +75,9 @@ class ContactsTest extends GraphQLTestCase
 
     public function test_a_wrong_postal_code_or_phone_number_is_refused(): void
     {
-        foreach (['postalCode' => '300', 'phone' => 'call me'] as $field => $value) {
+        foreach (['postalCode' => ['300', __('addressbook.postal_code', ['country' => 'CH'])], 'phone' => ['call me', __('addressbook.phone')]] as $field => [$value, $message]) {
             $errors = $this->as('admin')->gql(self::CREATE, ['input' => $this->input([$field => $value])])->json('errors.0.extensions.validation');
-            $this->assertSame(["input.{$field}"], array_keys($errors));
+            $this->assertSame(["input.{$field}" => [$message]], $errors);
         }
 
         $this->assertSame(0, Contact::query()->count());

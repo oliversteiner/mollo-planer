@@ -28,4 +28,12 @@ class ContactInputValidator extends Validator
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['phone.regex' => __('addressbook.phone')];
+    }
 }
