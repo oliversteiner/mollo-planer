@@ -39,7 +39,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 151 | 65 | 235 | 7 | 458 |
+| Backend: classes | 159 | 65 | 235 | 7 | 466 |
 | Backend: config | 18 | 2 | 1 | 1 | 22 |
 | Backend: language files | 8 | 4 | 12 | 3 | 27 |
 | GraphQL: types | 48 | 3 | 110 | 3 | 164 |
@@ -53,7 +53,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
 | Manual: couplings | 1 | 0 | 0 | 3 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **458** | **108** | **616** | **27** | **1209** |
+| **All** | **466** | **108** | **616** | **27** | **1217** |
 
 `App\Core` today: 89 classes (Accounts 14, Addressbook 8, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -184,6 +184,14 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
+| `Core\Addressbook\AddressbookServiceProvider` | core | provider of the address book | module `addressbook` | – | D (135) |
+| `Core\Addressbook\Contact` | core | a contact: person or organization with a structured address | module `addressbook` | – | D (135) |
+| `Core\Addressbook\ContactKind` | core | person or organization | module `addressbook` | – | D (135) |
+| `Core\Addressbook\ContactPolicy` | core | who may see and change contacts, asked through gates | module `addressbook` | – | D (135) |
+| `Core\Addressbook\GraphQL\ContactInputValidator` | core | address book: resolvers and validation | module `addressbook` | – | D (135) |
+| `Core\Addressbook\GraphQL\ContactMutations` | core | address book: resolvers and validation | module `addressbook` | – | D (135) |
+| `Core\Addressbook\GraphQL\ContactQueries` | core | address book: resolvers and validation | module `addressbook` | – | D (135) |
+| `Core\Addressbook\PostalCode` | core | postal code that fits the country | module `addressbook` | – | D (135) |
 | `Core\Agents\AgentAdministration` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
 | `Core\Agents\AgentAreas` | core | contract for the areas agents work in (Auftrag 125, K2c) | `core` package | – | – |
 | `Core\Agents\AgentDirectory` | core | agent accounts; knows the areas of agents only through `Core\Agents\AgentAreas` | `core` package | `Models\User` | K6 |
