@@ -53,6 +53,27 @@ type Query @guard {
 
   "Das Board eines Projekts, Tasks je Spalte nach position sortiert (Seite Kanban)"
   kanban(projectId: ID!): [KanbanColumn!]! @field(resolver: "App\\GraphQL\\Queries\\Kanban")
+  "The board of a large project: the numbers of every column for milestones and filter, and only the cards the page shows. null: no such project, or not visible to you."
+  kanbanBoard(
+    projectId: ID!
+    filter: KanbanFilterInput
+    "One row per todo in every column except DONE; only the first todo brings its cards"
+    grouped: Boolean! = true
+    "What the page shows of a column (closed, more loaded, todos opened), so that a reload brings the same again. A column that is not named has the defaults."
+    columns: [KanbanColumnInput!]
+  ): KanbanBoard @field(resolver: "App\\GraphQL\\Queries\\KanbanBoard")
+  "More cards of one column of the board, or of one todo in it. The order is that of the board: DONE by the time of finishing, newest first, the others by their place."
+  kanbanCards(
+    projectId: ID!
+    filter: KanbanFilterInput
+    status: TaskStatus!
+    "Only the cards of this todo"
+    todoId: ID
+    "How many cards of the list the page has already"
+    offset: Int! = 0 @rules(apply: ["min:0"])
+    "Default: 20 in DONE, 30 in the others"
+    first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  ): KanbanCards @field(resolver: "App\\GraphQL\\Queries\\KanbanBoard@cards")
 
   "Tasks, die dir zugewiesen sind (ohne archivierte Projekte)"
   myTasks(status: TaskStatus @filter): [Task!]! @all(scopes: ["assignedToViewer", "visibleToViewer", "inActiveProjects"])

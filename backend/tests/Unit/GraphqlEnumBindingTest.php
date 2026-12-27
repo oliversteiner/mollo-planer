@@ -5,6 +5,8 @@ namespace Tests\Unit;
 use App\Enums\IdeaKind;
 use App\Enums\InvoiceStatus;
 use App\Enums\ItemStatus;
+use App\Enums\KanbanPerson;
+use App\Enums\KanbanScope;
 use App\Enums\Locale;
 use App\Enums\TaskStatus;
 use App\Support\PlannerRights;
@@ -28,6 +30,8 @@ class GraphqlEnumBindingTest extends TestCase
             'Locale' => [Locale::class],
             'InvoiceStatus' => [InvoiceStatus::class],
             'IdeaKind' => [IdeaKind::class],
+            'KanbanScope' => [KanbanScope::class],
+            'KanbanPerson' => [KanbanPerson::class],
         ];
     }
 

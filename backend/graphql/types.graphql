@@ -435,6 +435,53 @@ type KanbanColumn {
   tasks: [Task!]!
 }
 
+"The board for the chosen milestones and filter"
+type KanbanBoard {
+  "Milestones in scope, also those without a task"
+  milestoneCount: Int!
+  "Tasks in scope that match the filter, over all columns"
+  total: Int!
+  "Tasks in scope without person and label"
+  scopeTotal: Int!
+  "false when grouping is off or the scope has only one todo: the columns are flat lists"
+  grouped: Boolean!
+  "People who are no longer members but still have tasks in the project, for the filter by person"
+  formerMembers: [User!]!
+  "All six columns, in the order of the board"
+  columns: [KanbanBoardColumn!]!
+}
+
+type KanbanBoardColumn {
+  status: TaskStatus!
+  "Tasks that match scope and filter, not only the loaded ones"
+  total: Int!
+  "Tasks in scope without person and label"
+  scopeTotal: Int!
+  "The first cards of a flat column (DONE, or not grouped). null: closed or grouped."
+  tasks: [Task!]
+  "Todos with a task in this column, not only the listed rows"
+  todoTotal: Int!
+  "The rows of a grouped column, milestones and todos in the order of the project; todos without a matching task are left out"
+  todos: [KanbanTodoRow!]!
+}
+
+type KanbanTodoRow {
+  todo: Todo!
+  "Tasks of the todo in this column that match the filter"
+  total: Int!
+  "The first cards. null: not asked for (kanbanCards brings them)."
+  tasks: [Task!]
+}
+
+"A page of cards"
+type KanbanCards {
+  "All cards of the list"
+  total: Int!
+  "Cards after this page"
+  remaining: Int!
+  tasks: [Task!]!
+}
+
 "Alles für die Startseite in einem Aufruf"
 type Dashboard {
   "Offene ToDos, nach Fälligkeit sortiert"
