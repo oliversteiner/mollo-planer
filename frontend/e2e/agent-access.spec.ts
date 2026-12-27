@@ -140,7 +140,8 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
 
     const guide = accessContent(page).locator('[data-help="agent.storeToken"]')
     await guide.getByRole('button', { name: 'Token im Schlüsselbund ablegen' }).click()
-    await expect(guide.getByText(/^security add-generic-password|^sudo apt install/).first()).toBeVisible()
+    // The open tab is the one of the system the browser runs on.
+    await expect(guide.getByText(/^security add-generic-password|^sudo apt install/).filter({ visible: true }).first()).toBeVisible()
     await guide.locator('wa-tab', { hasText: 'macOS' }).click()
     await expect(guide.getByText(`security add-generic-password -U -a "$USER" -s ${suggestedName(agent)} -w`)).toBeVisible()
     await guide.scrollIntoViewIfNeeded()

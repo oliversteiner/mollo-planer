@@ -60,11 +60,14 @@ async function signIn(page: Page): Promise<string> {
 /**
  * Opens the form behind a create button. Right after the page loaded, the click can reach the button before the page
  * reacts to it (the dialog then never opens and the test waited minutes for a button inside it): so the click is repeated
- * until a dialog is open.
+ * until a dialog is open. A dialog that came late covers the button: then there is nothing left to click.
  */
 async function openForm(page: Page, label: string): Promise<void> {
   await expect(async () => {
-    await page.locator('wa-button', { hasText: label }).click({ timeout: 3000 })
+    if (await page.locator('wa-dialog[open]').count() === 0) {
+      await page.locator('wa-button', { hasText: label }).click({ timeout: 3000 })
+    }
+
     await expect(page.locator('wa-dialog[open]')).toHaveCount(1, { timeout: 3000 })
   }).toPass({ timeout: 60_000 })
 }
@@ -129,15 +132,18 @@ for (const { place, open } of PLACES) {
     const id = await signIn(page)
     await open(page, id)
     // The page of the form loads its own icons (the navigation); the count starts once it is still.
-    await page.waitForTimeout(1500)
-
+    let last = Date.now()
     const paths: string[] = []
     const onRequest = (request: Request) => {
       if (request.url().includes('/icons/')) {
         paths.push(request.url())
+        last = Date.now()
       }
     }
     page.on('request', onRequest)
+    // Still: no icon for 1.5 seconds. A fixed pause was too short for the settings on a busy machine (Auftrag 149).
+    await expect.poll(() => Date.now() - last, { timeout: 30_000 }).toBeGreaterThan(1500)
+    paths.length = 0
 
     await openPicker(page)
     await typeSearch(page, 'sta')

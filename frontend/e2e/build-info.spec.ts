@@ -44,7 +44,7 @@ test('the sidebar is one line, the tooltip shows the build, the version page cop
   await expect(page).toHaveURL(/\/system\/version$/)
   await expect(page.locator('.installation').getByText(/^Build dev · [0-9a-f]{7}(-dirty)?$/)).toBeVisible()
   await page.locator('[data-help="system.copyBuild"]').click()
-  await expect(page.getByText('Build kopiert.')).toBeVisible()
+  await expect(page.locator('wa-toast-item', { hasText: 'Build kopiert.' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toMatch(/^\d+\.\d+ · Build dev · [0-9a-f]{7}(-dirty)?$/)
   await shot(page, 'de-versionsseite')
