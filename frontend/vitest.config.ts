@@ -11,7 +11,10 @@ export default defineConfig({
     projects: [
       {
         resolve: {
-          alias: { '#planer-core': fileURLToPath(new URL('../tools/planer/core', import.meta.url)) }
+          alias: {
+            '#planer-core': fileURLToPath(new URL('../tools/planer/core', import.meta.url)),
+            '#layers/core': fileURLToPath(new URL('./layers/core', import.meta.url))
+          }
         },
         test: {
           name: 'unit',

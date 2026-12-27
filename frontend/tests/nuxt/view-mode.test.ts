@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { parseStoredMode } from '~/composables/useViewMode'
-import { isChord, shortcutBlocked } from '~/utils/shortcuts'
+import { parseStoredMode } from '#layers/core/app/composables/useViewMode'
+import { isChord, shortcutBlocked } from '#layers/core/app/utils/shortcuts'
 
 describe('view mode', () => {
   beforeEach(async () => {

@@ -1,0 +1,51 @@
+/*
+ * The zen views of the parts only the planner has: the task in focus, the colours of the status, the board. The rules of the views
+ * themselves are in the kit (layers/core/app/assets/css/zen.css); this file comes right after it.
+ */
+
+/*
+ * Focus (docs/zen-modus.md §4.5): the task is the same detail panel, now across the whole screen with its content in
+ * a reading width in the middle. The close button of the panel is the way back (Esc does the same).
+ */
+/* !important: the panel sets its own width with a more specific rule. */
+[data-view='focus'] wa-drawer.task-drawer {
+  --size: 100vw !important;
+}
+
+[data-view='focus'] .task-drawer::part(body) {
+  padding-inline: max(var(--wa-space-l), calc((100vw - 44rem) / 2));
+}
+
+/*
+ * Status (badges, heads of the board; status.css has the colours of the normal view): in the zen views done is moss,
+ * in progress and review are ochre, the rest is neutral. !important beats status.css with `.wa-dark` and StatusBadge.
+ */
+html[data-view='calm'] .status-colors,
+html[data-view='focus'] .status-colors {
+  --status-fill: color-mix(in srgb, var(--zen-text) 12%, var(--zen-bg)) !important;
+  --status-text: var(--zen-text) !important;
+}
+
+html[data-view='calm'] .status-colors[data-status='DONE'],
+html[data-view='focus'] .status-colors[data-status='DONE'] {
+  --status-fill: color-mix(in srgb, var(--zen-accent) 22%, var(--zen-bg)) !important;
+  --status-text: color-mix(in srgb, var(--zen-accent) 65%, var(--zen-text)) !important;
+}
+
+html[data-view='calm'] .status-colors:is([data-status='IN_PROGRESS'], [data-status='REVIEW']),
+html[data-view='focus'] .status-colors:is([data-status='IN_PROGRESS'], [data-status='REVIEW']) {
+  --status-fill: color-mix(in srgb, var(--zen-warn) 22%, var(--zen-bg)) !important;
+  --status-text: color-mix(in srgb, var(--zen-warn) 65%, var(--zen-text)) !important;
+}
+
+/* The heads of the board stick below the frame of the zen view, not below the header bar of the app. */
+[data-view='calm'] .kanban {
+  --kanban-sticky-top: calc(2.75rem + 2 * var(--wa-space-xs));
+}
+
+@media (min-width: 64rem) {
+  /* The leaf is beside the column there, the frame is one line of text high. */
+  [data-view='calm'] .kanban {
+    --kanban-sticky-top: calc(1.5 * var(--wa-font-size-s) + 2 * var(--wa-space-xs));
+  }
+}

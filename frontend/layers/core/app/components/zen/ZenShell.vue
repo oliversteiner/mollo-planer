@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import { useQuery } from '@vue/apollo-composable'
-import { zenProjectQuery } from '~/graphql/zen'
-
 /**
  * The frame of the calm and focus views (docs/zen-modus.md §4.3): a button in the corner (it opens the command palette: the way back
- * to the normal view, and to everything else), the name of the project, and in focus a way back. It is always in the page and shown by zen.css only in
+ * to the normal view, and to everything else), the title the app gives (in the planner the name of the project), and in focus a way back. It is always in the page and shown by zen.css only in
  * those views (`data-zen="only"`), so the layout does not switch with v-if.
  * Corner: top left, small, above the content; the page gives it room (padding-top of main in zen.css).
  */
-const { t } = useI18n()
-const route = useRoute()
-const { show } = useCommandPalette()
+defineProps<{
+  /** Where the person is, in a few words; none: only the mark. */
+  title?: string | null
+}>()
 
-const projectId = computed(() => (typeof route.params.id === 'string' ? route.params.id : null))
-const { result } = useQuery(zenProjectQuery, () => ({ id: projectId.value ?? '' }), () => ({ enabled: projectId.value !== null && route.path.startsWith('/projects/') }))
-const projectName = computed(() => (route.path.startsWith('/projects/') ? result.value?.project?.name ?? null : null))
+const { t } = useI18n()
+const { show } = useCommandPalette()
 </script>
 
 <template>
@@ -35,9 +32,9 @@ const projectName = computed(() => (route.path.startsWith('/projects/') ? result
       ></wa-icon>
     </wa-button>
     <span
-      v-if="projectName"
+      v-if="title"
       class="zen-project"
-    >{{ projectName }}</span>
+    >{{ title }}</span>
     <!-- Pages put their saving state here (Teleport to #zen-status). -->
     <span
       id="zen-status"

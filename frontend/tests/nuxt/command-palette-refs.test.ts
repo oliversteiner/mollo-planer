@@ -1,7 +1,8 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, ref } from 'vue'
-import CommandPalette from '~/components/command/CommandPalette.vue'
+import commands from '~/plugins/commands'
+import CommandPalette from '#layers/core/app/components/command/CommandPalette.vue'
 import type { GlobalSearchHit } from '~/composables/useGlobalSearch'
 
 /**
@@ -28,6 +29,9 @@ vi.mock('@vue/apollo-composable', () => ({
 const task: GlobalSearchHit = { kind: 'task', id: '1460', ref: 'k-1460', title: 'Fix the thing', context: 'Mollo Planer › 1.8 › Search', projectId: '2', status: 'done', trashed: false, archived: false }
 
 beforeAll(async () => {
+  // The entries of the planner; with the mocked Apollo module its plugins do not run by themselves.
+  const app = useNuxtApp()
+  await app.runWithContext(() => commands(app))
   await useNuxtApp().$i18n.setLocale('en')
 })
 
@@ -44,7 +48,7 @@ describe('palette: references', () => {
     hits.value = [task]
     answered.value = true
     recognised.value = [{}]
-    const palette = await mountSuspended(CommandPalette)
+    const palette = await mountSuspended(CommandPalette, { props: { can: () => true } })
     const first = palette.find('.command-item')
 
     expect(first.attributes('aria-selected')).toBe('true')
@@ -63,7 +67,7 @@ describe('palette: references', () => {
     missing.value = ['k-1460']
     answered.value = true
     recognised.value = [{}]
-    const palette = await mountSuspended(CommandPalette)
+    const palette = await mountSuspended(CommandPalette, { props: { can: () => true } })
 
     expect(palette.text()).toContain('k-1460 not found or no access.')
     expect(palette.text()).not.toContain('Nothing found.')
@@ -73,7 +77,7 @@ describe('palette: references', () => {
     hits.value = [task, { ...task, kind: 'todo', id: '9', ref: 't-9', title: 'A todo', trashed: true }]
     answered.value = true
     recognised.value = [{}, {}]
-    const palette = await mountSuspended(CommandPalette)
+    const palette = await mountSuspended(CommandPalette, { props: { can: () => true } })
     const items = palette.findAll('.command-item')
 
     expect(items[0]!.text()).toContain('k-1460')
@@ -83,7 +87,7 @@ describe('palette: references', () => {
   })
 
   it('has no hit group for a text without a reference', async () => {
-    const palette = await mountSuspended(CommandPalette)
+    const palette = await mountSuspended(CommandPalette, { props: { can: () => true } })
 
     expect(palette.text().toLowerCase()).not.toContain('hits')
   })

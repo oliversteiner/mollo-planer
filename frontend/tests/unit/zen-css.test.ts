@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('../../app/assets/css/zen.css', import.meta.url)), 'utf8')
+/** The rules of the kit and those of the planner, in the order they are loaded. */
+const css = ['../../layers/core/app/assets/css/zen.css', '../../app/assets/css/zen-planner.css']
+  .map(path => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')).join('\n')
 
 /** The mapping of the mood to the tokens (docs/zen-modus.md §4.6): what must stay in zen.css. */
 describe('zen.css mapping', () => {

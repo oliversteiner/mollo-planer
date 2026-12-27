@@ -4,7 +4,7 @@
  * is shown. The data is small, so everything is filtered in the browser.
  */
 
-import { matchesSearch, normalizeText } from '../utils/text-search'
+import { matchesSearch, normalizeText } from '#layers/core/app/utils/text-search'
 
 export type RoleScopeKey = 'SYSTEM' | 'PROJECT'
 export type RoleView = 'roles' | 'functions' | 'matrix'

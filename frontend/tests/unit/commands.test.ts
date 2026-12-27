@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { filterCommands, pageCommands, visibleCommands, type Command } from '../../app/utils/commands'
+import { pageCommands } from '../../app/utils/commands'
+import { filterCommands, visibleCommands, type Command } from '../../layers/core/app/utils/commands'
 
 const t = (key: string) => key
 const pages = pageCommands(t, () => undefined)

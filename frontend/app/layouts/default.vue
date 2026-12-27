@@ -11,6 +11,7 @@ const { t, localeProperties } = useI18n()
 const { viewer, can, testEnvironment } = useViewer()
 const { calm } = useViewMode()
 const zen = useZen()
+const zenTitle = useZenTitle()
 const route = useRoute()
 const palette = useCommandPalette()
 
@@ -163,7 +164,7 @@ onMounted(() => {
       >MCP</a>
     </template>
 
-    <ZenShell />
+    <ZenShell :title="zenTitle" />
     <slot></slot>
 
     <template #after>
@@ -180,7 +181,7 @@ onMounted(() => {
         v-if="projectCreateBuilt"
         v-model:open="projectCreate.open.value"
       />
-      <CommandPalette />
+      <CommandPalette :can="can" />
       <ZenMoodDrawer />
     </template>
   </AppShell>

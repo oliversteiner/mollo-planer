@@ -1,32 +1,28 @@
 <script setup lang="ts">
-import { useQuery } from '@vue/apollo-composable'
-import { sidebarProjectsQuery } from '~/graphql/projects'
-import { filterCommands, isZenQuery, pageCommands, visibleCommands, withFirst, type Command } from '~/utils/commands'
-import { searchHitRoute, searchKindIcon } from '~/utils/refs'
+import { filterCommands, isZenQuery, visibleCommands, withFirst, type Command } from '../../utils/commands'
 
 /**
  * The command palette (docs/zen-modus.md §4.4): Ctrl/Cmd+K or the corner button of the zen frame. Search without
- * accents; arrows move, Enter runs, Esc closes. Sources: the actions of the page (useCommands), the pages (their
- * rights are those of the menu) and the projects. An entry without the right is not there.
+ * accents; arrows move, Enter runs, Esc closes. Sources: the actions of the page (useCommands), the zen view and
+ * what the app has registered (registerCommands). An entry without the right is not there.
  * A reference in the text (k-1460, t 123, a pasted commit line) is looked up at once; the hits stand on top, Enter jumps
  * (Auftrag 127 B).
  * It works in every view, also the normal one.
  */
+const props = defineProps<{
+  /** Whether the person has a system right. */
+  can: (right: string) => boolean
+}>()
+
 const { t } = useI18n()
-const { viewer, can, logout } = useViewer()
 const { open, hide } = useCommandPalette()
 const { mode, focusing, setMode, leaveFocus } = useViewMode()
 const zen = useZen()
 const pageActions = usePageCommands()
 const mood = useMoodDrawer()
 
-const { result } = useQuery(sidebarProjectsQuery, null, { fetchPolicy: 'cache-first', enabled: computed(() => viewer.value !== null) })
-
 const query = ref('')
-const route = useRoute()
-/** The project of the page, so «M13» is limited to its milestones (without one it means every project the person sees). */
-const pageProjectId = computed(() => /^\/projects\/(\d+)/.exec(route.path)?.[1] ?? null)
-const search = useGlobalSearch(query, pageProjectId)
+const { commands: registered, groups: groupList, search } = useRegisteredCommands(query)
 const active = ref(0)
 const list = ref<HTMLElement | null>(null)
 
@@ -75,68 +71,32 @@ const general = computed<Command[]>(() => [
 
       mood.show()
     }
-  },
-  { id: 'logout', label: t('auth.logout'), icon: 'right-from-bracket', group: 'action', run: () => logout() }
+  }
 ])
 
-const projects = computed<Command[]>(() => [...(result.value?.projects ?? [])]
-  .sort((a, b) => a.name.localeCompare(b.name))
-  .map(project => ({
-    id: `project-${project.id}`,
-    label: project.name,
-    icon: 'folder',
-    group: 'project' as const,
-    run: async () => {
-      await navigateTo(`/projects/${project.id}`)
-    }
-  })))
+const all = computed(() => visibleCommands([...pageActions.value, ...general.value, ...registered.value], props.can))
 
-const all = computed(() => visibleCommands(
-  [...pageActions.value, ...general.value, ...pageCommands(key => t(key), async (to) => {
-    await navigateTo(to)
-  }), ...projects.value],
-  can
-))
 /** Zen entries first: for "zen" and its relatives, and in Zen always (leave and mood stand in a row of their own). */
 const zenIds = computed(() => (mode.value !== 'full' ? ['zen-leave', 'mood'] : ['zen-start', 'mood']))
 const inZen = computed(() => mode.value !== 'full')
-const hitCommands = computed<Command[]>(() => search.hits.value.map(hit => ({
-  id: `hit-${hit.ref}`,
-  label: hit.title,
-  icon: searchKindIcon(hit.kind),
-  group: 'hit' as const,
-  ref: hit.ref,
-  detail: hit.context || undefined,
-  note: [
-    hit.status === 'done' ? t('status.DONE') : null,
-    hit.trashed ? t('command.inTrash') : null,
-    hit.archived ? t('command.archived') : null
-  ].filter(Boolean).join(' · ') || undefined,
-  run: async () => {
-    await navigateTo(searchHitRoute(hit))
-    // The reference was used: the help notes that the step is done (Auftrag 127, anchor search.open-ref).
-    window.dispatchEvent(new CustomEvent('help:done', { detail: { id: 'search.open-ref' } }))
-  }
-})))
-
 const shown = computed(() => {
   const found = filterCommands(all.value, query.value)
   const first = isZenQuery(query.value) || inZen.value
 
-  return [...hitCommands.value, ...withFirst(found, first ? zenIds.value : [])].slice(0, 50)
+  return [...search.hits.value, ...withFirst(found, first ? zenIds.value : [])].slice(0, 50)
 })
 
 /** What the list says about the search by reference: nothing found for a reference, or still asking. */
-const missingLines = computed(() => (search.answered.value ? search.missing.value.map(ref => t('command.notFound', { ref })) : []))
+const missingLines = computed(() => (search.answered.value ? search.missing.value : []))
 /** A reference is read and its answer is not in yet: neither «Nothing found» nor a hit is true yet. */
-const asking = computed(() => search.recognised.value.length > 0 && !search.answered.value)
-const announcement = computed(() => (search.recognised.value.length && search.answered.value ? t('command.hitCount', search.hits.value.length) : ''))
+const asking = computed(() => search.recognised.value && !search.answered.value)
+const announcement = computed(() => (search.recognised.value && search.answered.value ? t('command.hitCount', search.hits.value.length) : ''))
 
 /** In Zen «Zen-Ansicht verlassen» and «Stimmung» are a row above the actions, side by side (Auftrag 66 D); they are first in `shown`, so the arrow keys reach them first. */
 const zenRow = computed(() => (inZen.value ? shown.value.filter(command => zenIds.value.includes(command.id)) : []))
 
-const groups = computed(() => (['hit', 'action', 'page', 'project'] as const)
-  .map(group => ({ group, items: shown.value.filter(command => command.group === group && !zenRow.value.includes(command)) }))
+const groups = computed(() => groupList
+  .map(({ key, label }) => ({ group: key, label, items: shown.value.filter(command => command.group === key && !zenRow.value.includes(command)) }))
   .filter(entry => entry.items.length > 0))
 
 watch(shown, () => {
@@ -257,7 +217,7 @@ watch(active, async () => {
           :key="entry.group"
         >
           <h3 class="command-group">
-            {{ t(`command.group.${entry.group}`) }}
+            {{ t(entry.label) }}
           </h3>
           <div
             v-for="command in entry.items"
@@ -266,7 +226,7 @@ watch(active, async () => {
             class="command-item"
             role="option"
             :aria-selected="indexOf(command) === active"
-            :data-help="command.group === 'hit' ? 'search.open-ref' : undefined"
+            :data-help="command.help"
             @click="run(command)"
             @mousemove="active = indexOf(command)"
           >

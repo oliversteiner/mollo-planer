@@ -16,6 +16,8 @@ K4a (Auftrag 154 A, 2026-12-27): the MCP framework is neutral. The app registers
 
 K4b (Auftrag 154 B, 2026-12-27): the layer `frontend/layers/core` exists. The shell (`AppShell`, `MenuNavigation`, `NavList`) draws the registered menus (`registerMenu`, `useMenu`); the planner registers its entries, the list of the projects and the user menu in `plugins/menu.ts` and fills the slots of the shell in `layouts/default.vue`. The texts of the shell (`nav.main`, `nav.skipToContent`, `auth.userMenu`) are still in the language files of the app and move with K6; palette and zen are the next step.
 
+K4b (Auftrag 155, 2026-12-27): command palette and zen view are in the layer. The app registers entries, headings and its search (`registerCommands`, `registerCommandGroup`, `registerCommandSearch`; in the planner: `plugins/commands.ts`), its content areas and what the address calls an element in focus (`registerZenAreas`, `registerFocusTarget`; `plugins/zen.ts`) and gives the title of the zen frame. What only the planner styles in zen is in `assets/css/zen-planner.css`. The palette and the mood drawer still use `AppDialog`, `AppDrawer` and `FormInput` of the app by their component names; these three and the keys `zen.*` and `command.*` move with K6.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -37,15 +39,15 @@ Units per kind. To measure progress, count again after each step: core and ident
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
 | GraphQL: Query and Mutation | 44 | 6 | 109 | 8 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
-| Frontend: components | 55 | 9 | 53 | 8 | 125 |
-| Frontend: composables | 22 | 3 | 10 | 5 | 40 |
-| Frontend: utils | 25 | 1 | 14 | 3 | 43 |
+| Frontend: components | 58 | 9 | 53 | 5 | 125 |
+| Frontend: composables | 27 | 3 | 12 | 0 | 42 |
+| Frontend: utils | 27 | 1 | 16 | 1 | 45 |
 | Frontend: queries (graphql/*.ts) | 8 | 0 | 14 | 0 | 22 |
-| Frontend: layouts, plugins, middleware, CSS | 10 | 1 | 3 | 3 | 17 |
-| Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
+| Frontend: layouts, plugins, middleware, CSS | 13 | 1 | 6 | 0 | 20 |
+| Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
-| Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **409** | **108** | **610** | **64** | **1191** |
+| Zen and command palette | 2 | 0 | 0 | 0 | 2 |
+| **All** | **426** | **108** | **617** | **47** | **1198** |
 
 `App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -78,25 +80,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K4 · Menu as data (shell, palette, zen, registrations) (17)
+#### K4 · Menu as data (shell, palette, zen, registrations) (0)
 
-* `assets/css/zen.css` (Frontend: layouts, plugins, middleware, CSS): with zen
-* `components/command/CommandPalette.vue` (Frontend: components): palette in the kit, the app registers its commands
-* `components/zen/MoodDrawer.vue` (Frontend: components): zen frame into the kit part (after K4)
-* `components/zen/ZenShell.vue` (Frontend: components): zen frame into the kit part (after K4)
-* `composables/useCommands.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `composables/useViewMode.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `composables/useViewShortcuts.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `composables/useZen.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `composables/useZenMood.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `plugins/view-mode.ts` (Frontend: layouts, plugins, middleware, CSS): split with zen and view mode
-* `plugins/zen-colors.ts` (Frontend: layouts, plugins, middleware, CSS): split with zen and view mode
-* `utils/commands.ts` (Frontend: utils): registration in the kit, entries from the app
-* `utils/zen-area.ts` (Frontend: utils): registration in the kit, entries from the app
-* `zen.*` (27) (Frontend: language keys (de.json, en.json)): frame in the kit, contents of the app
-* `command.*` (8) (Frontend: language keys (de.json, en.json)): palette in the kit, commands of the app
-* Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `utils/zen-area.ts`, `plugins/zen-colors.ts`, `assets/css/zen.css`, keys `zen.*` (Zen and command palette): zen frame into the kit part after K4, the app registers its areas
-* Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts` (20 entries), `utils/shortcuts.ts`, keys `command.*` (Zen and command palette): palette in the kit, commands as data with a right like the menu entries (K4), the planner registers its own
+Done (Auftrag 154 and 155).
 
 #### K5 · Split the schema (14)
 
@@ -1017,13 +1003,13 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
 | `pages/account-pending.vue` | identity | sign-in, registration, setup | layers/identity | – | K6 |
-| `pages/admin/agents/[id].vue` | core | administration: accounts, agents, roles, settings | layers/core | `components/agent/ProjectsSection.vue`, `composables/useCommands.ts`, `utils/share.ts` | K6 |
-| `pages/admin/agents/index.vue` | core | administration: accounts, agents, roles, settings | layers/core | `components/rich-text/Editor.vue`, `composables/useCommands.ts` | K6 |
+| `pages/admin/agents/[id].vue` | core | administration: accounts, agents, roles, settings | layers/core | `components/agent/ProjectsSection.vue`, `utils/share.ts` | K6 |
+| `pages/admin/agents/index.vue` | core | administration: accounts, agents, roles, settings | layers/core | `components/rich-text/Editor.vue` | K6 |
 | `pages/admin/agents/templates/[id].vue` | core | administration: accounts, agents, roles, settings | layers/core | – | K6 |
 | `pages/admin/oauth-clients.vue` | identity | clients of the sign-in service | layers/identity | – | K6 |
-| `pages/admin/roles.vue` | core | administration: accounts, agents, roles, settings | layers/core | `composables/useCommands.ts` | K6 |
+| `pages/admin/roles.vue` | core | administration: accounts, agents, roles, settings | layers/core | – | K6 |
 | `pages/admin/settings.vue` | core | administration: accounts, agents, roles, settings | layers/core | – | K6 |
-| `pages/admin/users.vue` | core | administration: accounts, agents, roles, settings | layers/core | `composables/useCommands.ts` | K6 |
+| `pages/admin/users.vue` | core | administration: accounts, agents, roles, settings | layers/core | – | K6 |
 | `pages/assistant.vue` | app | page of the planner | – (stays in the planner) | – | – |
 | `pages/billing/billable.vue` | app | billing (optional module) | billing module (later) | – | – |
 | `pages/billing/customers/[id].vue` | app | billing (optional module) | billing module (later) | – | – |
@@ -1126,7 +1112,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `components/billing/InvoiceStatusBadge.vue` | app | billing (optional module) | billing module (later) | – | – |
 | `components/billing/LetterheadCard.vue` | core | letterhead, sender (PDF frame) | layers/core | `composables/useBillingPdf.ts`, `graphql/billing.ts` | K6 |
 | `components/billing/SenderCard.vue` | core | letterhead, sender (PDF frame) | layers/core | `graphql/billing.ts` | K6 |
-| `components/command/CommandPalette.vue` | mixed | command palette: flow is core, commands are the planner’s. Split: palette in the kit, the app registers its commands | split | `composables/useCommands.ts`, `composables/useViewMode.ts`, `composables/useZen.ts`, `graphql/projects.ts`, `utils/commands.ts` | K4 |
+| `components/command/CommandPalette.vue` | core | command palette: draws the registered commands | in `layers/core` | – | – |
 | `components/document/ConflictDialog.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/document/CreateDialog.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/document/Diff.vue` | app | building block of the planner | – (stays in the planner) | – | – |
@@ -1197,8 +1183,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `components/template/FormModal.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/todo/Focus.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/trash/List.vue` | mixed | trash list. Split: list with registered kinds | split | `utils/trash.ts` | K6 |
-| `components/zen/MoodDrawer.vue` | mixed | zen view: frame is core, contents are app. Split: zen frame into the kit part (after K4) | split | `composables/useCommands.ts`, `composables/useZenMood.ts` | K4 |
-| `components/zen/ZenShell.vue` | mixed | zen view: frame is core, contents are app. Split: zen frame into the kit part (after K4) | split | `composables/useCommands.ts`, `graphql/zen.ts` | K4 |
+| `components/zen/MoodDrawer.vue` | core | zen view: brightness and contrast | in `layers/core` | – | – |
+| `components/zen/ZenShell.vue` | core | zen view: the frame, the app gives the title | in `layers/core` | – | – |
 
 ### Frontend: composables
 
@@ -1210,7 +1196,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `composables/useBillingPdf.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useBuildInfo.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useColorScheme.ts` | core | general helper | layers/core | – | K6 |
-| `composables/useCommands.ts` | mixed | palette, shortcuts, zen: flow is core, contents are app. Split: flow in the kit, the app registers its entries | split | `utils/commands.ts` | K4 |
+| `composables/useCommands.ts` | core | registration of the commands | in `layers/core` | – | – |
 | `composables/useConfirmedDelete.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useDebouncedRef.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useDelete.ts` | core | general helper | layers/core | `composables/useTrashRestore.ts` | K6 |
@@ -1224,6 +1210,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `composables/usePasswordStep.ts` | identity | sign-in and security | layers/identity | – | K6 |
 | `composables/useProject.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useProjectCreate.ts` | app | helper of the planner | – (stays in the planner) | – | – |
+| `composables/useReferenceCommands.ts` | app | search by reference in the palette | – (stays in the planner) | – | – |
 | `composables/useProjectMutation.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useProjectRevision.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useRoleFilters.ts` | core | general helper | layers/core | – | K6 |
@@ -1238,12 +1225,13 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `composables/useToast.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useTrashRestore.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useUnsavedChanges.ts` | core | general helper | layers/core | – | K6 |
-| `composables/useViewMode.ts` | mixed | palette, shortcuts, zen: flow is core, contents are app. Split: flow in the kit, the app registers its entries | split | – | K4 |
-| `composables/useViewShortcuts.ts` | mixed | palette, shortcuts, zen: flow is core, contents are app. Split: flow in the kit, the app registers its entries | split | `composables/useCommands.ts`, `composables/useViewMode.ts` | K4 |
+| `composables/useViewMode.ts` | core | the view (full, calm, focus), registered focus targets | in `layers/core` | – | – |
+| `composables/useViewShortcuts.ts` | core | keys of the views | in `layers/core` | – | – |
 | `composables/useViewer.ts` | core | general helper | layers/core | `utils/assistant-storage.ts` | K6 |
 | `composables/useVisibleOnce.ts` | core | general helper | layers/core | – | K6 |
-| `composables/useZen.ts` | mixed | palette, shortcuts, zen: flow is core, contents are app. Split: flow in the kit, the app registers its entries | split | `composables/useViewMode.ts`, `graphql/projects.ts`, `utils/zen-area.ts` | K4 |
-| `composables/useZenMood.ts` | mixed | palette, shortcuts, zen: flow is core, contents are app. Split: flow in the kit, the app registers its entries | split | – | K4 |
+| `composables/useZen.ts` | core | starting zen, registered content areas | in `layers/core` | – | – |
+| `composables/useZenTitle.ts` | app | title of the zen frame: the project | – (stays in the planner) | – | – |
+| `composables/useZenMood.ts` | core | the mood of the zen view | in `layers/core` | – | – |
 
 ### Frontend: utils
 
@@ -1260,7 +1248,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `utils/avatar.ts` | core | general helper | layers/core | – | K6 |
 | `utils/build-info.ts` | core | general helper | layers/core | – | K6 |
 | `utils/claude.ts` | core | general helper | layers/core | – | K6 |
-| `utils/commands.ts` | mixed | commands or zen areas of the planner. Split: registration in the kit, entries from the app | split | – | K4 |
+| `utils/commands.ts` (layer) | core | commands: types, rights, filter | in `layers/core` | – | – |
+| `utils/commands.ts` | app | entries of the planner: pages, projects, sign out | – (stays in the planner) | – | – |
 | `utils/dates.ts` | core | general helper | layers/core | – | K6 |
 | `utils/db-schema.ts` | core | general helper | layers/core | – | K6 |
 | `utils/device-name.ts` | core | general helper | layers/core | – | K6 |
@@ -1284,14 +1273,15 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `utils/route-rights.ts` | core | general helper | layers/core | – | K6 |
 | `utils/scroll-edges.ts` | core | general helper | layers/core | – | K6 |
 | `utils/share.ts` | app | helper of the planner | – (stays in the planner) | – | – |
-| `utils/shortcuts.ts` | core | general helper | layers/core | – | K6 |
-| `utils/steingarten.ts` | core | general helper | layers/core | – | K6 |
-| `utils/text-search.ts` | core | general helper | layers/core | – | K6 |
+| `utils/shortcuts.ts` | core | general helper | in `layers/core` | – | – |
+| `utils/steingarten.ts` | core | general helper | in `layers/core` | – | – |
+| `utils/text-search.ts` | core | general helper | in `layers/core` | – | – |
 | `utils/trash.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/versions.ts` | core | general helper | layers/core | – | K6 |
 | `utils/skip-link.ts` | core | general helper | in `layers/core` | – | – |
 | `utils/wa-icons.ts` | core | general helper | layers/core | – | K6 |
-| `utils/zen-area.ts` | mixed | commands or zen areas of the planner. Split: registration in the kit, entries from the app | split | – | K4 |
+| `utils/zen-area.ts` | app | content areas of the planner | – (stays in the planner) | – | – |
+| `utils/zen-areas.ts` | core | content areas: rules without an app | in `layers/core` | – | – |
 
 ### Frontend: queries (graphql/*.ts)
 
@@ -1329,7 +1319,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `assets/css/base.css` | core | base style, theme | layers/core | – | K6 |
 | `assets/css/rich-text.css` | app | style of the planner (RichText) | – (stays in the planner) | – | – |
 | `assets/css/webawesome.css` | core | base style, theme | layers/core | – | K6 |
-| `assets/css/zen.css` | mixed | zen style. Split: with zen | split | – | K4 |
+| `assets/css/zen.css` | core | zen style | in `layers/core` | – | – |
+| `assets/css/zen-planner.css` | app | zen style of task, status and board | – (stays in the planner) | – | – |
 | `error.vue` | core | root of the app | layers/core | – | K6 |
 | `layouts/auth.vue` | identity | frame of the sign-in pages | layers/identity | – | K6 |
 | `layouts/default.vue` | app | fills the slots of the shell: search, zen, logo, version, dialogs | – (stays in the planner) | – | – |
@@ -1338,9 +1329,11 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `plugins/api-errors.ts` | core | API, errors, Web Awesome | layers/core | – | K6 |
 | `plugins/api.ts` | core | API, errors, Web Awesome | layers/core | `utils/trash.ts` | K6 |
 | `plugins/menu.ts` | app | registers the menus of the planner | – (stays in the planner) | – | – |
-| `plugins/view-mode.ts` | mixed | view mode or zen colours. Split: split with zen and view mode | split | `composables/useViewMode.ts` | K4 |
+| `plugins/view-mode.ts` | core | the view on `<html>` | in `layers/core` | – | – |
 | `plugins/webawesome.client.ts` | core | API, errors, Web Awesome | layers/core | – | K6 |
-| `plugins/zen-colors.ts` | mixed | view mode or zen colours. Split: split with zen and view mode | split | `composables/useViewMode.ts`, `composables/useZenMood.ts` | K4 |
+| `plugins/zen-colors.ts` | core | zen colours on `<html>` | in `layers/core` | – | – |
+| `plugins/commands.ts` | app | registers the commands of the planner | – (stays in the planner) | – | – |
+| `plugins/zen.ts` | app | registers the content areas of the planner | – (stays in the planner) | – | – |
 
 ### Frontend: language keys (de.json, en.json)
 
@@ -1391,8 +1384,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `planer.*` (98) | app | text of the planner | – (stays in the planner) | – | – |
 | `ideas.*` (82) | app | text of the planner | – (stays in the planner) | – | – |
 | `aiContext.*` (16) | app | text of the planner | – (stays in the planner) | – | – |
-| `zen.*` (27) | mixed | zen view. Split: frame in the kit, contents of the app | split | – | K4 |
-| `command.*` (8) | mixed | command palette. Split: palette in the kit, commands of the app | split | – | K4 |
+| `zen.*` (27) | core | zen view | layers/core | – | K6 |
+| `command.*` (8) | core | command palette (`group.project`, `notFound`, `inTrash`, `archived` are the planner’s) | layers/core | – | K6 |
 | `documents.*` (92) | app | text of the planner | – (stays in the planner) | – | – |
 | `oauth.*` (16) | identity | sign-in, security | layers/identity | – | K6 |
 | `help.*` (40) | mixed | help. Split: flow in the kit, chapter texts of the app | split | – | H1 |
@@ -1412,5 +1405,5 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
-| Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `utils/zen-area.ts`, `plugins/zen-colors.ts`, `assets/css/zen.css`, keys `zen.*` | mixed | frame, mood and colours (`utils/steingarten.ts`) are general; which areas exist (project, Kanban, todo) and `graphql/zen.ts` (project name) are app. Split: zen frame into the kit part after K4, the app registers its areas | split | – | K4 |
-| Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts` (20 entries), `utils/shortcuts.ts`, keys `command.*` | mixed | palette, search and shortcuts are general; the commands (create project, switch view, Kanban …) and `graphql/projects.ts` are app. Split: palette in the kit, commands as data with a right like the menu entries (K4), the planner registers its own | split | – | K4 |
+| Zen view: `components/zen/ZenShell.vue`, `MoodDrawer.vue`, `composables/useZen.ts`, `useZenMood.ts`, `useViewMode.ts`, `utils/zen-areas.ts`, `steingarten.ts`, `plugins/zen-colors.ts`, `view-mode.ts`, `assets/css/zen.css`, keys `zen.*` | core | frame, mood, colours and rules; the areas, the title and the names of the focus targets come from the app | in `layers/core` | – | – |
+| Command palette: `components/command/CommandPalette.vue`, `composables/useCommands.ts`, `useViewShortcuts.ts`, `utils/commands.ts`, `utils/shortcuts.ts`, keys `command.*` | core | palette, search field and shortcuts; the commands are registered by the app | in `layers/core` | – | – |

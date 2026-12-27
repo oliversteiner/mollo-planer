@@ -1,4 +1,4 @@
-import { DEFAULT_BRIGHTNESS, DEFAULT_CONTRAST, cleanValue, palette } from '~/utils/steingarten'
+import { DEFAULT_BRIGHTNESS, DEFAULT_CONTRAST, cleanValue, palette } from '../utils/steingarten'
 
 /**
  * The mood of the zen views (docs/zen-modus.md §4.6): brightness and contrast, per device in the cookies

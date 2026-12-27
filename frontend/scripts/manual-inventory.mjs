@@ -37,8 +37,8 @@ export function rights() {
 
 /** Ids of the entries of the command palette: in utils/commands.ts, the palette itself and every useCommands(…) of a page. */
 export function commands() {
-  const app = join(ROOT, 'frontend/app')
-  const sources = files(app, '.vue').concat(files(app, '.ts')).filter((path) => {
+  const folders = [join(ROOT, 'frontend/app'), join(ROOT, 'frontend/layers')]
+  const sources = folders.flatMap(folder => files(folder, '.vue').concat(files(folder, '.ts'))).filter((path) => {
     const text = readFileSync(path, 'utf8')
 
     return text.includes('useCommands(') || path.endsWith('utils/commands.ts') || path.endsWith('CommandPalette.vue')
