@@ -327,8 +327,17 @@ type Mutation @guard {
   assignTask(id: ID!, assigneeId: ID): Task!
     @can(ability: "assign", find: "id")
     @field(resolver: "App\\GraphQL\\Mutations\\AssignTask")
-  "Verschiebt einen Task im Kanban"
-  moveTask(id: ID!, status: TaskStatus!, position: Int! @rules(apply: ["integer", "min:0"])): Task!
+  "Moves a task on the board. Its place: exactly one of position, afterTaskId and beforeTaskId. The todo of the task never changes; boardPosition of the answer is the real place."
+  moveTask(
+    id: ID!
+    status: TaskStatus!
+    "Absolute place in the whole column, from 0 (pages that know every card)"
+    position: Int @rules(apply: ["nullable", "integer", "min:0"])
+    "Directly after this task of the column. One that is not there (moved, deleted, unknown) is no error: the task goes first in its own todo in the column, or first in the column."
+    afterTaskId: ID
+    "Directly before this task of the column; the same rule when it is not there"
+    beforeTaskId: ID
+  ): Task!
     @can(ability: "move", find: "id")
     @field(resolver: "App\\GraphQL\\Mutations\\MoveTask")
   "Verschiebt einen Task an eine andere Stelle in seinem ToDo (Zeitachse). Die übrigen rücken nach; Status und Kanban-Platz bleiben."
