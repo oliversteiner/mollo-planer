@@ -392,3 +392,5 @@ Stand 2026-12-27: Vier Werkzeuge in `App\Tools` (für MCP und Assistent): `list_
 ## Kit-Grenze: Registrierungen (Lauf Kit, Aufträge 154 bis 157)
 
 Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das MCP-Gerüst ist neutral: Name, Version, Anweisungen und Werkzeuge meldet der Planer in `App\Mcp\PlannerMcp` bei `App\Core\Mcp\McpRegistry` an. Werkzeugliste und Anweisungen sind für Clients unverändert (`tests/Fixtures/mcp-tools-list.json`, `mcp-instructions-*.txt`). Grenze und Zahlen: `docs/kit-landkarte.md`.
+
+154 B umgesetzt (Branch `refactor/kit-menu-as-data`): Der Layer `frontend/layers/core` enthält die Schale (`AppShell`, `MenuNavigation`, `NavList`) und die Registrierung der Menüs (`registerMenu`, `useMenu`). Der Planer meldet seine Einträge, die Projektliste und das Benutzermenü in `plugins/menu.ts` an, die Rechte kommen weiter aus `utils/route-rights.ts`. Ein neuer Menüeintrag kommt in `plugins/menu.ts`. Test: `e2e/menue-als-daten.spec.ts` (Schnappschüsse je Rolle).
