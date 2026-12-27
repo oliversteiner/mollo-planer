@@ -237,6 +237,8 @@ type Mutation @guard {
     projectId: ID
     "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
     projectName: String @rules(apply: ["nullable", "max:200"])
+    "Vorlage, deren Labels ein neues Projekt bekommt, wenn der Entwurf keine `labels` hat. Nur für ein neues Projekt; hat der Entwurf eigene Labels, gelten diese (Hinweis in warnings)."
+    templateId: ID
     dryRun: Boolean = false
   ): ImportResult!
     @can(ability: "adopt", find: "id", model: "App\\Models\\Idea")

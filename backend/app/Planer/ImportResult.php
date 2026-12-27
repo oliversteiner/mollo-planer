@@ -13,7 +13,7 @@ final class ImportResult
      * @param  list<array{path: string, kind: string, message: string}>  $errors  Nothing was written when there are any
      * @param  array<string, string>  $idMap  "-new-" ids of the file => the ids the app gave them
      * @param  array<string, mixed>|null  $document  The export after the import; null in a dry run and on errors
-     * @param  list<array{path: string, email: string, message: string}>  $warnings  Assignments left out; they do not stop the import
+     * @param  list<array{path: string, email: ?string, message: string}>  $warnings  Assignments left out, or a template without effect; they do not stop the import
      */
     public function __construct(
         public readonly array $changes = [],
@@ -24,6 +24,12 @@ final class ImportResult
         public readonly int|string|null $projectId = null,
         public readonly array $warnings = [],
     ) {}
+
+    /** The same result with one more warning that is about no person. */
+    public function withWarning(string $path, string $message): self
+    {
+        return new self($this->changes, $this->errors, $this->idMap, $this->document, $this->dryRun, $this->projectId, [...$this->warnings, ['path' => $path, 'email' => null, 'message' => $message]]);
+    }
 
     public function ok(): bool
     {

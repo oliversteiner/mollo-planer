@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import AdoptDialog from '~/components/idea/AdoptDialog.vue'
 
 const mutate = vi.hoisted(() => vi.fn())
+const templates = vi.hoisted(() => ({ list: [] as unknown[] }))
 
 vi.mock('@vue/apollo-composable', async (original) => {
   const actual = await original<typeof import('@vue/apollo-composable')>()
@@ -14,6 +15,7 @@ vi.mock('@vue/apollo-composable', async (original) => {
     useQuery: () => ({
       loading: ref(false),
       result: ref({
+        templates: templates.list,
         projects: [
           { id: '5', name: 'Mollo Marketing', viewerRights: ['PLANER_IMPORT'], archivedAt: null },
           { id: '6', name: 'Nur lesen', viewerRights: [], archivedAt: null },
@@ -32,6 +34,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  templates.list = []
   mutate.mockReset()
   mutate.mockResolvedValue({ data: { adoptIdea: { ok: true, dryRun: true, projectId: null, changes: [], errors: [], warnings: [] } } })
 })
@@ -64,5 +67,90 @@ describe('AdoptDialog (Auftrag 121 I-1)', () => {
 
     expect(mutate).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: '5', projectName: null, dryRun: false }))
     expect(wrapper.emitted('adopted')?.[0]).toEqual([{ projectId: '5', name: 'Mollo Marketing', created: false }])
+  })
+})
+
+describe('AdoptDialog, labels of a new project (Auftrag 147)', () => {
+  const software = { id: '3', name: 'Softwareprojekt', labels: [{ key: 'bug', name: 'Fehler', names: [{ locale: 'DE', name: 'Fehler' }], category: null, color: 'red' }] }
+  const draft = (labels?: unknown[]) => JSON.stringify({
+    format: 'planer-v2',
+    revision: 0,
+    project: { name: 'Archiv', locale: 'de', members: [], ...(labels ? { labels } : {}) },
+    milestones: [{ id: 'm-new-1', title: 'Start', todos: [{ id: 't-new-1', title: 'Arbeit', tasks: [{ id: 'k-new-1', title: 'Erste Aufgabe', status: 'open', labels: ['bug'] }] }] }]
+  })
+  const mountWith = async (text: string, kind: 'PROJECT' | 'PLAN' = 'PROJECT') => {
+    const wrapper = await mountSuspended(AdoptDialog, { props: { idea: { ...idea, kind, draft: text }, open: true } })
+    await flushPromises()
+
+    return wrapper
+  }
+
+  async function choose(wrapper: Awaited<ReturnType<typeof mountWith>>, testId: string, value: string) {
+    const select = wrapper.find(`[data-testid="${testId}"]`)
+    ;(select.element as HTMLSelectElement).value = value
+    await select.trigger('change')
+    await flushPromises()
+  }
+
+  it('offers the templates when the draft has no labels, checks again and adopts with the chosen one', async () => {
+    templates.list = [software]
+    const wrapper = await mountWith(draft())
+    const select = wrapper.find('[data-testid="adopt-labels"]')
+
+    expect(select.attributes('data-help')).toBe('idea.adoptLabels')
+    expect(select.findAll('wa-option').map(option => option.text().trim())).toEqual(['Aus dem Entwurf', 'Softwareprojekt'])
+    expect(mutate).toHaveBeenLastCalledWith(expect.objectContaining({ templateId: null, dryRun: true }))
+
+    await choose(wrapper, 'adopt-labels', '3')
+    expect(mutate).toHaveBeenLastCalledWith(expect.objectContaining({ templateId: '3', dryRun: true }))
+    // The preview names the label of the task as the new project will.
+    expect(wrapper.find('.adopt-preview').text()).toContain('Fehler')
+
+    await wrapper.findAll('wa-button').find(button => button.text() === 'Projekt anlegen')!.trigger('click')
+    await flushPromises()
+    expect(mutate).toHaveBeenLastCalledWith(expect.objectContaining({ templateId: '3', dryRun: false }))
+  })
+
+  it('shows how many labels the draft has instead of the choice', async () => {
+    templates.list = [software]
+    const wrapper = await mountWith(draft([{ key: 'bug', color: 'red' }, { key: 'feature', color: 'blue' }]))
+
+    expect(wrapper.find('[data-testid="adopt-labels"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Labels aus dem Entwurf (2)')
+  })
+
+  it('shows nothing about labels without templates', async () => {
+    const wrapper = await mountWith(draft())
+
+    expect(wrapper.find('[data-testid="adopt-labels"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Labels aus dem Entwurf')
+  })
+
+  it('sends no template when the proposal goes into an existing project', async () => {
+    templates.list = [software]
+    const wrapper = await mountWith(draft())
+
+    await choose(wrapper, 'adopt-labels', '3')
+    await choose(wrapper, 'adopt-target', '5')
+
+    expect(wrapper.find('[data-testid="adopt-labels"]').exists()).toBe(false)
+    expect(mutate).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: '5', templateId: null }))
+  })
+
+  it('keeps the answer to the latest choice when an earlier check comes back later', async () => {
+    templates.list = [software]
+    const wrapper = await mountWith(draft())
+    const answer = (ok: boolean) => ({ data: { adoptIdea: { ok, dryRun: true, projectId: null, changes: [], errors: ok ? [] : [{ path: '', kind: 'x', message: 'Zu spät' }], warnings: [] } } })
+    let late: (value: unknown) => void = () => {}
+
+    mutate.mockReturnValueOnce(new Promise((resolve) => {
+      late = resolve
+    })).mockResolvedValueOnce(answer(true))
+    await choose(wrapper, 'adopt-labels', '3')
+    await choose(wrapper, 'adopt-labels', 'draft')
+    late(answer(false))
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('Zu spät')
   })
 })

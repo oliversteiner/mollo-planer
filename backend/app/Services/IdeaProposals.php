@@ -7,6 +7,7 @@ use App\Enums\IdeaState;
 use App\Enums\Right;
 use App\Models\Idea;
 use App\Models\Project;
+use App\Models\Template;
 use App\Models\User;
 use App\Planer\Import;
 use App\Planer\ImportMode;
@@ -28,6 +29,8 @@ class IdeaProposals
     public const OPEN_LIMIT = 10;
 
     public const REASON_MAX = 500;
+
+    public function __construct(private readonly ProjectLabels $labels) {}
 
     /**
      * The person a proposal may be for: an approved, active person (no agent account), not the author, with
@@ -131,10 +134,11 @@ class IdeaProposals
     /**
      * Adopt a proposal (the policy has said the actor may): import its draft as the actor, who becomes owner of a new
      * project, or into the idea's project. A proposal for a new project goes into the existing project $into instead
-     * when the actor chose one (Auftrag 121 I-1); for a plan, $into must be the idea's project. On any error nothing
-     * is written and the idea stays open.
+     * when the actor chose one (Auftrag 121 I-1); for a plan, $into must be the idea's project. A new project
+     * gets the labels of $template when the draft has none of its own (Auftrag 147); otherwise a warning says that the
+     * template has no effect. On any error nothing is written and the idea stays open.
      */
-    public function adopt(Idea $idea, User $actor, ?string $projectName, bool $dryRun, ?Project $into = null): ImportResult
+    public function adopt(Idea $idea, User $actor, ?string $projectName, bool $dryRun, ?Project $into = null, ?Template $template = null): ImportResult
     {
         $kind = $idea->kind ?? IdeaKind::PROJECT;
         $project = $kind === IdeaKind::PLAN ? ($into ?? $idea->project) : $into;
@@ -155,14 +159,17 @@ class IdeaProposals
             return new ImportResult(errors: array_map(fn (string $message): array => ['path' => '', 'kind' => 'idea', 'message' => $message], $problems), dryRun: $dryRun);
         }
 
+        // Asked before the import: adopting writes the document with its labels back into the draft.
+        $unused = $template !== null && $this->hasLabels(json_decode((string) $idea->draft, true, 512, JSON_THROW_ON_ERROR)) ? $template : null;
+
         // First the dry run, strict about people; only when it is clean, the import itself.
-        $preview = $this->strict($this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, true));
+        $preview = $this->strict($this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, true, $template));
 
         if ($dryRun || ! $preview->ok()) {
-            return $preview;
+            return $this->withUnusedTemplate($preview, $unused);
         }
 
-        return $this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, false);
+        return $this->withUnusedTemplate($this->run((string) $idea->draft, $idea->title, $project, $actor, $idea, $projectName, false, $template), $unused);
     }
 
     public function discard(Idea $idea, User $actor, ?string $reason): Idea
@@ -218,8 +225,23 @@ class IdeaProposals
         return new ImportResult(changes: $result->changes, errors: $errors, dryRun: true, projectId: null);
     }
 
-    /** Import the draft: as a new project when $project is null, else as an addition to $project (append only). */
-    private function run(string $draft, string $title, ?Project $project, User $actor, ?Idea $idea, ?string $projectName, bool $dryRun): ImportResult
+    /** The draft has labels of its own, so the chosen template does nothing: a warning after strict(), no error. */
+    private function withUnusedTemplate(ImportResult $result, ?Template $unused): ImportResult
+    {
+        return $unused === null ? $result : $result->withWarning('project.labels', __('ideas.proposal.template_unused', ['template' => $unused->name]));
+    }
+
+    /** @param  array<string, mixed>  $document */
+    private function hasLabels(array $document): bool
+    {
+        return ($document['project']['labels'] ?? []) !== [];
+    }
+
+    /**
+     * Import the draft: as a new project when $project is null, else as an addition to $project (append only). $template
+     * gives a new project its labels when the draft has none.
+     */
+    private function run(string $draft, string $title, ?Project $project, User $actor, ?Idea $idea, ?string $projectName, bool $dryRun, ?Template $template = null): ImportResult
     {
         $document = json_decode($draft, true, 512, JSON_THROW_ON_ERROR);
 
@@ -230,6 +252,10 @@ class IdeaProposals
             $name = trim((string) $projectName);
             $document['project']['name'] = $name !== '' ? $name : ($document['project']['name'] ?? $title);
             $document['project']['locale'] ??= $actor->accountLocale();
+
+            if ($template !== null && ! $this->hasLabels($document)) {
+                $document['project']['labels'] = $this->labels->documentLabels($template, (string) $document['project']['locale']);
+            }
         } else {
             // An addition changes nothing of the project itself; the draft names it only because the format asks so.
             unset($document['project']);
