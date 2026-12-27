@@ -1,0 +1,64 @@
+/*
+ * The colours of a status, in one place for the badge, the edge of a card and the head of a board column
+ * (docs/ux-kanban.md §5.2): put the class status-colors and data-status on the element and use
+ * --status-fill, --status-text and --status-edge. Light: pale fill, dark text of the same hue; dark: the other way
+ * round. The zen views have their own (zen.css).
+ */
+.status-colors {
+  --status-fill: var(--wa-color-gray-80);
+  --status-text: var(--wa-color-gray-20);
+  --status-edge: var(--wa-color-gray-60);
+}
+
+.status-colors[data-status='IDEA'] {
+  --status-fill: var(--wa-color-purple-90);
+  --status-text: var(--wa-color-purple-30);
+  --status-edge: var(--wa-color-purple-50);
+}
+
+.status-colors[data-status='PLANNED'] {
+  --status-edge: var(--wa-color-gray-50);
+}
+
+.status-colors[data-status='IN_PROGRESS'] {
+  --status-fill: var(--wa-color-blue-90);
+  --status-text: var(--wa-color-blue-30);
+  --status-edge: var(--wa-color-blue-50);
+}
+
+.status-colors[data-status='REVIEW'] {
+  --status-fill: var(--wa-color-orange-90);
+  --status-text: var(--wa-color-orange-30);
+  --status-edge: var(--wa-color-orange-60);
+}
+
+.status-colors[data-status='DONE'] {
+  --status-fill: var(--wa-color-green-90);
+  --status-text: var(--wa-color-green-30);
+  --status-edge: var(--wa-color-green-60);
+}
+
+:root.wa-dark .status-colors {
+  --status-fill: var(--wa-color-gray-20);
+  --status-text: var(--wa-color-gray-90);
+}
+
+:root.wa-dark .status-colors[data-status='IDEA'] {
+  --status-fill: var(--wa-color-purple-20);
+  --status-text: var(--wa-color-purple-90);
+}
+
+:root.wa-dark .status-colors[data-status='IN_PROGRESS'] {
+  --status-fill: var(--wa-color-blue-20);
+  --status-text: var(--wa-color-blue-90);
+}
+
+:root.wa-dark .status-colors[data-status='REVIEW'] {
+  --status-fill: var(--wa-color-orange-20);
+  --status-text: var(--wa-color-orange-90);
+}
+
+:root.wa-dark .status-colors[data-status='DONE'] {
+  --status-fill: var(--wa-color-green-20);
+  --status-text: var(--wa-color-green-90);
+}

@@ -83,7 +83,7 @@ test('kanban: a spinner while the board loads', async ({ page }) => {
   await page.route('**/api', async (route) => {
     const body = route.request().postDataJSON() as { operationName?: string } | null
 
-    if (body?.operationName === 'Kanban') {
+    if (body?.operationName === 'KanbanBoard') {
       await new Promise(resolve => setTimeout(resolve, 3000))
     }
     await route.fallback()

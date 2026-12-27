@@ -64,6 +64,9 @@ test('repository: set in the settings, link button at the commits, wrong form re
   await field.scrollIntoViewIfNeeded()
   await screenshot(page, 'de-einstellungen-gesetzt')
 
+  // Many page loads within a minute: the limit of requests is not what is tested here.
+  resetThrottles()
+
   // At the commits: one link button per commit, to the commit on GitHub, in a new tab.
   await page.goto(`/projects/${id}/kanban`)
   await page.getByText(taskTitle).first().click()
