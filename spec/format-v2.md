@@ -292,7 +292,7 @@ Testfälle: `spec/fixtures/richtext/`. Paare `*.in.md` und `*.out.md` prüfen di
 
 ### 6.2 Das Profil «Dokument»
 
-Dokumente der Dokumentenverwaltung (`docs/dokumentenverwaltung.md` §5) speichern Markdown in einer eigenen kanonischen Form, die auf §6.1 aufbaut. **Die Planer-Datei und `tools/planer` kennen dieses Profil nicht**: Die Datei enthält keine Dokumente, und die Beschreibungen bleiben nach §6.1. Das Backend (`App\Planer\RichText\MarkdownToTiptap` und `TiptapToMarkdown` mit `Profile::Document`, `App\Support\DocumentContent`) wandelt streng um: Was das Profil nicht erlaubt, ist ein Fehler, nie stilles Verwerfen.
+Dokumente der Dokumentenverwaltung (`docs/dokumentenverwaltung.md` §5) speichern Markdown in einer eigenen kanonischen Form, die auf §6.1 aufbaut. **Die Planer-Datei und `tools/planer` kennen dieses Profil nicht**: Die Datei enthält keine Dokumente (weder im Export noch im Import; erlaubt wäre höchstens ihre Anzahl in der Ansicht `outline`), und die Beschreibungen bleiben nach §6.1. Agenten lesen und schreiben Dokumente mit eigenen Werkzeugen des Connectors (`list_documents`, `get_document`, `create_document`, `update_document`). Das Backend (`App\Planer\RichText\MarkdownToTiptap` und `TiptapToMarkdown` mit `Profile::Document`, `App\Support\DocumentContent`) wandelt streng um: Was das Profil nicht erlaubt, ist ein Fehler, nie stilles Verwerfen.
 
 Zusätzlich zu §6.1:
 

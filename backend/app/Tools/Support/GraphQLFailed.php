@@ -16,7 +16,7 @@ class GraphQLFailed extends RuntimeException
     public const ARCHIVED = 'This project is archived and read only. Ask a person with the right to archive to bring it back in the app; nothing was changed.';
 
     /**
-     * @param  list<array{message?: string, extensions?: array{validation?: array<string, list<string>>}}>  $errors
+     * @param  list<array{message?: string, extensions?: array{code?: string, validation?: array<string, list<string>>}}>  $errors
      */
     public static function fromErrors(array $errors): self
     {
@@ -26,7 +26,7 @@ class GraphQLFailed extends RuntimeException
             $validation = $error['extensions']['validation'] ?? [];
 
             if ($validation === []) {
-                $messages[] = self::forClient($error['message'] ?? 'Unknown error.');
+                $messages[] = self::code($error['extensions']['code'] ?? null).self::forClient($error['message'] ?? 'Unknown error.');
 
                 continue;
             }
@@ -37,6 +37,12 @@ class GraphQLFailed extends RuntimeException
         }
 
         return new self(implode("\n", array_unique($messages)));
+    }
+
+    /** The codes of documents (DOCUMENT_CONFLICT) go to the client as they are, in front of the sentence. */
+    private static function code(mixed $code): string
+    {
+        return is_string($code) && str_starts_with($code, 'DOCUMENT_') ? $code.': ' : '';
     }
 
     /**
