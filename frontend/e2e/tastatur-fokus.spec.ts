@@ -566,7 +566,7 @@ test.describe('Befunde (fixme bis zur Korrektur)', () => {
 
 test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
   test.skip(!SHOTS, 'only for the report: KEYBOARD_SHOTS_DIR')
-  test.setTimeout(120_000)
+  test.setTimeout(300_000)
   const project = seededIds().project
   const places: [string, string, (p: Page) => Locator][] = [
     ['sprunglink', '/', p => p.locator('wa-page [part="skip-to-content"]')],
