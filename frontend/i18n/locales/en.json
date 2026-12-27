@@ -514,7 +514,7 @@
     "empty": "No tasks",
     "emptyFiltered": "No task matches the filter.",
     "emptyMilestone": "There are no tasks in this milestone yet.",
-    "emptyProject": "Tasks belong to a ToDo. Start with a milestone.",
+    "emptyProject": "Tasks belong to a todo. Start with a milestone.",
     "hintByDate": "Sorted by date: newest first.",
     "movedTo": "“{title}” is now in “{column}”.",
     "show": "Show",
@@ -536,14 +536,16 @@
     "commandUnreleased": "unreleased milestones",
     "view": {
       "label": "View",
-      "group": "Group by ToDo",
-      "expandAll": "Expand all ToDos",
-      "collapseAll": "Collapse all ToDos"
+      "group": "Group by todo",
+      "expandAll": "Expand all todos",
+      "collapseAll": "Collapse all todos"
     },
-    "showMoreTodos": "Show more ToDos ({count})",
-    "hintOtherTodo": "Moving does not change the ToDo. Select “Edit” for that.",
-    "commandGroup": "group by ToDo",
-    "commandUngroup": "do not group by ToDo"
+    "showMoreTodos": "Show more todos ({count})",
+    "hintOtherTodo": "Moving does not change the todo. Select “Edit” for that.",
+    "commandGroup": "group by todo",
+    "commandUngroup": "do not group by todo",
+    "loadedTodos": "{count} more todo loaded. | {count} more todos loaded.",
+    "toMilestones": "Go to the milestones"
   },
   "task": {
     "create": "New task",

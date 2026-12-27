@@ -199,8 +199,8 @@ const comesFromHere = computed(() => listsOf(props.column).flat().some(task => t
 }
 
 .kanban-column[data-over] {
-  outline: 2px solid var(--wa-color-brand-border-loud);
-  outline-offset: -2px;
+  outline: var(--wa-border-width-m) solid var(--wa-color-brand-border-loud);
+  outline-offset: calc(-1 * var(--wa-border-width-m));
 }
 
 .kanban-column-top {

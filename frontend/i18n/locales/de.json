@@ -543,7 +543,9 @@
     "showMoreTodos": "Weitere ToDos anzeigen ({count})",
     "hintOtherTodo": "Verschieben ändert das ToDo nicht. Wähle dafür «Bearbeiten».",
     "commandGroup": "nach ToDo gruppieren",
-    "commandUngroup": "nicht nach ToDo gruppieren"
+    "commandUngroup": "nicht nach ToDo gruppieren",
+    "loadedTodos": "{count} weiteres ToDo geladen. | {count} weitere ToDos geladen.",
+    "toMilestones": "Zu den Milestones"
   },
   "task": {
     "create": "Task anlegen",

@@ -70,16 +70,16 @@ function near(taskId: string): 'before' | 'after' | undefined {
   content: '';
   position: absolute;
   inset-inline: 0;
-  block-size: 3px;
+  block-size: var(--wa-border-width-l);
   border-radius: var(--wa-border-radius-pill);
   background-color: var(--wa-color-brand-fill-loud);
 }
 
 .task-card[data-near='before']::after {
-  inset-block-start: calc(-0.5 * var(--wa-space-xs) - 3px);
+  inset-block-start: calc(-0.5 * var(--wa-space-xs) - var(--wa-border-width-l));
 }
 
 .task-card[data-near='after']::after {
-  inset-block-end: calc(-0.5 * var(--wa-space-xs) - 3px);
+  inset-block-end: calc(-0.5 * var(--wa-space-xs) - var(--wa-border-width-l));
 }
 </style>

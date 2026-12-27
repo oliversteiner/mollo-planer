@@ -49,8 +49,8 @@ export function useKanbanBoard(options: {
       return { status, closed: true }
     }
     const rows = board.value?.columns.find(column => column.status === status)?.todos ?? []
-    // The server brings the cards of the first row anyway.
-    const open = rows.filter((row, index) => options.isOpen(status, row.todo.id, index) && (index > 0 || wanted.has(listKey(status, row.todo.id)))).map(row => row.todo.id)
+    // Also the first one, which the server opens anyway: it may not be the first any more when the answer comes.
+    const open = rows.filter((row, index) => options.isOpen(status, row.todo.id, index)).map(row => row.todo.id)
     const todos = options.grouped.value ? [...new Set([...open, ...options.openedIn(status)])] : []
 
     return {
@@ -75,7 +75,9 @@ export function useKanbanBoard(options: {
       start.value = variables()
     }
   }, { immediate: true })
-  const { result, error, refetch } = useQuery(kanbanBoardQuery, () => start.value!, () => ({ enabled: start.value !== null, fetchPolicy: 'cache-and-network' }))
+  /** Changed in place: true while a part is loaded whose error stands at its own place. */
+  const context = { silentErrors: false }
+  const { result, error, refetch } = useQuery(kanbanBoardQuery, () => start.value!, () => ({ enabled: start.value !== null, fetchPolicy: 'cache-and-network', context }))
 
   /** Above 0 (a move or a drag is running) the board keeps what it shows. */
   const held = ref(0)
@@ -106,11 +108,29 @@ export function useKanbanBoard(options: {
     return latest
   }
 
-  /** The answer to what was just changed (filter, open columns) is on the board. */
+  /** A part of the board; when it fails, the list says so. */
+  async function loadPart(): Promise<boolean> {
+    context.silentErrors = true
+    const loading = load()
+
+    try {
+      return await loading
+    } finally {
+      context.silentErrors = false
+    }
+  }
+
+  /** The answer to what was just changed (filter, open columns and rows) is on the board. */
   async function settled(): Promise<void> {
-    await nextTick()
-    await latest
-    await nextTick()
+    let awaited: Promise<boolean>
+
+    // The answer to a new filter may show that a row still has to be loaded.
+    do {
+      await nextTick()
+      awaited = latest
+      await awaited
+      await nextTick()
+    } while (awaited !== latest)
   }
 
   // ─── Scope, filter, closed columns ─────────────────────────────
@@ -156,7 +176,7 @@ export function useKanbanBoard(options: {
     const asked = missing.value
     asked.forEach(key => failed.delete(key))
 
-    if (!await load()) {
+    if (!await loadPart()) {
       asked.filter(key => missing.value.includes(key)).forEach(key => failed.add(key))
     }
   }
@@ -191,7 +211,7 @@ export function useKanbanBoard(options: {
     }
     failed.delete(key)
     loadingMore.add(key)
-    const done = await load()
+    const done = await loadPart()
     loadingMore.delete(key)
 
     if (!done) {
@@ -206,10 +226,12 @@ export function useKanbanBoard(options: {
 
   /** More cards of a column, or of one todo in it; where the row could not be loaded at all, that is tried again. */
   async function loadMore(status: TaskStatus, todoId?: string): Promise<string[] | null> {
-    if (missing.value.includes(listKey(status, todoId))) {
+    const key = listKey(status, todoId)
+
+    if (missing.value.includes(key)) {
       await loadMissing()
 
-      return []
+      return failed.has(key) ? null : idsOf(status, todoId)
     }
 
     return loadList(status, todoId, pageOf(status))

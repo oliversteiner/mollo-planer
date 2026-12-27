@@ -17,7 +17,7 @@ export function useKanbanScope(projectId: Ref<string>) {
   const { t } = useI18n()
   const route = useRoute()
   const router = useRouter()
-  const { result } = useQuery(kanbanMilestonesQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
+  const { result, error, refetch } = useQuery(kanbanMilestonesQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
 
   const milestones = computed(() => result.value?.project?.milestones ?? [])
   const isReleasedOne = (milestone: (typeof milestones.value)[number]) => milestone.release?.status === 'RELEASED'
@@ -119,5 +119,5 @@ export function useKanbanScope(projectId: Ref<string>) {
     return t(scope.value === 'unreleased' ? 'kanban.line.scopeUnreleased' : 'kanban.line.scopeAll', { count }, count)
   }
 
-  return { ready, scope, milestone, milestones, withReleases, filter, items, choose, confirm, describe, includes, isReleased }
+  return { ready, failed: computed(() => error.value !== null && !ready.value), retry: refetch, scope, milestone, milestones, withReleases, filter, items, choose, confirm, describe, includes, isReleased }
 }

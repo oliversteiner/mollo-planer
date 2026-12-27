@@ -39,4 +39,15 @@ describe('useKanbanGroups', () => {
     groups.toggle('OPEN', '9', true)
     expect([groups.isOpen('OPEN', '1', 0), groups.isOpen('OPEN', '9', 8)]).toEqual([false, true])
   })
+
+  it('keeps the todo open that was first when the board came, until the board starts again', () => {
+    const groups = useKanbanGroups()
+    const board = (...ids: string[]) => [{ status: 'OPEN' as const, todos: ids.map(id => ({ todo: { id } })) }]
+    groups.keepFirsts(board('2', '3'))
+    groups.keepFirsts(board('1', '2', '3'))
+    expect([groups.isOpen('OPEN', '1', 0), groups.isOpen('OPEN', '2', 1)]).toEqual([false, true])
+
+    groups.restart(board('1', '2', '3'))
+    expect([groups.isOpen('OPEN', '1', 0), groups.isOpen('OPEN', '2', 1)]).toEqual([true, false])
+  })
 })

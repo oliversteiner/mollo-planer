@@ -64,7 +64,7 @@ const { t } = useI18n()
 }
 
 .kanban-tab[data-over] {
-  outline: 2px solid var(--wa-color-brand-border-loud);
+  outline: var(--wa-border-width-m) solid var(--wa-color-brand-border-loud);
 }
 
 /* Stays in view while scrolling, like the heads of the open columns. */

@@ -124,10 +124,27 @@ test('loading more fails: the message stands at the button, and trying again wor
   await column('DONE').getByRole('button', { name: /Ältere anzeigen/ }).click()
   await expect(column('DONE').getByText('Diese Tasks konnten nicht geladen werden.')).toBeVisible()
   await expect(cards('DONE')).toHaveCount(20)
+  await expect(page.locator('wa-toast-item')).toHaveCount(0)
+
+  // Failed again: the focus stays at the way out.
+  const again = column('DONE').getByRole('button', { name: 'Erneut versuchen' })
+  await again.focus()
+  await page.keyboard.press('Enter')
+  await expect(again).toBeFocused()
 
   await page.unroute('**/api')
   await column('DONE').getByRole('button', { name: 'Erneut versuchen' }).click()
   await expect(cards('DONE')).toHaveCount(40)
+})
+
+test('the milestones do not load: a message instead of an endless spinner, and trying again works', async () => {
+  await page.route('**/api', route => route.request().postDataJSON()?.operationName === 'KanbanMilestones' ? route.abort() : route.fallback())
+  await page.goto(`/projects/${large}/kanban`)
+  const again = page.getByRole('button', { name: 'Erneut versuchen' })
+  await expect(again).toBeVisible()
+  await page.unroute('**/api')
+  await again.click()
+  await expect(column('OPEN')).toBeVisible()
 })
 
 test('the scope: all, one milestone, address and memory', async () => {
@@ -292,7 +309,7 @@ test('the head of a column stays below the header of the app while scrolling, al
   await screenshot('de-hell-kopf-steht')
 })
 
-test('one to six open columns fit at every width, light and dark, German and English', async () => {
+test('one to six open columns fit at every width, light and dark', async () => {
   test.setTimeout(180_000)
   await page.evaluate(() => localStorage.clear())
 
@@ -440,7 +457,7 @@ test('changed so that the filter no longer matches: a message, and «Zeigen» br
   const drawer = page.locator('wa-drawer.task-drawer[open]')
   await expect(drawer.locator('wa-combobox').first()).toBeVisible()
   await drawer.locator('wa-combobox').first().click()
-  await drawer.locator('wa-option', { hasText: 'Mia Muster' }).click()
+  await drawer.locator('wa-option', { hasText: 'Mia Muster' }).first().click()
   await expect(card(title!)).toHaveCount(0)
   await page.keyboard.press('Escape')
 
@@ -625,6 +642,48 @@ test.describe('grouped by todo (the default)', () => {
     await expect(card(list.at(-1)!).locator('.task-card-title')).toBeFocused()
   })
 
+  test('from the menu into a closed column: the focus goes to «Zeigen»', async () => {
+    await open()
+    const [title] = await titles(row('OPEN', 0))
+    await fromMenu(title!, 'Verschieben nach «Geplant»')
+    await expect(page.getByRole('button', { name: 'Zeigen', exact: true })).toBeFocused()
+  })
+
+  test('a todo that appears before the open one does not close it', async () => {
+    await open()
+    // «Review» begins with its second todo now; its first cards are what one reads.
+    const [before, reading] = await ids('REVIEW')
+    query(`[App\\Models\\Task::where('todo_id', ${before})->where('status', 'review')->update(['status' => 'planned'])]`)
+    await open()
+    await expect(row('REVIEW', 0)).toHaveAttribute('data-kanban-todo', reading!)
+    query(`[App\\Models\\Task::factory()->for(App\\Models\\Todo::find(${before}))->create(['title' => 'Schiebt sich davor', 'status' => 'review'])->id]`)
+    await expect(row('REVIEW', 0)).toHaveAttribute('data-kanban-todo', before!, { timeout: 45_000 })
+    expect(await isOpen('REVIEW', 0)).toBe('false')
+    expect(await isOpen('REVIEW', 1)).toBe('true')
+    await expect(inRow(row('REVIEW', 1)).first()).toBeVisible()
+  })
+
+  test('«Zeigen» after leaving the filter opens the closed todo and focuses the card', async () => {
+    const title = 'Gehört bald jemand anderem'
+    query(`[App\\Models\\Task::factory()->for(App\\Models\\Todo::find(${openTodos('open')[2]}))->create(['title' => '${title}', 'status' => 'open', 'assigned_user_id' => App\\Models\\User::where('email', 'admin@e2e.test')->value('id')])->id]`)
+    await open('?person=me')
+    const mine = head(column('OPEN').locator(`[data-kanban-todo="${openTodos('open')[2]}"]`))
+    if (await mine.getAttribute('aria-expanded') === 'false') {
+      await mine.click()
+    }
+    await card(title).locator('.task-card-title').click()
+    const drawer = page.locator('wa-drawer.task-drawer[open]')
+    await drawer.locator('wa-combobox').first().click()
+    await drawer.locator('wa-option', { hasText: 'Mia Muster' }).first().click()
+    await expect(card(title)).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    // All rows closed: only «Zeigen» can open the one of the card.
+    await page.locator('.kanban-view').click()
+    await page.locator('.kanban-controls wa-dropdown-item', { hasText: 'Alle ToDos zuklappen' }).click()
+    await page.getByRole('button', { name: 'Zeigen', exact: true }).click()
+    await expect(card(title).locator('.task-card-title')).toBeFocused()
+  })
+
   test('the menu «Ansicht»: expand and collapse all, grouping off and remembered', async () => {
     await open()
     const view = page.locator('.kanban-view')
@@ -676,7 +735,7 @@ test.describe('grouped by todo (the default)', () => {
     await screenshot('de-hell-kleines-projekt')
   })
 
-  test('pictures: every width, light and dark, no overflow', async () => {
+  test('pictures: every width, light and dark, German and English, no overflow', async () => {
     test.setTimeout(120_000)
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
@@ -693,8 +752,29 @@ test.describe('grouped by todo (the default)', () => {
       }
     }
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.locator('html').evaluate(root => root.setAttribute('data-view', 'calm'))
-    await screenshot('de-dunkel-ruhig-gruppen')
-    await page.emulateMedia({ colorScheme: 'light' })
+    const speak = (value: string) => context.addCookies([{ name: 'locale', value, url: page.url() }])
+    await speak('en')
+    try {
+      await page.emulateMedia({ colorScheme: 'light' })
+      for (const width of [1440, 820, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
+        await open('?person=me')
+        await expect(page.locator('.kanban-view')).toHaveText('View')
+        await expect(line()).toContainText('Filtered by “My tasks”')
+        await screenshot(`en-hell-gruppen-${width}`)
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await page.evaluate(() => localStorage.setItem('mollo.kanban.closedColumns', '[]'))
+      await open()
+      await screenshot('en-hell-sechs-spalten-1440')
+    } finally {
+      await speak('de')
+    }
+
+    await open()
+    // By the button: a plugin sets the colours of the zen view.
+    await page.getByRole('button', { name: 'Zen', exact: true }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-view', 'calm')
+    await screenshot('de-ruhig-gruppen')
   })
 })

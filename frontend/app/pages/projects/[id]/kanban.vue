@@ -20,7 +20,7 @@ useProjectRevisionPolling()
 const router = useRouter()
 const { projectId, project, can } = useProject()
 
-const { result: membersResult } = useQuery(projectMembersQuery, () => ({ id: projectId.value }))
+const { result: membersResult, error: membersError, refetch: reloadMembers } = useQuery(projectMembersQuery, () => ({ id: projectId.value }))
 const { result: todosResult } = useQuery(projectTodosQuery, () => ({ projectId: projectId.value }))
 
 const members = computed(() => (membersResult.value?.project?.members ?? [])
@@ -86,6 +86,7 @@ const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, lo
   statuses: TASK_STATUSES,
   newRow,
   onChanged: () => {
+    groups.restart(columns.value)
     scope.confirm()
     filters.confirm()
   }
@@ -93,9 +94,26 @@ const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, lo
 
 watch(board, (shown) => {
   former.value = shown?.formerMembers ?? null
-}, { immediate: true })
+  groups.keepFirsts(shown?.columns ?? [])
+}, { immediate: true, flush: 'sync' })
 
 const columns = computed(() => board.value?.columns ?? [])
+
+/** The board waits for the milestones and, with a person in the address, for the members: they can fail too. */
+const membersFailed = computed(() => !filters.ready.value && membersError.value !== null)
+const broken = computed(() => failedToLoad.value || scope.failed.value || membersFailed.value)
+
+function retry(): void {
+  if (scope.failed.value) {
+    void scope.retry()?.catch(() => {})
+  }
+  if (membersFailed.value) {
+    void reloadMembers()?.catch(() => {})
+  }
+  if (failedToLoad.value) {
+    void reload()
+  }
+}
 
 /** The line of text above the board: how many tasks of what, over all columns, also the closed ones. */
 const summary = computed(() => {
@@ -120,6 +138,13 @@ const scopeAccent = computed(() => (scope.milestone.value ? 'var(--wa-color-bran
 /** For screen readers: what happened on the board. */
 const announcement = ref('')
 
+/** Emptied first: the same sentence twice in a row would not be read again. */
+async function announce(text: string): Promise<void> {
+  announcement.value = ''
+  await nextTick()
+  announcement.value = text
+}
+
 /** The title of a card gets the focus, without scrolling unless asked for. */
 async function focusCard(taskId: string, scroll = false): Promise<void> {
   await nextTick()
@@ -131,8 +156,23 @@ async function showMore(status: TaskStatus, todoId?: string): Promise<void> {
   const added = await loadMore(status, todoId)
 
   if (added?.[0]) {
-    announcement.value = t('kanban.loaded', { count: added.length }, added.length)
+    await announce(t('kanban.loaded', { count: added.length }, added.length))
     await focusCard(added[0])
+  } else {
+    await focusAfterRetry(status, todoId)
+  }
+}
+
+/** «Try again» has gone: to its successor when it failed again, otherwise to the head of what is there now. */
+async function focusAfterRetry(status: TaskStatus, todoId?: string): Promise<void> {
+  await nextTick()
+  const list = document.querySelector<HTMLElement>(`[data-kanban-column="${status}"]${todoId ? ` [data-kanban-todo="${todoId}"]` : ''}`)
+
+  if (document.activeElement === null || document.activeElement === document.body) {
+    const next = list?.querySelector<HTMLElement>('.kanban-more-error wa-button')
+      ?? list?.querySelector<HTMLElement>('.kanban-group-head, .kanban-column-close')
+    await (next as { updateComplete?: Promise<unknown> } | null | undefined)?.updateComplete
+    next?.focus({ preventScroll: true })
   }
 }
 
@@ -140,8 +180,11 @@ async function showMoreRows(status: TaskStatus): Promise<void> {
   const added = await loadMoreRows(status)
 
   if (added?.[0]) {
+    await announce(t('kanban.loadedTodos', { count: added.length }, added.length))
     await nextTick()
     document.querySelector<HTMLElement>(`[data-kanban-column="${status}"] [data-kanban-todo="${added[0]}"] .kanban-group-head`)?.focus({ preventScroll: true })
+  } else {
+    await focusAfterRetry(status)
   }
 }
 
@@ -170,7 +213,8 @@ function onDrag(running: boolean): void {
   letGo = running ? hold() : null
 }
 
-async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise<boolean> {
+/** Returns the message with «Show», if the card went into a closed column. */
+async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise<HTMLElement | null> {
   const { title = '', todo } = findCard(columns.value, taskId)?.card ?? {}
   const column = t(`status.${status}`)
   // The row it lands in is open, so the card stays in sight.
@@ -180,16 +224,17 @@ async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise
   const moved = await move(taskId, status, place)
 
   if (moved && isClosed(status)) {
-    toast.add({
+    return toast.add({
       title: t('kanban.movedTo', { title, column }),
       color: 'success',
       action: { label: t('kanban.show'), run: () => showInColumn(taskId, status, todo?.id) }
     })
-  } else if (moved) {
-    announcement.value = t('kanban.movedTo', { title, column })
+  }
+  if (moved) {
+    await announce(t('kanban.movedTo', { title, column }))
   }
 
-  return moved
+  return null
 }
 
 /** «Show» in a message: the card gets the focus; where the board does not reach it (too far down), its details open. */
@@ -211,15 +256,18 @@ function showInColumn(taskId: string, status: TaskStatus, todoId?: string): void
   void showCard(taskId)
 }
 
-/** From the menu: the focus stays with the card, also when it is a new element in another column. */
+/** From the menu: the focus stays with the card, also when it is a new element in another column; a closed one has «Show». */
 async function moveFromMenu(taskId: string, status: TaskStatus, place: Place): Promise<void> {
   const moving = moveTo(taskId, status, place)
 
   await focusCard(taskId, true)
-  await moving
+  const message = await moving
 
   if (document.activeElement === null || document.activeElement === document.body) {
-    await focusCard(taskId, true)
+    const button = message?.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>('.toast-action')
+    await nextTick()
+    await button?.updateComplete
+    await (button ? button.focus() : focusCard(taskId, true))
   }
 }
 
@@ -494,7 +542,7 @@ const abilities = computed(() => ({
         :href="`/projects/${projectId}`"
         @click.prevent="router.push(`/projects/${projectId}`)"
       >
-        {{ t('project.tabs.milestones') }}
+        {{ t('kanban.toMilestones') }}
       </wa-button>
     </EmptyState>
 
@@ -543,7 +591,7 @@ const abilities = computed(() => ({
 
       <!-- In the calm view only while something is left out: tasks would seem to be missing otherwise. -->
       <p
-        v-if="summary && !failedToLoad"
+        v-if="summary && !broken"
         class="kanban-line"
         :data-zen="filters.active.value || scope.milestone.value ? undefined : 'hide'"
       >
@@ -561,7 +609,7 @@ const abilities = computed(() => ({
 
       <!-- A failed load does not stay a spinner: say so and offer to try again (Auftrag 114, the pattern for the other pages). -->
       <AppCallout
-        v-if="failedToLoad && !changing"
+        v-if="broken && !changing"
         variant="danger"
         :description="t('common.loadError')"
       >
@@ -569,7 +617,7 @@ const abilities = computed(() => ({
           size="s"
           variant="neutral"
           appearance="outlined"
-          @click="reload()"
+          @click="retry"
         >
           {{ t('common.retry') }}
         </wa-button>

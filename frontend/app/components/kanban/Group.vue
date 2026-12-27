@@ -120,7 +120,7 @@ const cardsId = computed(() => `kanban-${props.status}-${props.row.todo.id}`)
 
 .kanban-group-head:focus-visible {
   outline: var(--wa-focus-ring);
-  outline-offset: calc(-1 * var(--wa-border-width-m));
+  outline-offset: var(--wa-focus-ring-offset);
 }
 
 .kanban-group-arrow {
@@ -148,5 +148,18 @@ const cardsId = computed(() => `kanban-${props.status}-${props.row.todo.id}`)
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-xs);
   overflow-wrap: anywhere;
+}
+
+/* As on the cards (task/Card.vue). */
+@container (width <= 15.5rem) {
+  .kanban-group-head {
+    gap: var(--wa-space-2xs);
+    padding-inline: 0;
+  }
+
+  .kanban-group-names {
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
 }
 </style>
