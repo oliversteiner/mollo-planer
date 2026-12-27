@@ -1,18 +1,20 @@
 $kind: http-request
-description: ""
+description: "The place is exactly one of position, afterTaskId and beforeTaskId (a visible neighbour in the target column). A neighbour that is not there is no error: the task goes first in its own todo in the column."
 url: "{{baseUrl}}/api"
 method: POST
 body:
   type: graphql
   content:
     query: |
-      mutation MoveTask($id: ID!, $status: TaskStatus!, $position: Int!) {
-        moveTask(id: $id, status: $status, position: $position) { id status boardPosition todo { status } }
+      mutation MoveTask($id: ID!, $status: TaskStatus!, $position: Int, $afterTaskId: ID, $beforeTaskId: ID) {
+        moveTask(id: $id, status: $status, position: $position, afterTaskId: $afterTaskId, beforeTaskId: $beforeTaskId) { id status boardPosition todo { status } }
       }
     variables: |-
       {
         "id": "{{taskId}}",
         "status": "REVIEW",
-        "position": 0
+        "position": 0,
+        "afterTaskId": null,
+        "beforeTaskId": null
       }
 order: 4000
