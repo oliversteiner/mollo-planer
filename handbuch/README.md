@@ -6,6 +6,8 @@ Das Handbuch hat **eine Quelle**: ein Kapitel je Funktion als Markdown, deutsch 
 - die **Ausgabe für Agenten** (`/manual/` englisch, `/manual/de/`: HTML ohne Skript, Markdown, `llms.txt`, ohne Bilder und ohne die Schritte für Menschen; ein Kapitel ohne «Für Agenten» bekommt dort einen Satz, der auf die Hilfe der App verweist),
 - die **Beispielprompts** (in beiden).
 
+Welche Bereiche es gibt und was vollständig sein muss, steht in `handbuch/config.mjs`. Ein neuer Bereich braucht dort einen Eintrag (die Reihenfolge ist die der Übersicht) und einen Namen unter `help.areas` in beiden Sprachdateien.
+
 Konzept und Entscheide: `docs/handbuch.md`. Wer ein Kapitel schreibt (Mensch oder Agent), hält sich an diesen Leitfaden; die Musterkapitel leben ihn vor.
 
 ## Ein Kapitel
@@ -58,7 +60,7 @@ Welche Werkzeuge, welche Felder, was über MCP nicht geht.
 |---|---|
 | `id` | Name des Kapitels, gleich wie der Dateiname, gleich in beiden Sprachen |
 | `title` | Titel in der Sprache der Datei |
-| `area` | Bereich: `first-steps`, `projects`, `plan`, `kanban`, `my-tasks`, `comments`, `documents`, `ideas`, `assistant`, `templates`, `trash`, `statistics`, `calm`, `planer-file`, `agents`, `admin` |
+| `area` | Bereich aus `handbuch/config.mjs`: `first-steps`, `projects`, `plan`, `kanban`, `my-tasks`, `comments`, `documents`, `ideas`, `assistant`, `templates`, `trash`, `statistics`, `calm`, `planer-file`, `agents`, `admin` |
 | `scope` | `core` (Basis: Konten, Rechte, Administration) oder `app` (Planung) |
 | `right` | Schlüssel des nötigen Rechts (`task.create`, `users.manage` …) oder leer |
 | `pages` | Seiten der App, mit Komma getrennt, wie ihre Route (`/admin/users`, `/projects/[id]/kanban`) |

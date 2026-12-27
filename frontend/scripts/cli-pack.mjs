@@ -51,6 +51,8 @@ if (isMain) {
     // core/validate-planer.mjs reads the format's schema; in the repository it is in spec/, outside tools/planer.
     mkdirSync(join(pkg, 'spec'), { recursive: true })
     cpSync(fileURLToPath(new URL('../../spec/planer-v2.schema.json', import.meta.url)), join(pkg, 'spec/planer-v2.schema.json'))
+    // core/richtext.mjs only points to the parser of the manual; the package has the parser itself.
+    cpSync(fileURLToPath(new URL('./manual/markdown.mjs', import.meta.url)), join(pkg, 'core/richtext.mjs'))
     const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'))
     writeFileSync(join(pkg, 'package.json'), `${JSON.stringify({ ...manifest, version }, null, 2)}\n`)
     writeFileSync(join(pkg, 'build.json'), `${JSON.stringify({ version, build }, null, 2)}\n`)

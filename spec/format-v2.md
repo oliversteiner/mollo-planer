@@ -270,7 +270,7 @@ Das Schema prüft nur die Länge der Beschreibung. Die Struktur prüft der Valid
 
 ### 6.1 Kanonische Markdown-Form
 
-Der Konverter in `tools/planer/core/richtext.mjs` liest eine Beschreibung in einen Baum (wie die App) und schreibt sie wieder. `json` und die kanonische Form der Datei schreiben jede Beschreibung so:
+Der Konverter in `tools/planer/core/richtext.mjs` (Quelle: `frontend/scripts/manual/markdown.mjs`) liest eine Beschreibung in einen Baum (wie die App) und schreibt sie wieder. `json` und die kanonische Form der Datei schreiben jede Beschreibung so:
 
 - Absätze durch eine Leerzeile getrennt. Weiche Zeilenumbrüche innerhalb eines Absatzes werden zu einem Leerzeichen.
 - Harter Umbruch als `\` am Zeilenende (nicht zwei Leerzeichen).
