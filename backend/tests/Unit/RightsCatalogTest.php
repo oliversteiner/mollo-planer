@@ -24,7 +24,7 @@ class RightsCatalogTest extends TestCase
      */
     private function club(?array $rights = null, array $coreBefore = [], RegisteredRight $deleteArea = ClubRight::CLUB_DELETE): RightsCatalog
     {
-        return new RightsCatalog($rights ?? ClubRight::cases(), ClubRight::CLUBS_VIEW_ALL, ClubRight::CLUBS_MANAGE_ANY, $deleteArea, $coreBefore);
+        return new RightsCatalog($rights ?? ClubRight::cases(), ClubRight::CLUBS_VIEW_ALL, ClubRight::CLUBS_MANAGE_ANY, $deleteArea, ClubRight::CLUBS_CREATE, $coreBefore);
     }
 
     public function test_an_app_gets_the_rights_of_the_base_after_its_own(): void
@@ -37,7 +37,7 @@ class RightsCatalogTest extends TestCase
         $system = $this->club(coreBefore: [CoreRight::USERS_MANAGE->value => ClubRight::CLUBS_MANAGE_ANY])->ofScope(RegisteredRight::SCOPE_SYSTEM);
 
         $this->assertSame([ClubRight::CLUBS_VIEW_ALL, CoreRight::USERS_MANAGE, ClubRight::CLUBS_MANAGE_ANY], array_slice($system, 0, 3));
-        $this->assertCount(2 + 6, $system);
+        $this->assertCount(3 + 6, $system);
     }
 
     public function test_a_right_is_found_by_its_value(): void

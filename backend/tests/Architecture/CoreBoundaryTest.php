@@ -2,6 +2,8 @@
 
 namespace Tests\Architecture;
 
+use App\Models\Concerns\HasPlannerRelations;
+use App\Observers\UserObserver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
@@ -86,6 +88,21 @@ class CoreBoundaryTest extends TestCase
                 "{$class} is not rated core or identity in docs/kit-landkarte.md.",
             );
         }
+    }
+
+    /**
+     * User moves into App\Core with K6. Until then it stays free of the planner (Auftrag 126, K3a): relations to the
+     * domain belong into the trait. UserObserver is split in K3b.
+     */
+    public function test_user_knows_the_planner_only_through_its_trait(): void
+    {
+        $allowed = [...$this->basis(), HasPlannerRelations::class, UserObserver::class];
+        $planner = array_filter(
+            ClassReferences::inFile($this->appPath('Models/User.php')),
+            fn (string $reference): bool => ! str_starts_with($reference, 'App\\Core\\') && ! in_array($reference, $allowed, true),
+        );
+
+        $this->assertSame([], array_values($planner), 'App\\Models\\User uses the planner. Put it into App\\Models\\Concerns\\HasPlannerRelations.');
     }
 
     /**

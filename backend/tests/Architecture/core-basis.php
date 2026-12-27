@@ -42,6 +42,7 @@ use App\GraphQL\Mutations\ResetUserTwoFactor;
 use App\GraphQL\Mutations\UpdateAppSettings;
 use App\GraphQL\Mutations\UpdateMyAvatar;
 use App\GraphQL\Mutations\UpdateMyNotifications;
+use App\GraphQL\Queries\MemberCandidates;
 use App\GraphQL\Queries\PermissionMatrixQuery;
 use App\GraphQL\Queries\RightsOfScope;
 use App\GraphQL\Queries\RoleFunctions;
@@ -185,6 +186,7 @@ return [
     UpdateMyAvatar::class,
     UpdateMyNotifications::class,
     App\GraphQL\Queries\AppSettings::class,
+    MemberCandidates::class,
     PermissionMatrixQuery::class,
     RightsOfScope::class,
     RoleFunctions::class,
