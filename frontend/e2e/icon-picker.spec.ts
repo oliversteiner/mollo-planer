@@ -129,15 +129,18 @@ for (const { place, open } of PLACES) {
     const id = await signIn(page)
     await open(page, id)
     // The page of the form loads its own icons (the navigation); the count starts once it is still.
-    await page.waitForTimeout(1500)
-
+    let last = Date.now()
     const paths: string[] = []
     const onRequest = (request: Request) => {
       if (request.url().includes('/icons/')) {
         paths.push(request.url())
+        last = Date.now()
       }
     }
     page.on('request', onRequest)
+    // Still: no icon for 1.5 seconds. A fixed pause was too short for the settings on a busy machine (Auftrag 149).
+    await expect.poll(() => Date.now() - last, { timeout: 30_000 }).toBeGreaterThan(1500)
+    paths.length = 0
 
     await openPicker(page)
     await typeSearch(page, 'sta')

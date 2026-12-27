@@ -91,3 +91,8 @@ test('a proposal without labels takes those of a template into the new project',
   await page.getByText('Fehler', { exact: true }).first().scrollIntoViewIfNeeded()
   await screenshot(page, 'de-breit-projekt-labels')
 })
+
+// An open proposal changes the first filter of every list of ideas: the tests after this one must not find it.
+test.afterAll(() => {
+  artisan('tinker', '--execute=App\\Models\\Idea::where("title", "like", "Mit Labels %")->orWhere("title", "like", "Label Core %")->delete();')
+})
