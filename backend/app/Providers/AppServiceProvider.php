@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
 use App\Core\Agents\AgentAreas;
+use App\Core\Mcp\McpRegistry;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
+use App\Mcp\PlannerMcp;
 use App\Planer\PlanerRevision;
 use App\Search\DocumentSearchKind;
 use App\Search\IdeaSearchKind;
@@ -50,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
+
+        // The MCP server of the planner: name, instructions and tools (Auftrag 154 A).
+        $this->app->singleton(McpRegistry::class, fn (): McpRegistry => PlannerMcp::registry());
 
         // The areas agents work in are the projects (Auftrag 125, K2c).
         $this->app->bind(AgentAreas::class, ProjectAgentAreas::class);

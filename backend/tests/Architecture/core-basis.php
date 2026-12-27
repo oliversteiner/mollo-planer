@@ -77,6 +77,7 @@ use App\Listeners\NotifyOfSecurityChange;
 use App\Listeners\RefuseAgentLogin;
 use App\Listeners\RevokeStrongSessionWithoutFactor;
 use App\Listeners\SkipMailForAgents;
+use App\Mcp\ServerInstructions;
 use App\Mcp\ToolAdapter;
 use App\Mcp\ToolUsage;
 use App\Models\AppSetting;
@@ -131,6 +132,7 @@ use App\Tools\Support\McpCursor;
 use App\Tools\Support\McpText;
 use App\Tools\Support\ToolArguments;
 use App\Tools\Tool;
+use App\Tools\ToolRegistry;
 use App\Tools\ToolResult;
 use App\Tools\WhoAmI;
 
@@ -224,6 +226,7 @@ return [
     RefuseAgentLogin::class,
     RevokeStrongSessionWithoutFactor::class,
     SkipMailForAgents::class,
+    ServerInstructions::class,
     ToolAdapter::class,
     ToolUsage::class,
     AppSetting::class,
@@ -278,6 +281,7 @@ return [
     McpText::class,
     ToolArguments::class,
     Tool::class,
+    ToolRegistry::class,
     ToolResult::class,
     WhoAmI::class,
 ];

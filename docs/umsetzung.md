@@ -388,3 +388,7 @@ Stand 2026-12-10: A bis D umgesetzt. A Auslieferung: `frontend/scripts/cli-pack.
 ## Dokumente über den Connector (Auftrag 124 A, Branch `feature/mcp-documents`)
 
 Stand 2026-12-27: Vier Werkzeuge in `App\Tools` (für MCP und Assistent): `list_documents`, `get_document` (Abschnitte, ältere Fassungen), `create_document`, `update_document` (`base_revision` Pflicht, `append`). Rechte über `DocumentAccessService` und die bestehenden Mutationen; was die Person nicht lesen darf, antwortet wie «nicht gefunden». `GraphQLFailed` reicht die Codes `DOCUMENT_*` weiter. Freigeben, Übergeben und Löschen bleiben in der App. Teil B (Anhänge) wartet auf 67 A.
+
+## Kit-Grenze: Registrierungen (Lauf Kit, Aufträge 154 bis 157)
+
+Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das MCP-Gerüst ist neutral: Name, Version, Anweisungen und Werkzeuge meldet der Planer in `App\Mcp\PlannerMcp` bei `App\Core\Mcp\McpRegistry` an. Werkzeugliste und Anweisungen sind für Clients unverändert (`tests/Fixtures/mcp-tools-list.json`, `mcp-instructions-*.txt`). Grenze und Zahlen: `docs/kit-landkarte.md`.

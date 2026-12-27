@@ -12,6 +12,8 @@ K3a (Auftrag 126, 2026-12-27): `Models\User` holds only the account; what the pl
 
 K3b (Auftrag 126, 2026-12-27): deleting an account is core (`Services\UserDeletion`, `Observers\UserObserver`, moved with K6). What the app holds for an account, and why it keeps one, it registers through `Core\Accounts\AccountHoldings` (in the planner: `Services\PlannerAccountHoldings`). The app's data still follows the account through its foreign keys, so there is nothing to clean up in code and no event of its own.
 
+K4a (Auftrag 154 A, 2026-12-27): the MCP framework is neutral. The app registers name, version, instructions and tools of its server in `Core\Mcp\McpRegistry` (in the planner: `Mcp\PlannerMcp`, the text is `Mcp\PlannerInstructions`); `Mcp\ServerInstructions` and `Tools\ToolRegistry` only read it.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -27,8 +29,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 | Part | core | identity | app | mixed | all |
 |---|---|---|---|---|---|
-| Backend: classes | 146 | 65 | 233 | 11 | 455 |
-| Backend: config | 16 | 2 | 1 | 2 | 21 |
+| Backend: classes | 150 | 65 | 236 | 8 | 459 |
+| Backend: config | 17 | 2 | 1 | 1 | 21 |
 | Backend: language files | 6 | 4 | 12 | 4 | 26 |
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
 | GraphQL: Query and Mutation | 44 | 6 | 109 | 8 | 167 |
@@ -41,9 +43,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **397** | **108** | **607** | **69** | **1181** |
+| **All** | **402** | **108** | **610** | **65** | **1185** |
 
-`App\Core` today: 79 classes (Accounts 14, Agents 19, Identity 23, Pdf 8, Rights 8, Search 7). 22 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
+`App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
 ## The rule and the test
 
@@ -52,7 +54,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Test: `backend/tests/Architecture/CoreBoundaryTest.php` (PHPUnit, suite `Architecture`, runs with `composer test` and `composer test:mariadb`; reads the files with the PHP tokenizer and takes well under a second).
 * Allowed outside `App\Core`: `backend/tests/Architecture/core-basis.php`, the classes rated core or identity here that K6 has not moved yet. The test checks that each still exists outside `App\Core` and is rated core or identity on this page.
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
-* `App\Core\Search`, `App\Core\Push`, `App\Core\Activity` and `App\Core\Admin` start clean: no exceptions there. The test skips a namespace that does not exist yet.
+* `App\Core\Search`, `App\Core\Push`, `App\Core\Activity`, `App\Core\Admin` and `App\Core\Mcp` start clean: no exceptions there. The test skips a namespace that does not exist yet.
 * The classes `App\Core` must not use are, in short: `App\Models\User` (until K6: it holds only the account since K3a, but its imports count as core only when the class is in `App\Core`), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`; finding an area and its members: through `Core\Rights\AreaDirectory`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
 * Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer does not exist yet; the test is skipped until K4 creates it.
 
@@ -74,12 +76,8 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K4 · Menu as data (shell, palette, zen, registrations) (22)
+#### K4 · Menu as data (shell, palette, zen, registrations) (18)
 
-* `Mcp\ServerInstructions` (Backend: classes): server in the kit, the app registers name, instructions and tools
-* `Mcp\Servers\MolloPlanerServer` (Backend: classes): server in the kit, the app registers name, instructions and tools
-* `Tools\ToolRegistry` (Backend: classes): registration in the kit, the app registers its tools
-* `config/mcp.php` (Backend: config): defaults in the kit, tool list of the app
 * `assets/css/zen.css` (Frontend: layouts, plugins, middleware, CSS): with zen
 * `components/command/CommandPalette.vue` (Frontend: components): palette in the kit, the app registers its commands
 * `components/zen/MoodDrawer.vue` (Frontend: components): zen frame into the kit part (after K4)
@@ -256,6 +254,8 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Core\Identity\Oidc\RotatingRefreshTokenGrant` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\UserClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Policies\OAuthClientPolicy` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
+| `Core\Mcp\McpRegistry` | core | what the app registers with the MCP framework (base package) | `core` package | – | – |
+| `Core\Mcp\RegisteredServer` | core | MCP server made of the registration (base package) | `core` package | – | – |
 | `Core\Pdf\Letterhead` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadRejected` | core | PDF frame, letterhead (base package) | `core` package | – | – |
 | `Core\Pdf\LetterheadUpload` | core | PDF frame, letterhead (base package) | `core` package | – | – |
@@ -422,8 +422,10 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Listeners\RefuseAgentLogin` | core | agent accounts | `core` package | `Models\User` | K6 |
 | `Listeners\RevokeStrongSessionWithoutFactor` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\SkipMailForAgents` | core | agent accounts | `core` package | `Models\User` | K6 |
-| `Mcp\ServerInstructions` | mixed | MCP server: framework plus text and tools of the planner. Split: server in the kit, the app registers name, instructions and tools | split | `Models\User` | K4 |
-| `Mcp\Servers\MolloPlanerServer` | mixed | MCP server: framework plus text and tools of the planner. Split: server in the kit, the app registers name, instructions and tools | split | `Mcp\ServerInstructions`, `Models\User`, `Tools\ToolRegistry` | K4 |
+| `Mcp\PlannerInstructions` | app | text of the MCP server of the planner | – (stays in the planner) | – | – |
+| `Mcp\PlannerMcp` | app | registers the MCP server of the planner | – (stays in the planner) | – | – |
+| `Mcp\ServerInstructions` | core | MCP framework, reads the registration | `core` package | `Models\User` | K6 |
+| `Mcp\Servers\MolloPlanerServer` | app | the server of the planner, empty: all of it is registered | – (stays in the planner) | – | – |
 | `Mcp\ToolAdapter` | core | MCP framework | `core` package | `Models\User` | K6 |
 | `Mcp\ToolUsage` | core | MCP framework | `core` package | – | K6 |
 | `Models\AppSetting` | core | roles, functions, app settings | `core` package | – | K6 |
@@ -604,7 +606,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Tools\Support\McpText` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
 | `Tools\Support\ToolArguments` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
 | `Tools\Tool` | core | tool layer for MCP and the assistant | `core` package | `Models\User` | K6 |
-| `Tools\ToolRegistry` | mixed | list of all tools, core and app. Split: registration in the kit, the app registers its tools | split | – | K4 |
+| `Tools\ToolRegistry` | core | tool layer for MCP and the assistant, reads the registration | `core` package | – | K6 |
 | `Tools\ToolResult` | core | tool layer for MCP and the assistant | `core` package | – | K6 |
 | `Tools\UpdateIdea` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
 | `Tools\UpdateTasks` | app | tool for plans, tasks, ideas | – (stays in the planner) | – | – |
@@ -634,7 +636,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `config/local_accounts.php` | core | local accounts | `core` package | – | K6 |
 | `config/logging.php` | core | Laravel | `core` package | – | – |
 | `config/mail.php` | core | Laravel | `core` package | – | – |
-| `config/mcp.php` | mixed | MCP defaults and the tools of the planner. Split: defaults in the kit, tool list of the app | split | – | K4 |
+| `config/mcp.php` | core | MCP defaults (redirect domains, schemes) | `core` package | – | K6 |
 | `config/permissions.php` | app | standard functions and roles of the planner; places the functions of the base (`Core\Rights\CoreRightsDefaults`) | – (stays in the planner) | – | – |
 | `config/queue.php` | core | Laravel | `core` package | – | – |
 | `config/sanctum.php` | core | SPA sign-in | `core` package | – | K6 |
