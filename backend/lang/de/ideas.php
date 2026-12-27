@@ -16,6 +16,8 @@ return [
         'recipient_right_plan' => ':name darf im Projekt «:project» keine Pläne übernehmen.',
         'project_required' => 'Eine Ergänzung braucht das Projekt, in das sie gehört.',
         'limit' => 'Du hast schon :limit offene Vorschläge. Warte, bis einer angenommen oder verworfen ist.',
+        'template_new_project' => 'Labels einer Vorlage gibt es nur für ein neues Projekt.',
+        'template_unused' => 'Der Entwurf hat eigene Labels. Die Vorlage «:template» wird nicht verwendet.',
         'no_draft' => 'Der Vorschlag hat keinen Entwurf. Passe ihn im Assistenten an.',
         'project_gone' => 'Das Projekt dieses Vorschlags gibt es nicht mehr.',
         'project_archived' => 'Das Projekt «:project» ist archiviert.',

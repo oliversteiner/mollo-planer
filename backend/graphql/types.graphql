@@ -587,7 +587,7 @@ type ImportResult {
   changes: [ImportChange!]!
   "Bei Fehlern wurde nichts geschrieben"
   errors: [ImportError!]!
-  "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person); der Import läuft trotzdem weiter"
+  "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person), und eine Vorlage ohne Wirkung (adoptIdea); der Import läuft trotzdem weiter"
   warnings: [ImportWarning!]!
   "Die „-new-“-IDs der Datei und die IDs, die die App ihnen gab (leer im Trockenlauf)"
   idMap: [ImportId!]!

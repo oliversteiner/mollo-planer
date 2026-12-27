@@ -605,7 +605,7 @@ type ImportResult {
  ok: Boolean!
  "Das Projekt (bei einem neuen erst nach dem Eintragen, nicht im Trockenlauf)"
  projectId: ID
- "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person); der Import läuft trotzdem weiter"
+ "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person), und eine Vorlage ohne Wirkung (adoptIdea); der Import läuft trotzdem weiter"
  warnings: [ImportWarning!]!
 }
 type ImportWarning {
@@ -949,6 +949,8 @@ type Mutation {
  projectId: ID
  "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
  projectName: String
+ "Vorlage, deren Labels ein neues Projekt bekommt, wenn der Entwurf keine `labels` hat. Nur für ein neues Projekt; hat der Entwurf eigene Labels, gelten diese (Hinweis in warnings)."
+ templateId: ID
  ): ImportResult!
  "Übernimmt die Labels einer Vorlage in ein bestehendes Projekt (project.update): ersetzen oder ergänzen. Zählt als eine Änderung der Planer-Datei."
  applyTemplateLabels(mode: TemplateLabelMode!, projectId: ID!, templateId: ID!): Project!
