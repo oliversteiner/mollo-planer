@@ -18,6 +18,8 @@ const toast = useToast()
 
 const guideUrl = computed(() => (locale.value === 'en' ? '/mcp/' : '/mcp/de/'))
 const preselected = tokenStoreSystem(navigator.userAgent)
+/** wa-tab-group opens its first tab when none is named; the name of no tab leaves all of them closed. */
+const NO_TAB = 'none'
 const systems = computed(() => TOKEN_STORE_SYSTEMS.map(system => ({ system, steps: tokenStoreSteps(system, props.name) })))
 
 async function copy(text: string): Promise<void> {
@@ -58,9 +60,12 @@ async function copy(text: string): Promise<void> {
         {{ t('agents.tokenStore.launchTab') }}
       </NuxtLink>
       <p>{{ t('agents.tokenStore.byHand', { name }) }}</p>
+      <p v-if="!preselected">
+        {{ t('agents.tokenStore.windows') }}
+      </p>
 
       <wa-tab-group
-        :active="preselected"
+        :active="preselected ?? NO_TAB"
         :aria-label="t('agents.tokenStore.systemsLabel')"
         @wa-tab-show.stop
       >
@@ -131,7 +136,9 @@ async function copy(text: string): Promise<void> {
           rel="noopener"
         >{{ t('admin.users.access.guide') }}</a>
       </p>
-      <p>{{ t('agents.tokenStore.windows') }}</p>
+      <p v-if="preselected">
+        {{ t('agents.tokenStore.windows') }}
+      </p>
     </div>
   </wa-details>
 </template>

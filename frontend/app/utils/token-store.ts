@@ -22,13 +22,13 @@ export function tokenVariableName(accessName: string, agentName: string, existin
   return VARIABLE.test(accessName) ? accessName : defaultAccessName(agentName, existingNames)
 }
 
-/** The tab chosen for the system of the browser; on Windows the way goes through WSL 2 (terminal only). */
-export function tokenStoreSystem(userAgent: string): TokenStoreSystem {
+/** The tab chosen for the system of the browser; none on Windows, which has no command of its own yet (Auftrag 153). */
+export function tokenStoreSystem(userAgent: string): TokenStoreSystem | null {
   if (/Mac|iPhone|iPad/.test(userAgent)) {
     return 'macos'
   }
 
-  return /Windows/.test(userAgent) ? 'linux-terminal' : 'linux-desktop'
+  return /Windows/.test(userAgent) ? null : 'linux-desktop'
 }
 
 export interface TokenStoreStep {

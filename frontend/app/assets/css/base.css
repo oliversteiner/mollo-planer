@@ -60,3 +60,13 @@ wa-page::part(skip-to-content):focus {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-width);
 }
+
+/*
+ * Every spinner of the app: the track of Web Awesome is hardly there on a grey surface, only the short arc was seen. The
+ * grey in the middle of the scale has 3:1 against the surfaces of both themes, the arc in the colour of the text stands
+ * out from it (Auftrag 153).
+ */
+wa-spinner {
+  --track-color: var(--wa-color-neutral-50);
+  --indicator-color: var(--wa-color-text-normal);
+}

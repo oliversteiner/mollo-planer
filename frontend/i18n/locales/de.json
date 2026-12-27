@@ -898,7 +898,7 @@
       "keepPass": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Schreibe die Zeile mit export nicht in ~/.bashrc, sonst fragt jedes neue Terminal nach der Passphrase.",
       "neverType": "Gib nie export {name}= mit dem Token ein: Es würde im Shell-Verlauf landen.",
       "desktopApp": "Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter /mcp/.",
-      "windows": "Unter Windows nimm WSL 2; für Windows ohne WSL gibt es noch keinen Befehl."
+      "windows": "Für Windows gibt es noch keinen eigenen Befehl. Wenn du WSL 2 nutzt, folge dort den Reitern für Linux."
     }
   },
   "agent": {
