@@ -4,6 +4,7 @@ import AgentList from '~/components/agent/List.vue'
 import AgentRow from '~/components/agent/Row.vue'
 import AgentTemplateCard from '~/components/agent/TemplateCard.vue'
 import { installElementInternals } from './support/element-internals'
+import { iconLabel } from './support/names'
 
 /** The tab «Agenten» (Auftrag 78 A, C, docs/ux-agenten.md 6, 8): the list, the empty state, the template cards. */
 const { copy } = vi.hoisted(() => ({ copy: vi.fn() }))
@@ -49,7 +50,7 @@ describe('agent list: rows', () => {
     expect(row.find('.agent-details').text()).toBe('Coder · Opus')
     expect(row.find('.agent-projects').text()).toBe('Kundenportal · Website')
     expect(row.find('.agent-access').attributes('data-state')).toBe('active')
-    expect(row.find('.agent-access').attributes('aria-label')).toBe('Zugang aktiv')
+    expect(iconLabel(row.find('.agent-access'))).toBe('Zugang aktiv')
   })
 
   it('writes «ID» on the pill and puts the identifier in the tooltip and the aria-label only', async () => {
@@ -82,7 +83,7 @@ describe('agent list: rows', () => {
 
     expect(list.find('.agent-projects').text()).toBe('Noch in keinem Projekt')
     expect(list.find('.agent-active').text()).toBe('noch nie aktiv')
-    expect(list.find('.agent-access').attributes('aria-label')).toBe('Zugang einrichten')
+    expect(iconLabel(list.find('.agent-access'))).toBe('Zugang einrichten')
   })
 
   it('offers «Startbefehl kopieren» in the menu and copies the command', async () => {

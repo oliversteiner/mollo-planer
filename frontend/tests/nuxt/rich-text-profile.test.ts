@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Editor_ from '~/components/rich-text/Editor.vue'
 import View from '~/components/rich-text/View.vue'
 import { DOCUMENT_MARKS, DOCUMENT_NODES, RICH_TEXT_MARKS, RICH_TEXT_NODES, richTextExtensions } from '~/utils/rich-text'
+import { iconLabel } from './support/names'
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -61,7 +62,7 @@ describe('rich text profiles (task 17)', () => {
     const description = await mountSuspended(make('description'))
     await settle()
 
-    const labels = (wrapper: typeof document) => wrapper.findAll('wa-button').map(button => button.attributes('aria-label'))
+    const labels = (wrapper: typeof document) => wrapper.findAll('wa-button').map(iconLabel)
 
     expect(labels(document)).toEqual(expect.arrayContaining(['Überschrift 1', 'Überschrift 4', 'Durchgestrichen', 'Aufgabenliste', 'Codeblock', 'Trennlinie']))
     expect(labels(description)).not.toEqual(expect.arrayContaining(['Überschrift 1']))

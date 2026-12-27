@@ -276,7 +276,7 @@ test.describe('picker in the dialog of a form', () => {
     await expect(page.locator('.icon-picker-count').first()).toContainText('Treffer')
     await page.locator('.icon-picker-choice').first().click()
     await expect(page.locator('.icon-picker-panel')).toBeHidden()
-    await expect(page.locator('wa-button[aria-label="Icon entfernen"]')).toBeVisible()
+    await expect(page.locator('wa-button:has(wa-icon[aria-label="Icon entfernen"])')).toBeVisible()
     await expectAtMostOneDialog(page)
     await screenshot(page, 'task-form-with-picker-choice')
 

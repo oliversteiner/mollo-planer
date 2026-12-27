@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Editor_ from '~/components/rich-text/Editor.vue'
 import View from '~/components/rich-text/View.vue'
+import { buttonsNamed, iconLabel } from './support/names'
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -72,7 +73,7 @@ describe('RichTextEditor', () => {
     const compact = await mountSuspended(host(text, { compact: true }).component)
     await settle()
 
-    const names = (wrapper: typeof full) => wrapper.findAll('[role="toolbar"] wa-button').map(button => button.attributes('aria-label'))
+    const names = (wrapper: typeof full) => wrapper.findAll('[role="toolbar"] wa-button').map(iconLabel)
 
     expect(names(full)).toEqual(expect.arrayContaining(['Fett', 'Kursiv', 'Aufzählung', 'Nummerierte Liste', 'Zitat', 'Rückgängig']))
     expect(names(compact)).toEqual(expect.arrayContaining(['Fett', 'Kursiv', 'Aufzählung']))
@@ -87,16 +88,16 @@ describe('RichTextEditor', () => {
     // Wait for the editor and its toolbar instead of a fixed pause: the first mount can be slow on a busy machine.
     await vi.waitFor(() => {
       expect(wrapper.find('.ProseMirror').text()).toBe('Erster Kommentar')
-      expect(wrapper.find('wa-button[aria-label="Fett"]').exists()).toBe(true)
+      expect(buttonsNamed(wrapper, 'Fett')).toHaveLength(1)
     })
 
     const editor = (wrapper.findComponent({ name: 'EditorContent' }).props('editor')) as Editor
     editor.commands.selectAll()
-    await wrapper.find('wa-button[aria-label="Fett"]').trigger('click')
+    await buttonsNamed(wrapper, 'Fett')[0]!.trigger('click')
 
     await vi.waitFor(() => {
       expect(JSON.stringify(value.value)).toContain('"type":"bold"')
-      expect(wrapper.find('wa-button[aria-label="Fett"]').attributes('aria-pressed')).toBe('true')
+      expect(buttonsNamed(wrapper, 'Fett')[0]!.attributes('aria-pressed')).toBe('true')
     })
   })
 })

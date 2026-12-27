@@ -23,10 +23,22 @@ function onHide(event: Event) {
     open.value = false
   }
 }
+
+/** wa-dialog puts the focus into the field with `autofocus` when it opens, but not when it is open from the start. */
+type Rendered = HTMLElement & { updateComplete?: Promise<unknown> }
+const dialog = useTemplateRef<Rendered>('dialog')
+onMounted(async () => {
+  const field = open.value ? dialog.value?.querySelector<Rendered>('[autofocus]') : null
+
+  await dialog.value?.updateComplete
+  await field?.updateComplete
+  field?.focus()
+})
 </script>
 
 <template>
   <wa-dialog
+    ref="dialog"
     :open="open"
     :label="label"
     :light-dismiss="lightDismiss"

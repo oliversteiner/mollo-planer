@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
 import MembersCard from '~/components/project/MembersCard.vue'
 import { installElementInternals } from './support/element-internals'
+import { buttonsNamed } from './support/names'
 
 const { roles, candidates, setMember } = vi.hoisted(() => ({
   roles: [
@@ -99,6 +100,6 @@ describe('MembersCard: the role Agent (Auftrag 58)', () => {
     expect(agentRow.props('disabled')).toBe(true)
     expect((personRow.props('items') as { value: string }[]).map(item => item.value)).not.toContain('agent')
     expect(card.text()).toContain('Kennung: kevin@agent.invalid')
-    expect(card.find('wa-button[aria-label="Kennung von Kevin kopieren"]').exists()).toBe(true)
+    expect(buttonsNamed(card, 'Kennung von Kevin kopieren')).toHaveLength(1)
   })
 })

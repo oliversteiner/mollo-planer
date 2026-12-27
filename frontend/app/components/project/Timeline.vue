@@ -507,14 +507,17 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
             variant="neutral"
             size="s"
             :disabled="allMilestonesOpen"
-            :aria-label="t('project.timeline.expandAllMilestones')"
             @click="expandAll"
           >
             <wa-icon
               slot="start"
               name="chevrons-down"
+              :label="t('project.timeline.expandAllMilestones')"
             ></wa-icon>
-            <span class="timeline-toolbar-label">{{ t('project.timeline.expandAllMilestones') }}</span>
+            <span
+              class="timeline-toolbar-label"
+              aria-hidden="true"
+            >{{ t('project.timeline.expandAllMilestones') }}</span>
           </wa-button>
           <wa-tooltip for="timeline-expand-all">
             {{ t('project.timeline.expandAllMilestones') }}
@@ -525,14 +528,17 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
             variant="neutral"
             size="s"
             :disabled="allMilestonesClosed"
-            :aria-label="t('project.timeline.collapseAllMilestones')"
             @click="collapseAll"
           >
             <wa-icon
               slot="start"
               name="chevrons-up"
+              :label="t('project.timeline.collapseAllMilestones')"
             ></wa-icon>
-            <span class="timeline-toolbar-label">{{ t('project.timeline.collapseAllMilestones') }}</span>
+            <span
+              class="timeline-toolbar-label"
+              aria-hidden="true"
+            >{{ t('project.timeline.collapseAllMilestones') }}</span>
           </wa-button>
           <wa-tooltip for="timeline-collapse-all">
             {{ t('project.timeline.collapseAllMilestones') }}
@@ -543,14 +549,17 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
             variant="neutral"
             size="s"
             :aria-pressed="newestFirst"
-            :aria-label="t(newestFirst ? 'project.timeline.newestFirst' : 'project.timeline.oldestFirst')"
             @click="newestFirst = !newestFirst"
           >
             <wa-icon
               slot="start"
               :name="newestFirst ? 'arrow-down-wide-short' : 'arrow-up-short-wide'"
+              :label="t(newestFirst ? 'project.timeline.newestFirst' : 'project.timeline.oldestFirst')"
             ></wa-icon>
-            <span class="timeline-toolbar-label">{{ t(newestFirst ? 'project.timeline.newestFirst' : 'project.timeline.oldestFirst') }}</span>
+            <span
+              class="timeline-toolbar-label"
+              aria-hidden="true"
+            >{{ t(newestFirst ? 'project.timeline.newestFirst' : 'project.timeline.oldestFirst') }}</span>
           </wa-button>
           <wa-tooltip for="timeline-direction">
             {{ t(newestFirst ? 'project.timeline.sortNewestHint' : 'project.timeline.sortOldestHint') }}
@@ -567,14 +576,17 @@ function menu(kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item
               variant="neutral"
               size="s"
               :disabled="!orderPlan?.canApply"
-              :aria-label="t('project.timeline.orderByVersion')"
               @click="orderDialog = true"
             >
               <wa-icon
                 slot="start"
                 name="arrow-down-1-9"
+                :label="t('project.timeline.orderByVersion')"
               ></wa-icon>
-              <span class="timeline-toolbar-label">{{ t('project.timeline.orderByVersion') }}</span>
+              <span
+                class="timeline-toolbar-label"
+                aria-hidden="true"
+              >{{ t('project.timeline.orderByVersion') }}</span>
             </wa-button>
           </span>
           <wa-tooltip

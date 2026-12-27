@@ -99,6 +99,7 @@ async function submit(): Promise<void> {
         :label="t('billing.customers.company')"
         :error="errors.company"
         autocomplete="organization"
+        autofocus
       />
       <FormInput
         v-model="state.name"

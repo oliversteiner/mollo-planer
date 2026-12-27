@@ -4,7 +4,8 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <wa-page>
+  <wa-page @click="skipToContent">
+    <span slot="skip-to-content">{{ t('nav.skipToContent') }}</span>
     <header
       slot="header"
       class="auth-header"
@@ -22,7 +23,11 @@ const { t } = useI18n()
       </div>
     </header>
 
-    <main class="auth-main">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="auth-main"
+    >
       <div class="auth-column">
         <slot />
       </div>
@@ -73,6 +78,10 @@ const { t } = useI18n()
   display: flex;
   justify-content: center;
   padding: var(--wa-space-xl) var(--wa-space-m);
+}
+
+.auth-main:focus {
+  outline: none;
 }
 
 .auth-column {

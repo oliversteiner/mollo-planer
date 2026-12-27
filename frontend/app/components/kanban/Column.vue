@@ -104,11 +104,13 @@ const comesFromHere = computed(() => listsOf(props.column).flat().some(task => t
         appearance="plain"
         class="kanban-column-close"
         :data-help="HELP_KANBAN_COLUMN"
-        :aria-label="t('kanban.closeColumn', { column: t(`status.${column.status}`) })"
         :title="t('kanban.closeColumn', { column: t(`status.${column.status}`) })"
         @click="emit('close')"
       >
-        <wa-icon name="angles-left"></wa-icon>
+        <wa-icon
+          name="angles-left"
+          :label="t('kanban.closeColumn', { column: t(`status.${column.status}`) })"
+        ></wa-icon>
       </wa-button>
       <p
         v-if="target?.hint"

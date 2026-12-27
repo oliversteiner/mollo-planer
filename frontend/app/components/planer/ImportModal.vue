@@ -202,6 +202,7 @@ function submit(): Promise<void> | void {
           accept=".json,application/json"
           class="wa-visually-hidden"
           tabindex="-1"
+          aria-hidden="true"
           @change="onFile"
         >
       </div>

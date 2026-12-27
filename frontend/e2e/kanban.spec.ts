@@ -243,7 +243,7 @@ test('closing and opening a column with the keyboard: tab, focus, memory, never 
   await open()
   await expect(tab('IDEA')).toHaveAccessibleName('Spalte «Idee» öffnen, 73 Tasks')
   await expect(tab('PLANNED')).toHaveAccessibleName('Spalte «Geplant» öffnen, 14 Tasks')
-  await expect(closeButton('REVIEW')).toHaveAttribute('aria-label', 'Spalte «Review» schliessen')
+  await expect(closeButton('REVIEW').locator('wa-icon')).toHaveAttribute('aria-label', 'Spalte «Review» schliessen')
 
   await closeButton('REVIEW').focus()
   await page.keyboard.press('Enter')

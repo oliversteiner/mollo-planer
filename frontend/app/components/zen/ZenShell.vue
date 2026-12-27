@@ -27,10 +27,12 @@ const projectName = computed(() => (route.path.startsWith('/projects/') ? result
       appearance="plain"
       variant="neutral"
       size="small"
-      :aria-label="t('zen.menu')"
       @click="show()"
     >
-      <wa-icon name="leaf"></wa-icon>
+      <wa-icon
+        name="leaf"
+        :label="t('zen.menu')"
+      ></wa-icon>
     </wa-button>
     <span
       v-if="projectName"

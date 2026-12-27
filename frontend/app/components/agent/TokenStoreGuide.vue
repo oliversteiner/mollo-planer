@@ -43,10 +43,12 @@ async function copy(text: string): Promise<void> {
         <wa-button
           appearance="outlined"
           variant="neutral"
-          :aria-label="t('agents.launch.copy')"
           @click="copy(`mollo-planer agent setup ${slug}`)"
         >
-          <wa-icon name="copy"></wa-icon>
+          <wa-icon
+            name="copy"
+            :label="t('agents.launch.copy')"
+          ></wa-icon>
         </wa-button>
       </div>
       <NuxtLink
@@ -90,10 +92,12 @@ async function copy(text: string): Promise<void> {
                 <wa-button
                   appearance="outlined"
                   variant="neutral"
-                  :aria-label="t('agents.launch.copy')"
                   @click="copy(command)"
                 >
-                  <wa-icon name="copy"></wa-icon>
+                  <wa-icon
+                    name="copy"
+                    :label="t('agents.launch.copy')"
+                  ></wa-icon>
                 </wa-button>
               </div>
             </li>
@@ -105,10 +109,12 @@ async function copy(text: string): Promise<void> {
               <wa-button
                 appearance="outlined"
                 variant="neutral"
-                :aria-label="t('agents.launch.copy')"
                 @click="copy(tokenCheckCommand(name))"
               >
-                <wa-icon name="copy"></wa-icon>
+                <wa-icon
+                  name="copy"
+                  :label="t('agents.launch.copy')"
+                ></wa-icon>
               </wa-button>
             </div>
             <p>{{ t(entry.system === 'linux-terminal' ? 'agents.tokenStore.keepPass' : 'agents.tokenStore.keep') }}</p>

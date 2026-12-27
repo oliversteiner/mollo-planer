@@ -2,6 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
 import ActionMenu from '~/components/ActionMenu.vue'
 import FormField from '~/components/form/Field.vue'
+import { iconLabel } from './support/names'
 
 function choose(menu: { element: Element }, value: string) {
   menu.element.dispatchEvent(new CustomEvent('wa-select', { detail: { item: { value } } }))
@@ -13,7 +14,7 @@ describe('ActionMenu', () => {
       props: { label: 'Aktionen für Milestone «A»', items: [{ label: 'Ändern', icon: 'pen' }, { label: 'Löschen', icon: 'trash', color: 'error' }] }
     })
 
-    expect(menu.find('wa-button').attributes('aria-label')).toBe('Aktionen für Milestone «A»')
+    expect(iconLabel(menu)).toBe('Aktionen für Milestone «A»')
     expect(menu.findAll('wa-dropdown-item').map(item => item.text())).toEqual(['Ändern', 'Löschen'])
     expect(menu.findAll('wa-dropdown-item').map(item => (item.element as unknown as { variant: string }).variant)).toEqual(['default', 'danger'])
   })

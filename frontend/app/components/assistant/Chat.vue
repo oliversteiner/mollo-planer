@@ -292,12 +292,14 @@ watch(() => props.choices, () => {
                 :id="voiceId"
                 :appearance="speech.listening.value ? 'filled' : 'plain'"
                 :variant="speech.listening.value ? 'danger' : 'neutral'"
-                :aria-label="speech.listening.value ? t('assistant.chat.voiceStop') : t('assistant.chat.voiceStart')"
                 :aria-pressed="speech.listening.value"
                 :disabled="pending"
                 @click="speech.toggle()"
               >
-                <wa-icon :name="speech.listening.value ? 'microphone-slash' : 'microphone'"></wa-icon>
+                <wa-icon
+                  :name="speech.listening.value ? 'microphone-slash' : 'microphone'"
+                  :label="speech.listening.value ? t('assistant.chat.voiceStop') : t('assistant.chat.voiceStart')"
+                ></wa-icon>
               </wa-button>
               <wa-tooltip :for="voiceId">
                 {{ voiceHint }}
@@ -363,6 +365,11 @@ watch(() => props.choices, () => {
   min-block-size: 0;
   padding: var(--wa-space-l);
   overflow-y: auto;
+}
+
+.chat-log:focus-visible {
+  outline: var(--wa-focus-ring);
+  outline-offset: calc(-1 * var(--wa-focus-ring-width));
 }
 
 /* Without messages the introduction sits in the middle of the free space, not at the top. */

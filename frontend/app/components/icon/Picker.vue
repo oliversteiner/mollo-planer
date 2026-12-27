@@ -174,10 +174,12 @@ function pointerLeft(): void {
       appearance="plain"
       variant="neutral"
       size="s"
-      :aria-label="t('icons.remove')"
       @click="choose(null)"
     >
-      <wa-icon name="xmark"></wa-icon>
+      <wa-icon
+        name="xmark"
+        :label="t('icons.remove')"
+      ></wa-icon>
     </wa-button>
 
     <div
@@ -195,10 +197,12 @@ function pointerLeft(): void {
             appearance="plain"
             variant="neutral"
             size="s"
-            :aria-label="t('icons.close')"
             @click="close"
           >
-            <wa-icon name="xmark"></wa-icon>
+            <wa-icon
+              name="xmark"
+              :label="t('icons.close')"
+            ></wa-icon>
           </wa-button>
         </div>
         <FormInput
@@ -242,7 +246,6 @@ function pointerLeft(): void {
               :data-label="label"
               :appearance="model === name ? 'filled' : 'plain'"
               variant="neutral"
-              :aria-label="label"
               :aria-pressed="model === name"
               class="icon-picker-choice"
               @click="choose(name)"
@@ -251,12 +254,14 @@ function pointerLeft(): void {
                 v-if="isSeen(name)"
                 :name="name"
                 :fallback="fallback"
+                :label="label"
                 class="icon-picker-icon"
               />
               <span
                 v-else
                 class="icon-picker-icon icon-picker-pending"
-                aria-hidden="true"
+                role="img"
+                :aria-label="label"
               />
             </wa-button>
           </li>

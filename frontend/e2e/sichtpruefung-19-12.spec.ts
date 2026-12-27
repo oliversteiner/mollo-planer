@@ -67,7 +67,7 @@ test('label editor: a fixed key as text, all messages under the list, a label wi
 
   await keys.nth(0).fill('solo')
   for (const index of [3, 2, 1]) {
-    await dialog.locator('.label-row').nth(index + 1).locator('wa-button[aria-label$="entfernen"]').click()
+    await dialog.locator('.label-row').nth(index + 1).locator('wa-button:has(wa-icon[aria-label$="entfernen"])').click()
   }
   await expect(dialog.locator('.label-problems')).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Speichern' }).click()

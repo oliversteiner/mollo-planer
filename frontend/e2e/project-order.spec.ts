@@ -79,13 +79,13 @@ test.describe('order of the milestones', () => {
     await signIn(page, 'admin@e2e.test')
     await page.goto(`/projects/${id}`)
 
-    await page.locator('wa-button[aria-label="Aktionen für Milestone «Grundlagen»"]').click()
+    await page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Milestone «Grundlagen»"])').click()
     await expect(page.getByRole('menuitem', { name: 'Nach oben' })).toBeVisible()
     await page.getByRole('menuitem', { name: 'Nach oben' }).click()
     await expect.poll(() => titles(page)).toEqual(['Grundlagen', 'Ausbau', 'Feinschliff', 'Backlog', 'Zweiter Wurf'])
 
     // Put it back: the same milestone one place down on the screen.
-    await page.locator('wa-button[aria-label="Aktionen für Milestone «Grundlagen»"]').click()
+    await page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Milestone «Grundlagen»"])').click()
     await page.getByRole('menuitem', { name: 'Nach unten' }).click()
     await expect.poll(() => titles(page)).toEqual(['Ausbau', 'Grundlagen', 'Feinschliff', 'Backlog', 'Zweiter Wurf'])
   })

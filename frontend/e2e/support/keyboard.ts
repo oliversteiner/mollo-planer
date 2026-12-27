@@ -131,6 +131,13 @@ function inPage(mode: string): unknown {
       }
     }
 
+    // A button with a symbol: the label of the icon is its name (Auftrag 151, T1).
+    const icon = host.matches('wa-button') ? host.querySelector(':scope > wa-icon[aria-label]') : null
+
+    if (icon) {
+      return text(icon.getAttribute('aria-label'))
+    }
+
     // A link or button of the shadow root itself (the skip link of wa-page) has its own text; a control that only
     // slots its text (wa-button) has none and takes the text of the host.
     return text(element.textContent) || text(host.textContent) || text(host.getAttribute('title'))
@@ -685,7 +692,16 @@ export interface TabWalk {
 
 /** Starts the walk from the top of the document: call it right after the page was loaded, before anything got the focus. */
 async function fromTop(page: Page): Promise<void> {
-  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+
+    // The sign-in pages put the focus into their first field: Tab has to start at the top of the page all the same.
+    if (document.activeElement && document.activeElement !== document.body) {
+      document.body.tabIndex = -1
+      document.body.focus()
+      document.body.removeAttribute('tabindex')
+    }
+  })
 }
 
 /**

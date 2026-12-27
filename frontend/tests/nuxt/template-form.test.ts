@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import TemplateFormModal from '~/components/template/FormModal.vue'
 import { installElementInternals } from './support/element-internals'
+import { buttonsNamed } from './support/names'
 
 const { createTemplate, updateTemplate } = vi.hoisted(() => ({ createTemplate: vi.fn(), updateTemplate: vi.fn() }))
 
@@ -55,7 +56,7 @@ describe('TemplateFormModal', () => {
     const german = form.findAll('wa-input[data-locale="DE"]')
     typeInto(german.at(-1)!, 'Abnahme')
 
-    await form.find('wa-button[aria-label="«Ausbau» nach oben"]').trigger('click')
+    await buttonsNamed(form, '«Ausbau» nach oben')[0]!.trigger('click')
     await form.find('form').trigger('submit')
     await flushPromises()
 

@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import LabelEditor from '~/components/label/Editor.vue'
 import type { LabelRow } from '~/utils/labels'
 import { rowFromLabel } from '~/utils/labels'
+import { buttonsNamed } from './support/names'
 
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
@@ -58,10 +59,10 @@ describe('LabelEditor', () => {
   it('moves and removes rows', async () => {
     const { editor, updates } = await mountEditor(rows())
 
-    await editor.find('wa-button[aria-label="«Idee» nach oben"]').trigger('click')
+    await buttonsNamed(editor, '«Idee» nach oben')[0]!.trigger('click')
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee', 'bug'])
 
-    await editor.find('wa-button[aria-label="«Fehler» entfernen"]').trigger('click')
+    await buttonsNamed(editor, '«Fehler» entfernen')[0]!.trigger('click')
     expect(updates.at(-1)!.map(row => row.key)).toEqual(['idee'])
   })
 

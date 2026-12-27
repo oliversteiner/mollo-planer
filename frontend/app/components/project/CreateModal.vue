@@ -269,10 +269,12 @@ watch(open, (isOpen) => {
                 appearance="plain"
                 variant="neutral"
                 size="s"
-                :aria-label="t('settings.members.remove', { name: member.name })"
                 @click="removeMember(member.userId)"
               >
-                <wa-icon name="user-minus"></wa-icon>
+                <wa-icon
+                  name="user-minus"
+                  :label="t('settings.members.remove', { name: member.name })"
+                ></wa-icon>
               </wa-button>
             </li>
           </ul>
