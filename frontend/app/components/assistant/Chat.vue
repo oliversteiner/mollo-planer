@@ -467,7 +467,8 @@ watch(() => props.choices, () => {
   display: flex;
   flex: 1 1 0;
   align-items: center;
-  gap: var(--wa-space-3xs);
+  /* The focus ring of the «i» needs its room beside the field. */
+  gap: var(--wa-space-xs);
   min-inline-size: 0;
 }
 
