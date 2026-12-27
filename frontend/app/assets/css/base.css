@@ -46,3 +46,17 @@ wa-toast-item > strong + .toast-action {
 [hidden] {
   display: none !important;
 }
+
+/* The skip link of wa-page (utils/skip-link.ts): hidden by Web Awesome until it has the focus, then above everything. */
+wa-page::part(skip-to-content):focus {
+  position: fixed;
+  inset-block-start: var(--wa-space-xs);
+  inset-inline-start: var(--wa-space-xs);
+  z-index: 1000;
+  padding: var(--wa-space-xs) var(--wa-space-m);
+  border-radius: var(--wa-border-radius-m);
+  background-color: var(--wa-color-brand-fill-loud);
+  color: var(--wa-color-brand-on-loud);
+  outline: var(--wa-focus-ring);
+  outline-offset: var(--wa-focus-ring-width);
+}

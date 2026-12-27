@@ -79,13 +79,13 @@ test.describe('order of the milestones', () => {
     await signIn(page, 'admin@e2e.test')
     await page.goto(`/projects/${id}`)
 
-    await page.locator('wa-button[aria-label="Aktionen für Milestone «Grundlagen»"]').click()
+    await page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Milestone «Grundlagen»"])').click()
     await expect(page.getByRole('menuitem', { name: 'Nach oben' })).toBeVisible()
     await page.getByRole('menuitem', { name: 'Nach oben' }).click()
     await expect.poll(() => titles(page)).toEqual(['Grundlagen', 'Ausbau', 'Feinschliff', 'Backlog', 'Zweiter Wurf'])
 
     // Put it back: the same milestone one place down on the screen.
-    await page.locator('wa-button[aria-label="Aktionen für Milestone «Grundlagen»"]').click()
+    await page.locator('wa-button:has(wa-icon[aria-label="Aktionen für Milestone «Grundlagen»"])').click()
     await page.getByRole('menuitem', { name: 'Nach unten' }).click()
     await expect.poll(() => titles(page)).toEqual(['Ausbau', 'Grundlagen', 'Feinschliff', 'Backlog', 'Zweiter Wurf'])
   })
@@ -151,7 +151,10 @@ test.describe('order of the milestones', () => {
     await expect(page.locator('.timeline-sum')).toHaveCount(0)
 
     await page.goto(`/projects/${id}/settings`)
+    // The switch shows the new state at once; leaving before the answer would cancel the save.
+    const saved = page.waitForResponse(response => /setProjectShowPrices/.test(response.request().postData() ?? '') && response.ok())
     await page.locator('[data-help="project-settings.show-prices"]').click()
+    await saved
     await expect(page.locator('[data-help="project-settings.show-prices"]')).toHaveJSProperty('checked', true)
 
     await page.goto(`/projects/${id}`)

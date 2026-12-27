@@ -163,9 +163,11 @@ function confirm(entry: string): void {
             target="_blank"
             rel="noopener noreferrer"
             :title="t('task.commit.openOnGithub')"
-            :aria-label="t('task.commit.openOnGithubFor', { sha: entry.slice(0, 7) })"
           >
-            <wa-icon name="arrow-up-right-from-square"></wa-icon>
+            <wa-icon
+              name="arrow-up-right-from-square"
+              :label="t('task.commit.openOnGithubFor', { sha: entry.slice(0, 7) })"
+            ></wa-icon>
           </wa-button>
           <wa-button
             v-if="editable"
@@ -174,10 +176,12 @@ function confirm(entry: string): void {
             size="s"
             :data-remove="entry"
             :title="t('task.commit.removeTitle')"
-            :aria-label="entry === 'none' ? t('task.commit.removeNone') : t('task.commit.remove', { sha: entry.slice(0, 7) })"
             @click="ask(entry)"
           >
-            <wa-icon name="xmark"></wa-icon>
+            <wa-icon
+              name="xmark"
+              :label="entry === 'none' ? t('task.commit.removeNone') : t('task.commit.remove', { sha: entry.slice(0, 7) })"
+            ></wa-icon>
           </wa-button>
         </template>
       </li>

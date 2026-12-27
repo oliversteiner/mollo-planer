@@ -71,7 +71,7 @@ test.describe('help navigation', () => {
 
     const normalWidth = (await page.locator('.help-chapter').boundingBox())!.width
 
-    await page.getByRole('button', { name: 'Zen', exact: true }).click()
+    await page.getByRole('button', { name: 'Zen starten', exact: true }).click()
     await expect(page).toHaveURL(/\/help\/task-anlegen$/)
     // The text keeps the reading width in Zen: it does not sit in the (hidden) column of the contents.
     await expect.poll(async () => (await page.locator('.help-chapter').boundingBox())!.width).toBeGreaterThanOrEqual(Math.min(normalWidth, 600))

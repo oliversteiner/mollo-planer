@@ -220,6 +220,7 @@ async function clearAll(): Promise<void> {
             accept=".txt,.md,text/plain,text/markdown"
             class="wa-visually-hidden"
             tabindex="-1"
+            aria-hidden="true"
             @change="onFile"
           >
         </div>

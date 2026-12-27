@@ -175,10 +175,12 @@ async function confirmRemove(): Promise<void> {
               variant="neutral"
               size="s"
               class="members-copy"
-              :aria-label="t('settings.members.copyIdentifier', { name: member.user.name })"
               @click="copyIdentifier(member.user.email)"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('settings.members.copyIdentifier', { name: member.user.name })"
+              ></wa-icon>
             </wa-button>
           </span>
           <span
@@ -210,10 +212,12 @@ async function confirmRemove(): Promise<void> {
           variant="neutral"
           size="s"
           :disabled="pending"
-          :aria-label="t('settings.members.remove', { name: member.user.name })"
           @click="removing = { id: member.user.id, name: member.user.name }"
         >
-          <wa-icon name="user-minus"></wa-icon>
+          <wa-icon
+            name="user-minus"
+            :label="t('settings.members.remove', { name: member.user.name })"
+          ></wa-icon>
         </wa-button>
       </li>
     </ul>

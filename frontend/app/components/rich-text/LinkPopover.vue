@@ -70,11 +70,13 @@ function onHide(event: Event): void {
     variant="neutral"
     size="s"
     :title="t('richText.link.button')"
-    :aria-label="t('richText.link.button')"
     :aria-pressed="active"
     :disabled="!active && editor.state.selection.empty"
   >
-    <wa-icon name="link"></wa-icon>
+    <wa-icon
+      name="link"
+      :label="t('richText.link.button')"
+    ></wa-icon>
   </wa-button>
 
   <wa-popover

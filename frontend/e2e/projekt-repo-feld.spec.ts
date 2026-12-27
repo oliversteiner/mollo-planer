@@ -41,7 +41,7 @@ test('repository: set in the settings, link button at the commits, wrong form re
   await page.goto(`/projects/${id}/kanban`)
   await page.getByText(taskTitle).first().click()
   await expect(page.locator('.commit-item:visible')).toHaveCount(2)
-  await expect(page.locator('wa-button[aria-label$="auf GitHub öffnen"]:visible')).toHaveCount(0)
+  await expect(page.locator('wa-button:has(wa-icon[aria-label$="auf GitHub öffnen"]):visible')).toHaveCount(0)
   await screenshot(page, 'de-ohne-repository')
 
   // The settings: a wrong form is refused at the field.
@@ -70,11 +70,11 @@ test('repository: set in the settings, link button at the commits, wrong form re
   // At the commits: one link button per commit, to the commit on GitHub, in a new tab.
   await page.goto(`/projects/${id}/kanban`)
   await page.getByText(taskTitle).first().click()
-  const link = page.locator('wa-button[aria-label="Commit 9c45cb9 auf GitHub öffnen"]:visible')
+  const link = page.locator('wa-button:has(wa-icon[aria-label="Commit 9c45cb9 auf GitHub öffnen"]):visible')
   await expect(link).toBeVisible()
   expect(await link.evaluate(element => (element as unknown as { href: string }).href)).toBe('https://github.com/owner/name/commit/9c45cb9')
   expect(await link.evaluate(element => (element as unknown as { target: string }).target)).toBe('_blank')
-  await expect(page.locator('wa-button[aria-label$="auf GitHub öffnen"]:visible')).toHaveCount(2)
+  await expect(page.locator('wa-button:has(wa-icon[aria-label$="auf GitHub öffnen"]):visible')).toHaveCount(2)
   await screenshot(page, 'de-mit-link-taste')
 
   await page.emulateMedia({ colorScheme: 'dark' })
@@ -87,7 +87,7 @@ test('repository: set in the settings, link button at the commits, wrong form re
   await page.setViewportSize({ width: 1280, height: 800 })
   await context.addCookies([{ name: 'locale', value: 'en', url: FRONTEND_URL }])
   await page.reload()
-  await expect(page.locator('wa-button[aria-label="Open commit 9c45cb9 on GitHub"]:visible')).toBeVisible()
+  await expect(page.locator('wa-button:has(wa-icon[aria-label="Open commit 9c45cb9 on GitHub"]):visible')).toBeVisible()
   await screenshot(page, 'en-mit-link-taste')
   await page.goto(`/projects/${id}/settings`)
   await expect(page.getByText('GitHub repository').first()).toBeVisible()
@@ -103,5 +103,5 @@ test('repository: set in the settings, link button at the commits, wrong form re
   await page.goto(`/projects/${id}/kanban`)
   await page.getByText(taskTitle).first().click()
   await expect(page.locator('.commit-item:visible')).toHaveCount(2)
-  await expect(page.locator('wa-button[aria-label$="auf GitHub öffnen"]:visible')).toHaveCount(0)
+  await expect(page.locator('wa-button:has(wa-icon[aria-label$="auf GitHub öffnen"]):visible')).toHaveCount(0)
 })

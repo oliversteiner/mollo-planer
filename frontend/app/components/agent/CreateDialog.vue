@@ -178,10 +178,12 @@ async function submit(): Promise<void> {
         <wa-button
           appearance="outlined"
           variant="neutral"
-          :aria-label="t('admin.users.agent.copyToken')"
           @click="copy(token)"
         >
-          <wa-icon name="copy"></wa-icon>
+          <wa-icon
+            name="copy"
+            :label="t('admin.users.agent.copyToken')"
+          ></wa-icon>
         </wa-button>
       </div>
       <AgentTokenStoreGuide

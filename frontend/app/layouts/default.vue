@@ -155,11 +155,6 @@ function closeNavigationOnLink(event: MouseEvent): void {
     page.value?.hideNavigation()
   }
 }
-
-/** Keyboard users jump past the sidebar to the content of the page. */
-function skipToContent(): void {
-  document.getElementById('main-content')?.focus()
-}
 </script>
 
 <template>
@@ -168,13 +163,9 @@ function skipToContent(): void {
     mobile-breakpoint="1024px"
     class="app-shell"
     @wa-after-hide="returnFocusToNavigationToggle"
+    @click="skipToContent"
   >
-    <a
-      slot="skip-to-content"
-      href="#main-content"
-      class="skip-link"
-      @click.prevent="skipToContent"
-    >{{ t('nav.skipToContent') }}</a>
+    <span slot="skip-to-content">{{ t('nav.skipToContent') }}</span>
 
     <!-- The header bar: search (the magnifier) and Zen. Zen has its own frame, so it is hidden there. -->
     <div
@@ -194,22 +185,27 @@ function skipToContent(): void {
       <wa-button
         appearance="plain"
         variant="neutral"
-        :aria-label="t('command.open')"
         @click="palette.show()"
       >
-        <wa-icon name="magnifying-glass"></wa-icon>
+        <wa-icon
+          name="magnifying-glass"
+          :label="t('command.open')"
+        ></wa-icon>
       </wa-button>
       <wa-button
         appearance="outlined"
         variant="neutral"
-        :aria-label="t('zen.start')"
         @click="zen.start()"
       >
         <wa-icon
           slot="start"
           name="leaf"
+          :label="t('zen.start')"
         ></wa-icon>
-        <span class="app-topbar-label">{{ t('zen.name') }}</span>
+        <span
+          class="app-topbar-label"
+          aria-hidden="true"
+        >{{ t('zen.name') }}</span>
       </wa-button>
     </div>
 
@@ -393,7 +389,7 @@ function skipToContent(): void {
   margin-inline-end: auto;
 }
 
-/* On the phone only the icon of Zen stays (the aria-label names it). */
+/* On the phone only the icon of Zen stays (its label names the button). */
 @media (max-width: 40em) {
   .app-topbar-label {
     display: none;
@@ -570,25 +566,5 @@ main {
 
 main:focus {
   outline: none;
-}
-
-.skip-link:not(:focus) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.skip-link:focus {
-  position: fixed;
-  inset-block-start: var(--wa-space-xs);
-  inset-inline-start: var(--wa-space-xs);
-  z-index: 1000;
-  padding: var(--wa-space-xs) var(--wa-space-m);
-  border-radius: var(--wa-border-radius-m);
-  background-color: var(--wa-color-brand-fill-loud);
-  color: var(--wa-color-brand-on-loud);
 }
 </style>

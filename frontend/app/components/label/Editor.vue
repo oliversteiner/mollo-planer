@@ -203,29 +203,35 @@ defineExpose({ validate })
               variant="neutral"
               size="s"
               :disabled="index === 0"
-              :aria-label="t('labels.moveUp', { name: label(row, index) })"
               @click="move(index, -1)"
             >
-              <wa-icon name="arrow-up"></wa-icon>
+              <wa-icon
+                name="arrow-up"
+                :label="t('labels.moveUp', { name: label(row, index) })"
+              ></wa-icon>
             </wa-button>
             <wa-button
               appearance="plain"
               variant="neutral"
               size="s"
               :disabled="index === rows.length - 1"
-              :aria-label="t('labels.moveDown', { name: label(row, index) })"
               @click="move(index, 1)"
             >
-              <wa-icon name="arrow-down"></wa-icon>
+              <wa-icon
+                name="arrow-down"
+                :label="t('labels.moveDown', { name: label(row, index) })"
+              ></wa-icon>
             </wa-button>
             <wa-button
               appearance="plain"
               variant="danger"
               size="s"
-              :aria-label="t('labels.removeLabel', { name: label(row, index) })"
               @click="remove(index)"
             >
-              <wa-icon name="trash"></wa-icon>
+              <wa-icon
+                name="trash"
+                :label="t('labels.removeLabel', { name: label(row, index) })"
+              ></wa-icon>
             </wa-button>
           </span>
         </li>

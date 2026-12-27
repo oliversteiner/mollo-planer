@@ -171,6 +171,7 @@ function size(template: Template): string {
       accept=".json,application/json"
       class="wa-visually-hidden"
       tabindex="-1"
+      aria-hidden="true"
       @change="upload"
     >
     <AppCallout
