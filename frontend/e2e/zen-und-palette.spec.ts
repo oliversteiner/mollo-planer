@@ -208,7 +208,7 @@ async function photographAll(page: Page, account: Account, work: Work): Promise<
       await expect(page.getByText('Keine Kommentare', { exact: true })).toBeVisible()
       await shot('focus-task')
       await open(page, `/projects/${work.project}?todo=${work.todo}&focus=1`)
-      await expect(page.getByText('Stein 3')).toBeVisible()
+      await expect(page.getByText('Stein 3').filter({ visible: true }).first()).toBeVisible()
       await shot('focus-todo')
     }
   }
