@@ -151,7 +151,10 @@ test.describe('order of the milestones', () => {
     await expect(page.locator('.timeline-sum')).toHaveCount(0)
 
     await page.goto(`/projects/${id}/settings`)
+    // The switch shows the new state at once; leaving before the answer would cancel the save.
+    const saved = page.waitForResponse(response => /setProjectShowPrices/.test(response.request().postData() ?? '') && response.ok())
     await page.locator('[data-help="project-settings.show-prices"]').click()
+    await saved
     await expect(page.locator('[data-help="project-settings.show-prices"]')).toHaveJSProperty('checked', true)
 
     await page.goto(`/projects/${id}`)
