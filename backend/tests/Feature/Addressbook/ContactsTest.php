@@ -4,13 +4,14 @@ namespace Tests\Feature\Addressbook;
 
 use App\Core\Addressbook\Contact;
 use App\Core\Addressbook\ContactKind;
-use App\Core\Addressbook\ContactPolicy;
 use App\Models\Customer;
 use App\Models\Role;
+use App\Models\RoleFunction;
 use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Tests\Feature\GraphQL\GraphQLTestCase;
 
@@ -98,21 +99,67 @@ class ContactsTest extends GraphQLTestCase
         ])->assertJsonPath('data.updateCustomer', ['city' => 'Zürich', 'kind' => 'PERSON', 'phone' => '031 000 00 00']);
     }
 
-    public function test_only_people_with_the_billing_see_or_change_contacts(): void
+    public function test_each_right_opens_what_it_names_and_nothing_of_the_billing(): void
     {
         $contact = Contact::factory()->create();
+        $read = '{ contacts { id } }';
+        $archive = "mutation { archiveContact(id: {$contact->id}, archived: true) { id } }";
 
-        foreach (['{ contacts { id } }', "{ contact(id: {$contact->id}) { id } }", "mutation { archiveContact(id: {$contact->id}, archived: true) { id } }"] as $query) {
+        // Without a right: nothing, also for the owner of a project.
+        foreach ([$read, "{ contact(id: {$contact->id}) { id } }", $archive] as $query) {
             $this->as('owner')->gql($query)->assertJsonPath('errors.0.message', __('graphql.unauthorized'));
         }
 
+        $this->personWith('addressbook.view');
+        $this->as('addressbook.view')->gql($read)->assertJsonPath('data.contacts.0.id', (string) $contact->id);
+        $this->as('addressbook.view')->gql($archive)->assertJsonPath('errors.0.message', __('graphql.unauthorized'));
         $this->assertFalse($contact->refresh()->isArchived());
 
-        $agent = User::factory()->create(['is_agent' => true, 'role_id' => Role::query()->where('key', 'admin')->value('id')]);
+        // Who manages also sees, but gets neither customers with their projects nor invoices.
+        $this->personWith('addressbook.manage');
+        $this->as('addressbook.manage')->gql($read)->assertJsonPath('data.contacts.0.id', (string) $contact->id);
+        $this->as('addressbook.manage')->gql($archive)->assertJsonPath('data.archiveContact.id', (string) $contact->id);
+        $this->as('addressbook.manage')->gql('{ customers { id } }')->assertJsonPath('errors.0.message', __('graphql.unauthorized'));
+        $this->as('addressbook.manage')->gql('{ invoices { id } }')->assertJsonPath('errors.0.message', __('graphql.unauthorized'));
+    }
+
+    public function test_the_billing_includes_the_address_book(): void
+    {
+        $this->personWith('billing.manage');
+
+        $this->as('billing.manage')->gql('{ contacts { id } viewerRights }')
+            ->assertJsonPath('data.contacts', [])
+            ->assertJsonPath('data.viewerRights', ['BILLING_MANAGE', 'ADDRESSBOOK_VIEW', 'ADDRESSBOOK_MANAGE']);
+        $this->as('billing.manage')->gql(self::CREATE, ['input' => $this->input()])->assertJsonMissingPath('errors');
+    }
+
+    public function test_an_agent_never_has_the_address_book_whatever_its_role(): void
+    {
+        $contact = Contact::factory()->create();
+
+        foreach (['addressbook.view', 'addressbook.manage', 'billing.manage'] as $right) {
+            $agent = $this->personWith($right);
+            $agent->forceFill(['is_agent' => true])->saveQuietly();
+
+            $this->assertSame([], Rights::rightsOf($agent), $right);
+            $this->assertFalse(Gate::forUser($agent)->allows('view', $contact), $right);
+            $this->assertFalse(Gate::forUser($agent)->allows('update', $contact), $right);
+        }
+    }
+
+    /** A person whose role gives this one right; log in with as($right). */
+    private function personWith(string $right): User
+    {
+        $function = RoleFunction::query()->create(['scope' => Role::SCOPE_SYSTEM, 'key' => "only-{$right}", 'names' => ['de' => $right, 'en' => $right]]);
+        DB::table('function_rights')->insert(['function_id' => $function->id, 'right' => $right]);
+        $role = Role::query()->create(['scope' => Role::SCOPE_SYSTEM, 'key' => "only-{$right}", 'names' => ['de' => $right, 'en' => $right]]);
+        DB::table('role_functions')->insert(['role_id' => $role->id, 'function_id' => $function->id]);
         Rights::clearCache();
-        $this->assertFalse(Gate::forUser($agent)->allows(ContactPolicy::VIEW));
-        $this->assertFalse(Gate::forUser($agent)->allows('update', $contact));
-        $this->assertTrue(Gate::forUser($this->users['admin'])->allows('update', $contact));
+
+        $person = User::factory()->create();
+        DB::table('users')->where('id', $person->id)->update(['role_id' => $role->id]);
+
+        return $this->users[$right] = $person->refresh();
     }
 
     public function test_a_model_of_the_app_holds_contacts_in_roles(): void

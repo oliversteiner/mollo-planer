@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Core\Addressbook\AddressbookRight;
 use App\Core\Rights\CoreRight;
 use App\Core\Rights\CoreRightsDefaults;
 use App\Core\Rights\RegisteredRight;
@@ -71,11 +72,30 @@ class RightsCatalogTest extends TestCase
         $this->club(deleteArea: ClubRight::CLUBS_VIEW_ALL);
     }
 
+    public function test_a_right_includes_others_also_through_another_one(): void
+    {
+        $this->assertSame(['billing.manage', 'addressbook.manage', 'addressbook.view'], Rights::catalog()->withIncluded(['billing.manage']));
+        $this->assertSame(['addressbook.view'], Rights::catalog()->withIncluded(['addressbook.view']));
+        $this->assertSame(['clubs.viewAll', 'unknown'], $this->club()->withIncluded(['clubs.viewAll', 'unknown', 'clubs.viewAll']));
+    }
+
+    public function test_a_right_cannot_include_one_that_is_not_registered_or_of_another_scope(): void
+    {
+        foreach ([Right::PROJECT_DELETE, ClubRight::CLUB_DELETE] as $included) {
+            try {
+                new RightsCatalog(ClubRight::cases(), ClubRight::CLUBS_VIEW_ALL, ClubRight::CLUBS_MANAGE_ANY, ClubRight::CLUB_DELETE, ClubRight::CLUBS_CREATE, includes: [ClubRight::CLUBS_CREATE->value => [$included]]);
+                $this->fail('Accepted '.$included->value);
+            } catch (InvalidArgumentException $exception) {
+                $this->assertStringContainsString("cannot include {$included->value}", $exception->getMessage());
+            }
+        }
+    }
+
     public function test_rights_never_for_agents_come_from_both_sources(): void
     {
         $never = array_values(array_filter(Rights::catalog()->all(), fn (RegisteredRight $right): bool => $right->isNeverForAgents()));
 
-        $this->assertSame([Right::BILLING_MANAGE, CoreRight::AGENTS_MANAGE], $never);
+        $this->assertSame([Right::BILLING_MANAGE, ...AddressbookRight::cases(), CoreRight::AGENTS_MANAGE], $never);
     }
 
     public function test_standard_functions_of_the_base_grant_every_system_right_of_the_base_and_no_other(): void

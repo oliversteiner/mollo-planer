@@ -409,6 +409,10 @@ export type ReleaseStatus =
 
 /** Rechte, die der Code prüft (docs/rollen-funktionen-rechte.md, §4). Projektrechte gelten in einem Projekt, Systemrechte in der ganzen App. Welche Rolle ein Recht hat, steht in den Einstellungen (Rollen und Funktionen). */
 export type Right =
+  /** Create, change and archive contacts. Never for agent accounts. In the planner included in billing.manage. */
+  | 'ADDRESSBOOK_MANAGE'
+  /** See the contacts of the address book. Never for agent accounts. Included in addressbook.manage. */
+  | 'ADDRESSBOOK_VIEW'
   /** Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten. */
   | 'AGENTS_MANAGE'
   | 'AI_CONTEXT_UPDATE'

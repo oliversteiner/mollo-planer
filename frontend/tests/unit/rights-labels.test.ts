@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import de from '../../i18n/locales/de.json'
 import en from '../../i18n/locales/en.json'
 
-const enumFiles = ['Core/Rights/CoreRight.php', 'Enums/Right.php']
+const enumFiles = ['Core/Rights/CoreRight.php', 'Enums/Right.php', 'Core/Addressbook/AddressbookRight.php']
   .map(path => fileURLToPath(new URL(`../../../backend/app/${path}`, import.meta.url)))
 
-/** Case names of the backend enums CoreRight (base) and Right (planner): the GraphQL names the page shows (for example PROJECTS_CREATE). */
+/** Case names of the backend enums CoreRight (base), Right (planner) and AddressbookRight (address book): the GraphQL names the page shows (for example PROJECTS_CREATE). */
 function rightNames(): string[] {
   const source = enumFiles.map(path => readFileSync(path, 'utf8')).join('\n')
 
@@ -18,7 +18,7 @@ describe('rights table texts', () => {
   const rights = rightNames()
 
   it('lists the rights of the backend', () => {
-    expect(rights.length).toBe(43)
+    expect(rights.length).toBe(45)
     expect(rights).toContain('PROJECTS_CREATE')
   })
 

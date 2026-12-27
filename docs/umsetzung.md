@@ -402,3 +402,5 @@ Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das 
 157 umgesetzt (Branch `refactor/kit-manual-detached`): Der Build des Handbuchs (`frontend/scripts/manual/`) kennt den Planer nicht mehr. Bereiche, Titel und Quellen des Inventars stehen in `handbuch/config.mjs`, der Markdown-Parser liegt beim Build, und die Hilfe liest die Art eines Rechts aus der Registrierung. Die Ausgabe ist byte-gleich.
 
 135 A umgesetzt (Branch `refactor/addressbook-core`): Kunden sind Kontakte des Moduls `addressbook` (`App\Core\Addressbook`, Tabelle `addressbook_contacts`, neu mit Art und Telefon). Die Tabelle wurde umbenannt, die IDs bleiben. `customers` und `Customer` bleiben in der API. **Vor dem Merge:** Probelauf der Migration auf einer Kopie der TEST-Daten (Stuard P).
+
+135 C umgesetzt (Branch `feature/addressbook-rights`): Rechte `addressbook.view` und `addressbook.manage`, nie für Agent-Konten. `billing.manage` schliesst beide ein.

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Core\Addressbook\AddressbookRight;
 use App\Core\Rights\CoreRight;
 use App\Enums\IdeaKind;
 use App\Enums\InvoiceStatus;
@@ -47,19 +48,21 @@ class GraphqlEnumBindingTest extends TestCase
     }
 
     /**
-     * The enum Right is composed of the rights of the base (CoreRight, core/rights.graphql) and those of the planner
-     * (App\Enums\Right, `extend enum Right`): each part exactly the values of its PHP enum, in its order, and together
+     * The enum Right is composed of the rights of the base (CoreRight, core/rights.graphql), of the planner
+     * (App\Enums\Right, `extend enum Right`) and of the address book (AddressbookRight, the same): each part exactly the values of its PHP enum, in its order, and together
      * the registered ones. The schema is the contract, so nothing is lost in a move.
      */
     public function test_registered_rights_match_the_graphql_enum_right(): void
     {
         $core = $this->inSchema('Right');
         $planner = $this->inSchema('Right', 'extend enum');
+        $addressbook = $this->inSchema('Right', 'extend enum', 'addressbook/');
 
         $this->assertSame($this->namesAndValues(CoreRight::cases()), $core);
         $this->assertSame($this->namesAndValues(Right::cases()), $planner);
-        $this->assertCount(43, [...$core, ...$planner]);
-        $this->assertEqualsCanonicalizing([...$core, ...$planner], $this->namesAndValues(PlannerRights::catalog()->all()));
+        $this->assertSame($this->namesAndValues(AddressbookRight::cases()), $addressbook);
+        $this->assertCount(45, [...$core, ...$planner, ...$addressbook]);
+        $this->assertEqualsCanonicalizing([...$core, ...$planner, ...$addressbook], $this->namesAndValues(PlannerRights::catalog()->all()));
     }
 
     /**
@@ -74,11 +77,11 @@ class GraphqlEnumBindingTest extends TestCase
     /**
      * @return array<string, string> name => value
      */
-    private function inSchema(string $graphqlName, string $keyword = 'enum'): array
+    private function inSchema(string $graphqlName, string $keyword = 'enum', string $folders = '{,core/,identity/,addressbook/}'): array
     {
         $schema = implode("\n", array_map(
             fn (string $file): string => (string) file_get_contents($file),
-            glob(__DIR__.'/../../graphql/{,core/,identity/,addressbook/}*.graphql', GLOB_BRACE) ?: [],
+            glob(__DIR__."/../../graphql/{$folders}*.graphql", GLOB_BRACE) ?: [],
         ));
 
         $this->assertSame(

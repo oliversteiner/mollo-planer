@@ -361,7 +361,7 @@ final class Rights
     }
 
     /**
-     * Rights and cap of one role. All roles are read in one query the first
+     * Rights (with those they include, RightsCatalog) and cap of one role. All roles are read in one query the first
      * time, so the number of queries does not grow with the number of roles.
      * No role, or an unknown one: no rights and a cap that allows nothing.
      *
@@ -400,7 +400,7 @@ final class Rights
         }
 
         foreach ($grants as $id => $grant) {
-            $grants[$id]['rights'] = array_values(array_unique($grant['rights']));
+            $grants[$id]['rights'] = self::catalog()->withIncluded($grant['rights']);
         }
 
         self::$grants = $grants;

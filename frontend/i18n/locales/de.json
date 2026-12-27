@@ -2424,7 +2424,9 @@
       "SYSTEM_VIEW": "Status-Seite sehen",
       "DATABASE_VIEW": "Datenbank-Doku sehen",
       "BILLING_MANAGE": "Abrechnung: Kunden, Preise und Rechnungen",
-      "AGENTS_MANAGE": "Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten"
+      "AGENTS_MANAGE": "Agenten, ihre Vorlagen und Gemeinsamen Regeln verwalten",
+      "ADDRESSBOOK_VIEW": "Kontakte sehen",
+      "ADDRESSBOOK_MANAGE": "Kontakte verwalten"
     }
   },
   "roleSettings": {

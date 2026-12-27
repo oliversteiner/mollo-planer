@@ -4,13 +4,12 @@ namespace App\Providers;
 
 use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
-use App\Core\Addressbook\ContactPolicy;
+use App\Core\Addressbook\AddressbookRight;
 use App\Core\Agents\AgentAreas;
 use App\Core\Mcp\McpRegistry;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
-use App\Enums\Right;
 use App\Mcp\PlannerMcp;
 use App\Models\User;
 use App\Planer\PlanerRevision;
@@ -112,9 +111,9 @@ class AppServiceProvider extends ServiceProvider
         // task title like "[Click](https://evil.example)" stays plain text.
         Markdown::withSecuredEncoding();
 
-        // The address book is part of the billing: who has billing.manage sees and changes contacts (Auftrag 135 A).
-        foreach ([ContactPolicy::VIEW, ContactPolicy::MANAGE] as $ability) {
-            Gate::define($ability, fn (User $user): bool => Rights::allows($user, Right::BILLING_MANAGE));
+        // The address book asks gates with the names of its rights (ContactPolicy, Auftrag 135 C).
+        foreach (AddressbookRight::cases() as $right) {
+            Gate::define($right->value, fn (User $user): bool => Rights::allows($user, $right));
         }
 
         // The output of every artisan command is in CONSOLE_LOCALE (English by default), not in APP_LOCALE.
