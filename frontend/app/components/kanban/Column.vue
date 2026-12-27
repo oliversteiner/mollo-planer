@@ -2,12 +2,16 @@
 import type { ActionMenuItem } from '~/components/ActionMenu.vue'
 import type { KanbanColumn, KanbanTask } from '~/composables/useKanbanBoard'
 import type { DragOptions, DropTarget } from '~/composables/useKanbanDrag'
+import { HELP_KANBAN_COLUMN } from '~/composables/useKanbanColumns'
 import { BY_DATE } from '~/utils/kanban'
+import { STATUS_ICONS } from '~/utils/status'
 
 /** One open column of the board: its head with the real number, the loaded cards and the way to the rest. */
 const props = defineProps<{
   column: KanbanColumn
   filtering: boolean
+  /** false for the last open column. */
+  closable: boolean
   dragOptions: DragOptions
   loadingMore: boolean
   failed: boolean
@@ -17,13 +21,32 @@ const props = defineProps<{
   target: DropTarget | null
 }>()
 
-const emit = defineEmits<{ more: [], open: [taskId: string], edit: [taskId: string] }>()
+const emit = defineEmits<{ close: [], more: [], open: [taskId: string], edit: [taskId: string] }>()
 
 const { t } = useI18n()
 
 const byDate = computed(() => props.column.status === BY_DATE)
 const cards = computed(() => props.column.tasks ?? [])
 const missing = computed(() => (props.column.tasks ? props.column.total - cards.value.length : 0))
+/** Does the head stick to the top? Then its corners are square, so that no card shows through beside them. */
+const stuck = ref(false)
+const top = useTemplateRef<HTMLElement>('top')
+const head = useTemplateRef<HTMLElement>('head')
+let observer: IntersectionObserver | null = null
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined' || !top.value || !head.value) {
+    return
+  }
+  const offset = Math.ceil(Number.parseFloat(getComputedStyle(head.value).insetBlockStart) || 0)
+
+  observer = new IntersectionObserver(([entry]) => {
+    stuck.value = entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top <= offset
+  }, { rootMargin: `-${offset}px 0px 0px 0px` })
+  observer.observe(top.value)
+})
+onBeforeUnmount(() => observer?.disconnect())
+
 const comesFromHere = computed(() => cards.value.some(task => task.id === props.dragged))
 </script>
 
@@ -34,7 +57,20 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
     :data-kanban-column="column.status"
     :data-over="target?.place && !comesFromHere ? '' : undefined"
   >
-    <header class="kanban-column-head">
+    <span
+      ref="top"
+      class="kanban-column-top"
+    />
+    <header
+      ref="head"
+      class="kanban-column-head status-colors"
+      :data-status="column.status"
+      :data-stuck="stuck ? '' : undefined"
+    >
+      <wa-icon
+        :name="STATUS_ICONS[column.status]"
+        class="kanban-column-icon"
+      ></wa-icon>
       <h2 class="kanban-column-title">
         {{ t(`status.${column.status}`) }}
       </h2>
@@ -50,6 +86,19 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
       >
         {{ column.total }}<span class="wa-visually-hidden"> {{ t('kanban.tasksWord', column.total) }}</span>
       </wa-badge>
+      <wa-button
+        v-if="closable"
+        size="s"
+        variant="neutral"
+        appearance="plain"
+        class="kanban-column-close"
+        :data-help="HELP_KANBAN_COLUMN"
+        :aria-label="t('kanban.closeColumn', { column: t(`status.${column.status}`) })"
+        :title="t('kanban.closeColumn', { column: t(`status.${column.status}`) })"
+        @click="emit('close')"
+      >
+        <wa-icon name="angles-left"></wa-icon>
+      </wa-button>
       <p
         v-if="target?.hint"
         class="kanban-hint"
@@ -74,6 +123,7 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
       :tasks="cards"
       :drag-options="dragOptions"
       :menu-items="menuItems"
+      with-todo
       :place="byDate ? null : target?.place ?? null"
       @open="emit('open', $event)"
       @edit="emit('edit', $event)"
@@ -91,12 +141,13 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
 <style scoped>
 .kanban-column {
   container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-xs);
   min-inline-size: 0;
   min-block-size: 12rem;
-  padding: var(--wa-space-xs);
+  padding: 0 var(--wa-space-xs) var(--wa-space-xs);
   border-radius: var(--wa-border-radius-l);
   background-color: var(--wa-color-surface-raised);
 }
@@ -106,38 +157,71 @@ const comesFromHere = computed(() => cards.value.some(task => task.id === props.
   outline-offset: -2px;
 }
 
+.kanban-column-top {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: 1px;
+}
+
+/* The colour of the status over the full width of the column; stays in view while scrolling. */
 .kanban-column-head {
-  position: relative;
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--kanban-sticky-top);
   display: flex;
   align-items: center;
   gap: var(--wa-space-xs);
-  padding: 0 var(--wa-space-3xs);
+  min-block-size: 3.25rem;
+  margin-inline: calc(-1 * var(--wa-space-xs));
+  padding-inline: var(--wa-space-s) var(--wa-space-2xs);
+  border-start-start-radius: var(--wa-border-radius-l);
+  border-start-end-radius: var(--wa-border-radius-l);
+  background-color: var(--status-fill);
+  color: var(--status-text);
+}
+
+.kanban-column-head[data-stuck] {
+  border-radius: 0;
+}
+
+.kanban-column-icon {
+  flex: none;
 }
 
 .kanban-column-title {
   margin: 0;
+  color: inherit;
   font-size: var(--wa-font-size-m);
   font-weight: var(--wa-font-weight-semibold);
-}
-
-.kanban-column-order {
-  color: var(--wa-color-text-quiet);
+  white-space: nowrap;
 }
 
 .kanban-column-count {
+  --wa-color-fill-normal: var(--wa-color-surface-default);
+  --wa-color-on-normal: var(--wa-color-text-normal);
+
   margin-inline-start: auto;
+}
+
+.kanban-column-close::part(base) {
+  padding-inline: var(--wa-space-2xs);
+  color: var(--status-text);
 }
 
 @container (width <= 15.5rem) {
   .kanban-column-order {
     display: none;
   }
+
+  .kanban-column-head {
+    gap: var(--wa-space-2xs);
+    padding-inline-start: var(--wa-space-xs);
+  }
 }
 
 /* Over the cards, so that nothing shifts under the pointer. */
 .kanban-hint {
   position: absolute;
-  z-index: 1;
   inset-block-start: 100%;
   inset-inline: 0;
   display: flex;

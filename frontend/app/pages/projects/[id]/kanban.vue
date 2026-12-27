@@ -7,6 +7,8 @@ import type { KanbanFilterInput, TaskStatus } from '~/graphql/generated/graphql'
 import { projectTodosQuery } from '~/graphql/project'
 import { deleteTaskMutation, projectMembersQuery, TASK_STATUSES, taskQuery } from '~/graphql/task'
 import { BY_DATE, findCard, firstOf, type Place } from '~/utils/kanban'
+import type { Command } from '~/utils/commands'
+import { STATUS_ICONS } from '~/utils/status'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -53,16 +55,12 @@ function resetFilters(): void {
 
 // ─── Board ───────────────────────────────────────────────────────
 
-/** Ideas and planned tasks have their own columns, shown on request (planer-abgleich §8.2 Nr. 3). */
-const HIDDEN_BY_DEFAULT: readonly TaskStatus[] = ['IDEA', 'PLANNED']
-const showIdeas = useStoredSwitch('mollo.kanban.showIdeas')
+const { closed, isClosed, canClose, close, open } = useKanbanColumns()
 
 // A link from «Ideen» of the project (?ideas=1) shows the tasks with the status idea.
 if (route.query.ideas === '1') {
-  showIdeas.value = true
+  open('IDEA')
 }
-
-const isClosed = (status: TaskStatus) => !showIdeas.value && HIDDEN_BY_DEFAULT.includes(status)
 
 const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, move, hold } = useKanbanBoard({
   projectId,
@@ -74,27 +72,8 @@ const { board, failedToLoad, changing, reload, loadingMore, failed, loadMore, mo
 })
 
 const columns = computed(() => board.value?.columns ?? [])
-const visibleColumns = computed(() => columns.value.filter(column => !isClosed(column.status)))
 
-/** What the switch hides: the number makes the idea and the plan visible without knowing the switch (Auftrag 90). */
-const hiddenHint = computed(() => {
-  const count = (status: TaskStatus) => columns.value.find(column => column.status === status)?.total ?? 0
-  const [ideas, planned] = [count('IDEA'), count('PLANNED')]
-
-  if (showIdeas.value || ideas + planned === 0) {
-    return null
-  }
-
-  const parts = {
-    ideas: t('kanban.hiddenIdeasCount', { count: ideas }, ideas),
-    planned: t('kanban.hiddenPlannedCount', { count: planned }, planned)
-  }
-  const list = ideas && planned ? t('kanban.hiddenJoin', parts) : ideas ? parts.ideas : parts.planned
-
-  return t('kanban.hiddenSentence', { list })
-})
-
-/** The line of text above the board: how many tasks of what, over all columns, also the hidden ones. */
+/** The line of text above the board: how many tasks of what, over all columns, also the closed ones. */
 const summary = computed(() => {
   if (!board.value) {
     return null
@@ -130,6 +109,19 @@ async function showMore(status: TaskStatus): Promise<void> {
   }
 }
 
+/** The focus goes to the tab of the closed column, or to the close button of the opened one. */
+async function closeColumn(status: TaskStatus): Promise<void> {
+  close(status)
+  await nextTick()
+  document.querySelector<HTMLElement>(`[data-kanban-tab="${status}"]`)?.focus()
+}
+
+async function openColumn(status: TaskStatus): Promise<void> {
+  open(status)
+  await nextTick()
+  document.querySelector<HTMLElement>(`[data-kanban-column="${status}"] .kanban-column-close`)?.focus()
+}
+
 // ─── Moving ──────────────────────────────────────────────────────
 
 const canMove = computed(() => can('TASK_MOVE') && !project.value?.archivedAt)
@@ -151,7 +143,7 @@ async function moveTo(taskId: string, status: TaskStatus, place: Place): Promise
     toast.add({
       title: t('kanban.movedTo', { title, column }),
       color: 'success',
-      action: { label: t('kanban.show'), run: () => showInColumn(taskId) }
+      action: { label: t('kanban.show'), run: () => showInColumn(taskId, status) }
     })
   } else if (moved) {
     announcement.value = t('kanban.movedTo', { title, column })
@@ -170,8 +162,8 @@ watch([columns, awaited], () => {
   }
 })
 
-function showInColumn(taskId: string): void {
-  showIdeas.value = true
+function showInColumn(taskId: string, status: TaskStatus): void {
+  open(status)
   awaited.value = taskId
 }
 
@@ -260,15 +252,20 @@ useCommands(() => [
     visible: () => can('TASK_CREATE') && todos.value.length > 0 && !project.value?.archivedAt,
     run: () => startCreating()
   },
-  {
-    id: 'kanban-ideas',
-    label: t(showIdeas.value ? 'zen.hideIdeas' : 'zen.showIdeas'),
-    icon: 'lightbulb',
-    group: 'action',
-    run: () => {
-      showIdeas.value = !showIdeas.value
-    }
-  }
+  ...columns.value
+    .filter(column => isClosed(column.status) || canClose.value)
+    .map<Command>((column) => {
+      const name = t(`status.${column.status}`)
+      const action = isClosed(column.status) ? t('kanban.openColumn', { column: name, count: column.total }, column.total) : t('kanban.closeColumn', { column: name })
+
+      return {
+        id: `kanban-column-${column.status}`,
+        label: t('kanban.command', { action }),
+        icon: STATUS_ICONS[column.status],
+        group: 'action',
+        run: () => isClosed(column.status) ? openColumn(column.status) : closeColumn(column.status)
+      }
+    })
 ])
 
 function startCreating(): void {
@@ -379,10 +376,6 @@ const abilities = computed(() => ({
           hide-label
           class="kanban-filter"
         />
-        <FormSwitch
-          v-model="showIdeas"
-          :label="t('kanban.showIdeas')"
-        />
       </div>
 
       <p
@@ -400,20 +393,6 @@ const abilities = computed(() => ({
         >
           {{ t('kanban.line.reset') }}
         </wa-button>
-        <span
-          v-if="hiddenHint"
-          data-help="kanban-hidden-hint"
-        >
-          {{ hiddenHint }}
-          <wa-button
-            size="s"
-            appearance="plain"
-            variant="brand"
-            @click="showIdeas = true"
-          >
-            {{ t('kanban.hiddenShow') }}
-          </wa-button>
-        </span>
       </p>
 
       <!-- A failed load does not stay a spinner: say so and offer to try again (Auftrag 114, the pattern for the other pages). -->
@@ -451,13 +430,16 @@ const abilities = computed(() => ({
       </EmptyState>
       <KanbanBoard
         v-else
-        :columns="visibleColumns"
+        :columns="columns"
+        :closed="closed"
         :filtering="filtering"
         :movable="canMove"
         :busy="changing"
         :loading-more="loadingMore"
         :failed="failed"
         :menu-items="menuItems"
+        @open-column="openColumn"
+        @close-column="closeColumn"
         @more="showMore"
         @open="openTask"
         @edit="editTask"
@@ -491,6 +473,9 @@ const abilities = computed(() => ({
 
 <style scoped>
 .kanban {
+  /* Below the header bar of the app (wa-page measures it); the zen views have their own (zen.css). */
+  --kanban-sticky-top: calc(var(--banner-height, 0px) + var(--header-height, 0px) + var(--subheader-height, 0px));
+
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-m);

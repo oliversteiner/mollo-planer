@@ -627,7 +627,7 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     ['taste-symbol', '/', p => p.locator('wa-button[aria-label="Suche öffnen"]').first()],
     ['eingabefeld', '/admin/users', p => p.locator('wa-input.users-search').first()],
     ['auswahl', '/profile', p => p.locator('wa-select.profile-select').first()],
-    ['schalter', `/projects/${project}/kanban`, p => p.locator('wa-switch').first()],
+    ['schalter', '/my-tasks', p => p.locator('wa-switch').first()],
     ['karte-link', '/', p => p.locator('main a', { hasText: 'E2E Dokumente' }).last()],
     ['reiter', '/admin/agents', p => p.locator('wa-tab').first()],
     ['projekt-reiter-aktiv', `/projects/${project}/members`, p => p.locator('a.project-tab', { hasText: 'Mitglieder' }).first()],

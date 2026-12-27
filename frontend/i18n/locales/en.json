@@ -485,17 +485,11 @@
     "close": "Close"
   },
   "kanban": {
-    "showIdeas": "Show ideas and planned tasks",
     "moveMenu": "Actions for “{title}”",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "moveTo": "Move to “{column}”",
     "comments": "comments",
-    "hiddenShow": "Show",
-    "hiddenIdeasCount": "{count} idea | {count} ideas",
-    "hiddenPlannedCount": "{count} planned task | {count} planned tasks",
-    "hiddenJoin": "{ideas} and {planned}",
-    "hiddenSentence": "{list} hidden.",
     "scope": {
       "label": "Milestones",
       "unreleased": "Unreleased milestones",
@@ -523,7 +517,10 @@
     "emptyProject": "Tasks belong to a ToDo. Start with a milestone.",
     "hintByDate": "Sorted by date: newest first.",
     "movedTo": "“{title}” is now in “{column}”.",
-    "show": "Show"
+    "show": "Show",
+    "closeColumn": "Close column “{column}”",
+    "openColumn": "Open column “{column}”, {count} task | Open column “{column}”, {count} tasks",
+    "command": "Kanban: {action}"
   },
   "task": {
     "create": "New task",

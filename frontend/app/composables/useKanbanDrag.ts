@@ -17,7 +17,8 @@ export type DragOptions = Pick<UseDraggableOptions<unknown>, 'draggable' | 'disa
  * an element, the board is Vue's alone. Where the card would land is read from the pointer: the column below it and the
  * visible cards above and below (docs/ux-kanban.md §8.1).
  *
- * The root holds columns `[data-kanban-column]` with cards `.task-card[data-id]`.
+ * The root holds columns `[data-kanban-column]` with cards `.task-card[data-id]`, and tabs `[data-kanban-tab]` of closed
+ * columns.
  */
 export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
   enabled: () => boolean
@@ -31,9 +32,14 @@ export function useKanbanDrag(root: Ref<HTMLElement | null>, options: {
   let released = false
 
   function targetAt(x: number, y: number): DropTarget | null {
-    const column = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-kanban-column]')
+    const below = document.elementFromPoint(x, y)
+    const tab = below?.closest<HTMLElement>('[data-kanban-tab]')
+    const column = below?.closest<HTMLElement>('[data-kanban-column]')
     const card = root.value?.querySelector<HTMLElement>(`.task-card[data-id="${dragged.value}"]`)
 
+    if (tab && root.value?.contains(tab)) {
+      return { status: tab.dataset.kanbanTab as TaskStatus, place: 'first', hint: null }
+    }
     if (!column || !card || !root.value?.contains(column)) {
       return null
     }

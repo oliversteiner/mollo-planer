@@ -32,6 +32,13 @@ wa-toast {
   padding-block-start: max(var(--wa-space-m), env(safe-area-inset-top));
 }
 
+/* A message of one sentence: its button stands below, not glued to the last word. */
+wa-toast-item > strong + .toast-action {
+  display: block;
+  inline-size: fit-content;
+  margin-block-start: var(--wa-space-2xs);
+}
+
 /*
  * The native styles give some elements a display (for example the file
  * input), which would beat the browser's rule for the hidden attribute.

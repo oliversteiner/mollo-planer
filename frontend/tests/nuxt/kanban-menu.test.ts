@@ -83,9 +83,9 @@ describe('Kanban card menu', () => {
   })
 })
 
-describe('Kanban: hidden ideas and planned tasks (Auftrag 90)', () => {
-  it('says how many ideas and planned tasks the switch hides, and shows them with «Anzeigen»', async () => {
-    localStorage.removeItem('mollo.kanban.showIdeas')
+describe('Kanban: closed columns (Auftrag 144)', () => {
+  it('starts with ideas and planned tasks closed, with their number, and opens them', async () => {
+    localStorage.clear()
     answer.value = board({
       IDEA: [card('5', true), card('6', true), card('7', true)],
       PLANNED: Array.from({ length: 5 }, (_, index) => card(String(index + 10), true)),
@@ -94,11 +94,13 @@ describe('Kanban: hidden ideas and planned tasks (Auftrag 90)', () => {
     const page = await mountSuspended(KanbanPage, { global: { stubs: { TaskDetail: true, TaskFormModal: true, Teleport: true } } })
     await flushPromises()
 
-    expect(page.find('[data-help="kanban-hidden-hint"]').text()).toContain('3 Ideen und 5 geplante Tasks ausgeblendet.')
+    expect(page.findAll('[data-kanban-tab]').map(tab => tab.attributes('aria-label'))).toEqual(['Spalte «Idee» öffnen, 3 Tasks', 'Spalte «Geplant» öffnen, 5 Tasks'])
 
-    await page.find('[data-help="kanban-hidden-hint"] wa-button').trigger('click')
+    await page.find('[data-kanban-tab="IDEA"]').trigger('click')
     await flushPromises()
 
-    expect(page.find('[data-help="kanban-hidden-hint"]').exists()).toBe(false)
+    expect(page.find('[data-kanban-tab="IDEA"]').exists()).toBe(false)
+    expect(page.find('[data-kanban-column="IDEA"]').findAll('.task-card')).toHaveLength(3)
+    expect(JSON.parse(localStorage.getItem('mollo.kanban.closedColumns')!)).toEqual(['PLANNED'])
   })
 })

@@ -12,6 +12,8 @@ const props = defineProps<{
   menuItems: (task: KanbanTask) => ActionMenuItem[]
   /** Where the dragged card would land in this list: the line stands at the visible neighbour. */
   place: Place | null
+  /** The cards say to which todo they belong. */
+  withTodo: boolean
 }>()
 
 const emit = defineEmits<{ open: [taskId: string], edit: [taskId: string] }>()
@@ -39,6 +41,7 @@ function near(taskId: string): 'before' | 'after' | undefined {
       :task="task"
       :menu-items="menuItems(task)"
       :movable="!dragOptions.disabled"
+      :with-todo="withTodo"
       :data-near="near(task.id)"
       @open="emit('open', task.id)"
       @edit="emit('edit', task.id)"
@@ -51,6 +54,11 @@ function near(taskId: string): 'before' | 'after' | undefined {
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-xs);
+}
+
+/* A card that gets the focus is not hidden below the head of its column. */
+.kanban-list :deep(.task-card-title) {
+  scroll-margin-block: calc(var(--kanban-sticky-top) + 6rem) var(--wa-space-l);
 }
 
 .kanban-dragged {

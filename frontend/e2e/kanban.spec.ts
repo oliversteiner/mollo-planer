@@ -200,3 +200,123 @@ test('a small project has no choice of milestones', async () => {
   await expect(line()).toContainText('3 Tasks aus 1 Milestone.')
   await screenshot('de-hell-kleines-projekt')
 })
+
+// ─── Closing columns (part D) ───
+
+const tab = (status: string) => page.locator(`[data-kanban-tab="${status}"]`)
+const closeButton = (status: string) => column(status).locator('.kanban-column-close')
+const STATUSES = ['IDEA', 'PLANNED', 'OPEN', 'IN_PROGRESS', 'REVIEW', 'DONE']
+
+async function withClosed(closed: string[], path = ''): Promise<void> {
+  resetThrottles()
+  await page.evaluate(list => localStorage.setItem('mollo.kanban.closedColumns', JSON.stringify(list)), closed)
+  await page.goto(`/projects/${large}/kanban${path}`)
+  await expect(page.locator('.kanban-column')).toHaveCount(6 - closed.length)
+  await expect(page.locator('.kanban-column-count').first()).toBeVisible()
+}
+
+test('closing and opening a column with the keyboard: tab, focus, memory, never the last one', async () => {
+  await open()
+  await expect(tab('IDEA')).toHaveAccessibleName('Spalte «Idee» öffnen, 73 Tasks')
+  await expect(tab('PLANNED')).toHaveAccessibleName('Spalte «Geplant» öffnen, 14 Tasks')
+  await expect(closeButton('REVIEW')).toHaveAttribute('aria-label', 'Spalte «Review» schliessen')
+
+  await closeButton('REVIEW').focus()
+  await page.keyboard.press('Enter')
+  await expect(tab('REVIEW')).toBeFocused()
+  await expect(column('REVIEW')).toHaveCount(0)
+  // Order as on the board, whatever was closed first.
+  expect(await page.locator('[data-kanban-tab]').evaluateAll(list => list.map(one => (one as HTMLElement).dataset.kanbanTab))).toEqual(['IDEA', 'PLANNED', 'REVIEW'])
+
+  await open()
+  await expect(tab('REVIEW')).toBeVisible()
+  await tab('REVIEW').focus()
+  await page.keyboard.press('Space')
+  await expect(closeButton('REVIEW')).toBeFocused()
+  await expect(cards('REVIEW').first()).toBeVisible()
+
+  for (const status of ['OPEN', 'IN_PROGRESS', 'REVIEW']) {
+    await closeButton(status).click()
+  }
+  await expect(page.locator('.kanban-column')).toHaveCount(1)
+  await expect(page.locator('.kanban-column-close')).toHaveCount(0)
+})
+
+test('who had ideas switched on starts with all columns; ?ideas=1 opens the ideas', async () => {
+  await page.evaluate(() => localStorage.setItem('mollo.kanban.showIdeas', '1'))
+  await open()
+  await expect(page.locator('.kanban-column')).toHaveCount(6)
+
+  await page.evaluate(() => localStorage.clear())
+  await open('?ideas=1')
+  await expect(cards('IDEA').first()).toBeVisible()
+  await expect(tab('PLANNED')).toBeVisible()
+})
+
+test('a card dropped on a tab goes into the closed column; «Zeigen» opens it and gives the card the focus', async () => {
+  await open()
+  const [moving] = await titles(column('OPEN'))
+  await drag(card(moving!), tab('PLANNED'), 0.1, false)
+  await expect(tab('PLANNED')).toHaveAttribute('data-over', '')
+  await screenshot('de-hell-ziehen-auf-reiter')
+  await page.mouse.up()
+
+  await expect.poll(() => stored(moving!)).toBe('planned')
+  await expect(tab('PLANNED')).toHaveAccessibleName('Spalte «Geplant» öffnen, 15 Tasks')
+  await expect(page.getByText(`«${moving}» ist jetzt in «Geplant».`).first()).toBeVisible()
+  await screenshot('de-hell-meldung-zeigen')
+  await page.getByRole('button', { name: 'Zeigen', exact: true }).click()
+  await expect(card(moving!).locator('.task-card-title')).toBeFocused()
+})
+
+test('the head of a column stays below the header of the app while scrolling, also the text of a tab', async () => {
+  await open()
+  await page.evaluate(() => window.scrollTo(0, 1500))
+  await expect(column('OPEN').locator('.kanban-column-head')).toHaveAttribute('data-stuck', '')
+  const places = await page.evaluate(() => ({
+    header: getComputedStyle(document.querySelector('.kanban')!).getPropertyValue('--kanban-sticky-top'),
+    head: document.querySelector('[data-kanban-column="OPEN"] .kanban-column-head')!.getBoundingClientRect().top,
+    tab: document.querySelector('[data-kanban-tab="IDEA"] .kanban-tab-content')!.getBoundingClientRect().top,
+    bar: document.querySelector('wa-page')!.shadowRoot!.querySelector('[part~="header"]')!.getBoundingClientRect().bottom
+  }))
+  expect(Math.abs(places.head - places.bar)).toBeLessThanOrEqual(1)
+  expect(places.tab).toBeGreaterThanOrEqual(places.bar)
+  expect(places.tab).toBeLessThan(places.bar + 30)
+  await screenshot('de-hell-kopf-steht')
+})
+
+test('one to six open columns fit at every width, light and dark, German and English', async () => {
+  test.setTimeout(180_000)
+  await page.evaluate(() => localStorage.clear())
+
+  for (const [width, height] of [[1440, 1000], [820, 1100], [390, 844]] as const) {
+    await page.setViewportSize({ width, height })
+    await withClosed([])
+    for (let closed = 0; closed < 6; closed++) {
+      if (closed > 0) {
+        await closeButton(STATUSES[closed - 1]!).click()
+      }
+      await expect(page.locator('.kanban-column')).toHaveCount(6 - closed)
+      const overflow = await page.evaluate(() => {
+        const root = document.scrollingElement!
+        const inside = [...document.querySelectorAll<HTMLElement>('.kanban-column-head, .task-card')].filter(one => one.scrollWidth > one.clientWidth + 1)
+
+        return { page: root.scrollWidth - root.clientWidth, inside: inside.map(one => one.textContent?.trim().slice(0, 40)) }
+      })
+      expect(overflow, `${width} px, ${6 - closed} columns`).toEqual({ page: 0, inside: [] })
+    }
+  }
+
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    for (const width of [1440, 820, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
+      await withClosed(['IDEA', 'PLANNED'])
+      await screenshot(`de-${scheme === 'light' ? 'hell' : 'dunkel'}-brett-${width}`)
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await withClosed([])
+    await screenshot(`de-${scheme === 'light' ? 'hell' : 'dunkel'}-sechs-spalten-1440`)
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+})
