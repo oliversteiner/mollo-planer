@@ -43,7 +43,10 @@ class UserDelete extends Command implements PromptsForMissingInput
         $content = $deletion->contentOf($user);
         $this->components->twoColumnDetail(__('console.user_delete.account'), $user->name.' <'.$user->email.'>');
         $this->components->twoColumnDetail(__('console.user_delete.role'), $user->role->key ?? '-');
-        $this->components->twoColumnDetail(__('console.user_delete.content'), __('console.user_delete.content_counts', $content));
+
+        if ($content !== []) {
+            $this->components->twoColumnDetail(__('console.user_delete.content'), __('console.user_delete.content_counts', $content));
+        }
 
         if (! $this->option('force') && ! $this->confirmedByAddress((string) $user->email)) {
             return self::FAILURE;

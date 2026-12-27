@@ -2,25 +2,26 @@
 
 namespace App\Services;
 
-use App\Enums\Right;
-use App\Models\Comment;
-use App\Models\Idea;
-use App\Models\Project;
-use App\Models\Task;
+use App\Core\Accounts\AccountHoldings;
 use App\Models\User;
 use App\Policies\UserPolicy;
-use App\Support\ProjectHolders;
 use App\Support\Rights;
-use Illuminate\Support\Arr;
+use Illuminate\Container\Attributes\Tag;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The rules for deleting an account, for the server console (app:user-delete). They are the ones of the mutation
  * deleteUser (UserPolicy::delete and the validator KeepsProjectHolders) minus "not yourself", because nobody acts here:
- * the last person with users.manage or roles.manage stays, and no project loses its last member who may delete it.
+ * the last person with users.manage or roles.manage stays, and the app may keep an account through AccountHoldings.
  * An agent account goes another way, so it is refused here.
  */
 class UserDeletion
 {
+    /**
+     * @param  iterable<AccountHoldings>  $holdings
+     */
+    public function __construct(#[Tag(AccountHoldings::TAG)] private readonly iterable $holdings) {}
+
     /**
      * The reason why the account must not be deleted, in words; null if it may.
      */
@@ -36,14 +37,12 @@ class UserDeletion
             }
         }
 
-        $projects = array_map(fn (Project $project): string => $project->name, ProjectHolders::onlyHeldBy($user, null));
+        foreach ($this->holdings as $holdings) {
+            $refusal = $holdings->refusal($user);
 
-        if ($projects !== []) {
-            return __('projects.only_holder', [
-                'name' => $user->name,
-                'projects' => Arr::join($projects, ', ', __('projects.list_and')),
-                'right' => Right::PROJECT_DELETE->label(),
-            ]);
+            if ($refusal !== null) {
+                return $refusal;
+            }
         }
 
         return null;
@@ -52,24 +51,25 @@ class UserDeletion
     /**
      * What goes with the account, to show before it is deleted.
      *
-     * @return array{projects: int, comments: int, ideas: int, tasks: int}
+     * @return array<string, int>
      */
     public function contentOf(User $user): array
     {
-        return [
-            'projects' => $user->projects()->count(),
-            'comments' => Comment::query()->where('user_id', $user->getKey())->count(),
-            'ideas' => Idea::query()->where('user_id', $user->getKey())->count(),
-            'tasks' => Task::query()->where('assigned_user_id', $user->getKey())->count(),
-        ];
+        $content = [];
+
+        foreach ($this->holdings as $holdings) {
+            $content += $holdings->counts($user);
+        }
+
+        return $content;
     }
 
     /**
-     * Deletes the account like deleteUser does (database cascades and nulls; the observer removes the avatar and the
-     * tokens). The caller has asked refusal() before.
+     * Deletes the account like deleteUser does, in one transaction (database cascades and nulls; the observer removes
+     * the avatar and the tokens). The caller has asked refusal() before.
      */
     public function delete(User $user): void
     {
-        $user->delete();
+        DB::transaction(fn () => $user->delete());
     }
 }

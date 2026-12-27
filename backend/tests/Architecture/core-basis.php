@@ -94,6 +94,7 @@ use App\Notifications\SecurityChange;
 use App\Notifications\UserAwaitingApproval;
 use App\Notifications\UserInvited;
 use App\Notifications\VerifyRegistrationEmail;
+use App\Observers\UserObserver;
 use App\Policies\Concerns\ChecksProjectAbilities;
 use App\Policies\UserPolicy;
 use App\Providers\FortifyServiceProvider;
@@ -102,6 +103,7 @@ use App\Rules\NoAgentIdentifier;
 use App\Services\AgentAccess;
 use App\Services\RoleAdministration;
 use App\Services\UserAvatar;
+use App\Services\UserDeletion;
 use App\Services\UserInvitation;
 use App\Services\UserSecurity;
 use App\Support\AccountReadiness;
@@ -247,6 +249,8 @@ return [
     AgentAccess::class,
     RoleAdministration::class,
     UserAvatar::class,
+    UserDeletion::class,
+    UserObserver::class,
     UserInvitation::class,
     UserSecurity::class,
     AccountReadiness::class,

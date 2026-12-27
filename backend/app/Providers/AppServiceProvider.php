@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Console\ConsoleLocale;
+use App\Core\Accounts\AccountHoldings;
 use App\Core\Agents\AgentAreas;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
@@ -18,6 +19,7 @@ use App\Search\TrashVisibility;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoicePdfRenderer;
 use App\Services\DocumentAccessService;
+use App\Services\PlannerAccountHoldings;
 use App\Services\ProjectAgentAreas;
 use App\Services\ProjectAreaDirectory;
 use App\Services\TaskNotifier;
@@ -54,6 +56,9 @@ class AppServiceProvider extends ServiceProvider
 
         // The areas of the planner, found by id (Auftrag 126, K3a).
         $this->app->bind(AreaDirectory::class, ProjectAreaDirectory::class);
+
+        // What the planner holds for an account that is to be deleted (Auftrag 126, K3b).
+        $this->app->tag([PlannerAccountHoldings::class], AccountHoldings::TAG);
 
         // The kinds of the search by reference (Auftrag 127); the base (App\Core\Search) knows none of them.
         $this->app->scoped(TrashVisibility::class);
