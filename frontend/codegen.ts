@@ -6,27 +6,39 @@ import type { CodegenConfig } from '@graphql-codegen/cli'
  * backend/). Operations are written with graphql(`...`) from
  * ~/graphql/generated.
  */
+const preset = {
+  preset: 'client' as const,
+  presetConfig: {
+    fragmentMasking: false
+  }
+}
+
+const options = {
+  useTypeImports: true,
+  enumsAsTypes: true,
+  scalars: {
+    ID: { input: 'string | number', output: 'string' },
+    Date: 'string',
+    DateTime: 'string',
+    RichText: 'Record<string, unknown>',
+    Upload: 'File'
+  }
+}
+
+/** A layer of the kit has operations and types of its own: it must not import those of the app. */
 const config: CodegenConfig = {
   schema: 'graphql/schema.graphql',
-  documents: ['app/**/*.{ts,vue}', '!app/graphql/generated/**'],
   ignoreNoDocuments: true,
   generates: {
     'app/graphql/generated/': {
-      preset: 'client',
-      presetConfig: {
-        fragmentMasking: false
-      },
-      config: {
-        useTypeImports: true,
-        enumsAsTypes: true,
-        scalars: {
-          ID: { input: 'string | number', output: 'string' },
-          Date: 'string',
-          DateTime: 'string',
-          RichText: 'Record<string, unknown>',
-          Upload: 'File'
-        }
-      }
+      ...preset,
+      documents: ['app/**/*.{ts,vue}', '!app/graphql/generated/**'],
+      config: options
+    },
+    'layers/addressbook/app/graphql/generated/': {
+      ...preset,
+      documents: ['layers/addressbook/app/graphql/*.ts'],
+      config: { ...options, onlyOperationTypes: true }
     }
   }
 }

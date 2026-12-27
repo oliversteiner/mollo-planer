@@ -11,6 +11,8 @@ export interface ActionMenuItem {
   icon?: string
   color?: 'error'
   disabled?: boolean
+  /** The help anchor of the action (`data-help`). */
+  help?: string
   onSelect?: () => void
 }
 
@@ -88,6 +90,7 @@ function onSelect(event: CustomEvent<{ item: { value: string } }>): void {
         v-for="entry in group"
         :key="entry.index"
         :value="String(entry.index)"
+        :data-help="entry.item.help"
         :variant="entry.item.color === 'error' ? 'danger' : 'default'"
         :disabled="entry.item.disabled"
       >

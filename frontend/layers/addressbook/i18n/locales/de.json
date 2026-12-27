@@ -1,0 +1,34 @@
+{
+  "addressbook": {
+    "create": "Kontakt anlegen",
+    "edit": "Kontakt bearbeiten",
+    "kind": "Art",
+    "kinds": {
+      "PERSON": "Person",
+      "ORGANIZATION": "Organisation"
+    },
+    "company": "Firma",
+    "name": "Name",
+    "street": "Strasse",
+    "houseNumber": "Nr.",
+    "postalCode": "PLZ",
+    "city": "Ort",
+    "country": "Land",
+    "countryHint": "ISO-Code mit zwei Buchstaben, zum Beispiel CH, LI, DE.",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "locale": "Sprache",
+    "notes": "Notiz",
+    "notesHint": "Nur intern.",
+    "search": "Kontakte suchen",
+    "showArchived": "Archivierte zeigen",
+    "archivedBadge": "Archiviert",
+    "none": "Noch keine Kontakte.",
+    "noneArchived": "Keine archivierten Kontakte.",
+    "noneFound": "Kein Kontakt gefunden.",
+    "actions": "Aktionen für {name}",
+    "archive": "Archivieren",
+    "bringBack": "Zurückholen",
+    "address": "Adresse"
+  }
+}

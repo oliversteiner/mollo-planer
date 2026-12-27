@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@vue/apollo-composable'
+import { HELP_CONTACT_UPDATE } from '#layers/addressbook/app/composables/useContactStore'
+import { contactName } from '#layers/addressbook/app/utils/contact'
 import { customerQuery, invoicesQuery } from '~/graphql/billing'
 import { formatDate } from '~/utils/dates'
 import { formatMoney } from '~/utils/money'
@@ -14,7 +16,7 @@ const { result, loading } = useQuery(customerQuery, () => ({ id: id.value }), { 
 const customer = computed(() => result.value?.customer ?? null)
 const { result: invoiceList } = useQuery(invoicesQuery, () => ({ customerId: id.value }), { fetchPolicy: 'cache-and-network' })
 const invoices = computed(() => invoiceList.value?.invoices ?? [])
-const title = computed(() => customer.value ? (customer.value.company || customer.value.name) : t('billing.customers.title'))
+const title = computed(() => customer.value ? contactName(customer.value) : t('billing.customers.title'))
 const editing = ref(false)
 
 useHead({ title: () => title.value })
@@ -32,6 +34,7 @@ useHead({ title: () => title.value })
       <wa-button
         appearance="outlined"
         variant="neutral"
+        :data-help="HELP_CONTACT_UPDATE"
         @click="editing = true"
       >
         <wa-icon
@@ -54,28 +57,10 @@ useHead({ title: () => title.value })
       v-else
       class="customer-grid"
     >
-      <wa-card>
-        <h2
-          slot="header"
-          class="wa-heading-m"
-        >
-          {{ t('billing.customers.address') }}
-        </h2>
-        <div class="wa-stack wa-gap-2xs wa-body-s">
-          <span v-if="customer.company">{{ customer.company }}</span>
-          <span>{{ customer.name }}</span>
-          <span>{{ [customer.street, customer.houseNumber].filter(Boolean).join(' ') }}</span>
-          <span>{{ customer.country !== 'CH' ? `${customer.country}-` : '' }}{{ customer.postalCode }} {{ customer.city }}</span>
-          <span v-if="customer.email">{{ customer.email }}</span>
-          <span class="wa-color-text-quiet">{{ t('billing.customers.locale') }}: {{ t(`locale.${customer.locale}`) }}</span>
-          <p
-            v-if="customer.notes"
-            class="wa-color-text-quiet customer-notes"
-          >
-            {{ customer.notes }}
-          </p>
-        </div>
-      </wa-card>
+      <AddressbookContactCard
+        :contact="customer"
+        :locale-label="t('billing.customers.locale')"
+      />
 
       <wa-card>
         <h2
@@ -160,11 +145,6 @@ useHead({ title: () => title.value })
 
 .customer-invoices {
   grid-column: 1 / -1;
-}
-
-.customer-notes {
-  margin: var(--wa-space-xs) 0 0;
-  white-space: pre-line;
 }
 
 .customer-links {

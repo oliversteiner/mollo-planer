@@ -65,7 +65,7 @@ jobs:
       - name: GraphQL types up to date
         run: |
           npm run codegen
-          git diff --exit-code -- app/graphql/generated
+          git diff --exit-code -- app/graphql/generated layers/addressbook/app/graphql/generated
 
       - name: Lint
         run: npm run lint

@@ -1,11 +1,11 @@
 import { graphql } from '~/graphql/generated'
 
-/** Billing (Auftrag 39): customers, sender, invoices, PDF frame. Everything needs billing.manage. */
+/** Billing (Auftrag 39): customers (written through the address book, layers/addressbook), sender, invoices, PDF frame. Everything needs billing.manage. */
 
 export const customersQuery = graphql(`
   query BillingCustomers($archived: Boolean) {
     customers(archived: $archived) {
-      id company name street houseNumber postalCode city country email locale notes archived
+      id kind company name street houseNumber postalCode city country email phone locale notes archived
       projects { id name }
     }
   }
@@ -14,29 +14,9 @@ export const customersQuery = graphql(`
 export const customerQuery = graphql(`
   query BillingCustomer($id: ID!) {
     customer(id: $id) {
-      id company name street houseNumber postalCode city country email locale notes archived
+      id kind company name street houseNumber postalCode city country email phone locale notes archived
       projects { id name archivedAt }
     }
-  }
-`)
-
-export const createCustomerMutation = graphql(`
-  mutation CreateCustomer($input: CustomerInput!) {
-    createCustomer(input: $input) { id company name }
-  }
-`)
-
-export const updateCustomerMutation = graphql(`
-  mutation UpdateCustomer($id: ID!, $input: CustomerInput!) {
-    updateCustomer(id: $id, input: $input) {
-      id company name street houseNumber postalCode city country email locale notes archived
-    }
-  }
-`)
-
-export const archiveCustomerMutation = graphql(`
-  mutation ArchiveCustomer($id: ID!, $archived: Boolean!) {
-    archiveCustomer(id: $id, archived: $archived) { id archived }
   }
 `)
 

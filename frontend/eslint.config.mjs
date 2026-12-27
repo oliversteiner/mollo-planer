@@ -5,7 +5,7 @@ export default withNuxt(
   {
     // Written by GraphQL Code Generator ("npm run codegen"), not by hand.
     // The pages of the example app of the manual only stand for their routes.
-    ignores: ['app/graphql/generated/**', 'tests/fixtures/manual/**/*.vue']
+    ignores: ['app/graphql/generated/**', 'layers/*/app/graphql/generated/**', 'tests/fixtures/manual/**/*.vue']
   },
   {
     rules: {

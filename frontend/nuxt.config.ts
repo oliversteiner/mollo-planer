@@ -17,8 +17,8 @@ export default defineNuxtConfig({
   // folder, so the two do not overwrite each other. Not set otherwise.
   ...(process.env.NUXT_BUILD_DIR ? { buildDir: process.env.NUXT_BUILD_DIR } : {}),
 
-  // The base layer of the kit: shell, registered menus (docs/kit-landkarte.md).
-  extends: ['./layers/core'],
+  // The layers of the kit (docs/kit-landkarte.md): the base (shell, registered menus) and the address book.
+  extends: ['./layers/core', './layers/addressbook'],
 
   modules: [
     '@nuxt/eslint',
