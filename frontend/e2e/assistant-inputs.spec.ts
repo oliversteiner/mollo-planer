@@ -254,7 +254,8 @@ test.describe('assistant inputs', () => {
     // Sent: the usual height again; why the fields are locked stands in the open.
     await page.getByRole('button', { name: 'Senden' }).click()
     await expect(page.locator('.chat-choices wa-button').first()).toBeVisible()
-    expect(Math.abs(await height() - start)).toBeLessThan(2)
+    // The preview may have opened beside the chat and taken room from it: five lines or three, not the dragged height.
+    expect(await lines(page)).toBe((await fields(page)).sideBySide ? 5 : 3)
     await expect(page.getByText('Gilt, bis du neu beginnst.')).toBeVisible()
     await screenshot(page, 'de-breit-gesperrt')
   })
