@@ -33,4 +33,15 @@ return [
         'terms' => 'Zahlbar innert :days Tagen, bis :date.',
         'no_vat' => 'Ohne MWST.',
     ],
+    'file' => [
+        'invoice' => 'rechnung-:number.pdf',
+        'draft' => 'entwurf-:id',
+        'sample' => 'musterrechnung.pdf',
+    ],
+    'sample' => [
+        'project' => 'Musterprojekt :number',
+        'milestone' => 'Meilenstein :number',
+        'description' => 'Konzept, Umsetzung und Tests des vereinbarten Umfangs, übergeben und abgenommen.',
+        'notes' => 'Herzlichen Dank für die gute Zusammenarbeit.',
+    ],
 ];

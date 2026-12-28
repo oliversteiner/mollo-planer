@@ -21,7 +21,7 @@ interface Account {
   /** Every account its own: a code is good for one login in 30 seconds. */
   secret: string
   projects: number
-  /** One deleted project and two open proposals: the trash and the pill at «Ideen». */
+  /** One deleted project and two open proposals: the trash and the pill at «Ideas». */
   full: boolean
   agent: boolean
 }

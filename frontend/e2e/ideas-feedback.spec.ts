@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Ideas and trash (Auftrag 121 D): a message with «Zeigen» when an idea leaves the list, an optional reason when an own
- * idea is discarded, the switch «Fürs Projekt sichtbar» in the idea dialog of the assistant, the focus in the title.
+ * Ideas and trash (Auftrag 121 D): a message with «Show» when an idea leaves the list, an optional reason when an own
+ * idea is discarded, the switch «Visible to the project» in the idea dialog of the assistant, the focus in the title.
  * Screenshots for the review (rule R1) go to next-work/abnahme/121 of the main working copy, never into Git.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '121')

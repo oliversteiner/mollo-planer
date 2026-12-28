@@ -225,7 +225,7 @@ for (const account of [people.adminSearch, people.memberSearch]) {
     expect(ids.filter(id => !id.startsWith('page-')).sort()).toEqual([...actions[account.role === 'ADMIN' ? 'admin' : 'member']].sort())
     await expect(page.locator('#command-list').getByRole('option', { name: `Zen ${account.key}` })).toHaveCount(1)
 
-    // «Benutzer» is there only with its right.
+    // «Users» is there only with its right.
     await searchField(page).fill('benutzer')
     await expect(page.locator('#command-page-users')).toHaveCount(account.role === 'ADMIN' ? 1 : 0)
 

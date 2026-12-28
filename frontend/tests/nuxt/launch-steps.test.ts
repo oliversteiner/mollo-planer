@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import LaunchSteps from '~/components/agent/LaunchSteps.vue'
 import { installElementInternals } from './support/element-internals'
 
-/** The tab «Agent einsetzen» with the command line tool there (Auftrag 79): the steps, no more «folgt». */
+/** The tab «Use an agent» with the command line tool there (Auftrag 79): the steps, no more «folgt». */
 installElementInternals()
 
 const agent = { id: '1', name: 'Bob', identifier: 'bob@agent.invalid', slug: 'bob', isActive: true, roleLabel: 'Coder', template: { id: '1', name: 'Coder' } }

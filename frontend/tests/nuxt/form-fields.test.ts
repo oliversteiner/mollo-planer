@@ -118,14 +118,14 @@ describe('FormInput', () => {
 
     expect(field(input).type).toBe('password')
     expect((button.element as HTMLElement & { type: string }).type).toBe('button')
-    expect(iconLabel(button)).toBe('Passwort anzeigen')
+    expect(iconLabel(button)).toBe('Show password')
     expect((button.get('wa-icon').element as HTMLElement & { name: string }).name).toBe('eye')
 
     await button.trigger('click')
 
     expect(field(input).type).toBe('text')
     expect(field(input).value).toBe('secret')
-    expect(iconLabel(button)).toBe('Passwort verbergen')
+    expect(iconLabel(button)).toBe('Hide password')
     expect((button.get('wa-icon').element as HTMLElement & { name: string }).name).toBe('eye-slash')
 
     await button.trigger('click')

@@ -2,9 +2,9 @@
 import type { MilestoneVersionOrderQuery } from '~/graphql/generated/graphql'
 
 /**
- * Preview of «Nach Version ordnen» (Auftrag 47 C): the new order of the milestones with the moved ones marked. The
+ * Preview of «Order by version» (Auftrag 47 C): the new order of the milestones with the moved ones marked. The
  * backend decides the order and every condition (MilestoneVersionOrder::plan); this only shows it. Nothing opens from
- * here (R11): «Neu ordnen» applies, «Abbrechen» closes.
+ * here (R11): «Reorder» applies, «Cancel» closes.
  */
 type Plan = NonNullable<MilestoneVersionOrderQuery['milestoneVersionOrder']>
 

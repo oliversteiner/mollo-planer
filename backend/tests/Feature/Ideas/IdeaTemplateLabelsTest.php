@@ -129,7 +129,7 @@ class IdeaTemplateLabelsTest extends GraphQLTestCase
 
         $projectId = $this->adopt($this->idea(locale: 'en'), ['template' => $this->template()->id])->json('data.adoptIdea.projectId');
 
-        // «Fehler» exists only in German: the English project gets it as its English name too.
+        // «error» exists only in German: the English project gets it as its English name too.
         $this->assertSame('Fehler', Label::query()->where('project_id', $projectId)->where('key', 'bug')->sole()->names['en'] ?? null);
         $this->assertSame('Feature', Label::query()->where('project_id', $projectId)->where('key', 'feature')->sole()->names['en']);
     }

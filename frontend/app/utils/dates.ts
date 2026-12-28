@@ -18,7 +18,7 @@ export function isOverdue(dueDate: string | null | undefined, now: Date = new Da
 
 /**
  * Calendar day in the given language, for example "24.12.2026" (de-CH),
- * or with the month written out: "24. Dezember 2026".
+ * or with the month written out: "24 December 2026".
  */
 export function formatDate(dueDate: string, language: string, monthName = false): string {
   const [year, month, day] = dueDate.split('-').map(Number) as [number, number, number]
@@ -44,7 +44,7 @@ export function formatDateTime(value: string, language: string): string {
 }
 
 /**
- * How long ago a point in time was, in the unit that fits ("vor 2 Std."); the full date goes into the title next to it.
+ * How long ago a point in time was, in the unit that fits ("2 hr. ago"); the full date goes into the title next to it.
  * Under a minute reads "now"; from a week on the unit is days (no month arithmetic: the title has the date).
  */
 export function formatRelative(value: string, language: string, now: Date = new Date()): string {

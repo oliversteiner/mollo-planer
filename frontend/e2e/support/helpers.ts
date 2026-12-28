@@ -309,7 +309,7 @@ export async function resetTwoFactorInUi(adminPage: Page, email: string, name = 
   await expect(row).toContainText('Kein zweiter Faktor')
 }
 
-/** The admin releases a person: the row leaves "Wartet auf Freigabe" and shows in the members with its menu. */
+/** The admin releases a person: the row leaves "Waiting for approval" and shows in the members with its menu. */
 export async function approveInUi(adminPage: Page, email: string): Promise<void> {
   const row = adminPage.locator('li').filter({ hasText: email })
 

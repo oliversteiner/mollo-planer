@@ -3,7 +3,7 @@ import type { AgentsQuery, AgentTemplatesQuery } from '~/graphql/generated/graph
 import { matchesAgent, SEARCH_FROM } from '~/utils/agents'
 
 /**
- * The tab «Agenten» (docs/ux-agenten.md 6): the active agents by name, below them «+ Agent anlegen» and the folded
+ * The tab «Agents» (docs/ux-agenten.md 6): the active agents by name, below them «+ Create agent» and the folded
  * section of the deactivated ones (the count as a pill, UX rule 6). The search field appears from 7 agents. Without any
  * agent the empty state leads to the first one: an own agent first, then the templates (6.5).
  */

@@ -1,6 +1,6 @@
 import { graphql } from '~/graphql/generated'
 
-/** The numbers of the page "Statistik" of a project (counted in the database, the trash left out). */
+/** The numbers of the page "Statistics" of a project (counted in the database, the trash left out). */
 export const projectStatisticsQuery = graphql(`
   query ProjectStatistics($projectId: ID!) {
     projectStatistics(projectId: $projectId) {

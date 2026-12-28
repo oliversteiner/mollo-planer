@@ -6,7 +6,7 @@ import type { ActionMenuItem } from '~/components/ActionMenu.vue'
 import TaskCard from '~/components/task/Card.vue'
 import KanbanPage from '~/pages/projects/[id]/kanban.vue'
 
-/** The card menu offers "Löschen" where the backend allows it for this task (F5.3). */
+/** The card menu offers "Delete" where the backend allows it for this task (F5.3). */
 function card(id: string, viewerCanDelete: boolean) {
   return {
     id,

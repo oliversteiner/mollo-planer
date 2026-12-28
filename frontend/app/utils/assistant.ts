@@ -4,7 +4,7 @@ import type { PlanerDocument } from '~/utils/planer'
  * The plan of the assistant in the browser (docs/auftrag-m6.md §4.4): the
  * canonical text of the server becomes a document; what the person struck out
  * is taken away (a struck milestone takes its todos, a struck todo its tasks)
- * before the new preview and before "Jetzt eintragen".
+ * before the new preview and before "Create now".
  */
 
 /** Only what the assistant adds can be struck out: the ids with "-new-". */

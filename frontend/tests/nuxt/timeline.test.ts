@@ -77,7 +77,7 @@ mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 /** The backend's answer; milestones in their order (position). */
 const answer = ref<{ project: unknown } | undefined>({ project })
 
-/** The answer of «Nach Version ordnen» (milestoneVersionOrder); null: not asked. */
+/** The answer of «Order by version» (milestoneVersionOrder); null: not asked. */
 const orderAnswer = ref<{ milestoneVersionOrder: unknown } | undefined>(undefined)
 const sortMilestones = vi.fn()
 const reorderMilestones = vi.fn()
@@ -697,7 +697,7 @@ describe('ProjectTimeline', () => {
     })
 
     // Opening the real wa-dialog makes happy-dom update the buttons behind it, which it cannot (no ElementInternals): the
-    // preview is tested on its own below, here only what the Timeline hands to it and what it does with «Neu ordnen».
+    // preview is tested on its own below, here only what the Timeline hands to it and what it does with «Reorder».
     it('hands the plan to the preview and applies the order with the revision it saw, then offers «Rückgängig»', async () => {
       orderAnswer.value = plan()
       sortMilestones.mockResolvedValue({ data: { sortMilestones: { revision: 13, moveCount: 2, order: ['2', '1'], before: ['1', '2'] } } })

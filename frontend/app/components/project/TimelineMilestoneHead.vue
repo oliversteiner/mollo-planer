@@ -24,7 +24,7 @@ const props = defineProps<{
   menu?: ActionMenuItem[]
   /** The viewer has billing.manage: a done milestone without a price is a hint. */
   canBill?: boolean
-  /** «Preise anzeigen» is off (a shared screen): no price and no hint (Auftrag 47 G). */
+  /** «Show prices» is off (a shared screen): no price and no hint (Auftrag 47 G). */
   hidePrices?: boolean
 }>()
 

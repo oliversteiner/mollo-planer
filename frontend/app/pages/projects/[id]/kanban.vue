@@ -54,7 +54,7 @@ const filter = computed<KanbanFilterInput>(() => ({
 
 const { closed, isClosed, canClose, close, open } = useKanbanColumns()
 
-// A link from «Ideen» of the project (?ideas=1) shows the tasks with the status idea.
+// A link from «Ideas» of the project (?ideas=1) shows the tasks with the status idea.
 if (route.query.ideas === '1') {
   open('IDEA')
 }

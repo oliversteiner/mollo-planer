@@ -5,8 +5,8 @@ import { createAgentFullMutation } from '~/graphql/agents'
 import { tokenVariableName } from '~/utils/token-store'
 
 /**
- * Dialog «Agent anlegen» (docs/ux-agenten.md 11): one form, no steps. Template (a text with «Ändern» when it was chosen
- * on a card), name, projects (tick boxes, from 7 with a filter), default model and «Zugang gleich hier erzeugen» (off by
+ * Dialog «Create agent» (docs/ux-agenten.md 11): one form, no steps. Template (a text with «Edit» when it was chosen
+ * on a card), name, projects (tick boxes, from 7 with a filter), default model and «Create access here now» (off by
  * default: the launch command does that). The persona comes from the template and is changed on the page of the agent.
  * The password is asked for in the dialog (rule R11). With an access made here the dialog shows the token once and
  * stays until it was stored.

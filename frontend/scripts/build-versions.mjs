@@ -65,4 +65,4 @@ const versions = milestones.map((milestone) => {
 
 mkdirSync(dirname(output), { recursive: true })
 writeFileSync(output, `${JSON.stringify({ versions }, null, 2)}\n`)
-console.log(`${versions.length} Versionen nach ${output} geschrieben.`)
+console.log(`${versions.length} versions written to ${output}.`)

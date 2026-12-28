@@ -74,7 +74,7 @@ async function copy(prompt: string): Promise<void> {
       v-else
       class="help-layout"
     >
-      <!-- The column next to the text on a wide screen; the Zen view has «Inhalt» in the bar instead (data-zen). -->
+      <!-- The column next to the text on a wide screen; the Zen view has «Content» in the bar instead (data-zen). -->
       <aside
         class="help-aside"
         data-zen="hide"

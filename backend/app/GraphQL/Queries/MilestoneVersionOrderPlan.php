@@ -6,7 +6,7 @@ use App\Services\MilestoneVersionOrder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Query.milestoneVersionOrder: the preview of "Nach Version ordnen". Visible projects only; the conditions
+ * Query.milestoneVersionOrder: the preview of "Order by version". Visible projects only; the conditions
  * (rights included) are decided by MilestoneVersionOrder::plan().
  */
 class MilestoneVersionOrderPlan

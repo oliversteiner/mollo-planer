@@ -18,7 +18,7 @@ export interface ToastOptions {
   /** Milliseconds until it disappears; 0: stays until closed. */
   duration?: number
   /**
-   * A button in the message, for example „Rückgängig“. Clicking it runs the
+   * A button in the message, for example „Undo“. Clicking it runs the
    * action and closes the message. The message stops counting down while the
    * pointer or the focus is on it (holdWhileFocused).
    */

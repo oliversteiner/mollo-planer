@@ -34,7 +34,7 @@ beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
 })
 
-/** «Neues Projekt» follows the same rule as «Projekt › Mitglieder» for the role Agent (Auftrag 89). */
+/** «New project» follows the same rule as «Project › Members» for the role Agent (Auftrag 89). */
 async function mountCreate() {
   const modal = await mountSuspended(CreateModal, { props: { open: true } })
   const newRole = () => modal.findAllComponents({ name: 'FormSelect' }).find(select => select.props('label') === 'Projektrolle')!

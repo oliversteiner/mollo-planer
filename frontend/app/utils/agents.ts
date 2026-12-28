@@ -1,12 +1,12 @@
 /**
- * Helpers of the page «Agenten» (Auftrag 78, docs/ux-agenten.md). No state, no network: what the components decide on.
+ * Helpers of the page «Agents» (Auftrag 78, docs/ux-agenten.md). No state, no network: what the components decide on.
  */
 import type { AgentAccessState } from './agent-access'
 
 /** The list needs a search field from this many agents (UX rule 7: below, a search would bring nothing). */
 export const SEARCH_FROM = 7
 
-/** The identifiers of the four tabs; `launch` stays the technical key although the tab says «Agent einsetzen». */
+/** The identifiers of the four tabs; `launch` stays the technical key although the tab says «Use an agent». */
 export const AGENT_TABS = ['agents', 'templates', 'rules', 'launch'] as const
 export type AgentTab = typeof AGENT_TABS[number]
 
@@ -64,7 +64,7 @@ interface Pickable {
 }
 
 /**
- * The entry of an agent in the choice of «Agent einsetzen»: «Bob (Coder)» (template, otherwise the role, otherwise
+ * The entry of an agent in the choice of «Use an agent»: «Bob (Coder)» (template, otherwise the role, otherwise
  * only the name). Two agents with the same text get their slug behind it (docs/ux-agenten.md 10.3).
  */
 export function pickLabels(agents: readonly Pickable[], format: (kind: 'pick' | 'duplicate', values: { name: string, role: string, slug: string }) => string): { value: string, label: string }[] {
@@ -99,7 +99,7 @@ export function projectChanges(original: readonly string[], selected: readonly s
   }
 }
 
-/** Compact «vor 2 Std.» / «2 hr. ago» for the time of the last use. */
+/** Compact «2 hr. ago» for the time of the last use. */
 export function relativeTime(value: string, language: string, now: Date = new Date()): string {
   const seconds = Math.round((new Date(value).getTime() - now.getTime()) / 1000)
   const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: 'short' })

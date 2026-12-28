@@ -91,13 +91,13 @@ function focusLeft(focused: Element | null, closed: HTMLElement[]): boolean {
 
 /**
  * The one way the app deletes project elements (milestones, todos, tasks,
- * comments): at once, into the trash, then a message „Gelöscht“ with
- * „Rückgängig“ for about 8 seconds (docs/auftrag-m2.md §4.1). Undo restores
+ * comments): at once, into the trash, then a message „Deleted“ with
+ * „Undo“ for about 8 seconds (docs/auftrag-m2.md §4.1). Undo restores
  * the deletion and loads the project again (useTrashRestore). Afterwards
  * the trash page still has it. Deleting a project and deleting for good keep
  * their confirmation (useConfirmedDelete).
  *
- * When the deleted element held the focus, the focus moves to „Rückgängig“,
+ * When the deleted element held the focus, the focus moves to „Undo“,
  * so the keyboard does not lose its place: when the focus is lost, or the
  * element that had it is gone or was in an overlay that closed. An overlay
  * that closes on delete (task details) is waited for first, so its focus

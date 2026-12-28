@@ -24,7 +24,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const roleName = useRoleName()
 
-/** „Administration“, „Lesend“: the names from the backend, quoted. */
+/** „Administration“, „Read only“: the names from the backend, quoted. */
 function quoted(roles: readonly NamedRole[]): string {
   return roles.map(role => t('rights.quoted', { name: roleName(role) })).join(', ')
 }

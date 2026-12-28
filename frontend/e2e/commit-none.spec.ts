@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Commit of a task (Auftrag 87, list since Auftrag 48): «None» is accepted and stored as none, the button «Ohne Commit»
+ * Commit of a task (Auftrag 87, list since Auftrag 48): «None» is accepted and stored as none, the button «No commit»
  * sets it, and the field is not capitalised or corrected. Screenshots for the review (R1) go to next-work/abnahme/87, never into Git.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '87')

@@ -3,7 +3,7 @@ import { isEmptyDocument } from '~/utils/rich-text'
 
 /**
  * The body of a milestone on the project page (docs/ux-projektseite.md §4.2): the progress is there closed and open;
- * open, the description and the content (todos, «ToDo anlegen») follow. The head is `ProjectTimelineMilestoneHead`: the
+ * open, the description and the content (todos, «New todo») follow. The head is `ProjectTimelineMilestoneHead`: the
  * stepper keeps the title and the content in two slots, so the milestone comes in these two pieces.
  */
 const props = defineProps<{

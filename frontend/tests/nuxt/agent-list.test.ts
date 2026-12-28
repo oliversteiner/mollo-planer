@@ -6,7 +6,7 @@ import AgentTemplateCard from '~/components/agent/TemplateCard.vue'
 import { installElementInternals } from './support/element-internals'
 import { iconLabel } from './support/names'
 
-/** The tab «Agenten» (Auftrag 78 A, C, docs/ux-agenten.md 6, 8): the list, the empty state, the template cards. */
+/** The tab «Agents» (Auftrag 78 A, C, docs/ux-agenten.md 6, 8): the list, the empty state, the template cards. */
 const { copy } = vi.hoisted(() => ({ copy: vi.fn() }))
 
 vi.mock('~/utils/share', async importOriginal => ({ ...(await importOriginal<object>()), copyToClipboard: copy }))

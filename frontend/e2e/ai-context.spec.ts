@@ -6,7 +6,7 @@ import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SE
 
 /**
  * The AI context card (Auftrag 121 E): the file shows its upload time and size and its content can be looked at; the
- * error at the field goes when the file is removed, replaced or chosen again; "Speichern" only shows when there is
+ * error at the field goes when the file is removed, replaced or chosen again; "Save" only shows when there is
  * something to save; removing the file is undone from the message. Pictures go to next-work/abnahme/121 (rule R1).
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '121')
@@ -66,7 +66,7 @@ test('file info, content, error that goes, save only when needed, undo of removi
   await page.locator('wa-toast').getByRole('button', { name: 'Rückgängig' }).click()
   await expect(card.getByText('kontext.md')).toBeVisible()
 
-  // Typed text stays when the file changes (removing, undoing, replacing), and "Speichern" stays.
+  // Typed text stays when the file changes (removing, undoing, replacing), and "Save" stays.
   const field = card.locator('wa-textarea textarea')
   await field.fill('Noch nicht gespeicherter Text')
   await card.getByRole('button', { name: 'Datei entfernen' }).click()

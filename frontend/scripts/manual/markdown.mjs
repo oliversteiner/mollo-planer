@@ -1,9 +1,8 @@
 /**
- * Beschreibungen als Markdown (planer-abgleich §9). Die erlaubte Teilmenge wird
- * in einen Rich-Text-Baum gelesen, der den TipTap-Knoten der App entspricht, und
- * wieder in die kanonische Form geschrieben. Konstrukte außerhalb der Teilmenge
- * sind Fehler (§9.6), Schreibweisen, die nur vereinheitlicht werden (§9.5), sind
- * Hinweise. Keine Abhängigkeiten.
+ * Descriptions as Markdown (planer-abgleich §9). The allowed subset is read into a
+ * rich text tree that matches the TipTap nodes of the app, and written back in the
+ * canonical form. Constructs outside the subset are errors (§9.6), spellings that are
+ * only made uniform (§9.5) are hints. No dependencies.
  */
 
 const LIST = /^( {0,3})([-*+]|\d+\.)( +|$)/
@@ -15,7 +14,7 @@ const TABLE = /^ *\|/
 const HTML_LINE = /^ {0,3}<\/?[A-Za-z!]/
 const BLOCK_START = [HEADING, FENCE, QUOTE, LIST, TABLE, HTML_LINE]
 
-/** Liest Markdown in den Baum. Liefert { doc, errors, hints }; Fehler machen den Text ungültig. */
+/** Reads Markdown into the tree. Returns { doc, errors, hints }; errors make the text invalid. */
 export function parseDescription(text) {
   const state = { errors: [], hints: [] }
   const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n')
@@ -23,12 +22,12 @@ export function parseDescription(text) {
   return { doc: { type: 'doc', content }, errors: unique(state.errors), hints: unique(state.hints) }
 }
 
-/** Verstöße gegen die Whitelist (nur Fehler, §9.6). Leere Liste, wenn alles erlaubt ist. */
+/** Violations of the whitelist (errors only, §9.6). An empty list when everything is allowed. */
 export function forbiddenMarkdown(text) {
   return parseDescription(text).errors
 }
 
-/** Kanonische Form einer Beschreibung. Ungültiger Text bleibt unverändert (der Validator meldet ihn). */
+/** Canonical form of a description. Invalid text stays as it is (the validator reports it). */
 export function canonicalDescription(text) {
   if (typeof text !== 'string' || text === '') {
     return text
@@ -37,7 +36,7 @@ export function canonicalDescription(text) {
   return errors.length > 0 ? text : canonicalMarkdown(doc)
 }
 
-/** Schreibt den Baum in die kanonische Form (zwei Leerzeichen bei Listen, `*` für kursiv). */
+/** Writes the tree in the canonical form (two spaces for lists, `*` for italic). */
 export function canonicalMarkdown(doc) {
   return renderBlocks(doc.content).replace(/\n+$/, '')
 }
@@ -166,7 +165,7 @@ function nextNonBlank(lines, from) {
   return -1
 }
 
-/** Absatz: Zeilen mit `\` oder zwei Leerzeichen am Ende werden zu harten Umbrüchen, sonst ein Leerzeichen. */
+/** Paragraph: lines ending in `\` or two spaces become hard breaks, otherwise a space. */
 function paragraphInline(lines, st) {
   const content = []
   let previousHard = false
@@ -193,7 +192,7 @@ function inlineLine(text, st) {
   return normalizeText(inline(normalizeUnderscores(text, st), st, new Set()))
 }
 
-/** `__fett__` und `_kursiv_` an Wortgrenzen werden zu `**` und `*` (Hinweis, §9.5). */
+/** `__bold__` and `_italic_` at word boundaries become `**` and `*` (hint, §9.5). */
 function normalizeUnderscores(text, st) {
   let result = text.replace(/(^|[\s(])__(?=\S)(.+?)(?<=\S)__(?=$|[\s).,;:!?])/g, (_, before, inner) => {
     st.hints.push('Fett mit Unterstrich (wird zu **)')
@@ -209,7 +208,7 @@ function normalizeUnderscores(text, st) {
 const ESCAPABLE = /[\\`*_[\]<>#()+\-.!&~|]/
 const ENTITIES = { 'amp': '&', 'lt': '<', 'gt': '>', 'quot': '"', '#39': '\'' }
 
-/** Inline-Text in Textknoten mit Marks (bold, italic, code, link). `base` sind die Marks der Umgebung. */
+/** Inline text into text nodes with marks (bold, italic, code, link). `base` are the marks of the surroundings. */
 function inline(s, st, base) {
   const out = []
   let buf = ''
@@ -314,7 +313,7 @@ function toggle(set, mark) {
   else set.add(mark)
 }
 
-/** Ende eines Codes mit `size` Backticks ab `from` (nur eine Folge genau dieser Länge), sonst -1. */
+/** End of a code with `size` backticks from `from` on (only a run of exactly this length), otherwise -1. */
 function findClosingRun(s, from, size) {
   let j = from
   while (j < s.length) {
@@ -330,7 +329,7 @@ function findClosingRun(s, from, size) {
   return -1
 }
 
-/** Liest [Text](URL), auch mit Titel, Klammern in der Adresse und <URL>. Null, wenn es kein Link ist. */
+/** Reads [text](URL), also with a title, brackets in the address and <URL>. Null when it is no link. */
 function readLink(s, start) {
   let close = -1
   for (let j = start + 1; j < s.length; j += 1) {
@@ -389,7 +388,7 @@ function readDestination(s, from) {
   return s[j] === ')' ? { url, title: titled !== null, end: j + 1 } : null
 }
 
-/** Gleiche Marks nebeneinander zu einem Textknoten zusammenfassen, Marks in fester Reihenfolge. */
+/** Joins neighbours with the same marks into one text node, marks in a fixed order. */
 function normalizeText(nodes) {
   const out = []
   for (const node of nodes) {
@@ -408,7 +407,7 @@ function normalizeText(nodes) {
 
 const MARK_ORDER = ['bold', 'italic', 'code', 'link']
 
-/* ---- Schreiben ---- */
+/* ---- Writing ---- */
 
 const LIST_TYPES = ['bulletList', 'orderedList']
 
@@ -425,7 +424,7 @@ function renderBlocks(blocks, inItem = false) {
   return out
 }
 
-/** In einem Listenpunkt braucht eine Liste direkt nach Absatz oder Überschrift keine Leerzeile. */
+/** Inside a list item a list right after a paragraph or heading needs no empty line. */
 function joinsTight(previous, next) {
   return LIST_TYPES.includes(next.type) && ['paragraph', 'heading'].includes(previous.type)
 }
@@ -451,7 +450,7 @@ function renderBlock(block) {
   }
 }
 
-/** Fortsetzungen eines Punkts sind so weit eingerückt wie sein Listenzeichen (`1. ` 3, `10. ` 4 Zeichen). */
+/** Continuations of an item are indented as far as its marker (`1. ` 3, `10. ` 4 characters). */
 function renderItems(list, marker) {
   const lines = []
   let written = 0
@@ -469,9 +468,9 @@ function renderItems(list, marker) {
 }
 
 /**
- * Fett und Kursiv werden nur dort geöffnet und geschlossen, wo sie wechseln (`**a*b***`); ein Link
- * umfasst die Texte mit derselben Adresse. Überlappen Fett und Kursiv ohne Verschachtelung und
- * ohne Zwischenraum, ist das mit CommonMark nicht lesbar (`****`).
+ * Bold and italic are opened and closed only where they change (`**a*b***`); a link spans the texts
+ * with the same address. Bold and italic that overlap without nesting and without a space between
+ * them cannot be read with CommonMark (`****`).
  */
 function renderInline(nodes, heading = false) {
   const prepared = prepareInline(nodes)
@@ -516,7 +515,7 @@ function closeAll(state) {
   return out
 }
 
-/** Schließt, was nicht mehr gilt (und was danach geöffnet wurde, das wieder geöffnet wird), dann öffnet es Neues. */
+/** Closes what no longer holds (and what was opened after it, which is opened again), then opens what is new. */
 function changeMarks(state, wanted) {
   let out = ''
   const cut = state.open.findIndex(mark => !wanted.includes(mark))
@@ -550,8 +549,8 @@ function sortedMarks(marks) {
 }
 
 /**
- * Nur Textknoten, Marks in fester Reihenfolge; Leerzeichen am Rand eines Textes mit Marks
- * werden ohne Marks geschrieben (`**a** b`, nicht `**a **b`), Leerzeichen am Zeilenrand entfallen.
+ * Text nodes only, marks in a fixed order; spaces at the edge of a text with marks are written
+ * without marks (`**a** b`, not `**a **b`), spaces at the edge of a line are dropped.
  */
 function prepareInline(nodes) {
   const split = []
@@ -590,7 +589,7 @@ function prepareInline(nodes) {
   return trimLines(joined)
 }
 
-/** Leerzeichen ohne Marks am Anfang und Ende des Absatzes und neben einem Zeilenumbruch entfallen. */
+/** Spaces without marks at the start and end of the paragraph and next to a line break are dropped. */
 function trimLines(nodes) {
   const trimmed = []
   let lineStart = true
@@ -620,14 +619,14 @@ function trimLines(nodes) {
 function renderContent(text, isCode, atLineStart, endsHeading, beforeCode, beforeLink) {
   if (isCode) return renderCode(text)
   let out = escapeText(text, atLineStart, endsHeading)
-  // Ein maskierter Backtick direkt vor dem Code liefe mit dessen Umrandung zusammen.
+  // An escaped backtick right before the code would merge with its fence.
   if (beforeCode) out = out.replace(/\\`$/, '&#96;')
-  // Ein „!“ direkt vor einem Link würde ein Bild.
+  // A „!“ right before a link would make an image.
   if (beforeLink && out.endsWith('!')) out = `${out.slice(0, -1)}\\!`
   return out
 }
 
-/** Zeichen, die Markdown wären, mit Backslash; am Zeilenanfang auch `#`, `>`, `-`, `1.` u. a. */
+/** Characters that would be Markdown get a backslash; at the start of a line also `#`, `>`, `-`, `1.` and others. */
 function escapeText(text, atLineStart, endsHeading) {
   let out = text.replace(/[\\`*_[\]<]|&(?=#?[A-Za-z0-9]+;)|~(?=~)|(?<=~)~/g, char => `\\${char}`)
   if (atLineStart) {
@@ -643,7 +642,7 @@ function escapeText(text, atLineStart, endsHeading) {
   return endsHeading ? out.replace(/(?<![^ \t])#+$/, '\\$&') : out
 }
 
-/** Inline-Code; enthält der Text Backticks, mit längerer Umrandung (und Leerzeichen, wenn nötig). */
+/** Inline code; a text with backticks gets a longer fence (and spaces where needed). */
 function renderCode(text) {
   const runs = text.match(/`+/g) ?? []
   const fence = '`'.repeat(Math.max(0, ...runs.map(run => run.length)) + 1)
@@ -651,7 +650,7 @@ function renderCode(text) {
   return `${fence}${pad}${text}${pad}${fence}`
 }
 
-/** Eine Adresse mit Leerzeichen, spitzen oder unpaarigen runden Klammern steht in <…>. */
+/** An address with spaces, angle brackets or unpaired round brackets stands in <…>. */
 function renderDestination(href) {
   const clean = href.replace(/[\r\n]/g, '')
   let depth = 0

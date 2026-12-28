@@ -119,7 +119,7 @@ function startDeleting(target: { kind: 'milestone' | 'todo', item: Item }): void
   void deletion.remove(target)
 }
 
-/** Menu "Ändern / Nach oben / Nach unten / Löschen" of a milestone or todo, by the viewer's rights. */
+/** Menu "Edit / Move up / Move down / Delete" of a milestone or todo, by the viewer's rights. */
 function actions(kind: 'milestone' | 'todo', item: Item, place?: MilestonePlace): ActionMenuItem[] {
   const prefix = kind === 'milestone' ? 'MILESTONE' : 'TODO'
   const items: ActionMenuItem[] = []
@@ -128,7 +128,7 @@ function actions(kind: 'milestone' | 'todo', item: Item, place?: MilestonePlace)
     items.push({ label: t('common.edit'), icon: 'pen', onSelect: () => startEditing({ kind, item }) })
   }
   if (kind === 'milestone' && place && can('MILESTONE_UPDATE')) {
-    // «Nach oben» is up on the screen: with the newest first that is the next place in the stored order.
+    // «Move up» is up on the screen: with the newest first that is the next place in the stored order.
     const before = place.index > 0 ? place.index - 1 : null
     const after = place.index < place.count - 1 ? place.index + 1 : null
     const up = place.reversed ? after : before

@@ -12,10 +12,10 @@ export default defineNuxtPlugin(() => {
   registerMenu('main', () => {
     const { can } = useViewer()
 
-    /** Open proposals of agents for the viewer: the pill at «Ideen» (the Ideas page refetches it after adopting or discarding). */
+    /** Open proposals of agents for the viewer: the pill at «Ideas» (the Ideas page refetches it after adopting or discarding). */
     const { result: proposals } = useQuery(proposalsForMeQuery, null, { fetchPolicy: 'cache-and-network' })
 
-    /** Deleted projects the viewer may bring back: „Papierkorb“ shows when there are some, or always with projects.manageAny. */
+    /** Deleted projects the viewer may bring back: „Trash“ shows when there are some, or always with projects.manageAny. */
     const { result: deletedProjects } = useQuery(trashQuery, { projectId: null }, { fetchPolicy: 'cache-and-network' })
 
     return () => [

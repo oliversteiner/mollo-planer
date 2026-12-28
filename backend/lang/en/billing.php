@@ -33,4 +33,15 @@ return [
         'terms' => 'Payable within :days days, by :date.',
         'no_vat' => 'Without VAT.',
     ],
+    'file' => [
+        'invoice' => 'invoice-:number.pdf',
+        'draft' => 'draft-:id',
+        'sample' => 'sample-invoice.pdf',
+    ],
+    'sample' => [
+        'project' => 'Sample project :number',
+        'milestone' => 'Milestone :number',
+        'description' => 'Design, implementation and tests of the agreed scope, handed over and accepted.',
+        'notes' => 'Thank you for the good cooperation.',
+    ],
 ];

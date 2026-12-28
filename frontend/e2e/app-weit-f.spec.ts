@@ -88,7 +88,7 @@ test.describe('Auftrag 121 F im Browser', () => {
     // Only the month is typed: the field is partly filled and has no value.
     await page.keyboard.type('12')
 
-    // «Speichern» right away: leaving the field flags the date, the form is not sent.
+    // «Save» right away: leaving the field flags the date, the form is not sent.
     await dialog.getByRole('button', { name: 'Speichern' }).click()
     await expect(dialog.locator('wa-input[name=dueDate] [data-form-error]')).toContainText('unvollständig')
     // Saving is blocked: the dialog stays open and nothing was saved.

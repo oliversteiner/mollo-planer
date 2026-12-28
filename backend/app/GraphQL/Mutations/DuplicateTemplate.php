@@ -10,7 +10,7 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
  * Copies a template with its outline as an own template of the viewer
- * ("Kopie von …"). The name of a built-in template is copied in the
+ * ("Copy of …"). The name of a built-in template is copied in the
  * language of the request, as shown.
  */
 class DuplicateTemplate
@@ -44,7 +44,7 @@ class DuplicateTemplate
     }
 
     /**
-     * "Kopie von Event", then "Kopie von Event (2)", ...
+     * "Copy of Event", then "Copy of Event (2)", ...
      */
     private function uniqueName(string $name): string
     {

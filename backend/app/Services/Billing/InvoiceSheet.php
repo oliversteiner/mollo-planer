@@ -76,15 +76,14 @@ final readonly class InvoiceSheet
             $sender[$key] = filled($sender[$key] ?? null) ? $sender[$key] : $value;
         }
 
+        $text = fn (string $key, array $replace = []): string => (string) __('billing.sample.'.$key, $replace, $locale);
         $list = [];
 
         for ($i = 1; $i <= $items; $i++) {
             $list[] = [
-                'projectName' => ($locale === 'en' ? 'Sample project ' : 'Musterprojekt ').(intdiv(($i - 1) * $projects, $items) + 1),
-                'title' => ($locale === 'en' ? 'Milestone ' : 'Meilenstein ').$i,
-                'description' => $locale === 'en'
-                    ? 'Design, implementation and tests of the agreed scope, handed over and accepted.'
-                    : 'Konzept, Umsetzung und Tests des vereinbarten Umfangs, übergeben und abgenommen.',
+                'projectName' => $text('project', ['number' => intdiv(($i - 1) * $projects, $items) + 1]),
+                'title' => $text('milestone', ['number' => $i]),
+                'description' => $text('description'),
                 'amountCents' => 120000 + $i * 5000,
             ];
         }
@@ -102,7 +101,7 @@ final readonly class InvoiceSheet
             items: $list,
             totalCents: array_sum(array_column($list, 'amountCents')),
             reference: CreditorReference::fromNumber($today->year.'-0042'),
-            notes: $locale === 'en' ? 'Thank you for the good cooperation.' : 'Herzlichen Dank für die gute Zusammenarbeit.',
+            notes: $text('notes'),
             draft: false,
         );
     }

@@ -8,7 +8,7 @@ import { formatDateTime, formatRelative } from '~/utils/dates'
 import { countsText, newCounts, readPlan } from '~/utils/assistant'
 
 /**
- * The list of ideas, on «Arbeitsplatz > Ideen» (/ideas) and, with `projectId`, in the project (/projects/:id/ideas;
+ * The list of ideas, on «Workspace > Ideas» (/ideas) and, with `projectId`, in the project (/projects/:id/ideas;
  * Auftrag 90). In the project the list is fixed to its ideas and has no project filter.
  *
  * Ideas (docs/auftrag-m6.md §6): private notes, optionally with the draft of
@@ -16,7 +16,7 @@ import { countsText, newCounts, readPlan } from '~/utils/assistant'
  * can be planned with the assistant, discarded, reopened and deleted (trash,
  * with undo). Adopted ideas link to the todos that came from them.
  *
- * Proposals of agents (Auftrag 83/84, docs/ux-agenten.md 14): an idea with an addressee. The filter «Für mich» shows
+ * Proposals of agents (Auftrag 83/84, docs/ux-agenten.md 14): an idea with an addressee. The filter «For me» shows
  * the ones for the viewer, who adopts them (dialog with preview), adjusts them in the assistant or discards them with
  * an optional reason. The numbers of the filters come with the list in one request (UX rule 6).
  */
@@ -36,7 +36,7 @@ const { viewer, can } = useViewer()
 const canCreate = computed(() => can('IDEAS_CREATE'))
 const language = computed(() => localeProperties.value.language ?? 'de-CH')
 
-/** The filter in the address (for a link and for Back): ?filter=for-me. Without it «Für mich» when proposals wait, else «Offen». */
+/** The filter in the address (for a link and for Back): ?filter=for-me. Without it «For me» when proposals wait, else «Open». */
 const filterKeys: Record<string, Filter> = { 'for-me': 'FOR_ME', 'all': 'ALL', 'open': 'OPEN', 'adopted': 'ADOPTED', 'discarded': 'DISCARDED' }
 // A link to ?idea=<id> (the palette, Auftrag 127) shows the idea wherever it is: all ideas, the card marked.
 const ideaLink = typeof route.query.idea === 'string' ? route.query.idea : null
@@ -173,7 +173,7 @@ watch(() => result.value?.ideas, (_value, previous) => {
 const { result: numbers } = useQuery(ideaCountsQuery, () => scope.value, { fetchPolicy: 'cache-and-network' })
 
 const counts = computed<Record<Filter, number | null>>(() => ({
-  // The list «Für mich» shows all proposals (also adopted and discarded); the pill counts the open ones (k-3080).
+  // The list «For me» shows all proposals (also adopted and discarded); the pill counts the open ones (k-3080).
   FOR_ME: numbers.value?.forMeOpen.paginatorInfo.total ?? null,
   ALL: numbers.value?.countAll.paginatorInfo.total ?? null,
   OPEN: numbers.value?.countOpen.paginatorInfo.total ?? null,
@@ -185,10 +185,10 @@ const counts = computed<Record<Filter, number | null>>(() => ({
 const total = computed(() => filter.value === 'FOR_ME' ? (numbers.value?.forMeAny.paginatorInfo.total ?? 0) : (counts.value[filter.value] ?? 0))
 const hasMore = computed(() => ideas.value.length < total.value)
 
-/** A status filter without hits while other ideas exist: say so and offer «Alle zeigen» (121 D4). */
+/** A status filter without hits while other ideas exist: say so and offer «Show all» (121 D4). */
 const filteredEmpty = computed(() => ['OPEN', 'ADOPTED', 'DISCARDED'].includes(filter.value) && (counts.value.ALL ?? 0) > 0)
 
-/** «Für mich» shows once the person has been sent a proposal, or while it is the chosen filter. */
+/** «For me» shows once the person has been sent a proposal, or while it is the chosen filter. */
 const filters = computed<Filter[]>(() => [
   ...((numbers.value?.forMeAny.paginatorInfo.total ?? 0) > 0 || filter.value === 'FOR_ME' ? ['FOR_ME' as const] : []),
   'OPEN',
@@ -288,7 +288,7 @@ async function save() {
 
 /**
  * An idea that leaves the shown list by an action (reopen, discard) does not just vanish: a message says where it is now,
- * with «Zeigen» (changes the filter and marks the card; 121 D3).
+ * with «Show» (changes the filter and marks the card; 121 D3).
  */
 async function changeStatus(idea: Idea, status: 'OPEN' | 'DISCARDED', why: string | null = null) {
   const done = await run(() => setStatus({ id: idea.id, status, reason: why }))
@@ -382,7 +382,7 @@ function refreshAfterAdopt() {
   void $apollo.refetchQueries({ include: ['Ideas', 'IdeaCounts', 'IdeaFilterOptions', 'ProposalsForMe', 'ProjectHeader', 'SidebarProjects'] })
 }
 
-// Discarding: in the card, no dialog: a field for an optional reason, then «Vorschlag verwerfen».
+// Discarding: in the card, no dialog: a field for an optional reason, then «Discard proposal».
 const discarding = ref<string | null>(null)
 const reason = ref('')
 

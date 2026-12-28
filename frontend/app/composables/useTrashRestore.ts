@@ -18,7 +18,7 @@ export function useTrashRestore() {
 
   /**
    * With `named` (the trash pages) the message names what came back and, for an idea or a project, says where to find it
-   * with «Zeigen»; the undo message after a delete keeps the short one (Auftrag 121 D3).
+   * with «Show»; the undo message after a delete keeps the short one (Auftrag 121 D3).
    */
   return async function restore(deletionId: string, named = false): Promise<boolean> {
     const result = await run(() => mutate({ deletionId }))

@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
 import { artisan, enterCode, expectAtMostOneDialog, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Proposals of agents on the page «Ideen» (Auftrag 84): adopt up to the new project, discard with a reason in the card,
+ * Proposals of agents on the page «Ideas» (Auftrag 84): adopt up to the new project, discard with a reason in the card,
  * an invalid draft, the narrow screen and the dark theme. The proposals come from tinker (the throwaway database).
  * Screenshots for the review (rule R1) go to next-work/abnahme/84 of the main working copy, never into Git.
  */
@@ -44,7 +44,7 @@ test.describe('proposals on the page Ideen', () => {
     await signIn(page)
     await page.goto('/ideas')
 
-    // «Für mich» is chosen and shows its number, the menu entry and the dashboard hint count too.
+    // «For me» is chosen and shows its number, the menu entry and the dashboard hint count too.
     const filter = page.locator('wa-button[aria-pressed="true"]', { hasText: 'Für mich' })
 
     await expect(filter).toHaveCount(1)

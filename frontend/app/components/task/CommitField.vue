@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * The field «Commit» of a task (Auftrag 87): a hash, or «Ohne Commit» (stored as none) for a done task that has none.
+ * The field «Commit» of a task (Auftrag 87): a hash, or «No commit» (stored as none) for a done task that has none.
  * No capital at the start of a sentence, no autocorrect and no spell check (the iPad would write «None»; the server
- * takes «None» and a hash in capitals too). The button «Ohne Commit» is there only where none is allowed: done tasks.
+ * takes «None» and a hash in capitals too). The button «No commit» is there only where none is allowed: done tasks.
  * `change` comes when the field is left or the button is chosen, for a caller that saves on that.
  */
 const props = defineProps<{

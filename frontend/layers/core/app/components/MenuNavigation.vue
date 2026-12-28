@@ -84,7 +84,7 @@ function links(entries: readonly MenuEntry[]): NavItem[] {
 
 /*
  * A short window: the navigation scrolls on its own, between the header and the user menu. No section shrinks to
- * nothing (the projects did) and none slides under the user menu (Auftrag 39, with the section «Abrechnung»).
+ * nothing (the projects did) and none slides under the user menu (Auftrag 39, with the section «Billing»).
  */
 .app-navigation {
   min-block-size: 0;

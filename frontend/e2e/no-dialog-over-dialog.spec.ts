@@ -144,7 +144,7 @@ test.describe('Planer-Datei eintragen: die Rückfrage ist ein Schritt des Dialog
     const out = artisan('tinker', `--execute=echo "DOC=" . json_encode(app(App\\Planer\\Export::class)->document(App\\Models\\Project::find(${id})));`)
     const document = JSON.parse(out.split('DOC=')[1]!.trim()) as { milestones: unknown[] }
 
-    // The file leaves out the second milestone: in mode «Ganzer Plan» that is a deletion, which is asked first.
+    // The file leaves out the second milestone: in mode «Whole plan» that is a deletion, which is asked first.
     document.milestones = document.milestones.slice(0, 1)
     const file = join(tmpdir(), `e2e-planer-${id}.json`)
     writeFileSync(file, JSON.stringify(document))

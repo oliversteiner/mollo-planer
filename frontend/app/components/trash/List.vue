@@ -5,7 +5,7 @@ import { trashSummary } from '~/utils/trash'
 
 /**
  * The entries of a trash, oldest first (docs/auftrag-m2.md §4.2): type,
- * title, what went with it („mit 3 ToDos, 12 Tasks“), who deleted it and
+ * title, what went with it („with 3 todos, 12 tasks“), who deleted it and
  * when, and the buttons the viewer may use. The page does the actions.
  */
 export type TrashEntry = TrashQuery['trash'][number]

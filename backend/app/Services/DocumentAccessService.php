@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Steps 2 to 4 hold for members of the project only (shares and the owner are cleaned when somebody leaves).
  * Editing needs the level EDIT or higher AND the right document.update: whoever has the level without the right
- * (the system role "Lesend", a guest, an archived project) reads only. A document in the trash is visible to the
+ * (the system role "Read only", a guest, an archived project) reads only. A document in the trash is visible to the
  * level MANAGE only (§4.3 rule 5).
  *
  * visibleTo() is the same as a query, so lists and single reads agree. A test compares both.

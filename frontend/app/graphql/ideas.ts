@@ -36,7 +36,7 @@ export const ideasQuery = graphql(`
 
 /**
  * The numbers of the filters (UX rule 6): one count per filter as an alias, so no filter needs a request of its own.
- * forMeOpen: open proposals for the viewer; forMeAny: any proposal ever sent to the viewer (then «Für mich» shows).
+ * forMeOpen: open proposals for the viewer; forMeAny: any proposal ever sent to the viewer (then «For me» shows).
  * One request for all of them: with the list the query would pass the complexity limit of the API.
  */
 export const ideaCountsQuery = graphql(`

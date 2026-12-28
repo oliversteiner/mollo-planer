@@ -92,7 +92,7 @@ class PdfFrameMutations
         $locale = ($args['locale'] ?? 'de') === 'en' ? 'en' : 'de';
 
         return [
-            'fileName' => $locale === 'en' ? 'sample-invoice.pdf' : 'musterrechnung.pdf',
+            'fileName' => (string) __('billing.file.sample', [], $locale),
             'mimeType' => 'application/pdf',
             'contentBase64' => base64_encode($this->pdf->renderSheet(InvoiceSheet::sample($locale))),
         ];

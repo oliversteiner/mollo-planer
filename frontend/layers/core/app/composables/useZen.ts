@@ -37,7 +37,7 @@ export function useZen() {
 
   const area = computed(() => chooseZenArea(areas, route.path, remembered.value, allowed))
 
-  /** "Website-Relaunch, Kanban" or "Meine Tasks". */
+  /** "Website-Relaunch, Kanban" or "My tasks". */
   const areaLabel = computed(() => label(area.value))
 
   /** Remembers the content area the person is in (called when the route changes). */

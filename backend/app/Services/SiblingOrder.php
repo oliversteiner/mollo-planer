@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Puts the siblings of one level in a new order, all at once (task 47): the milestones of a project, the todos of
  * a milestone or the tasks of a todo. The list must hold every sibling exactly once; nothing moves to another
- * parent (that stays with the import, mode partial). Used by the MCP tool "reorder" and by "Rückgängig" in the
+ * parent (that stays with the import, mode partial). Used by the MCP tool "reorder" and by "Undo" in the
  * interface.
  */
 class SiblingOrder

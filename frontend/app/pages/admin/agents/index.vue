@@ -16,9 +16,9 @@ import { AGENT_TABS, parseAgentTab, type AgentTab } from '~/utils/agents'
 import { formatDateTime } from '~/utils/dates'
 
 /**
- * Administration → Agenten (docs/ux-agenten.md 3, 4, 6, 8, 9, 10): four tabs (Agenten, Vorlagen, Gemeinsame Regeln,
- * Agent einsetzen) in the query `?tab=`. The button in the header makes what the open tab lists (rule 8). `?create=1`
- * opens the dialog «Agent anlegen» (`&project=` with that project ticked), the link from Projekt → Mitglieder.
+ * Administration → Agents (docs/ux-agenten.md 3, 4, 6, 8, 9, 10): four tabs (Agents, Templates, Shared rules,
+ * Use an agent) in the query `?tab=`. The button in the header makes what the open tab lists (rule 8). `?create=1`
+ * opens the dialog «Create agent» (`&project=` with that project ticked), the link from Project → Members.
  */
 type Agent = AgentsQuery['agents'][number]
 type Template = AgentTemplatesQuery['agentTemplates'][number]
@@ -67,7 +67,7 @@ function startCreate(template: Template | null = null, projectIds: string[] = []
   creating.value = { template, projectIds }
 }
 
-// The link from Projekt → Mitglieder: open the dialog once, with the project, and take the query away.
+// The link from Project → Members: open the dialog once, with the project, and take the query away.
 const fromMembers = route.query.create === '1' ? String(route.query.project ?? '') : null
 const returnTo = ref<{ id: string, name: string } | null>(null)
 

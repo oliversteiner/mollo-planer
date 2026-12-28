@@ -121,6 +121,26 @@ class BillingPdfTest extends GraphQLTestCase
         $this->assertMatchesRegularExpression('/div\.item-description \{[^}]*font-size: 8pt;[^}]*font-style: italic;/', $template);
     }
 
+    public function test_the_file_name_is_in_the_language_of_the_invoice(): void
+    {
+        $draft = Invoice::query()->findOrFail($this->draft());
+
+        $this->assertSame("rechnung-entwurf-{$draft->id}.pdf", InvoicePdf::fileName($draft));
+        $this->assertSame("invoice-draft-{$draft->id}.pdf", InvoicePdf::fileName($draft->forceFill(['locale' => 'en'])));
+        $this->assertSame('invoice-2026-0001.pdf', InvoicePdf::fileName($draft->forceFill(['number' => '2026-0001'])));
+    }
+
+    public function test_the_sample_invoice_has_the_texts_of_its_language(): void
+    {
+        $german = InvoiceSheet::sample('de', 2);
+        $english = InvoiceSheet::sample('en', 2);
+
+        $this->assertSame(['Musterprojekt 1', 'Meilenstein 1'], [$german->items[0]['projectName'], $german->items[0]['title']]);
+        $this->assertSame('Herzlichen Dank für die gute Zusammenarbeit.', $german->notes);
+        $this->assertSame(['Sample project 1', 'Milestone 1'], [$english->items[0]['projectName'], $english->items[0]['title']]);
+        $this->assertSame('Thank you for the good cooperation.', $english->notes);
+    }
+
     public function test_a_draft_has_a_preview_but_no_export(): void
     {
         $id = $this->draft();

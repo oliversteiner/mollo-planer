@@ -609,7 +609,7 @@ test.describe('grouped by todo (the default)', () => {
   test('the closed row of its own todo opens after 600 ms, and the card can take a place there', async () => {
     await page.setViewportSize(tall)
     await open()
-    // A todo with cards in «Offen» and «Review», closed in «Review».
+    // A todo with cards in «Open» and «Review», closed in «Review».
     const shared = (await ids('REVIEW')).slice(1).find(id => openTodos('open').includes(id))!
     const source = column('OPEN').locator(`[data-kanban-todo="${shared}"]`)
     const destination = column('REVIEW').locator(`[data-kanban-todo="${shared}"]`)
@@ -677,7 +677,7 @@ test.describe('grouped by todo (the default)', () => {
     await drawer.locator('wa-option', { hasText: 'Mia Muster' }).first().click()
     await expect(card(title)).toHaveCount(0)
     await page.keyboard.press('Escape')
-    // All rows closed: only «Zeigen» can open the one of the card.
+    // All rows closed: only «Show» can open the one of the card.
     await page.locator('.kanban-view').click()
     await page.locator('.kanban-controls wa-dropdown-item', { hasText: 'Alle ToDos zuklappen' }).click()
     await page.getByRole('button', { name: 'Zeigen', exact: true }).click()

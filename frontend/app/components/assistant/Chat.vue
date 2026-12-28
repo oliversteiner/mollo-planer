@@ -31,7 +31,7 @@ export interface ChatChoice {
 const props = defineProps<{
   messages: ChatMessage[]
   pending?: boolean
-  /** The project the chat adds to; null is "Automatisch" */
+  /** The project the chat adds to; null is "Automatic" */
   projectId?: string | null
   /** Projects the person may add to */
   projects?: readonly FormSelectItem[]

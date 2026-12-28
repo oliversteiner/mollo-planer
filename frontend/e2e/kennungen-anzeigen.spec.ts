@@ -7,7 +7,7 @@ import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SE
 /**
  * Auftrag 127 C in the real interface (rule R1): the references of tasks, todos and milestones are visible as a pill at
  * the places of Laura's design (Auftrag 99, variant B), a double-click marks the whole reference and opens nothing,
- * and they are not shown on «Meine Tasks». Pictures (light and dark, narrow phone) go to next-work/abnahme/127.
+ * and they are not shown on «My tasks». Pictures (light and dark, narrow phone) go to next-work/abnahme/127.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '127')
 
@@ -98,7 +98,7 @@ test('references show as a pill, mark as a whole and open nothing', async ({ pag
   await expect(page.locator('.todo-focus .item-ref-text', { hasText: `t-${todoId}` })).toBeVisible()
   await expect(page.locator('.todo-focus .task-ref .item-ref-text')).toHaveText(`k-${taskId}`)
 
-  // Not on «Meine Tasks»: the whole row is a link there.
+  // Not on «My tasks»: the whole row is a link there.
   await page.goto('/my-tasks')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.waitForTimeout(1500)

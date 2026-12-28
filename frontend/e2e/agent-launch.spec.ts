@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Auftrag 79 in the real interface (rule R1): the tab «Agent einsetzen» shows the steps with the commands of the command
+ * Auftrag 79 in the real interface (rule R1): the tab «Use an agent» shows the steps with the commands of the command
  * line tool, for the address of the Planer itself, instead of «Der Startbefehl folgt». Test data only; screenshots go to
  * SCREENSHOTS_DIR, never into the repository.
  */

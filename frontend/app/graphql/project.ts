@@ -105,7 +105,7 @@ export const moveMilestoneMutation = graphql(`
   }
 `)
 
-/** The preview of «Nach Version ordnen»: the conditions and the order are decided by the backend, nothing is calculated here. */
+/** The preview of «Order by version»: the conditions and the order are decided by the backend, nothing is calculated here. */
 export const milestoneVersionOrderQuery = graphql(`
   query MilestoneVersionOrder($projectId: ID!) {
     milestoneVersionOrder(projectId: $projectId) {
@@ -125,7 +125,7 @@ export const sortMilestonesMutation = graphql(`
   }
 `)
 
-/** Puts the milestones back in an earlier order («Rückgängig»). */
+/** Puts the milestones back in an earlier order («Undo»). */
 export const reorderMilestonesMutation = graphql(`
   mutation ReorderMilestones($projectId: ID!, $ids: [ID!]!) {
     reorderSiblings(projectId: $projectId, level: MILESTONES, ids: $ids) { revision moveCount }

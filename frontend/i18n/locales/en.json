@@ -103,7 +103,9 @@
     "all": "All projects"
   },
   "form": {
-    "dateIncomplete": "The date is incomplete. Enter day, month and year, or clear the field."
+    "dateIncomplete": "The date is incomplete. Enter day, month and year, or clear the field.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "error": {
     "notFound": "This page does not exist.",

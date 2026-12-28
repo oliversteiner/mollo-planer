@@ -2,8 +2,8 @@
 import { MOODS, conformance, contrastRatio, ramp, toneKey } from '../../utils/steingarten'
 
 /**
- * "Stimmung" (docs/zen-modus.md §4.6): a panel from the right (from below on the phone) with sliders for brightness
- * and contrast, four moods, a colour strip, the contrast of text on the ground and "Zurücksetzen". The panel does
+ * "Mood" (docs/zen-modus.md §4.6): a panel from the right (from below on the phone) with sliders for brightness
+ * and contrast, four moods, a colour strip, the contrast of text on the ground and "Reset". The panel does
  * not dim the page (zen.css), so the change shows live behind it. Closing: Esc or a click next to it.
  */
 const { t } = useI18n()

@@ -4,7 +4,7 @@ import { manualChapters } from '~/utils/manual'
 import { launchCommands, pickLabels } from '~/utils/agents'
 
 /**
- * The tab «Agent einsetzen» (docs/ux-agenten.md 10): a short introduction, «Mehr erfahren», then the five steps from
+ * The tab «Use an agent» (docs/ux-agenten.md 10): a short introduction, «Learn more», then the five steps from
  * the installed program to the running session, each with Who / Why / Effect and a command that can be copied. The
  * address in the commands is the one of this installation (the Planer's own address: the build serves the command line
  * tool and cli/version.json there, Auftrag 79). It shows no token and makes none.

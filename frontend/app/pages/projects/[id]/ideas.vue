@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * «Ideen» of a project (Auftrag 90): the same list as Arbeitsplatz > Ideen, fixed to this project. It shows the own
+ * «Ideas» of a project (Auftrag 90): the same list as Workspace > Ideas, fixed to this project. It shows the own
  * ideas of the person and those that members show to the project. Below it a link leads to the tasks with the status
  * idea, which stay with the tasks.
  */

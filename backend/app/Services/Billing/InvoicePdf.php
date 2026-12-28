@@ -74,9 +74,9 @@ final class InvoicePdf implements InvoicePdfRenderer
     /** A file name for the download. */
     public static function fileName(Invoice $invoice): string
     {
-        $number = $invoice->number !== null ? preg_replace('/[^A-Za-z0-9_-]/', '-', $invoice->number) : 'entwurf-'.$invoice->id;
+        $number = $invoice->number !== null ? preg_replace('/[^A-Za-z0-9_-]/', '-', $invoice->number) : __('billing.file.draft', ['id' => $invoice->id], $invoice->locale);
 
-        return ($invoice->locale === 'en' ? 'invoice-' : 'rechnung-').$number.'.pdf';
+        return (string) __('billing.file.invoice', ['number' => $number], $invoice->locale);
     }
 
     /** CHF amount as printed: 1’250.50 (de) or 1,250.50 (en). */

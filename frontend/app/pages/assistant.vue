@@ -17,10 +17,10 @@ import { assistantStorageKey } from '~/utils/assistant-storage'
  * AI assistant (assistant.use, docs/auftrag-m6.md §4): the person chats, by
  * text or voice; Claude asks with buttons where something is unclear and adds
  * to a project (or plans a new one). The preview shows what would be added;
- * new elements can be struck out. "Jetzt eintragen" saves, "In Ideen ablegen"
+ * new elements can be struck out. "Create now" saves, "Keep as idea"
  * keeps the draft, nothing else is written.
  *
- * Project and target start on "Automatisch" (Auftrag 121 B1); an entry from a
+ * Project and target start on "Automatic" (Auftrag 121 B1); an entry from a
  * project or an idea sets them and then leaves the address, so a reload keeps
  * the chat instead of starting anew (A-15).
  */
@@ -55,7 +55,7 @@ const templateId = ref<string | null>(null)
 const ideaId = ref<string | null>(null)
 const importError = ref<string | null>(null)
 
-/** The projects the person may add to: the choices of the field "Projekt". */
+/** The projects the person may add to: the choices of the field "Project". */
 const { result: projectsResult } = useQuery(manageableProjectsQuery, null, { fetchPolicy: 'cache-and-network' })
 // Alphabetical, like the sidebar (Auftrag 121 B).
 const projects = computed(() => sortByName((projectsResult.value?.projects ?? [])
@@ -81,7 +81,7 @@ const people = computed(() => {
   return map
 })
 
-// A project the person may not add to (any more) is dropped; "Automatisch" again.
+// A project the person may not add to (any more) is dropped; "Automatic" again.
 watch([projectsResult, projectId], ([value]) => {
   if (value && projectId.value && !projects.value.some(project => project.id === projectId.value)) {
     projectId.value = null
@@ -93,7 +93,7 @@ const entryIdea = typeof route.query.idea === 'string' ? route.query.idea : null
 
 // The chat survives a reload of the page (this tab only). An entry from a project or an idea starts a new chat
 // instead and then leaves the address; without a chat only a reload keeps project and target, so the menu starts on
-// "Automatisch".
+// "Automatic".
 onMounted(() => {
   if (entryProject || entryIdea) {
     projectId.value = entryProject
@@ -198,7 +198,7 @@ async function send(text: string, note?: string) {
     const answer = response?.data?.draftPlan
 
     if (answer) {
-      // On "Automatisch" the server may take the project named in the message (A-17).
+      // On "Automatic" the server may take the project named in the message (A-17).
       if (!projectId.value && answer.projectId) {
         projectId.value = answer.projectId
         projectNamed.value = true
@@ -218,7 +218,7 @@ async function send(text: string, note?: string) {
         importError.value = null
       }
 
-      // The target "Idee" plans nothing into a project: the draft goes straight to the idea dialog.
+      // The target "Idea" plans nothing into a project: the draft goes straight to the idea dialog.
       if (targetKind.value === 'IDEA') {
         toIdeas()
       }
@@ -287,7 +287,7 @@ async function toggle(id: string) {
 }
 
 /**
- * "Mit dem Assistenten planen" at an idea (C5a): a saved draft goes straight into the preview, checked against the
+ * "Plan with the assistant" at an idea (C5a): a saved draft goes straight into the preview, checked against the
  * project as it is now, without asking Claude again. Where the project has changed since, the chat says what. An idea
  * without a draft is planned by the assistant.
  */
@@ -372,7 +372,7 @@ async function save(notifyAssignees: boolean) {
   }
 }
 
-/** "In Ideen ablegen" opens the idea dialog with a suggestion (docs/fix-m6.md F9.5); saving keeps the draft. */
+/** "Keep as idea" opens the idea dialog with a suggestion (docs/fix-m6.md F9.5); saving keeps the draft. */
 const ideaOpen = ref(false)
 const ideaTitleText = ref('')
 const ideaDescription = ref<Record<string, unknown> | null>(null)
@@ -419,7 +419,7 @@ async function saveIdea() {
   }
 }
 
-/** "Neu beginnen", "Verwerfen" and saving empty the chat; project and target go back to "Automatisch" (A-18). */
+/** "Start over", "Discard" and saving empty the chat; project and target go back to "Automatic" (A-18). */
 function reset() {
   messages.value = []
   choices.value = []

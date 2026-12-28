@@ -21,7 +21,7 @@ export type PriceBadge
 /**
  * What the badge of a milestone shows; null: nothing (no price and not done, or already billed without a price).
  * `canBill`: the viewer has billing.manage. Only then the missing price of a done milestone is a hint: for everyone else
- * the API gives no price either, and «Ohne Preis» would be wrong.
+ * the API gives no price either, and «No price» would be wrong.
  */
 export function priceBadge(milestone: MilestonePriceInput, canBill = true): PriceBadge | null {
   const cents = milestone.priceCents ?? null

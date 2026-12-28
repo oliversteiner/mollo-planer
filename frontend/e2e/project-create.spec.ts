@@ -6,8 +6,8 @@ import { expect, test } from '@playwright/test'
 import { enterCode, expectAtMostOneDialog, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Auftrag 89 in the real interface (rule R1): «Projekt anlegen» from every page (menu «Projekte», command palette,
- * dashboard), and in «Neues Projekt» the members follow the rule of Projekt › Mitglieder: an agent has the role Agent,
+ * Auftrag 89 in the real interface (rule R1): «New project» from every page (menu «Projects», command palette,
+ * dashboard), and in «New project» the members follow the rule of Project › Members: an agent has the role Agent,
  * fixed; a person never. Test data only; screenshots (R1) go to SCREENSHOTS_DIR, never into the repository.
  */
 const SHOTS = process.env.SCREENSHOTS_DIR ?? join(tmpdir(), 'mollo-planer-project-create')
@@ -63,7 +63,7 @@ test.describe('Neues Projekt: Zugang und Mitglieder (Auftrag 89)', () => {
     const projectName = `Neu ${Date.now().toString(36)}`
 
     await createAgent(page, agent)
-    // Not the page «Projekte»: the command is there on every page.
+    // Not the page «Projects»: the command is there on every page.
     await page.goto('/my-tasks')
     await runCommand(page, 'Projekt anlegen')
 
@@ -78,7 +78,7 @@ test.describe('Neues Projekt: Zugang und Mitglieder (Auftrag 89)', () => {
     await page.getByRole('option', { name: new RegExp(agent) }).click()
     await expect(role).toHaveJSProperty('value', 'agent')
     await expect(role).toHaveAttribute('disabled', /.*/)
-    // Auftrag 95: the hint is under the whole row; «Person» and «Projektrolle» stay on one line.
+    // Auftrag 95: the hint is under the whole row; «Person» and «Project role» stay on one line.
     await expect(dialog.locator('.member-add-hint')).toHaveText('Agenten haben immer die Rolle Agent.')
     await expectOneLine(dialog.locator('.create-members-add wa-combobox').first(), role)
     await dialog.getByRole('button', { name: 'Hinzufügen' }).scrollIntoViewIfNeeded()
@@ -99,7 +99,7 @@ test.describe('Neues Projekt: Zugang und Mitglieder (Auftrag 89)', () => {
     await dialog.getByRole('button', { name: 'Anlegen', exact: true }).click()
     await expect(page).toHaveURL(/\/projects\/\d+/)
 
-    // Under Projekt › Mitglieder both have the right role.
+    // Under Project › Members both have the right role.
     await page.goto(`${new URL(page.url()).pathname.replace(/\/$/, '')}/members`)
     const agentRow = page.locator('.members-row', { hasText: agent })
     await expect(agentRow.locator('wa-select')).toHaveAttribute('disabled', /.*/)

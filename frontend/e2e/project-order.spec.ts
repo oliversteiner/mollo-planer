@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * «Nach Version ordnen», the turned display and «Preise anzeigen» as a project setting (Auftrag 47). Test data only, in
+ * «Order by version», the turned display and «Show prices» as a project setting (Auftrag 47). Test data only, in
  * the throwaway database of the browser tests. Screenshots (R1) go to SCREENSHOTS_DIR, never into the repository.
  */
 const SHOTS = process.env.SCREENSHOTS_DIR ?? join(tmpdir(), 'mollo-planer-project-order')
