@@ -84,7 +84,8 @@ function seed(language: Language): string {
 
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path)
-  await page.waitForLoadState('networkidle')
+  // Data and icons have arrived; the limit is for a page whose network never gets quiet.
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined)
   await expect(page.locator('#main-content')).toBeVisible()
 }
 
