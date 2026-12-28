@@ -3,7 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Console\Concerns\AsksBeforeWriting;
-use App\Enums\Locale;
+use App\Core\LocaleCode;
+use App\Core\Locales;
 use App\Models\Role;
 use App\Rules\NoAgentIdentifier;
 use App\Services\UserInvitation;
@@ -31,7 +32,7 @@ use function Laravel\Prompts\text;
     {--role=mitglied : Key of a system role (admin, koordination, mitglied, lesend)}
     {--password : Enter the password now (hidden) instead of sending an invitation mail}
     {--verified : With --password: the address counts as confirmed and the account is released at once}
-    {--locale= : Language of the invitation mail (de or en), default APP_LOCALE (not the language of the output)}')]
+    {--locale= : Language of the invitation mail (a code of config/locales.json), default APP_LOCALE (not the language of the output)}')]
 #[Description('Create a user (member by default), by invitation mail or with a password entered here')]
 class CreateUser extends Command implements PromptsForMissingInput
 {
@@ -39,10 +40,10 @@ class CreateUser extends Command implements PromptsForMissingInput
 
     public function handle(UserInvitation $invitation): int
     {
-        $locale = Locale::tryFrom((string) ($this->option('locale') ?: config('app.default_locale')));
+        $locale = LocaleCode::tryFrom((string) ($this->option('locale') ?: config('app.default_locale')));
 
         if ($locale === null) {
-            $this->components->error(__('console.create_user.invalid_locale'));
+            $this->components->error(__('console.create_user.invalid_locale', ['codes' => implode(', ', app(Locales::class)->availableCodes())]));
 
             return self::FAILURE;
         }

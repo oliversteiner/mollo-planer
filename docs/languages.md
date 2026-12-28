@@ -12,6 +12,28 @@ English is the source of all texts of the interface; every other language is a t
 
 `backend/lang/de.json` translates sentences of packages. Its keys are the English sentences, so there is no `en.json` next to it.
 
+## The list of languages
+
+`config/locales.json` at the root of the repository is the one list for backend, frontend and manual (Auftrag 164). A new language is a new entry, not new code.
+
+| Field | Meaning |
+|---|---|
+| `default` | The language without a choice of the person |
+| `source` | The language the texts are written in; a missing translation shows its text |
+| `code` | BCP 47, the name of the files: `de`, `pt-BR` |
+| `region` | BCP 47 with the country, for dates, numbers and money: `de-CH` |
+| `name` | Its own name: `Français` |
+| `direction` | `ltr` or `rtl` |
+| `status` | `draft` (for the makers only), `beta` (may have gaps, they show in English), `stable` |
+| `platform` | `web` |
+| `ui` | A language of the interface; `false`: only for content |
+
+The backend reads it with `App\Core\Locales`; `App\Core\LocaleCode` is a code people may choose (`ui` and no draft). `Accept-Language` takes the best match, `fr-CH` finds `fr`. A language without `backend/lang/<code>/` answers in English.
+
+Mails about a project are in its language, all others in the language of the account (`users.locale`), without one in the language of the app (`APP_LOCALE`).
+
+The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2 and of the enum `Locale` of the API.
+
 ## Rules for keys
 
 The rules are in `App\Core\Translation\KeyRules`, the test `tests/Unit/Core/TranslationKeysTest.php` applies them:

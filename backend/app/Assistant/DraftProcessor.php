@@ -2,6 +2,7 @@
 
 namespace App\Assistant;
 
+use App\Core\LocaleCode;
 use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Template;
@@ -11,6 +12,7 @@ use App\Planer\Export;
 use App\Planer\Import;
 use App\Planer\ImportMode;
 use App\Planer\PlanerLimits;
+use App\Planer\PlanLocales;
 use App\Planer\RichText\InvalidMarkdown;
 use App\Planer\RichText\MarkdownToTiptap;
 use App\Planer\RichText\Mode;
@@ -157,7 +159,7 @@ class DraftProcessor
     {
         $viewer = $request->viewer;
         $project = $request->project;
-        $locale = $project !== null ? $project->locale->value : (($plan['project']['locale'] ?? 'de') === 'en' ? 'en' : 'de');
+        $locale = $project !== null ? $project->locale : (PlanLocales::has((string) ($plan['project']['locale'] ?? '')) ? $plan['project']['locale'] : LocaleCode::default()->value);
 
         $existing = $project !== null ? $this->export->document($project) : null;
         $this->labelLocale = $locale;

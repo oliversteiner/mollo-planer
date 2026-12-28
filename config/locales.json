@@ -1,0 +1,10 @@
+{
+  "default": "de",
+  "source": "en",
+  "locales": [
+    { "code": "de", "region": "de-CH", "name": "Deutsch", "direction": "ltr", "status": "stable", "platform": "web", "ui": true },
+    { "code": "en", "region": "en-GB", "name": "English", "direction": "ltr", "status": "stable", "platform": "web", "ui": true },
+    { "code": "fr", "region": "fr-CH", "name": "Français", "direction": "ltr", "status": "beta", "platform": "web", "ui": true },
+    { "code": "it", "region": "it-CH", "name": "Italiano", "direction": "ltr", "status": "beta", "platform": "web", "ui": true }
+  ]
+}

@@ -2,7 +2,7 @@
 
 namespace App\GraphQL\Mutations;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\Template;
@@ -55,7 +55,7 @@ class CreateProject
                 'name' => $args['name'],
                 'description' => $args['description'] ?? null,
                 'icon' => $args['icon'] ?? null,
-                'locale' => $args['locale'] ?? Locale::DE->value,
+                'locale' => $args['locale'] ?? LocaleCode::default()->value,
             ]);
             $project->template_id = $template?->getKey();
             $project->save();
@@ -88,7 +88,7 @@ class CreateProject
     private function applyTemplate(Project $project, Template $template, ?User $creator, bool $hasOwnDescription): void
     {
         $document = $template->content ?? [];
-        $locale = $project->locale->value;
+        $locale = $project->locale;
 
         $document['revision'] = 0;
         $document['project']['name'] = $project->name;

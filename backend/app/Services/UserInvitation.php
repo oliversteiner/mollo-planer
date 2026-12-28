@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Enums\UserActivity;
 use App\Models\Role;
 use App\Models\User;
@@ -24,7 +24,7 @@ class UserInvitation
      * Create the user with a random password nobody knows and send the
      * invitation in the given language.
      */
-    public function invite(string $name, string $email, ?Role $role, Locale $locale, ?UserActivity $activity = null): User
+    public function invite(string $name, string $email, ?Role $role, LocaleCode $locale, ?UserActivity $activity = null): User
     {
         return DB::transaction(function () use ($name, $email, $role, $locale, $activity): User {
             $user = $this->create($name, $email, $role, Str::password(64), $activity, $locale);
@@ -40,7 +40,7 @@ class UserInvitation
      * Create the user with a password chosen right away (no mail). Created by
      * an admin, so the account is verified and approved at once (unless $verified is false).
      */
-    public function create(string $name, string $email, ?Role $role, string $password, ?UserActivity $activity = null, ?Locale $locale = null, bool $verified = true): User
+    public function create(string $name, string $email, ?Role $role, string $password, ?UserActivity $activity = null, ?LocaleCode $locale = null, bool $verified = true): User
     {
         $user = User::create([
             'name' => $name,
@@ -61,7 +61,7 @@ class UserInvitation
         if (! $verified) {
             // In the language of the person's mail, not the one of the console that creates the account.
             $previous = app()->getLocale();
-            app()->setLocale(($locale ?? Locale::from((string) config('app.default_locale')))->value);
+            app()->setLocale(($locale ?? LocaleCode::from((string) config('app.default_locale')))->value);
 
             try {
                 $user->sendEmailVerificationNotification();

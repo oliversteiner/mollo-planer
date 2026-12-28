@@ -2,7 +2,7 @@
 
 namespace App\Actions\Fortify;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Models\User;
 use App\Rules\NoAgentIdentifier;
 use Illuminate\Support\Facades\Validator;
@@ -30,7 +30,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
         // The language of the request: mails that arise later (release, rejection) are written in it.
-        $user->forceFill(['locale' => Locale::tryFrom(app()->getLocale())?->value])->save();
+        $user->forceFill(['locale' => LocaleCode::tryFrom(app()->getLocale())?->value])->save();
 
         return $user;
     }

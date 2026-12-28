@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\GraphQL;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Models\Comment;
 use App\Notifications\TaskAssigned;
 use App\Notifications\TaskCommented;
@@ -132,7 +132,7 @@ class TaskNotificationTest extends GraphQLTestCase
 
     public function test_mails_are_queued_after_commit_in_the_project_language(): void
     {
-        $this->project->update(['locale' => Locale::EN]);
+        $this->project->update(['locale' => LocaleCode::from('en')]);
 
         $this->as('owner')->gql(self::ASSIGN, ['id' => $this->task->id, 'u' => $this->users['member']->id]);
 

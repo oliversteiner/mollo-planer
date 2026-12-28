@@ -411,7 +411,7 @@ final class Import
             $values['name'] = $data['name'];
         }
 
-        if ($this->present($data, 'locale') && $data['locale'] !== $project->locale->value) {
+        if ($this->present($data, 'locale') && $data['locale'] !== $project->locale) {
             $fields[] = 'locale';
             $values['locale'] = $data['locale'];
         }

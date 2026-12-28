@@ -2,7 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
+use App\Core\Locales;
 use App\Models\Role;
 use App\Rules\NoAgentIdentifier;
 use App\Services\UserInvitation;
@@ -27,16 +28,16 @@ use function Laravel\Prompts\text;
     {name : Full name of the admin}
     {email : Email address, used to log in}
     {--password : Enter the password now instead of sending an invitation mail}
-    {--locale= : Language of the invitation mail (de or en), default APP_LOCALE}')]
+    {--locale= : Language of the invitation mail (a code of config/locales.json), default APP_LOCALE}')]
 #[Description('Create an admin user and send an invitation mail (or set the password interactively)')]
 class CreateAdmin extends Command implements PromptsForMissingInput
 {
     public function handle(UserInvitation $invitation): int
     {
-        $locale = Locale::tryFrom((string) ($this->option('locale') ?? config('app.default_locale')));
+        $locale = LocaleCode::tryFrom((string) ($this->option('locale') ?? config('app.default_locale')));
 
         if ($locale === null) {
-            $this->components->error(__('console.create_admin.invalid_locale'));
+            $this->components->error(__('console.create_admin.invalid_locale', ['codes' => implode(', ', app(Locales::class)->availableCodes())]));
 
             return self::FAILURE;
         }

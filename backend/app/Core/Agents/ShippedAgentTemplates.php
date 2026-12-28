@@ -2,7 +2,8 @@
 
 namespace App\Core\Agents;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
+use App\Core\Locales;
 
 /**
  * The built-in templates of agents (Auftrag 76 A): coordinator, coder, ux, docs (config/agents.php). Their shipped text is in
@@ -109,6 +110,6 @@ final class ShippedAgentTemplates
     /** The standard language of the installation (APP_LOCALE); English for a language the app has no texts in. */
     public static function installationLocale(): string
     {
-        return Locale::tryFrom((string) config('app.default_locale'))->value ?? Locale::EN->value;
+        return LocaleCode::tryFrom((string) config('app.default_locale'))->value ?? app(Locales::class)->source()->code;
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\ReviewRegistration;
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Models\User;
 use App\Notifications\AccountApproved;
 use App\Notifications\AccountRejected;
@@ -46,7 +46,7 @@ class AccountLocaleAndReviewTest extends TestCase
     {
         Notification::fake();
 
-        $invited = app(UserInvitation::class)->invite('Fritz', 'fritz@example.com', null, Locale::EN);
+        $invited = app(UserInvitation::class)->invite('Fritz', 'fritz@example.com', null, LocaleCode::from('en'));
         $this->assertSame('en', $invited->fresh()->locale);
 
         $this->artisan('app:create-admin', ['name' => 'Ada Admin', 'email' => 'ada@example.com', '--password' => true])

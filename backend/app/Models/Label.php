@@ -39,7 +39,7 @@ class Label extends Model
     public function displayName(): string
     {
         $names = (array) $this->names;
-        $projectLocale = $this->relationLoaded('project') ? $this->project?->locale->value : null;
+        $projectLocale = $this->relationLoaded('project') ? $this->project?->locale : null;
 
         foreach ([app()->getLocale(), $projectLocale, 'en'] as $locale) {
             if ($locale !== null && ($names[$locale] ?? '') !== '') {

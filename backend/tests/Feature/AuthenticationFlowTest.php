@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Enums\UserRole;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Models\User;
@@ -369,7 +369,7 @@ class AuthenticationFlowTest extends TestCase
     public function test_after_an_expired_invitation_forgot_password_sets_the_password(): void
     {
         Notification::fake();
-        $user = app(UserInvitation::class)->invite('Fritz', 'fritz@example.com', $this->systemRole(UserRole::MITGLIED), Locale::DE);
+        $user = app(UserInvitation::class)->invite('Fritz', 'fritz@example.com', $this->systemRole(UserRole::MITGLIED), LocaleCode::from('de'));
         $this->travel(8)->days();
 
         $this->postJson('/forgot-password', ['email' => $user->email])->assertOk();

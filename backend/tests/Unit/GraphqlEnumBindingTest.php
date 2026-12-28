@@ -9,7 +9,6 @@ use App\Enums\InvoiceStatus;
 use App\Enums\ItemStatus;
 use App\Enums\KanbanPerson;
 use App\Enums\KanbanScope;
-use App\Enums\Locale;
 use App\Enums\Right;
 use App\Enums\TaskStatus;
 use App\Support\PlannerRights;
@@ -30,7 +29,6 @@ class GraphqlEnumBindingTest extends TestCase
         return [
             'ItemStatus' => [ItemStatus::class],
             'TaskStatus' => [TaskStatus::class],
-            'Locale' => [Locale::class],
             'InvoiceStatus' => [InvoiceStatus::class],
             'IdeaKind' => [IdeaKind::class],
             'KanbanScope' => [KanbanScope::class],

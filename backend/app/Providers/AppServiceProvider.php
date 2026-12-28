@@ -6,6 +6,7 @@ use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
 use App\Core\Addressbook\AddressbookRight;
 use App\Core\Agents\AgentAreas;
+use App\Core\Locales;
 use App\Core\Mcp\McpRegistry;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
@@ -53,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // One list of languages for backend, frontend and manual (Auftrag 164).
+        $this->app->singleton(Locales::class, fn (): Locales => Locales::fromFile(base_path('../config/locales.json')));
+
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
 

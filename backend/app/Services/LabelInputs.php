@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Enums\LabelColor;
-use App\Enums\Locale;
 use App\Planer\PlanerLimits;
+use App\Planer\PlanLocales;
 use App\Planer\TemplateContent;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -126,7 +126,7 @@ final class LabelInputs
             [$code, $name] = is_array($entry) ? [(string) $entry['locale'], $entry['name']] : [(string) $language, $entry];
             $name = trim((string) $name);
 
-            if (Locale::tryFrom($code) === null || $name === '' || mb_strlen($name) > TemplateContent::NAME_MAX) {
+            if (! PlanLocales::has($code) || $name === '' || mb_strlen($name) > TemplateContent::NAME_MAX) {
                 throw ValidationException::withMessages(["{$where}.names.{$code}" => __('labels.name_invalid')]);
             }
             if (isset($names[$code])) {

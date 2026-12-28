@@ -2,6 +2,7 @@
 
 namespace App\Assistant;
 
+use App\Core\Locales;
 use App\Core\Rights\CoreRight;
 use App\Core\Search\GlobalSearch;
 use App\Core\Search\RefParser;
@@ -67,7 +68,11 @@ class AssistantPrompt
 
     private function instructions(AssistantRequest $request): string
     {
-        $language = $request->locale === 'en' ? 'English' : 'German (Swiss spelling: "ss" instead of "ß")';
+        $language = match ($request->locale) {
+            'de' => 'German (Swiss spelling: "ss" instead of "ß")',
+            'en' => 'English',
+            default => app(Locales::class)->find($request->locale)->name ?? 'English',
+        };
         $targetFlag = $this->targetFlag($request->targetKind ?? PlanTargetKind::TODO);
         $targetInstructions = match ($request->targetKind) {
             null => 'The target kind is automatic. Plan a whole project or the full hierarchy requested, including milestones, todos and tasks as appropriate.',
@@ -249,7 +254,7 @@ class AssistantPrompt
             ->map(fn (array $label): string => "- {$label['key']}: ".($label['names'][$document['project']['locale']] ?? $label['names']['en'] ?? $label['key']).(isset($label['category']) ? " ({$label['category']})" : ''))
             ->implode("\n");
 
-        return "<project id=\"{$project->getKey()}\" name=\"{$project->name}\" locale=\"{$project->locale->value}\">\n"
+        return "<project id=\"{$project->getKey()}\" name=\"{$project->name}\" locale=\"{$project->locale}\">\n"
             ."The person in this project: {$may}.\n"
             ."People of the project (only these can be assigned; give the e-mail in assigneeEmail):\n{$people}\n"
             .'Labels (keys):'."\n".($labels === '' ? '(none)' : $labels)."\n"

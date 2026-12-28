@@ -261,7 +261,6 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Enums\InvoiceStatus` | app | billing (optional module) | billing module (later) | – | – |
 | `Enums\ItemStatus` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
 | `Enums\LabelColor` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
-| `Enums\Locale` | core | language, system role, activity | `core` package | – | K6 |
 | `Enums\ProjectRole` | core | shipped roles in an area; a project is one kind of area (`RightsScope`) | `core` package | – | K6 |
 | `Enums\ReleaseStatus` | app | domain term (status, document, idea, label, release) | – (stays in the planner) | – | – |
 | `Enums\Right` | app | the rights of the planner, registered through `Support\PlannerRights` | – (stays in the planner) | – | – |
