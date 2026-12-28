@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\LocaleCode;
 use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
-use App\Enums\Locale;
 use App\Models\Concerns\VisibleToViewer;
 use App\Observers\ProjectObserver;
 use Database\Factories\ProjectFactory;
@@ -44,10 +44,19 @@ class Project extends Model implements RightsScope
     protected function casts(): array
     {
         return [
-            'locale' => Locale::class,
             'description' => RichTextCast::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The language of the project's mails. Only a language of the list (LocaleCode) can be set.
+     *
+     * @return Attribute<string, string|LocaleCode>
+     */
+    protected function locale(): Attribute
+    {
+        return Attribute::make(set: fn (string|LocaleCode $value): string => LocaleCode::from((string) $value)->value);
     }
 
     /**

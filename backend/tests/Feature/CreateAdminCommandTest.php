@@ -96,7 +96,7 @@ class CreateAdminCommandTest extends TestCase
     {
         $this->artisan('app:create-admin', ['name' => 'A', 'email' => self::EMAIL])->assertFailed();
         $this->artisan('app:create-admin', ['name' => 'Anna Admin', 'email' => 'not-an-email'])->assertFailed();
-        $this->artisan('app:create-admin', ['name' => 'Anna Admin', 'email' => self::EMAIL, '--locale' => 'fr'])->assertFailed();
+        $this->artisan('app:create-admin', ['name' => 'Anna Admin', 'email' => self::EMAIL, '--locale' => 'xx'])->assertFailed();
 
         $this->assertSame(0, User::count());
     }

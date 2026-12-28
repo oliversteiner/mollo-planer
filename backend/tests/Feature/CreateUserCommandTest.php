@@ -92,7 +92,7 @@ class CreateUserCommandTest extends TestCase
             'agent name' => ['name' => 'Tina Test', 'email' => 'tina@agent.invalid'],
             'taken address' => ['name' => 'Tina Test', 'email' => 'taken@example.com'],
             'bad address' => ['name' => 'Tina Test', 'email' => 'keine-adresse'],
-            'language' => ['name' => 'Tina Test', 'email' => self::EMAIL, '--locale' => 'fr'],
+            'language' => ['name' => 'Tina Test', 'email' => self::EMAIL, '--locale' => 'xx'],
             'verified without password' => ['name' => 'Tina Test', 'email' => self::EMAIL, '--verified' => true],
             'password without a terminal' => ['name' => 'Tina Test', 'email' => self::EMAIL, '--password' => true, '--no-interaction' => true],
         ];

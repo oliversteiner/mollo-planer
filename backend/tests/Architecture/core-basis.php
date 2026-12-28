@@ -22,7 +22,6 @@ use App\Console\Commands\UserTwoFactor;
 use App\Console\Concerns\AsksBeforeWriting;
 use App\Console\Concerns\ManagesUserAccounts;
 use App\Console\ConsoleLocale;
-use App\Enums\Locale;
 use App\Enums\ProjectRole;
 use App\Enums\TwoFactorAction;
 use App\Enums\UserActivity;
@@ -166,7 +165,6 @@ return [
     AsksBeforeWriting::class,
     ManagesUserAccounts::class,
     ConsoleLocale::class,
-    Locale::class,
     TwoFactorAction::class,
     UserActivity::class,
     UserRole::class,

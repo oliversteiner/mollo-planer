@@ -3,7 +3,6 @@
 namespace App\Planer;
 
 use App\Enums\LabelColor;
-use App\Enums\Locale;
 
 /**
  * The content of a template: a planer-v2 document with the fixed values of
@@ -200,7 +199,7 @@ final class TemplateContent
         if (! is_string($project['name'] ?? null) || $project['name'] === '') {
             $problems[] = 'project.name is missing';
         }
-        if (Locale::tryFrom($locale) === null) {
+        if (! PlanLocales::has($locale)) {
             $problems[] = 'project.locale must be de or en';
         }
         if (($project['members'] ?? []) !== []) {
@@ -279,7 +278,7 @@ final class TemplateContent
             foreach ((array) ($label['names'] ?? []) as $language => $name) {
                 $length = mb_strlen((string) $name);
 
-                if (Locale::tryFrom((string) $language) === null || $length < 1 || $length > self::NAME_MAX) {
+                if (! PlanLocales::has((string) $language) || $length < 1 || $length > self::NAME_MAX) {
                     $problems[] = "project.labels.{$i}.names.{$language} is not 1 to 40 characters in de or en";
                 }
                 $lower = mb_strtolower((string) $name);

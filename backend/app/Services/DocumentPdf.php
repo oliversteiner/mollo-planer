@@ -66,10 +66,10 @@ final class DocumentPdf
         ));
     }
 
-    /** The language of the project (en or de). */
+    /** The language of the project. */
     private function localeOf(Project $project): string
     {
-        return $project->getAttribute('locale')->value;
+        return $project->locale;
     }
 
     /** A file name from the title, without characters a download name must not have. */

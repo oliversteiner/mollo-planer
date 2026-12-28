@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Core\Agents\AgentProfile;
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Enums\UserActivity;
 use App\Models\Concerns\HasPlannerRelations;
 use App\Models\Concerns\HasRole;
@@ -133,7 +133,7 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
      */
     public function mailLocale(): string
     {
-        return Locale::tryFrom((string) $this->getAttribute('locale'))->value ?? app()->getLocale();
+        return LocaleCode::tryFrom((string) $this->getAttribute('locale'))->value ?? app()->getLocale();
     }
 
     /**
@@ -143,7 +143,7 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
      */
     public function accountLocale(): string
     {
-        return Locale::tryFrom((string) $this->getAttribute('locale'))->value ?? (string) config('app.default_locale');
+        return LocaleCode::tryFrom((string) $this->getAttribute('locale'))->value ?? (string) config('app.default_locale');
     }
 
     /**

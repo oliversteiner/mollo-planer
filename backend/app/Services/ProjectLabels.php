@@ -36,7 +36,7 @@ class ProjectLabels
     {
         DB::transaction(function () use ($project, $labels, $field): void {
             $existing = $project->labels()->get();
-            $normalized = LabelInputs::normalize($labels, $existing->pluck('key')->all(), $project->locale->value, $field);
+            $normalized = LabelInputs::normalize($labels, $existing->pluck('key')->all(), $project->locale, $field);
 
             $this->write($project, $existing->keyBy('key'), $normalized, []);
             $this->revision->touch($project->getKey());
@@ -95,7 +95,7 @@ class ProjectLabels
      */
     public function copyFromTemplate(Project $project, Template $template): void
     {
-        $this->write($project, collect(), $this->fromTemplate($template, $project->locale->value), []);
+        $this->write($project, collect(), $this->fromTemplate($template, $project->locale), []);
     }
 
     /**
@@ -124,7 +124,7 @@ class ProjectLabels
     {
         DB::transaction(function () use ($project, $template, $replace): void {
             $existing = $project->labels()->withCount('tasks')->get()->keyBy('key');
-            $wanted = $this->fromTemplate($template, $project->locale->value);
+            $wanted = $this->fromTemplate($template, $project->locale);
 
             if ($replace) {
                 $keep = $existing->diffKeys(array_flip(array_column($wanted, 'key')))->filter(fn (Label $label): bool => $label->tasks_count > 0);

@@ -33,7 +33,7 @@ abstract class TaskNotification extends Notification implements ShouldQueue
     public function __construct(public readonly Task $task, public readonly string $actorName)
     {
         $this->afterCommit();
-        $this->locale($task->owningProject()->locale->value);
+        $this->locale($task->owningProject()->locale);
     }
 
     /**

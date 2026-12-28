@@ -192,6 +192,6 @@ class Role extends Model
     {
         $locale ??= app()->getLocale();
 
-        return $this->names[$locale] ?? $this->names['de'] ?? $this->key;
+        return $this->names[$locale] ?? $this->names['en'] ?? $this->names['de'] ?? $this->key;
     }
 }

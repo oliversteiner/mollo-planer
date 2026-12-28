@@ -140,7 +140,7 @@ class IdeaTemplateLabelsTest extends GraphQLTestCase
 
         $projectId = $this->adopt($this->idea(locale: null), ['template' => $this->template()->id])->json('data.adoptIdea.projectId');
 
-        $this->assertSame('en', Project::query()->findOrFail($projectId)->locale->value);
+        $this->assertSame('en', Project::query()->findOrFail($projectId)->locale);
         $this->assertSame('Fehler', Label::query()->where('project_id', $projectId)->where('key', 'bug')->sole()->names['en'] ?? null);
     }
 

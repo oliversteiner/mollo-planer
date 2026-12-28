@@ -2,7 +2,7 @@
 
 namespace App\GraphQL\Mutations;
 
-use App\Enums\Locale;
+use App\Core\LocaleCode;
 use App\Enums\UserActivity;
 use App\Models\Role;
 use App\Models\User;
@@ -32,7 +32,7 @@ class CreateUser
             $args['name'],
             $args['email'],
             $role,
-            Locale::tryFrom(app()->getLocale()) ?? Locale::DE,
+            LocaleCode::tryFrom(app()->getLocale()) ?? LocaleCode::default(),
             $activity,
         ));
     }

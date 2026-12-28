@@ -13,12 +13,6 @@ parameters:
 			path: app/Assistant/AssistantPrompt.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Assistant/AssistantPrompt.php
-
-		-
 			message: '#^Offset ''milestones'' on array\{\}\|string on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 3
@@ -48,12 +42,6 @@ parameters:
 			identifier: instanceof.alwaysFalse
 			count: 1
 			path: app/Assistant/ClaudeClient.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Assistant/DraftProcessor.php
 
 		-
 			message: '#^Offset ''milestones'' on string on left side of \?\? does not exist\.$#'
@@ -92,26 +80,20 @@ parameters:
 			path: app/GraphQL/Mutations/AiContextMutations.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
+			message: '#^Cannot unset offset ''description'' on array\{name\: string, locale\: string, members\: array\{\}\}\.$#'
+			identifier: unset.offset
 			count: 1
 			path: app/GraphQL/Mutations/CreateProject.php
 
 		-
-			message: '#^Cannot unset offset ''description'' on array\{name\: string, locale\: mixed, members\: array\{\}\}\.$#'
-			identifier: unset.offset
+			message: '#^Offset ''labels'' on array\{name\: string, locale\: string, members\: array\{\}\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
 			count: 1
 			path: app/GraphQL/Mutations/CreateProject.php
 
 		-
 			message: '#^Empty array passed to foreach\.$#'
 			identifier: foreach.emptyArray
-			count: 1
-			path: app/GraphQL/Mutations/CreateProject.php
-
-		-
-			message: '#^Offset ''labels'' on array\{name\: string, locale\: mixed, members\: array\{\}\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/GraphQL/Mutations/CreateProject.php
 
@@ -234,12 +216,6 @@ parameters:
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: app/Models/Label.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
 			path: app/Models/Milestone.php
 
 		-
@@ -271,12 +247,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: app/Notifications/TaskAssigned.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Notifications/TaskNotification.php
 
 		-
 			message: '#^Parameter \#2 \$group of method App\\Services\\Ordering\:\:close\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Milestone\> given\.$#'
@@ -359,7 +329,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 3
 			path: app/Planer/Export.php
 
 		-
@@ -461,7 +431,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 1
 			path: app/Planer/Import.php
 
 		-
@@ -690,7 +660,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 1
 			path: app/Services/ProjectLabels.php
 
 		-
