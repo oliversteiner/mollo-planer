@@ -21,9 +21,9 @@ const emit = defineEmits<{
   reactivate: [agent: Agent]
 }>()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const state = computed(() => accessStateOf(props.agent.accessState))
 const accessLabel = computed(() => t(`agents.access.state.${state.value}`))

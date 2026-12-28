@@ -16,8 +16,8 @@ type Agent = NonNullable<AgentPageQuery['agent']>
 
 const props = defineProps<{ agent: Agent }>()
 
-const { t, localeProperties, locale } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t, locale } = useI18n()
+const language = useRegion()
 const toast = useToast()
 const apiBase = useApiBase()
 
@@ -26,7 +26,7 @@ const { mutate: createAgentToken } = useMutation(createAgentTokenMutation, optio
 const { mutate: revokeAgentToken } = useMutation(revokeAgentTokenMutation, options)
 
 const serverAddress = computed(() => `${apiBase.replace(/\/$/, '')}/mcp`)
-const guideUrl = computed(() => (locale.value === 'en' ? '/mcp/' : '/mcp/de/'))
+const guideUrl = computed(() => (locale.value === 'de' ? '/mcp/de/' : '/mcp/'))
 
 const accessName = ref('')
 const nameTouched = ref(false)

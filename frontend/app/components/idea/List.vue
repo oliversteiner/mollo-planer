@@ -27,14 +27,14 @@ const props = defineProps<{
 }>()
 type Filter = 'FOR_ME' | 'ALL' | 'OPEN' | 'ADOPTED' | 'DISCARDED'
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const { viewer, can } = useViewer()
 /** Capturing an idea needs ideas.create; people without it only read what is shown to the project. */
 const canCreate = computed(() => can('IDEAS_CREATE'))
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 /** The filter in the address (for a link and for Back): ?filter=for-me. Without it «For me» when proposals wait, else «Open». */
 const filterKeys: Record<string, Filter> = { 'for-me': 'FOR_ME', 'all': 'ALL', 'open': 'OPEN', 'adopted': 'ADOPTED', 'discarded': 'DISCARDED' }

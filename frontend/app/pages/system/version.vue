@@ -10,18 +10,18 @@ import { CHANGE_KINDS, type AppVersion, type ChangeKind, currentVersion, formatR
  * until the filter is switched on. The text and the release notes come from
  * docs/entwicklung.md (app/data/versions.json).
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 
 useHead({ title: () => t('systemVersion.title') })
 
-const locale = computed(() => localeProperties.value.language ?? 'de-CH')
+const region = useRegion()
 const versions = sortVersions((data as VersionFile).versions)
 const current = currentVersion(versions)
 const currentNumber = current ? versionNumber(current) : null
 
 /** This installation (Auftrag 109): version, build and commit, build date, environment; the identifier can be copied. */
 const { info: buildInfo, load: loadBuildInfo, copyIdentifier } = useBuildInfo()
-const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, locale.value, t))
+const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, region.value, t))
 const buildEnvironment = computed(() => environmentLabel(buildInfo.value?.environment))
 const copyButtonId = useId()
 onMounted(() => {
@@ -41,7 +41,7 @@ const steps = computed<VersionStep[]>(() => visibleVersions.value.slice().revers
   return {
     value: versionNumber(version),
     title: versionNumber(version),
-    date: released ? (formatReleaseDate(version.releasedOn, locale.value) ?? undefined) : t('systemVersion.planned'),
+    date: released ? (formatReleaseDate(version.releasedOn, region.value) ?? undefined) : t('systemVersion.planned'),
     completed: released,
     version
   }

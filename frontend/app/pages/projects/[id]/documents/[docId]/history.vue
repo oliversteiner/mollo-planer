@@ -8,11 +8,11 @@ import { formatDateTime } from '~/utils/dates'
  * content. Two versions can be chosen and compared; the content of those two is loaded then, not before. With the
  * level EDIT a version can be brought back: that makes a NEW version with the old content, nothing is overwritten.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
 const { projectId } = useProject()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const documentId = computed(() => String(route.params.docId))
 const { result, loading } = useQuery(documentVersionsQuery, () => ({ id: documentId.value }), { fetchPolicy: 'cache-and-network' })

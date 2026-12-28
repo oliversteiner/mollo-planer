@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { appPackages } from './scripts/app-packages.mjs'
 import { resolveIconSource } from './scripts/icon-source.mjs'
+import { interfaceLocales, readLocales } from './scripts/locales.mjs'
 
 // Icons: Font Awesome Pro "Duotone Light" from frontend/vendor (private repository, `npm run icons:fetch`), else
 // Font Awesome Free. The source and the style are decided in scripts/icon-source.mjs. A deployment sets
@@ -10,6 +11,17 @@ const iconSource = resolveIconSource(fileURLToPath(new URL('.', import.meta.url)
 // The Markdown view of a planer file is the one of tools/planer (docs/auftrag-m4.md §7): only
 // modules without node: imports (render-planer, planer-words) are used in the browser.
 const planerCore = fileURLToPath(new URL('../tools/planer/core', import.meta.url))
+
+// The languages of the interface; one without its file in i18n/locales is left out.
+const localeList = readLocales()
+const { locales, missing: missingLocales } = interfaceLocales(
+  localeList,
+  fileURLToPath(new URL('./i18n/locales', import.meta.url)),
+  { drafts: process.env.NODE_ENV === 'development' }
+)
+if (missingLocales.length > 0) {
+  console.warn(`Languages without texts in i18n/locales, left out: ${missingLocales.join(', ')}`)
+}
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -150,18 +162,18 @@ export default defineNuxtConfig({
   },
 
   i18n: {
-    locales: [
-      { code: 'de', language: 'de-CH', name: 'Deutsch', file: 'de.json' },
-      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' }
-    ],
-    defaultLocale: 'de',
+    // One list for backend, frontend and manual: config/locales.json (docs/languages.md).
+    locales,
+    // A layer may bring texts in more languages than the app offers.
+    bundle: { onlyLocales: locales.map(locale => locale.code) },
+    defaultLocale: localeList.default,
     // No locale in the URL: the links in the mails (/invitation, /reset-password,
     // /projects/:id/kanban) must work as they are.
     strategy: 'no_prefix',
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'locale',
-      fallbackLocale: 'de'
+      fallbackLocale: localeList.default
     }
   }
 })

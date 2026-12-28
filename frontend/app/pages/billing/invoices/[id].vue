@@ -18,7 +18,8 @@ import { formatMoney } from '~/utils/money'
  * issue after a question (final). Issued: the items as frozen, the kept PDF, «paid» with a date, «cancel» with a
  * reason. Nothing else changes after issuing (the backend refuses it too).
  */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const route = useRoute()
 const toast = useToast()
 const id = computed(() => String(route.params.id))
@@ -68,7 +69,7 @@ const groups = computed(() => {
 })
 
 function money(cents: number): string {
-  return formatMoney(cents, locale.value)
+  return formatMoney(cents, region.value)
 }
 
 function itemsInput(without?: string) {
@@ -276,11 +277,11 @@ const address = computed(() => {
           </dd>
           <template v-if="invoice.issueDate">
             <dt>{{ t('billing.invoices.issueDate') }}</dt>
-            <dd>{{ formatDate(invoice.issueDate, locale) }}</dd>
+            <dd>{{ formatDate(invoice.issueDate, region) }}</dd>
           </template>
           <template v-if="invoice.dueDate">
             <dt>{{ t('billing.invoices.dueDate') }}</dt>
-            <dd>{{ formatDate(invoice.dueDate, locale) }}</dd>
+            <dd>{{ formatDate(invoice.dueDate, region) }}</dd>
           </template>
           <template v-if="invoice.reference">
             <dt>{{ t('billing.invoice.reference') }}</dt>
@@ -290,7 +291,7 @@ const address = computed(() => {
           </template>
           <template v-if="invoice.paidAt">
             <dt>{{ t('billing.invoice.paidAt') }}</dt>
-            <dd>{{ formatDate(invoice.paidAt, locale) }}</dd>
+            <dd>{{ formatDate(invoice.paidAt, region) }}</dd>
           </template>
           <template v-if="invoice.cancelReason">
             <dt>{{ t('billing.invoice.cancelReason') }}</dt>

@@ -16,7 +16,7 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const toast = useToast()
 
-const guideUrl = computed(() => (locale.value === 'en' ? '/mcp/' : '/mcp/de/'))
+const guideUrl = computed(() => (locale.value === 'de' ? '/mcp/de/' : '/mcp/'))
 const preselected = tokenStoreSystem(navigator.userAgent)
 /** wa-tab-group opens its first tab when none is named; the name of no tab leaves all of them closed. */
 const NO_TAB = 'none'

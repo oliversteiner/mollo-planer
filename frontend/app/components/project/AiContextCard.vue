@@ -18,7 +18,8 @@ import { AI_CONTEXT_LIMIT, contextCharacters, fileProblem } from '~/utils/ai-con
  */
 const props = defineProps<{ projectId: string }>()
 
-const { t, n, localeProperties } = useI18n()
+const { t, n } = useI18n()
+const region = useRegion()
 const toast = useToast()
 const { errors, pending, run } = useGraphqlForm()
 
@@ -43,7 +44,7 @@ const fileInfo = computed(() => {
   const count = n((context.fileText ?? '').length)
 
   return context.fileUploadedAt
-    ? t('aiContext.fileInfo', { date: formatDateTime(context.fileUploadedAt, localeProperties.value.language ?? 'de-CH'), count })
+    ? t('aiContext.fileInfo', { date: formatDateTime(context.fileUploadedAt, region.value), count })
     : t('aiContext.fileInfoNoDate', { count })
 })
 

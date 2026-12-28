@@ -9,9 +9,9 @@ import { formatDate } from '~/utils/dates'
  * The numbers come counted from the backend (the trash left out); every bar also has its number next to it.
  * The course shows the tasks done per week; tasks done before the time was recorded have none and are not in it.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const { projectId } = useProject()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const { result, loading } = useQuery(projectStatisticsQuery, () => ({ projectId: projectId.value }), { fetchPolicy: 'cache-and-network' })
 const stats = computed(() => result.value?.projectStatistics)

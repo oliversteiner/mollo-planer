@@ -8,7 +8,7 @@ import { formatDateTime } from '~/utils/dates'
  * two-factor authentication is required, removing the last factor locks
  * the session until a new one is set up.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const { twoFactorEnabled, load } = useViewer()
 const { recoveryCodes, regenerateRecoveryCodes, disableTwoFactor, removePasskey } = useSecurity()
@@ -17,7 +17,7 @@ const { result, refetch } = useQuery(securityQuery, null, { fetchPolicy: 'networ
 const me = computed(() => result.value?.me)
 const passkeys = computed(() => me.value?.passkeys ?? [])
 const factorCount = computed(() => (me.value?.twoFactorConfirmed ? 1 : 0) + passkeys.value.length)
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const settingUp = ref(false)
 const shownCodes = ref<string[] | null>(null)

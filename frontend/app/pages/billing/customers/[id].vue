@@ -7,7 +7,8 @@ import { formatDate } from '~/utils/dates'
 import { formatMoney } from '~/utils/money'
 
 /** One customer (Auftrag 39 D): the address, its projects and its invoices. */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const route = useRoute()
 const toast = useToast()
 const id = computed(() => String(route.params.id))
@@ -115,8 +116,8 @@ useHead({ title: () => title.value })
             <NuxtLink :to="`/billing/invoices/${invoice.id}`">
               {{ invoice.number ?? t('billing.invoices.draft') }}
             </NuxtLink>
-            <span class="wa-color-text-quiet">{{ invoice.issueDate ? formatDate(invoice.issueDate, locale) : '' }}</span>
-            <span class="customer-amount">{{ formatMoney(invoice.totalCents, locale) }}</span>
+            <span class="wa-color-text-quiet">{{ invoice.issueDate ? formatDate(invoice.issueDate, region) : '' }}</span>
+            <span class="customer-amount">{{ formatMoney(invoice.totalCents, region) }}</span>
             <BillingInvoiceStatusBadge
               :status="invoice.status"
               :overdue="invoice.overdue"

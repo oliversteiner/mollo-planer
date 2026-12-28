@@ -15,10 +15,10 @@ import { formatDate } from '~/utils/dates'
  * The page of one agent (docs/ux-agenten.md 7): head with identifier and launch command, then the sections Persona,
  * Projects, Access and Deactivate. Each section saves on its own; leaving with unsaved changes asks first.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 const id = computed(() => String(route.params.id))
 
 const { result, loading } = useQuery(agentQuery, () => ({ id: id.value }), { fetchPolicy: 'cache-and-network' })

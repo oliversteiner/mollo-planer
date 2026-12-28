@@ -12,7 +12,7 @@ import { formatDateTime, isAtOrAfter } from '~/utils/dates'
  */
 const props = defineProps<{ projectId: string }>()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const { errors, pending: saving, run } = useGraphqlForm()
 
@@ -52,7 +52,7 @@ const kinds = computed(() => [
 const github = computed(() => form.kind === 'GITHUB')
 const secretSaved = computed(() => !!saved.value?.hasSecret && saved.value.kind === form.kind && !replacing.value)
 const dirty = computed(() => !saved.value || saved.value.kind !== form.kind || saved.value.target !== form.target.trim() || form.secret !== '')
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 // The notification is no part of the plan: only its own query is loaded again.
 const refresh = { refetchQueries: [{ query: projectWebhookQuery, variables: { id: props.projectId } }], awaitRefetchQueries: true }

@@ -8,7 +8,8 @@ import { formatMoney } from '~/utils/money'
  * grouped by customer and project with sums. Chosen milestones of one customer become a draft. Hints name done
  * milestones that lack a price, and projects that lack a customer.
  */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const toast = useToast()
 
 useHead({ title: () => t('billing.billable.title') })
@@ -66,7 +67,7 @@ async function create(customerId: string): Promise<void> {
 }
 
 function money(cents: number): string {
-  return formatMoney(cents, locale.value)
+  return formatMoney(cents, region.value)
 }
 </script>
 

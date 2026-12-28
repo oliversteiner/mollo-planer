@@ -8,10 +8,10 @@ import { formatDateTime } from '~/utils/dates'
  * then acts with your permissions. A token is shown once and expires after
  * 90 days.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const apiBase = useApiBase()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const { result, refetch } = useQuery(apiTokensQuery, null, { fetchPolicy: 'network-only' })
 const tokens = computed(() => result.value?.me.apiTokens ?? [])

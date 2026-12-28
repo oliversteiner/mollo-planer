@@ -23,12 +23,13 @@ const props = withDefaults(defineProps<{
   heading?: boolean
 }>(), { heading: true })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const toast = useToast()
 
 /** Texts of the exported files, in the UI language. */
 const labels = computed<ShareLabels>(() => ({
-  locale: locale.value,
+  locale: region.value,
   assignee: t('task.share.labels.assignee'),
   status: t('task.share.labels.status'),
   project: t('task.share.labels.project'),

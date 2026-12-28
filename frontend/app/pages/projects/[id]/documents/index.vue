@@ -12,9 +12,9 @@ const KINDS: DocumentKind[] = ['PROCEDURE', 'MINUTES', 'ANALYSIS', 'CONCEPT', 'O
  * owner, who may do what and the last change. Whoever may see the project's documents sees the list; creating one
  * needs document.create. The content is not loaded here.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const { projectId, can } = useProject()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 /** "all" stands for "no filter" (a select cannot hold null). */
 const kindFilter = ref('all')

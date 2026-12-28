@@ -51,7 +51,8 @@ const emit = defineEmits<{
   'update:projectId': [projectId: string | null]
 }>()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 
 const targetKindItems = computed(() => [
   { label: t('assistant.chat.targetAutomatic'), value: '' },
@@ -85,7 +86,7 @@ const voiceHintSeen = ref(false)
 const voiceId = useId()
 
 const speech = useSpeechInput(
-  () => localeProperties.value.language ?? 'de-CH',
+  () => region.value,
   (text) => {
     input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text
   }

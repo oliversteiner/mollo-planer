@@ -23,7 +23,7 @@ const { resolveClient } = useApolloClient()
 const { can: canSystem } = useViewer()
 const { errors, pending: saving, run } = useGraphqlForm()
 
-const language = ref<'de' | 'en'>(locale.value === 'en' ? 'en' : 'de')
+const language = ref<'de' | 'en'>(locale.value === 'de' ? 'de' : 'en')
 const legend = ref(false)
 const busy = ref(false)
 const importing = ref(false)

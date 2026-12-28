@@ -6,6 +6,7 @@ import { buildLabel, buildsDiffer, parseBuildInfo, type BuildInfo } from '~/util
  * GraphQL endpoint answer. Plain requests only; nothing is read or changed.
  */
 const { t } = useI18n()
+const region = useRegion()
 const roleName = useRoleName()
 const resolvedApiBase = useApiBase()
 const { viewer } = useViewer()
@@ -83,7 +84,7 @@ async function checkFrontend(): Promise<void> {
 
 async function runChecks(): Promise<void> {
   await Promise.all([checkFrontend(), checkBackendAndDatabase(), checkGraphql()])
-  lastChecked.value = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  lastChecked.value = new Date().toLocaleTimeString(region.value, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
 onMounted(() => {
