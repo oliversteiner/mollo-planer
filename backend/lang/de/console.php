@@ -288,4 +288,22 @@ return [
         ],
         'admin_hint' => 'Admins: mit dem Passwort anmelden und 2FA oder einen Passkey neu einrichten. Das Passwort bleibt.',
     ],
+    'locale_check' => [
+        'unknown' => 'config/locales.json kennt keine Sprache «:code».',
+        'format' => 'Das Format ist text oder json.',
+        'summary' => ':code (:status): :percent % übersetzt, :errors Fehler, :warnings Warnungen, :notes Hinweise',
+        'no_glossary' => 'Glossar-Prüfung übersprungen: kein lesbares `docs/glossary.md` (Auftrag 162)',
+        'rules' => [
+            'missing' => 'Schlüssel fehlt',
+            'extra' => 'nicht in der Quelle',
+            'placeholders' => 'andere Platzhalter als die Quelle',
+            'plural' => 'Plural-Formen',
+            'empty' => 'leer',
+            'identical' => 'gleich wie die Quelle',
+            'length' => 'viel länger als die Quelle',
+            'key' => 'Schlüssel ist nicht englisch',
+            'word' => 'Wort, das das Glossar meidet',
+            'chapter' => 'Kapitel des Handbuchs fehlt',
+        ],
+    ],
 ];

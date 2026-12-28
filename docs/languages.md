@@ -38,10 +38,22 @@ The manual (`frontend/scripts/manual/`) is built in every language with `ui` tha
 
 The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2 and of the enum `Locale` of the API.
 
-## Rules for keys
+## Check
 
-The rules are in `App\Core\Translation\KeyRules`, the test `tests/Unit/Core/TranslationKeysTest.php` applies them:
+`php artisan locale:check {code?} {--format=text|json}` in `backend/` compares every language with the source: backend, frontend, layers and the chapters of the manual. The rules are in `App\Core\Translation` (`LocaleChecker`, `KeyRules`, `MessageRules`); the tests and the CI call the same command.
 
-- Every language has the keys of the source, no more and no fewer.
-- Keys are English. A word counts as foreign when it stands in a text of a translation and in no English text. An English word that only the translations happen to use goes on the list `ENGLISH_WORDS`.
-- Names in capitals (`role.MITGLIED`) are values of the API and keep their name.
+| Rule | Worth |
+|---|---|
+| Same keys as the source, no more and no fewer | error |
+| Same placeholders (`:name`, `{name}`, `{count, plural, …}`) | error |
+| Plural forms of the language after CLDR: German and English two, French and Italian three; one more for a form of its own for zero | error |
+| No empty text | error |
+| Keys are English | error |
+| No word under «Do not use» in `docs/glossary.md`; without a readable glossary the check is skipped and says so | error |
+| Every chapter of the manual | error |
+| A sentence that is the same as the source (names, numbers and single words may be) | warning |
+| More than 150 % of the source and at least ten characters longer | warning |
+
+In a `beta` an error counts as a warning, in a `draft` as a note. Exit code: 0 nothing, 1 errors, 2 warnings only. Warnings are counted; `-v` lists them.
+
+**Keys are English:** a word counts as foreign when it stands in a text of a stable translation and in no English text. An English word that only the translations happen to use goes on the list `ENGLISH_WORDS` in `KeyRules`. Names in capitals (`role.MITGLIED`) are values of the API and keep their name.

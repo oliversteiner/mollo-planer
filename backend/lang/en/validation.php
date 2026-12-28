@@ -10,7 +10,7 @@ return [
     'confirmed' => 'The :attribute field confirmation does not match.',
     'current_password' => 'The password is incorrect.',
     'date' => 'The :attribute field must be a valid date.',
-    'dimensions' => 'The :attribute field has invalid image dimensions.',
+    'dimensions' => 'The image :attribute is too large (at most :max_width x :max_height pixels).',
     'email' => 'The :attribute field must be a valid email address.',
     'extensions' => 'The :attribute field must have one of the following extensions: :values.',
     'file' => 'The :attribute field must be a file.',

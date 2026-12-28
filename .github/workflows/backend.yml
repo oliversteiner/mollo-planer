@@ -45,6 +45,10 @@ jobs:
       - name: Static analysis (Larastan, with baseline)
         run: composer analyse
 
+      # Errors of a stable language fail; 2 means warnings only (docs/languages.md).
+      - name: Translations against the English source
+        run: php artisan locale:check || [ $? -eq 2 ]
+
   tests-sqlite:
     name: 'Backend: Tests (SQLite)'
     runs-on: ubuntu-latest

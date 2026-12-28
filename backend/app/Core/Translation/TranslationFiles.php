@@ -6,10 +6,13 @@ namespace App\Core\Translation;
  * The texts of the interface of one language: the PHP files of the backend, the JSON file of the frontend and those of
  * its layers. English is the source (Auftrag 132), every other language is a translation of it.
  *
- * lang/<locale>.json is not part of it: its keys are the English sentences of the packages, so the source has no such file.
+ * lang/<locale>.json translates sentences of the packages. Its keys are the English sentences, so the source has no such file.
  */
 final readonly class TranslationFiles
 {
+    /** The name of lang/<locale>.json */
+    public const string SENTENCES = 'backend/lang/*.json';
+
     /** @param string $root The folder of the repository, with backend/ and frontend/ in it. */
     public function __construct(private string $root) {}
 
@@ -23,6 +26,12 @@ final readonly class TranslationFiles
         $texts = [];
 
         foreach ($this->files($locale) as $name => $path) {
+            if ($name === self::SENTENCES) {
+                $texts[$name] = $this->sentences($locale);
+
+                continue;
+            }
+
             $data = str_ends_with($path, '.php')
                 ? require $path
                 : json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
@@ -40,6 +49,7 @@ final readonly class TranslationFiles
     {
         $patterns = [
             "backend/lang/{$locale}/*.php",
+            "backend/lang/{$locale}.json",
             "frontend/i18n/locales/{$locale}.json",
             "frontend/layers/*/i18n/locales/{$locale}.json",
         ];
@@ -56,6 +66,26 @@ final readonly class TranslationFiles
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * The sentences of the packages, English => translation. A dot in them is no level.
+     *
+     * @return array<string, string>
+     */
+    public function sentences(string $locale): array
+    {
+        $path = "{$this->root}/backend/lang/{$locale}.json";
+
+        return is_file($path) ? json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR) : [];
+    }
+
+    /**
+     * @return list<string> The chapters of the manual, "agenten.md"
+     */
+    public function chapters(string $locale): array
+    {
+        return array_map(basename(...), glob("{$this->root}/handbuch/{$locale}/*.md") ?: []);
     }
 
     /**
