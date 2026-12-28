@@ -39,7 +39,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const toast = useToast()
 const { can } = useViewer()
 const { errors, pending, run } = useGraphqlForm()
@@ -75,7 +76,7 @@ watch(() => props.target, (target) => {
   state.milestoneId = target?.parentId ?? props.milestones?.[0]?.id ?? ''
   state.releaseVersion = target?.item?.release?.version ?? ''
   state.releaseStatus = (target?.item?.release?.status?.toUpperCase() as ReleaseStatusInput | undefined) ?? ''
-  state.price = target?.item?.priceCents != null ? formatMoney(target.item.priceCents, locale.value) : ''
+  state.price = target?.item?.priceCents != null ? formatMoney(target.item.priceCents, region.value) : ''
 }, { immediate: true })
 
 const isNew = computed(() => !props.target?.item)

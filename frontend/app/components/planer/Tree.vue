@@ -23,8 +23,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [id: string] }>()
 
-const { t, locale, localeProperties } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t, locale } = useI18n()
+const language = useRegion()
 
 const labels = computed(() => new Map((props.document.project.labels ?? []).map(label => [label.key, label])))
 

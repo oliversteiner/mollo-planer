@@ -22,8 +22,8 @@ const props = defineProps<{
   }[]
 }>()
 
-const { t, localeProperties } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t } = useI18n()
+const language = useRegion()
 
 const draft = ref<Record<string, unknown> | null>(null)
 const editingId = ref<string | null>(null)

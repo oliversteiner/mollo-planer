@@ -15,8 +15,8 @@ const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR
 const ID = 91000
 
 const languages = [
-  { code: 'de', html: 'de', secret: 'KRSXG5CTMVRXEZL5' },
-  { code: 'en', html: 'en', secret: 'MFRGGZDFMZTWQ2L6' }
+  { code: 'de', html: 'de-CH', secret: 'KRSXG5CTMVRXEZL5' },
+  { code: 'en', html: 'en-GB', secret: 'MFRGGZDFMZTWQ2L6' }
 ] as const
 
 type Language = typeof languages[number]

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Choice of the interface language (remembered by the i18n module in a
- * cookie). With `label` the field shows it; without, it is named for screen
+ * cookie), each by its own name; a language with gaps is marked as beta. With `label` the field shows it; without, it is named for screen
  * readers only.
  */
 defineProps<{ label?: string }>()
@@ -9,8 +9,9 @@ defineProps<{ label?: string }>()
 const { t, locale, locales, setLocale } = useI18n()
 
 const items = computed(() => locales.value.map(entry => ({
-  label: typeof entry === 'string' ? entry : (entry.name ?? entry.code),
-  value: typeof entry === 'string' ? entry : entry.code
+  label: entry.name ?? entry.code,
+  value: entry.code,
+  description: entry.status === 'beta' ? t('settings.languageBeta') : undefined
 })))
 </script>
 
@@ -21,6 +22,6 @@ const items = computed(() => locales.value.map(entry => ({
     :label="label ?? t('settings.language')"
     :hide-label="!label"
     size="s"
-    @update:model-value="value => value && setLocale(value as 'de' | 'en')"
+    @update:model-value="value => value && setLocale(value as typeof locale)"
   />
 </template>

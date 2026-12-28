@@ -17,12 +17,12 @@ type Content = Record<string, unknown>
  * save one's own text as a new document. While typing a draft is kept in this browser; leaving with unsaved
  * changes is asked about.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
 const { projectId, loaded } = useProject()
 const { focusing, enterFocus, leaveFocus } = useViewMode()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 const documentId = computed(() => String(route.params.docId))
 const { result, loading, refetch } = useQuery(documentQuery, () => ({ id: documentId.value }), { fetchPolicy: 'cache-and-network' })

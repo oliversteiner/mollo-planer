@@ -7,7 +7,8 @@ import { buildLabel, builtAtLabel, environmentLabel } from '~/utils/build-info'
  * The frame of the planner: the shell of the kit (layers/core, AppShell) with what belongs to this app in its slots. The
  * entries of the menus are registered in plugins/menu.ts.
  */
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 const { viewer, can, testEnvironment } = useViewer()
 const { calm } = useViewMode()
 const zen = useZen()
@@ -56,7 +57,7 @@ const appVersion = currentVersion((versionData as VersionFile).versions)
 // Which build runs (Auftrag 109): the details sit in a tooltip on the version; copying lives on the version page.
 const { info: buildInfo, load: loadBuildInfo } = useBuildInfo()
 const versionTooltipId = useId()
-const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, localeProperties.value.language ?? 'de-CH', t))
+const buildDate = computed(() => builtAtLabel(buildInfo.value?.builtAt, region.value, t))
 const buildEnvironment = computed(() => environmentLabel(buildInfo.value?.environment))
 onMounted(() => {
   void loadBuildInfo()
@@ -138,7 +139,7 @@ onMounted(() => {
         >
           <VersionBadge
             :version="appVersion"
-            :locale="localeProperties.language ?? 'de-CH'"
+            :locale="region"
             :label="t('systemVersion.label')"
           />
         </NuxtLink>

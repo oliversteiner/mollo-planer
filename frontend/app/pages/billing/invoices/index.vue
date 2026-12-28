@@ -9,7 +9,8 @@ import { formatMoney } from '~/utils/money'
  * Invoices of the billing (Auftrag 39 D): number, customer, dates, total and status (overdue derived), filtered by
  * status, customer and year; the sums of what is open and overdue. Drafts come first.
  */
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 
 useHead({ title: () => t('billing.invoices.title') })
 
@@ -47,7 +48,7 @@ function customerName(customer: { company?: string | null, name: string }): stri
 }
 
 function money(cents: number): string {
-  return formatMoney(cents, locale.value)
+  return formatMoney(cents, region.value)
 }
 </script>
 
@@ -173,8 +174,8 @@ function money(cents: number): string {
               </NuxtLink>
             </th>
             <td>{{ customerName(invoice.customer) }}</td>
-            <td>{{ invoice.issueDate ? formatDate(invoice.issueDate, locale) : '–' }}</td>
-            <td>{{ invoice.dueDate ? formatDate(invoice.dueDate, locale) : '–' }}</td>
+            <td>{{ invoice.issueDate ? formatDate(invoice.issueDate, region) : '–' }}</td>
+            <td>{{ invoice.dueDate ? formatDate(invoice.dueDate, region) : '–' }}</td>
             <td class="invoices-cell-number">
               {{ money(invoice.totalCents) }}
             </td>

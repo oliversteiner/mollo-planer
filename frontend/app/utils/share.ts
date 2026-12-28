@@ -198,7 +198,7 @@ function foldIcalLine(line: string): string {
 // iCal (VEVENT for calendar apps, VTODO for reminders)
 // ---------------------------------------------------------------------------
 
-/** Due date as a readable date in the given locale, e.g. "15.06.2024" for de. */
+/** Due date as a readable date in the given region, e.g. "15.06.2024" for de-CH. */
 function formatDueDate(dateStr: string | null | undefined, locale: string): string | null {
   const match = dateStr?.match(/^(\d{4})-(\d{2})-(\d{2})/)
   if (!match) return null

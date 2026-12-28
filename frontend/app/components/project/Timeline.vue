@@ -57,8 +57,8 @@ const emit = defineEmits<{
   editTask: [task: TimelineTask]
 }>()
 
-const { t, localeProperties } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t } = useI18n()
+const language = useRegion()
 
 const { result, loading, error, refetch } = useQuery(projectTimelineQuery, () => ({ id: props.projectId }), { fetchPolicy: 'cache-and-network' })
 

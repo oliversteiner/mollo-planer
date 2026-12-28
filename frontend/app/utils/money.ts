@@ -1,19 +1,15 @@
 /**
- * Amounts of the billing (Auftrag 39): the API keeps whole Rappen (Int), never a float. Shown as 1’250.50 (de) or
- * 1,250.50 (en), like the PDF of the invoice; typed by people with or without separators and with . or , for the
+ * Amounts of the billing (Auftrag 39): the API keeps whole Rappen (Int), never a float. Shown as 1’250.50 (de-CH) or
+ * 1,250.50 (en-GB), like the PDF of the invoice; typed by people with or without separators and with . or , for the
  * Rappen.
  */
 
 /** Highest amount of a QR bill, in Rappen (CHF 9 999 999.99). */
 export const MAX_CENTS = 999_999_999
 
-export function formatMoney(cents: number, language: string = 'de'): string {
-  const negative = cents < 0
-  const value = Math.abs(Math.trunc(cents))
-  const francs = Math.floor(value / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, language.startsWith('en') ? ',' : '’')
-  const rest = (value % 100).toString().padStart(2, '0')
-
-  return `${negative ? '-' : ''}${francs}.${rest}`
+/** @param region Language with its country (useRegion): it decides about the separators. Depending on the browser, Swiss groups come with ' or ’; the PDF has ’. */
+export function formatMoney(cents: number, region: string): string {
+  return new Intl.NumberFormat(region, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.trunc(cents) / 100).replaceAll('\'', '’')
 }
 
 /**

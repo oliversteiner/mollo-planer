@@ -7,10 +7,11 @@ const props = defineProps<{
   done?: boolean
 }>()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
+const region = useRegion()
 
 const overdue = computed(() => !props.done && isOverdue(props.date))
-const label = computed(() => (props.date ? formatDate(props.date, localeProperties.value.language ?? 'de-CH') : ''))
+const label = computed(() => (props.date ? formatDate(props.date, region.value) : ''))
 </script>
 
 <template>

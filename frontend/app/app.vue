@@ -1,9 +1,11 @@
 <script setup lang="ts">
-const { locale, t } = useI18n()
+const { localeProperties, t } = useI18n()
+const region = useRegion()
 
 useHead({
   htmlAttrs: {
-    lang: locale,
+    lang: region,
+    dir: () => localeProperties.value.dir ?? 'ltr',
     // Theme Matter with its palette and brand colour (assets/css/webawesome.css).
     class: 'wa-theme-matter wa-palette-mild wa-brand-purple'
   },

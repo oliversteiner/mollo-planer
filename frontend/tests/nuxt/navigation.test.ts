@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import ColorModeSwitch from '~/components/ColorModeSwitch.vue'
 import FormSelect from '~/components/form/Select.vue'
 import LocaleSwitch from '~/components/LocaleSwitch.vue'
+import list from '../../../config/locales.json'
 import NavList from '../../layers/core/app/components/NavList.vue'
 
 vi.mock('@vue/apollo-composable', () => ({
@@ -74,6 +75,32 @@ describe('LocaleSwitch', () => {
     await vi.waitFor(() => expect(useNuxtApp().$i18n.locale.value).toBe('en'))
 
     await useNuxtApp().$i18n.setLocale('de')
+  })
+
+  it('does not offer a language of the list that has no texts yet', async () => {
+    const switcher = await mountSuspended(LocaleSwitch)
+
+    expect(list.locales.map(locale => locale.name)).toContain('Français')
+    expect(switcher.text()).not.toContain('Français')
+  })
+
+  it('marks a language with gaps as beta, a stable one not', async () => {
+    const { locales } = useNuxtApp().$i18n
+    const german = locales.value[0]!
+    const before = german.status
+    german.status = 'beta'
+    const switcher = await mountSuspended(LocaleSwitch)
+
+    expect(switcher.findAll('.form-select-description').map(hint => hint.text())).toEqual(['Beta'])
+    german.status = before
+  })
+
+  it('shows the English text where a translation has none, never the key', async () => {
+    const { $i18n } = useNuxtApp()
+    $i18n.mergeLocaleMessage('en', { onlyInEnglish: 'Only in English' })
+    await $i18n.setLocale('de')
+
+    expect($i18n.t('onlyInEnglish')).toBe('Only in English')
   })
 })
 

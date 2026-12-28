@@ -35,8 +35,8 @@ const emit = defineEmits<{
   set: [open: boolean]
 }>()
 
-const { t, localeProperties } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t } = useI18n()
+const language = useRegion()
 const status = computed(() => props.milestone.status as ItemStatusName)
 const badge = computed(() => (props.hidePrices ? null : priceBadge(props.milestone, props.canBill)))
 const released = computed(() => props.milestone.release?.status === 'RELEASED')

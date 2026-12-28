@@ -127,7 +127,7 @@ function layoutError(key: LayoutKey): string | undefined {
 }
 
 function downloadSample(): void {
-  void download('sample', async () => (await sample({ locale: locale.value === 'en' ? 'EN' : 'DE' }))?.data?.sampleInvoicePdf)
+  void download('sample', async () => (await sample({ locale: locale.value === 'de' ? 'DE' : 'EN' }))?.data?.sampleInvoicePdf)
 }
 </script>
 

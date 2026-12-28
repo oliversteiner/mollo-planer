@@ -34,7 +34,7 @@ export interface ManualChapter {
 export const MANUAL_AREAS: readonly string[] = areas
 
 export function manualChapters(language: string): ManualChapter[] {
-  return (language.startsWith('en') ? en : de) as ManualChapter[]
+  return (language.startsWith('de') ? de : en) as ManualChapter[]
 }
 
 /** "task.updateOwn" → "TASK_UPDATE_OWN", the name of the right in GraphQL and in rights.names. */

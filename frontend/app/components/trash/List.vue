@@ -21,8 +21,8 @@ const emit = defineEmits<{
   purge: [entry: TrashEntry]
 }>()
 
-const { t, localeProperties } = useI18n()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const { t } = useI18n()
+const language = useRegion()
 
 const icons: Record<TrashEntry['type'], string> = {
   PROJECT: 'folder',

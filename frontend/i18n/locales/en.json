@@ -34,6 +34,7 @@
   },
   "settings": {
     "language": "Language",
+    "languageBeta": "Beta",
     "colorMode": "Appearance",
     "colorModes": {
       "system": "System",

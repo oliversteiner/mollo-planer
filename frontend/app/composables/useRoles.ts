@@ -11,12 +11,13 @@ export interface NamedRole {
 /**
  * The name of a role in the language of the interface. Roles are data
  * (shipped ones and those made in the settings), so their names come from
- * the backend and not from the translation files.
+ * the backend and not from the translation files. They have two languages
+ * (German and English); every other language shows the English one.
  */
 export function useRoleName() {
   const { locale } = useI18n()
 
-  return (role: NamedRole): string => (locale.value === 'en' ? role.names.en : role.names.de)
+  return (role: NamedRole): string => (locale.value === 'de' ? role.names.de : role.names.en)
 }
 
 /** The roles of one scope as items of a selection, and the default role. */

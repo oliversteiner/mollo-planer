@@ -23,10 +23,10 @@ import { formatDateTime } from '~/utils/dates'
 type Agent = AgentsQuery['agents'][number]
 type Template = AgentTemplatesQuery['agentTemplates'][number]
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
-const language = computed(() => localeProperties.value.language ?? 'de-CH')
+const language = useRegion()
 
 useHead({ title: () => t('agents.title') })
 

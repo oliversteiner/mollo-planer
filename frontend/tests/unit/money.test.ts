@@ -3,10 +3,10 @@ import { MAX_CENTS, formatMoney, parseMoney } from '../../app/utils/money'
 
 describe('money of the billing', () => {
   it('shows Rappen as francs with the separators of the language', () => {
-    expect(formatMoney(150050)).toBe('1’500.50')
-    expect(formatMoney(MAX_CENTS)).toBe('9’999’999.99')
-    expect(formatMoney(5)).toBe('0.05')
-    expect(formatMoney(150000, 'en')).toBe('1,500.00')
+    expect(formatMoney(150050, 'de-CH')).toBe('1’500.50')
+    expect(formatMoney(MAX_CENTS, 'de-CH')).toBe('9’999’999.99')
+    expect(formatMoney(5, 'de-CH')).toBe('0.05')
+    expect(formatMoney(150000, 'en-GB')).toBe('1,500.00')
   })
 
   it('reads what people type, in whole Rappen', () => {
