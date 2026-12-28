@@ -1,7 +1,10 @@
-// Builds the manual (Auftrag 54, next-work/54-handbuch-konzept.md) from its one source, the chapters in handbuch/de and
-// handbuch/en: the data of the help in the app (app/data/manual/<lang>.json, app/data/manual-areas.json), the output for
-// agents (public/manual/ in English, public/manual/de/: one HTML page and one Markdown file per chapter, a page with all,
+// Builds the manual (Auftrag 54, next-work/54-handbuch-konzept.md) from its one source, the chapters in handbuch/<lang>:
+// the data of the help in the app (app/data/manual/<lang>.json, app/data/manual-areas.json), the output for agents
+// (public/manual/ in the source language English, public/manual/<lang>/ in the others: one HTML page and one Markdown file per chapter, a page with all,
 // llms.txt) and the pictures of the help (public/help-images/, never in the output for agents).
+//
+// The languages are those of the interface (config/locales.json) that have a folder in handbuch/. A chapter a language does
+// not have yet is shown in the source language, with a sentence that says so (Auftrag 164 C).
 //
 // This folder knows nothing of the app (Auftrag 157): areas, title and the sources of the inventory come from the
 // configuration of the app, handbuch/config.mjs. scripts/manual.mjs puts both together.
@@ -13,9 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { dirname, join } from 'node:path'
 import { canonicalMarkdown, parseDescription } from './markdown.mjs'
 
-export const LANGUAGES = ['de', 'en']
-
-/** The sections of a chapter, in this order, with their heading per language and where they go. */
+/** The sections of a chapter, in this order, with their heading per language and where they go. More languages: `sections` in the texts of handbuch/config.mjs; without them the English heading. */
 export const SECTIONS = [
   { key: 'purpose', de: 'Wozu', en: 'Purpose', human: true, agent: true },
   { key: 'steps', de: 'So geht\'s', en: 'How to', human: true, agent: false },
@@ -158,8 +159,8 @@ function blocksHtml(nodes, headingOffset = 2) {
 }
 
 const TEXTS = {
-  en: { right: 'Right', tools: 'Tools', pages: 'Pages of the app', all: 'All chapters on one page', none: '–', markdown: 'Markdown', humanOnly: 'This task is done by people in the app. The steps are in the help of the app (Help).', previous: 'Previous chapter', next: 'Next chapter', overview: 'All chapters' },
-  de: { right: 'Recht', tools: 'Werkzeuge', pages: 'Seiten der App', all: 'Alle Kapitel auf einer Seite', none: '–', markdown: 'Markdown', humanOnly: 'Diese Aufgabe erledigen Menschen in der App. Die Schritte stehen in der Hilfe der App (Hilfe).', previous: 'Vorheriges Kapitel', next: 'Nächstes Kapitel', overview: 'Alle Kapitel' }
+  en: { right: 'Right', tools: 'Tools', pages: 'Pages of the app', all: 'All chapters on one page', none: '–', markdown: 'Markdown', humanOnly: 'This task is done by people in the app. The steps are in the help of the app (Help).', previous: 'Previous chapter', next: 'Next chapter', overview: 'All chapters', missing: 'This page does not exist in {language} yet. You see the English one.' },
+  de: { right: 'Recht', tools: 'Werkzeuge', pages: 'Seiten der App', all: 'Alle Kapitel auf einer Seite', none: '–', markdown: 'Markdown', humanOnly: 'Diese Aufgabe erledigen Menschen in der App. Die Schritte stehen in der Hilfe der App (Hilfe).', previous: 'Vorheriges Kapitel', next: 'Nächstes Kapitel', overview: 'Alle Kapitel', missing: 'Diese Seite gibt es noch nicht auf {language}. Du siehst die englische.' }
 }
 
 const isAppendix = chapter => chapter.fields.type === 'appendix'
@@ -168,8 +169,19 @@ function agentSections(chapter) {
   return SECTIONS.filter(section => section.agent && chapter.sections[section.key])
 }
 
-function chapterHtmlBody(chapter, level) {
-  const t = TEXTS[chapter.lang]
+/**
+ * How the output of one language is written.
+ *
+ * @typedef {{ t: Record<string, string>, region: string, direction: string, heading: (section: { key: string }) => string }} Style
+ */
+
+/** @param {Style} style the language of the chapter @param {{ text: string, region: string } | null} missing the sentence for a chapter in the source language */
+function chapterHtmlBody(chapter, level, style, missing = null) {
+  if (missing) {
+    return `<p>${escapeHtml(missing.text)}</p>\n<div lang="${style.region}" dir="${style.direction}">\n${chapterHtmlBody(chapter, level, style)}\n</div>`
+  }
+
+  const { t, heading } = style
 
   if (isAppendix(chapter)) {
     return `<h${level} id="${escapeHtml(chapter.fields.id)}">${escapeHtml(chapter.fields.title)}</h${level}>\n${blocksHtml(chapter.sections.body.content, level + 1)}`
@@ -180,7 +192,7 @@ function chapterHtmlBody(chapter, level) {
     `<li>${t.tools}: ${chapter.fields.tools.length ? chapter.fields.tools.map(tool => `<code>${escapeHtml(tool)}</code>`).join(', ') : t.none}</li>`,
     `<li>${t.pages}: ${chapter.fields.pages.length ? chapter.fields.pages.map(page => `<code>${escapeHtml(page)}</code>`).join(', ') : t.none}</li>`
   ].join('')
-  const parts = agentSections(chapter).map(section => `<h${level + 1}>${escapeHtml(section[chapter.lang])}</h${level + 1}>\n${blocksHtml(withoutPictures(chapter.sections[section.key]).content, level + 2)}`)
+  const parts = agentSections(chapter).map(section => `<h${level + 1}>${escapeHtml(heading(section))}</h${level + 1}>\n${blocksHtml(withoutPictures(chapter.sections[section.key]).content, level + 2)}`)
 
   // A chapter without «For agents» is a task for people: one sentence points to the help of the app.
   const humanOnly = chapter.sections.agents ? '' : `<p>${escapeHtml(t.humanOnly)}</p>\n`
@@ -188,12 +200,18 @@ function chapterHtmlBody(chapter, level) {
   return `<h${level} id="${escapeHtml(chapter.fields.id)}">${escapeHtml(chapter.fields.title)}</h${level}>\n<ul>${facts}</ul>\n${humanOnly}${parts.join('\n')}`
 }
 
-function page(lang, title, body) {
-  return `<!doctype html>\n<html lang="${lang === 'de' ? 'de-CH' : 'en-GB'}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtml(title)}</title>\n<link rel="alternate" type="text/markdown" href="llms.txt">\n</head>\n<body>\n<main>\n${body}\n</main>\n</body>\n</html>\n`
+/** @param {Style} style */
+function page(style, title, body) {
+  return `<!doctype html>\n<html lang="${style.region}"${style.direction === 'ltr' ? '' : ` dir="${style.direction}"`}>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtml(title)}</title>\n<link rel="alternate" type="text/markdown" href="llms.txt">\n</head>\n<body>\n<main>\n${body}\n</main>\n</body>\n</html>\n`
 }
 
-function chapterMarkdown(chapter) {
-  const t = TEXTS[chapter.lang]
+/** @param {Style} style @param {{ text: string } | null} missing */
+function chapterMarkdown(chapter, style, missing = null) {
+  if (missing) {
+    return `> ${missing.text}\n\n${chapterMarkdown(chapter, style)}`
+  }
+
+  const { t, heading } = style
 
   if (isAppendix(chapter)) {
     return `# ${chapter.fields.title}\n\n${canonicalMarkdown(chapter.sections.body)}\n`
@@ -206,10 +224,15 @@ function chapterMarkdown(chapter) {
   }
 
   for (const section of agentSections(chapter)) {
-    lines.push('', `## ${section[chapter.lang]}`, '', canonicalMarkdown(withoutPictures(chapter.sections[section.key])))
+    lines.push('', `## ${heading(section)}`, '', canonicalMarkdown(withoutPictures(chapter.sections[section.key])))
   }
 
   return `${lines.join('\n')}\n`
+}
+
+/** A chapter in the source language shows the same pictures in more than one language: each is copied once. */
+function uniqueImages(images) {
+  return [...new Map(images.map(image => [image.to, image])).values()]
 }
 
 // ─── The whole build ────────────────────────────────────────────────────────
@@ -217,15 +240,34 @@ function chapterMarkdown(chapter) {
 /**
  * The build of one manual.
  *
- * @param {{ root: string, config: { areas: string[], texts: Record<string, { title: string, intro: string }> } }} options
- *   the root of the repository and the configuration of the app (handbuch/config.mjs)
+ * @param {{ root: string, config: { areas: string[], texts: Record<string, Record<string, any>> }, locales: import('../locales.mjs').LocaleList }} options
+ *   the root of the repository, the configuration of the app (handbuch/config.mjs) and the list of languages (config/locales.json)
  */
-export function createManual({ root, config }) {
+export function createManual({ root, config, locales }) {
   const { areas } = config
+  const { source } = locales
+  const entries = locales.locales.filter(entry => entry.ui && existsSync(join(root, 'handbuch', entry.code)))
+  const languages = entries.map(entry => entry.code)
+  const entryOf = lang => entries.find(entry => entry.code === lang)
+
+  /** The texts of a language around the chapters; what it does not have is English. */
+  const textsOf = lang => ({ ...TEXTS[source], ...config.texts[source], ...TEXTS[lang], ...config.texts[lang] })
+
+  /** The heading of a section in a language. */
+  const heading = (section, lang) => config.texts[lang]?.sections?.[section.key] ?? section[lang] ?? section[source]
+
+  /** @returns {Style} */
+  function styleOf(lang) {
+    const entry = entryOf(lang)
+
+    return { t: textsOf(lang), region: entry.region, direction: entry.direction, heading: section => heading(section, lang) }
+  }
 
   /** @param {string} lang */
   function translations(lang) {
-    return JSON.parse(readFileSync(join(root, `frontend/i18n/locales/${lang}.json`), 'utf8'))
+    const path = code => join(root, `frontend/i18n/locales/${code}.json`)
+
+    return JSON.parse(readFileSync(existsSync(path(lang)) ? path(lang) : path(source), 'utf8'))
   }
 
   /**
@@ -284,17 +326,17 @@ export function createManual({ root, config }) {
       const headings = []
 
       for (let i = 1; i < parts.length; i += 2) {
-        const heading = parts[i].trim()
-        const section = SECTIONS.find(candidate => candidate[lang] === heading)
+        const title = parts[i].trim()
+        const section = SECTIONS.find(candidate => heading(candidate, lang) === title)
 
         if (!section) {
-          errors.push(`${lang}/${file}: unknown section «${heading}»`)
+          errors.push(`${lang}/${file}: unknown section «${title}»`)
           continue
         }
 
         headings.push(section.key)
         const { doc, errors: parseErrors } = parseDescription(parts[i + 1].trim())
-        parseErrors.forEach(error => errors.push(`${lang}/${file} (${heading}): ${error}`))
+        parseErrors.forEach(error => errors.push(`${lang}/${file} (${title}): ${error}`))
         sections[section.key] = doc
       }
 
@@ -417,57 +459,79 @@ export function createManual({ root, config }) {
     const chapters = {}
     const errors = []
 
-    for (const lang of LANGUAGES) {
+    for (const lang of languages) {
       const messages = translations(lang)
-      const read = chapterFiles(lang).map(file => readChapter(lang, file, messages))
-      read.forEach(chapter => errors.push(...chapter.errors))
-      chapters[lang] = read
+      chapters[lang] = chapterFiles(lang).map(file => readChapter(lang, file, messages))
+      chapters[lang].forEach(chapter => errors.push(...chapter.errors))
+    }
+
+    for (const lang of languages) {
+      const own = new Set(chapters[lang].map(chapter => chapter.fields.id))
+      const read = [...chapters[lang], ...chapters[source].filter(chapter => !own.has(chapter.fields.id))]
+      const missing = { text: textsOf(lang).missing.replace('{language}', entryOf(lang).name) }
+      const missingOf = chapter => (chapter.lang === lang ? null : missing)
 
       const data = read.map(chapter => ({
         ...chapter.fields,
+        ...(chapter.lang === lang ? {} : { missing: true }),
         body: isAppendix(chapter) ? chapter.sections.body : null,
         purpose: chapter.sections.purpose ?? null,
-        steps: stepsOf(chapter.sections.steps, lang, chapter.fields.id, chapter.pictures, images),
+        steps: stepsOf(chapter.sections.steps, chapter.lang, chapter.fields.id, chapter.pictures, images),
         notes: chapter.sections.notes ? withoutPictures(chapter.sections.notes) : null,
         prompts: promptsOf(chapter.sections.prompts)
       }))
       files.set(`frontend/app/data/manual/${lang}.json`, `${JSON.stringify(data, null, 2)}\n`)
 
-      const base = lang === 'en' ? 'frontend/public/manual' : 'frontend/public/manual/de'
-      const t = { ...TEXTS[lang], ...config.texts[lang] }
+      const base = lang === source ? 'frontend/public/manual' : `frontend/public/manual/${lang}`
+      const style = styleOf(lang)
+      const { t } = style
       const sorted = [...read].sort((a, b) => areaIndex(a.fields.area) - areaIndex(b.fields.area) || a.fields.title.localeCompare(b.fields.title))
 
       for (const [index, chapter] of sorted.entries()) {
         // At the end of a page: the chapter before and after, and the overview (plain links, no script, no fixed bar).
         const around = [sorted[index - 1] && `<a href="${escapeHtml(sorted[index - 1].fields.id)}.html" rel="prev">${t.previous}: ${escapeHtml(sorted[index - 1].fields.title)}</a>`, `<a href="index.html">${t.overview}</a>`, sorted[index + 1] && `<a href="${escapeHtml(sorted[index + 1].fields.id)}.html" rel="next">${t.next}: ${escapeHtml(sorted[index + 1].fields.title)}</a>`].filter(Boolean)
-        files.set(`${base}/${chapter.fields.id}.html`, page(lang, chapter.fields.title, `${chapterHtmlBody(chapter, 1)}\n<p>${around.join(' · ')}</p>`))
-        files.set(`${base}/${chapter.fields.id}.md`, chapterMarkdown(chapter))
+        files.set(`${base}/${chapter.fields.id}.html`, page(style, chapter.fields.title, `${chapterHtmlBody(chapter, 1, styleOf(chapter.lang), missingOf(chapter))}\n<p>${around.join(' · ')}</p>`))
+        files.set(`${base}/${chapter.fields.id}.md`, chapterMarkdown(chapter, styleOf(chapter.lang), missingOf(chapter)))
       }
 
       const toc = `<ul>${sorted.map(chapter => `<li><a href="${escapeHtml(chapter.fields.id)}.html">${escapeHtml(chapter.fields.title)}</a> (<a href="${escapeHtml(chapter.fields.id)}.md">${t.markdown}</a>)</li>`).join('')}</ul>`
-      files.set(`${base}/index.html`, page(lang, t.title, `<h1>${escapeHtml(t.title)}</h1>\n<p>${escapeHtml(t.intro)}</p>\n${toc}\n${sorted.map(chapter => chapterHtmlBody(chapter, 2)).join('\n')}`))
+      files.set(`${base}/index.html`, page(style, t.title, `<h1>${escapeHtml(t.title)}</h1>\n<p>${escapeHtml(t.intro)}</p>\n${toc}\n${sorted.map(chapter => chapterHtmlBody(chapter, 2, styleOf(chapter.lang), missingOf(chapter))).join('\n')}`))
       files.set(`${base}/llms.txt`, [`# ${t.title}`, '', t.intro, '', `- ${t.all}: index.html`, ...sorted.map(chapter => `- [${chapter.fields.title}](${chapter.fields.id}.md): ${chapter.fields.id}.html`), ''].join('\n'))
     }
 
     files.set('frontend/app/data/manual-areas.json', `${JSON.stringify([...areas, APPENDIX_AREA], null, 2)}\n`)
 
-    // Every chapter and every appendix exists in both languages with the same id.
-    const ids = lang => new Set(chapters[lang].map(chapter => chapter.fields.id))
+    // Every chapter and every appendix exists in the stable languages with the same id; for the others it is a gap to report.
+    const gaps = []
 
-    for (const [from, to] of [['de', 'en'], ['en', 'de']]) {
-      for (const id of ids(from)) {
-        if (!ids(to).has(id)) {
-          errors.push(`${from}/${id}.md has no counterpart in ${to}`)
+    for (const to of languages) {
+      const ids = new Set(chapters[to].map(chapter => chapter.fields.id))
+
+      for (const from of languages.filter(lang => entryOf(lang).status === 'stable' && lang !== to)) {
+        for (const { fields } of chapters[from].filter(chapter => !ids.has(chapter.fields.id))) {
+          const list = entryOf(to).status === 'stable' ? errors : gaps
+          const line = `${from}/${fields.id}.md has no counterpart in ${to}`
+
+          if (list === errors || from === source) list.push(line)
         }
+      }
+
+      // A chapter only a language with gaps has would be nowhere else: that is an error in every case.
+      if (entryOf(to).status !== 'stable') {
+        const known = new Set(chapters[source].map(chapter => chapter.fields.id))
+        errors.push(...[...ids].filter(id => !known.has(id)).map(id => `${to}/${id}.md has no counterpart in ${source}`))
       }
     }
 
-    return { files, images, chapters, errors }
+    return { files, images: uniqueImages(images), chapters, errors, gaps }
   }
 
   /** Removes files of public/manual/ and app/data/manual/ the build does not make any more (a chapter was removed). */
   function removeStale(files) {
-    for (const dir of ['frontend/public/manual', 'frontend/public/manual/de', 'frontend/app/data/manual']) {
+    const output = 'frontend/public/manual'
+    const folders = existsSync(join(root, output)) ? readdirSync(join(root, output)).filter(name => statSync(join(root, output, name)).isDirectory()) : []
+
+    for (const dir of [output, ...folders.map(name => `${output}/${name}`), 'frontend/app/data/manual']) {
       const full = join(root, dir)
 
       if (!existsSync(full)) continue
@@ -484,10 +548,10 @@ export function createManual({ root, config }) {
 
   /** Writes everything; the errors of the chapters come back and then nothing is written. */
   function writeManual() {
-    const { files, images, errors } = buildManual()
+    const { files, images, errors, gaps } = buildManual()
 
     if (errors.length > 0) {
-      return { errors, files: 0, images: 0 }
+      return { errors, gaps, files: 0, images: 0 }
     }
 
     for (const [path, content] of files) {
@@ -503,8 +567,8 @@ export function createManual({ root, config }) {
       copyFileSync(join(root, image.from), join(root, image.to))
     }
 
-    return { errors, files: files.size, images: images.length }
+    return { errors, gaps, files: files.size, images: images.length }
   }
 
-  return { buildManual, chapterFiles, picturePath, readChapter, writeManual }
+  return { buildManual, languages, chapterFiles, picturePath, readChapter, writeManual }
 }

@@ -3051,6 +3051,7 @@
     "intro": "How the functions of the planer work, step by step, with prompts for agents.",
     "none": "No chapters yet.",
     "notFound": "This chapter does not exist.",
+    "missing": "This page does not exist in {language} yet. You see the English one.",
     "showImages": "Show pictures",
     "needsRight": "This needs the right «{right}». {next}",
     "needsProjectRight": "In the project this needs the right «{right}», depending on your role there.",

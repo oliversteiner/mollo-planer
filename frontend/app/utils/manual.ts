@@ -1,10 +1,10 @@
-import de from '~/data/manual/de.json'
-import en from '~/data/manual/en.json'
 import areas from '~/data/manual-areas.json'
+
+const languages = import.meta.glob<ManualChapter[]>('../data/manual/*.json', { eager: true, import: 'default' })
 
 /**
  * The chapters of the manual for the help in the app (Auftrag 54), made by scripts/manual.mjs from handbuch/. One list
- * per language; the app shows the one of its language.
+ * per language; the app shows the one of its language, without one the English.
  */
 export interface ManualStep {
   doc: Record<string, unknown>
@@ -28,13 +28,15 @@ export interface ManualChapter {
   steps: ManualStep[]
   notes: Record<string, unknown> | null
   prompts: string[]
+  /** The language has no such chapter yet: this is the English one. */
+  missing?: true
 }
 
 /** Areas in the order of the overview, from handbuch/config.mjs (the appendix last). */
 export const MANUAL_AREAS: readonly string[] = areas
 
 export function manualChapters(language: string): ManualChapter[] {
-  return (language.startsWith('de') ? de : en) as ManualChapter[]
+  return languages[`../data/manual/${language}.json`] ?? languages['../data/manual/en.json']!
 }
 
 /** "task.updateOwn" → "TASK_UPDATE_OWN", the name of the right in GraphQL and in rights.names. */

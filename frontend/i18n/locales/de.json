@@ -3051,6 +3051,7 @@
     "intro": "Wie die Funktionen des Planers gehen, Schritt für Schritt, mit Prompts für Agenten.",
     "none": "Noch keine Kapitel.",
     "notFound": "Dieses Kapitel gibt es nicht.",
+    "missing": "Diese Seite gibt es noch nicht auf {language}. Du siehst die englische.",
     "showImages": "Bilder anzeigen",
     "needsRight": "Dafür brauchst du das Recht «{right}». {next}",
     "needsProjectRight": "Im Projekt brauchst du dafür das Recht «{right}», je nach deiner Rolle dort.",
