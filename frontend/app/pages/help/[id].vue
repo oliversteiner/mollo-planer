@@ -9,7 +9,7 @@ import { isUserRight, manualChapters, rightEnum } from '~/utils/manual'
  * browser remembers), good to know, and the example prompts to copy. A chapter whose right the person lacks stays
  * readable and says which right it needs.
  */
-const { t, locale } = useI18n()
+const { t, locale, localeProperties } = useI18n()
 const route = useRoute()
 const toast = useToast()
 const { can } = useViewer()
@@ -90,6 +90,14 @@ async function copy(prompt: string): Promise<void> {
           class="help-right wa-body-s"
         >
           {{ rightNote }}
+        </p>
+
+        <p
+          v-if="chapter.missing"
+          class="help-right wa-body-s"
+          data-help-missing
+        >
+          {{ t('help.missing', { language: localeProperties.name }) }}
         </p>
 
         <RichTextView

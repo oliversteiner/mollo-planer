@@ -34,6 +34,8 @@ Mails about a project are in its language, all others in the language of the acc
 
 The frontend reads it with `frontend/scripts/locales.mjs` in `nuxt.config.ts`: the languages with `ui`, drafts in development only. A language without `frontend/i18n/locales/<code>.json` is left out with a warning. A layer brings its texts in the languages it has; the app decides which are offered. `<html lang>` and `useRegion()` take the region, `<html dir>` the direction. Dates, numbers and money are formatted with `useRegion()`, never with a fixed region. A missing text shows in the source language (`frontend/i18n/i18n.config.ts`).
 
+The manual (`frontend/scripts/manual/`) is built in every language with `ui` that has a folder `handbuch/<code>/`. A chapter a language does not have is shown in English with a sentence that says so. The stable languages must have the same chapters; for the others `npm run manual` lists the gaps. Title, sentence and headings of a further language stand in `handbuch/config.mjs` (`texts.<code>`, with `missing` and `sections`), without them they are English.
+
 The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2 and of the enum `Locale` of the API.
 
 ## Rules for keys

@@ -6,16 +6,17 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import config from '../../handbuch/config.mjs'
+import { readLocales } from './locales.mjs'
 import { createManual } from './manual/build.mjs'
 
-export { LANGUAGES, SECTIONS } from './manual/build.mjs'
+export { SECTIONS } from './manual/build.mjs'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
-export const manual = createManual({ root: ROOT, config })
-export const { buildManual, picturePath, readChapter } = manual
+export const manual = createManual({ root: ROOT, config, locales: readLocales() })
+export const { buildManual, languages: LANGUAGES, picturePath, readChapter } = manual
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { errors, files, images } = manual.writeManual()
+  const { errors, gaps, files, images } = manual.writeManual()
 
   if (errors.length > 0) {
     console.error('The manual has errors:')
@@ -24,4 +25,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
 
   console.log(`Manual: ${files} files, ${images} pictures.`)
+  gaps.forEach(gap => console.log(`  ${gap}: shown in English`))
 }
