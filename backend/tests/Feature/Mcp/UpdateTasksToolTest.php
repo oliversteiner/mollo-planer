@@ -26,6 +26,8 @@ class UpdateTasksToolTest extends GraphQLTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The texts below are German.
+        app()->setLocale('de');
 
         $this->task->forceFill(['status' => TaskStatus::OPEN])->save();
         $this->second = Task::factory()->for($this->todo)->create(['board_position' => 1, 'status' => TaskStatus::OPEN]);

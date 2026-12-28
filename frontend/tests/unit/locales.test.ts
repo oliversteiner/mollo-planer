@@ -23,7 +23,7 @@ describe('languages of the interface', () => {
     const { locales, default: fallback, source } = readLocales()
 
     expect(locales.map(locale => `${locale.code} ${locale.region} ${locale.status}`)).toEqual(['de de-CH stable', 'en en-GB stable', 'fr fr-CH beta', 'it it-CH beta'])
-    expect([fallback, source]).toEqual(['de', 'en'])
+    expect([fallback, source]).toEqual(['en', 'en'])
   })
 
   it('gives the i18n module name, region, direction and file', () => {

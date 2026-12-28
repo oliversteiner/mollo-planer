@@ -30,6 +30,8 @@ class TrashTest extends GraphQLTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The texts below are German.
+        app()->setLocale('de');
 
         $this->deletion = app(Deletion::class);
         $this->actingAs($this->users['owner']);

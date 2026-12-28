@@ -6,7 +6,8 @@ input CreateProjectInput {
   name: String! @rules(apply: ["min:2", "max:120"])
   description: RichText @rules(apply: ["App\\Rules\\DescriptionRule"])
   icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
-  locale: LocaleCode = "DE" @rules(apply: ["App\\Rules\\PlanLocale"])
+  "Without it: the default language of the app"
+  locale: LocaleCode @rules(apply: ["App\\Rules\\PlanLocale"])
   "Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht."
   members: [ProjectMemberInput!]
   "Vorlage: Die Labels und das Gerüst werden übernommen. Ohne eigene Beschreibung gilt die der Vorlage."

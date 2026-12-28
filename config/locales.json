@@ -1,5 +1,5 @@
 {
-  "default": "de",
+  "default": "en",
   "source": "en",
   "locales": [
     { "code": "de", "region": "de-CH", "name": "Deutsch", "direction": "ltr", "status": "stable", "platform": "web", "ui": true },

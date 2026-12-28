@@ -28,6 +28,8 @@ class ReleaseRulesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The texts below are German.
+        app()->setLocale('de');
 
         $project = Project::factory()->create();
         $this->milestone = Milestone::factory()->for($project)->create();

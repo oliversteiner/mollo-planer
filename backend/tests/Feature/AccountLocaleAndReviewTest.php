@@ -73,6 +73,19 @@ class AccountLocaleAndReviewTest extends TestCase
         $this->assertTrue($english->fresh()->isApproved());
     }
 
+    public function test_an_account_with_german_stored_gets_german_mails_in_an_english_app(): void
+    {
+        config(['app.default_locale' => 'en']);
+        app()->setLocale('en');
+        $user = User::factory()->unapproved()->create(['name' => 'Eva Neu']);
+        $user->forceFill(['locale' => 'de'])->save();
+
+        app(ReviewRegistration::class)->approve($user);
+
+        $sent = Mail::mailer()->getSymfonyTransport()->messages()->first()->getOriginalMessage();
+        $this->assertStringContainsString('Dein Konto ist freigegeben.', $sent->getTextBody());
+    }
+
     public function test_the_release_mail_says_what_is_asked_and_links_to_the_sign_in(): void
     {
         $user = User::factory()->unapproved()->create(['name' => 'Eva Neu']);

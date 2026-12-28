@@ -18,7 +18,7 @@ English is the source of all texts of the interface; every other language is a t
 
 | Field | Meaning |
 |---|---|
-| `default` | The language without a choice of the person |
+| `default` | The language when none fits the person: no choice, and none of the languages of the browser (`Accept-Language`) is in the list. Also of a new project without a language |
 | `source` | The language the texts are written in; a missing translation shows its text |
 | `code` | BCP 47, the name of the files: `de`, `pt-BR` |
 | `region` | BCP 47 with the country, for dates, numbers and money: `de-CH` |
@@ -28,9 +28,9 @@ English is the source of all texts of the interface; every other language is a t
 | `platform` | `web` |
 | `ui` | A language of the interface; `false`: only for content |
 
-The backend reads it with `App\Core\Locales`; `App\Core\LocaleCode` is a code people may choose (`ui` and no draft). `Accept-Language` takes the best match, `fr-CH` finds `fr`. A language without `backend/lang/<code>/` answers in English.
+The backend reads it with `App\Core\Locales`; `App\Core\LocaleCode` is a code people may choose (`ui` and no draft). `Accept-Language` takes the best match, `fr-CH` finds `fr`; without a match it is `default`. A language without `backend/lang/<code>/` answers in English.
 
-Mails about a project are in its language, all others in the language of the account (`users.locale`), without one in the language of the app (`APP_LOCALE`).
+Mails about a project are in its language, all others in the language of the account (`users.locale`), without one in the language of the installation (`APP_LOCALE` in `backend/.env`, English in `.env.example`). `APP_LOCALE` also answers a request without `Accept-Language`; it is separate from `default`.
 
 The frontend reads it with `frontend/scripts/locales.mjs` in `nuxt.config.ts`: the languages with `ui`, drafts in development only. A language without `frontend/i18n/locales/<code>.json` is left out with a warning. A layer brings its texts in the languages it has; the app decides which are offered. `<html lang>` and `useRegion()` take the region, `<html dir>` the direction. Dates, numbers and money are formatted with `useRegion()`, never with a fixed region. A missing text shows in the source language (`frontend/i18n/i18n.config.ts`).
 
