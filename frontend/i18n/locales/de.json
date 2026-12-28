@@ -1430,9 +1430,9 @@
     "empty": "Noch keine Versionen.",
     "planned": "geplant",
     "kinds": {
-      "neu": "Neu",
-      "verbessert": "Optimiert",
-      "behoben": "Behoben"
+      "new": "Neu",
+      "improved": "Optimiert",
+      "fixed": "Behoben"
     },
     "showPlanned": "Geplante Versionen anzeigen",
     "released": "veröffentlicht",

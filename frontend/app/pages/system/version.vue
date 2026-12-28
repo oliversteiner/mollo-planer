@@ -65,9 +65,9 @@ function groupsOf(version: AppVersion): { kind: ChangeKind, label: string, items
 
 /** Colour of the badge per kind of change. */
 const KIND_VARIANT: Record<ChangeKind, 'success' | 'brand' | 'warning'> = {
-  neu: 'success',
-  verbessert: 'brand',
-  behoben: 'warning'
+  new: 'success',
+  improved: 'brand',
+  fixed: 'warning'
 }
 </script>
 

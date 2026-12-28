@@ -1,7 +1,7 @@
 <?php
 
 /*
- * German messages for the rules this app uses. Rules missing here fall back
+ * German messages for the rules this app uses, translated from lang/en. Rules missing here fall back
  * to English (APP_FALLBACK_LOCALE).
  */
 return [

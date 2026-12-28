@@ -1430,9 +1430,9 @@
     "empty": "No versions yet.",
     "planned": "planned",
     "kinds": {
-      "neu": "New",
-      "verbessert": "Improved",
-      "behoben": "Fixed"
+      "new": "New",
+      "improved": "Improved",
+      "fixed": "Fixed"
     },
     "showPlanned": "Show planned versions",
     "released": "released",
