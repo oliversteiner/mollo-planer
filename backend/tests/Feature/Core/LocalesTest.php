@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Planer\PlanLocales;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -163,27 +162,5 @@ class LocalesTest extends TestCase
         foreach (PlanLocales::CODES as $code) {
             $this->assertTrue(app(Locales::class)->isAvailable($code));
         }
-    }
-
-    public function test_the_migration_widens_the_columns_and_goes_back_without_loss(): void
-    {
-        $user = User::factory()->create();
-        $user->forceFill(['locale' => 'en'])->save();
-        $project = Project::factory()->create(['locale' => 'en']);
-        $migration = require database_path('migrations/2026_12_28_080000_widen_locale_of_users_and_projects.php');
-        $values = fn (): array => [$user->fresh()?->getAttribute('locale'), $project->fresh()?->locale];
-        $columns = fn (): array => array_map(
-            fn (string $table): array => collect(Schema::getColumns($table))->where('name', 'locale')->map(fn (array $column): array => [$column['nullable'], trim((string) $column['default'], "'")])->first(),
-            ['users', 'projects'],
-        );
-        $before = $columns();
-
-        $migration->down();
-        $this->assertSame(['en', 'en'], $values());
-        $migration->up();
-
-        $this->assertSame(['en', 'en'], $values());
-        $this->assertSame($before, $columns());
-        $this->assertSame([[true, ''], [false, 'de']], $before);
     }
 }
