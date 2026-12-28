@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { appPackages } from './scripts/app-packages.mjs'
 import { resolveIconSource } from './scripts/icon-source.mjs'
-import { interfaceLocales, readLocales } from './scripts/locales.mjs'
+import { filledTextsPlugin, interfaceLocales, readLocales } from './scripts/locales.mjs'
 
 // Icons: Font Awesome Pro "Duotone Light" from frontend/vendor (private repository, `npm run icons:fetch`), else
 // Font Awesome Free. The source and the style are decided in scripts/icon-source.mjs. A deployment sets
@@ -111,6 +111,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    plugins: [filledTextsPlugin()],
     server: {
       fs: { allow: ['..'] },
       // The dev server answers to the IP of the Mac too (Vite blocks unknown host names otherwise).

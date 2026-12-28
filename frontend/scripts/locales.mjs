@@ -19,6 +19,25 @@ export function readLocales(path = LIST) {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
+/** The texts without the empty ones: locale:add makes the files of a new language with empty texts, and an empty text is a missing one. */
+export function filledTexts(texts) {
+  return Object.fromEntries(Object.entries(texts)
+    .map(([key, value]) => [key, value && typeof value === 'object' ? filledTexts(value) : value])
+    .filter(([, value]) => value !== ''))
+}
+
+/** Vite plugin: the language files come into the build without their empty texts, so those show in the source language. */
+export function filledTextsPlugin() {
+  return {
+    name: 'filled-texts',
+    load(id) {
+      const path = id.split('?')[0]
+
+      return /\/i18n\/locales\/[^/]+\.json$/.test(path) ? JSON.stringify(filledTexts(JSON.parse(readFileSync(path, 'utf8')))) : null
+    }
+  }
+}
+
 /**
  * The languages of the interface as the i18n module takes them. A draft only with `drafts` (development). A language
  * without its file is left out and named in `missing`: the build goes on without it.

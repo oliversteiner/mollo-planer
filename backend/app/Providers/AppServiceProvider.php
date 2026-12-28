@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Assistant\ClaudeTranslator;
 use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
 use App\Core\Addressbook\AddressbookRight;
@@ -11,7 +12,10 @@ use App\Core\Mcp\McpRegistry;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
+use App\Core\Translation\DraftTranslations;
+use App\Core\Translation\FilledTextsLoader;
 use App\Core\Translation\LocaleChecker;
+use App\Core\Translation\TextTranslator;
 use App\Mcp\PlannerMcp;
 use App\Models\User;
 use App\Planer\PlanerRevision;
@@ -47,6 +51,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\FileLoader;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -59,6 +64,10 @@ class AppServiceProvider extends ServiceProvider
         // One list of languages for backend, frontend and manual (Auftrag 164).
         $this->app->singleton(Locales::class, fn (): Locales => Locales::fromFile(base_path('../config/locales.json')));
         $this->app->bind(LocaleChecker::class, fn (Application $app): LocaleChecker => new LocaleChecker(base_path('..'), $app->make(Locales::class)));
+        $this->app->bind(DraftTranslations::class, fn (Application $app): DraftTranslations => new DraftTranslations(base_path('..'), $app->make(Locales::class), $app->make(LocaleChecker::class)));
+        $this->app->bind(TextTranslator::class, ClaudeTranslator::class);
+        // An empty text counts as missing and shows the English one.
+        $this->app->extend('translation.loader', fn (FileLoader $loader, Application $app): FilledTextsLoader => new FilledTextsLoader($app->make('files'), $loader->paths()));
 
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
