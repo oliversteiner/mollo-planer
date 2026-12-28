@@ -5,7 +5,7 @@ import type { AgentTemplatesQuery } from '~/graphql/generated/graphql'
 /**
  * The card of a template (docs/ux-agenten.md 8.1): name, badges, the whole description (never cut; cards of a row are
  * equally high, the button and the menu stand at the bottom), model and number of agents. `compact` is the card in the
- * empty state of the list (no number, no menu); `own` is the card «Eigenen Agenten anlegen» that comes before them.
+ * empty state of the list (no number, no menu); `own` is the card «Create your own agent» that comes before them.
  */
 type Template = AgentTemplatesQuery['agentTemplates'][number]
 

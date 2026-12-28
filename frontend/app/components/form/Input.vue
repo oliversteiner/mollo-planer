@@ -23,7 +23,7 @@ const model = defineModel<string>({ default: '' })
 
 /**
  * Date and time fields always show the browser's own placeholder
- * (TT.MM.JJJJ). The theme floats the label above only when the field has a
+ * (dd.mm.yyyy). The theme floats the label above only when the field has a
  * placeholder, so an empty one keeps it out of the way (docs/fix-m1-abnahme.md F3.10).
  */
 const DATE_TYPES = ['date', 'time', 'datetime-local', 'month', 'week']
@@ -137,12 +137,12 @@ function togglePasswordVisibility(): void {
       appearance="plain"
       variant="neutral"
       size="small"
-      :title="showsPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
+      :title="showsPassword ? t('form.hidePassword') : t('form.showPassword')"
       @click.prevent.stop="togglePasswordVisibility"
     >
       <wa-icon
         :name="showsPassword ? 'eye-slash' : 'eye'"
-        :label="showsPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
+        :label="showsPassword ? t('form.hidePassword') : t('form.showPassword')"
       ></wa-icon>
     </wa-button>
     <span

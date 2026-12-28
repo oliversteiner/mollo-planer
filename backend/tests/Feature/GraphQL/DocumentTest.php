@@ -240,7 +240,7 @@ class DocumentTest extends GraphQLTestCase
         $document->shares()->create(['user_id' => $this->users['member']->id, 'access' => 'edit']);
         $this->as('member')->gql(self::UPDATE, $input)->assertJsonMissingPath('errors');
 
-        // A share to edit does not help without the right: the system role "Lesend" reads only.
+        // A share to edit does not help without the right: the system role "Read only" reads only.
         $this->project->members()->attach($this->users['lesend'], ['role_id' => $this->projectRole(ProjectRole::MEMBER)->id]);
         $document->shares()->create(['user_id' => $this->users['lesend']->id, 'access' => 'edit']);
         $this->assertUnauthorized($this->as('lesend')->gql(self::UPDATE, ['id' => $document->id, 'rev' => 2, 'in' => ['title' => 'Hack 2']]));

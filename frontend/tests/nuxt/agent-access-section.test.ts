@@ -7,8 +7,8 @@ import { stubBackend } from './support/backend'
 import { installElementInternals } from './support/element-internals'
 
 /**
- * The section «Zugänge» on the page of an agent (Auftrag 78, docs/ux-agenten.md 7.4): the accesses of the former dialog
- * «Zugang für …» (Auftrag 52, 55, 58) in a section of the page. Questions and the password stay in the section (R11).
+ * The section «Access» on the page of an agent (Auftrag 78, docs/ux-agenten.md 7.4): the accesses of the former dialog
+ * «Access for …» (Auftrag 52, 55, 58) in a section of the page. Questions and the password stay in the section (R11).
  */
 const { createAgentToken, revokeAgentToken, backend } = vi.hoisted(() => ({
   createAgentToken: vi.fn(),
@@ -53,7 +53,7 @@ async function open(agent: typeof claude | typeof neu = claude) {
   return { section, vm: section.vm as unknown as { accessName: string, created: string | null, createAccess: () => Promise<void> } }
 }
 
-/** The field «Name des Zugangs» (the other fields are the address of the server and the token). */
+/** The field «Name of the access» (the other fields are the address of the server and the token). */
 const nameField = (section: Awaited<ReturnType<typeof open>>['section']) => section.findAllComponents({ name: 'FormInput' }).find(field => field.props('label') === 'Name des Zugangs')!
 const needPassword = () => backend.mockImplementation(async (url: string) => (url === '/user/confirmed-password-status' ? { confirmed: false } : {}))
 
@@ -92,7 +92,7 @@ describe('agent page: section «Zugänge»', () => {
     expect(vm.created).toBe('7|geheim')
     await vi.waitFor(() => expect(section.text()).toContain('Wird nicht mehr angezeigt.'))
 
-    // The button under the token says what was done: «Abgelegt».
+    // The button under the token says what was done: «Stored».
     await section.findAll('wa-button').find(button => button.text() === 'Abgelegt')?.trigger('click')
     await vi.waitFor(() => expect(vm.created).toBeNull())
   })

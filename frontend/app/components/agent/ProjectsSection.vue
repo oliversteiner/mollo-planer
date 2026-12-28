@@ -5,8 +5,8 @@ import { setAgentProjectsMutation } from '~/graphql/agents'
 import { projectChanges } from '~/utils/agents'
 
 /**
- * The section «Projekte» on the page of an agent (docs/ux-agenten.md 7.3): tick boxes, a summary of what will change
- * («Hinzu / Entfernt»), saved only with «Projekte speichern». Each change is made on its own: when one is refused,
+ * The section «Projects» on the page of an agent (docs/ux-agenten.md 7.3): tick boxes, a summary of what will change
+ * («Added / Removed»), saved only with «Save projects». Each change is made on its own: when one is refused,
  * exactly that row keeps its wish and shows the reason, the others are saved; nothing is lost without a word.
  */
 type Agent = NonNullable<AgentPageQuery['agent']>

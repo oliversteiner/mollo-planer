@@ -375,7 +375,7 @@ export function createManual({ root, config }) {
   }
 
   /**
-   * The steps of «So geht's»: the items of the ordered lists, in order (a blank line before a picture ends a list for the
+   * The steps of «How to»: the items of the ordered lists, in order (a blank line before a picture ends a list for the
    * parser, the next step starts a new one), each with its text without pictures and its pictures.
    */
   function stepsOf(doc, lang, chapter, pictures, images) {

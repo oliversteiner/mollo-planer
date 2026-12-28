@@ -3,7 +3,7 @@ import { manualGroups } from '~/utils/manual'
 
 /**
  * The table of contents of the help (Auftrag 66 E): all chapters by area, the one on the page marked. Used in the drawer
- * («Inhalt») and as the column next to the text on a wide screen. A chapter the person lacks the right for stays in,
+ * («Content») and as the column next to the text on a wide screen. A chapter the person lacks the right for stays in,
  * as in the overview.
  */
 defineProps<{ current: string }>()

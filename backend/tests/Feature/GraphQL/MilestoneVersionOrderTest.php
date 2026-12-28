@@ -15,7 +15,7 @@ use App\Services\ReleaseRules;
 use Tests\McpTools;
 
 /**
- * "Nach Version ordnen" and reorder (task 47): the comparison of versions, every condition on its own, rights,
+ * "Order by version" and reorder (task 47): the comparison of versions, every condition on its own, rights,
  * conflict of the revision, and the MCP tool for the three levels.
  */
 class MilestoneVersionOrderTest extends GraphQLTestCase

@@ -58,7 +58,7 @@ test('from billable milestones to the downloaded invoice', async ({ page }) => {
 
   await signIn(page)
 
-  // The menu has the section «Abrechnung» (billing.manage) with its four entries.
+  // The menu has the section «Billing» (billing.manage) with its four entries.
   const section = page.locator('wa-details').filter({ hasText: 'Abrechnung' })
   await page.getByRole('button', { name: 'Abrechnung', exact: true }).click()
   await expect(section.getByRole('link', { name: 'Rechnungen' })).toBeVisible()

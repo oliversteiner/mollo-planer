@@ -6,7 +6,7 @@ import { FRONTEND_URL } from './support/environment'
 import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Auftrag 120: the repository of a project (project settings) and the button «Auf GitHub öffnen» at the commits of a
+ * Auftrag 120: the repository of a project (project settings) and the button «Open on GitHub» at the commits of a
  * task. Pictures for the review (R1) go to next-work/abnahme/120, never into Git.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '120')

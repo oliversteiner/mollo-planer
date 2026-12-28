@@ -103,7 +103,7 @@ final class PlanChoices
 
     /**
      * The name of an existing element is its real title from the server: the glossary must not rewrite a milestone
-     * "Timeline überarbeiten" or a project "Todo-App" (Auftrag 121 Nachtrag H1). Null when the kind has no element or it
+     * "Rework timeline" or a project "Todo-App" (Auftrag 121 Nachtrag H1). Null when the kind has no element or it
      * cannot be found; then the label of Claude stays as it is.
      */
     private static function elementName(string $kind, ?string $value, User $viewer, ?Project $project): ?string
@@ -118,7 +118,7 @@ final class PlanChoices
     }
 
     /**
-     * A question about a new project (a template, no template, the project itself) always offers "Als Idee behalten"
+     * A question about a new project (a template, no template, the project itself) always offers "Keep as an idea"
      * too, whether Claude thought of it or not (Auftrag 121 C2, B1).
      *
      * @param  list<array{kind: string, label: string, detail: ?string, value: ?string, recommended: bool}>  $valid

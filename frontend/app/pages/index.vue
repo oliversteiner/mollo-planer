@@ -18,7 +18,7 @@ const { result, loading } = useQuery(dashboardQuery, { limit: 50 }, { fetchPolic
 const dashboard = computed(() => result.value?.dashboard)
 
 /**
- * The hint «Mit Agenten arbeiten» (docs/ux-agenten.md 6.6): only with agents.manage, only while there is no agent, and
+ * The hint «Working with agents» (docs/ux-agenten.md 6.6): only with agents.manage, only while there is no agent, and
  * only until this browser dismissed it (localStorage). It is not shown in the calm view.
  */
 const { result: agentsResult } = useQuery(agentCountQuery, null, () => ({ enabled: can('AGENTS_MANAGE'), fetchPolicy: 'cache-and-network' }))
@@ -35,7 +35,7 @@ const myOpenTasks = computed(() => filterByProject(dashboard.value?.myOpenTasks 
 const upcomingTodos = computed(() => filterByProject(dashboard.value?.upcomingTodos ?? [], project.value, todo => todo.milestone.project.id).slice(0, UPCOMING_SHOWN))
 const projects = computed(() => filterByProject(dashboard.value?.projects ?? [], project.value, item => item.id))
 
-/** "Guten Morgen, Anna": by the time of day, with the first name. */
+/** "Good morning, Anna": by the time of day, with the first name. */
 const greeting = computed(() => {
   const hour = new Date().getHours()
   const key = hour < 11 ? 'greetingMorning' : hour < 18 ? 'greetingDay' : 'greetingEvening'

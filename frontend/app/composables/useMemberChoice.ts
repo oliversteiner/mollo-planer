@@ -4,7 +4,7 @@ import type { NamedRole } from '~/composables/useRoles'
 export const AGENT_ROLE = 'agent'
 
 /**
- * The choice «person + role» when a member is added, for «Projekt › Mitglieder» and for «Neues Projekt» (Auftrag 89).
+ * The choice «person + role» when a member is added, for «Project › Members» and for «New project» (Auftrag 89).
  * The rule lives here once: an agent has the role Agent, fixed; for a person «Agent» is not offered.
  * Who may grant which role beyond that is decided by the caller (`filterRoles`) and by the backend.
  */

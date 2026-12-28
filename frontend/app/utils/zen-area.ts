@@ -3,7 +3,7 @@ import { cleanPath, type ZenAreas } from '#layers/core/app/utils/zen-areas'
 /**
  * The areas of the planner Zen starts with (docs/zen-modus.md §4.4), registered in plugins/zen.ts: the dashboard, my tasks,
  * ideas, the assistant, and in a project the timeline, the kanban, the todos and the documents (list, one document, its
- * history). An open task or todo stays, it is the same page. Without a remembered area it is "Meine Tasks".
+ * history). An open task or todo stays, it is the same page. Without a remembered area it is "My tasks".
  */
 export const plannerZenAreas: ZenAreas = {
   content: [/^\/$/, /^\/my-tasks$/, /^\/ideas$/, /^\/assistant$/, /^\/projects\/[^/]+$/, /^\/projects\/[^/]+\/(kanban|todos|documents)$/, /^\/projects\/[^/]+\/documents\/[^/]+(\/history)?$/],

@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeAll, describe, expect, it } from 'vitest'
 import CommitField from '~/components/task/CommitField.vue'
 
-/** Auftrag 87: the field «Commit» and its button «Ohne Commit». */
+/** Auftrag 87: the field «Commit» and its button «No commit». */
 beforeAll(async () => {
   await useNuxtApp().$i18n.setLocale('de')
 })

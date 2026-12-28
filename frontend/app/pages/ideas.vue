@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * «Arbeitsplatz > Ideen»: all the ideas the person reads, with the project filter. The list itself is IdeaList, which
- * the menu entry «Ideen» of a project uses too (Auftrag 90).
+ * «Workspace > Ideas»: all the ideas the person reads, with the project filter. The list itself is IdeaList, which
+ * the menu entry «Ideas» of a project uses too (Auftrag 90).
  */
 const { t } = useI18n()
 const list = ref<{ openDialog: () => void, filter: string } | null>(null)

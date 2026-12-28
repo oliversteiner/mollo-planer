@@ -3,7 +3,7 @@ import { enterCode, freshTotp, login, PASSWORD, TOTP_SECRET, unexpected, watch }
 
 /**
  * Help (Auftrag 54 D): the user menu opens the overview, the overview opens a chapter, a prompt can be copied, the switch
- * «Bilder anzeigen» hides and shows the pictures and the browser keeps it. The output for agents (/manual/) is read
+ * «Show pictures» hides and shows the pictures and the browser keeps it. The output for agents (/manual/) is read
  * without signing in.
  */
 test('help: overview, chapter, copy a prompt, switch the pictures', async ({ page, context }) => {

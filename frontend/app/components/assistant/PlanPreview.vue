@@ -5,7 +5,7 @@ import { countsText, newCounts, readPlan } from '~/utils/assistant'
 /**
  * The preview of the assistant (docs/auftrag-m6.md §4.4): the plan as a tree
  * with the marks of the dry run; every new element has a checkbox to strike it
- * out (the preview is checked again). Nothing is saved until "Jetzt eintragen".
+ * out (the preview is checked again). Nothing is saved until "Create now".
  */
 type Preview = NonNullable<DraftPlanMutation['draftPlan']['preview']>
 

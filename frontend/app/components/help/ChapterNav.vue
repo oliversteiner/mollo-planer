@@ -2,7 +2,7 @@
 import { manualOrder } from '~/utils/manual'
 
 /**
- * The bar at the bottom of a chapter (Auftrag 66 E): previous chapter, «Inhalt», next chapter. It stays in view, also in
+ * The bar at the bottom of a chapter (Auftrag 66 E): previous chapter, «Content», next chapter. It stays in view, also in
  * Zen (no `data-zen`), and is at the bottom and not at the top, because header and breadcrumb are at the top already
  * and the bottom is easy to reach on a narrow screen. The order is that of the overview, over the borders of the areas.
  * On a narrow screen only the direction and a shortened title show; the whole title is in the tooltip and the label.
@@ -32,7 +32,7 @@ function focusCurrent(event: Event): void {
   }
 }
 
-/** ... and back to «Inhalt» when they close. */
+/** ... and back to «Content» when they close. */
 watch(tocOpen, async (open) => {
   await nextTick()
 

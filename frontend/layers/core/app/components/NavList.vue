@@ -11,7 +11,7 @@ export interface NavItem {
   exact?: boolean
   /** A number as a pill after the label (UX rule 6); none or 0: no pill. */
   count?: number
-  /** Name for screen readers when a count belongs to it ("Ideen, 2 Vorschläge für dich"). */
+  /** Name for screen readers when a count belongs to it ("Ideas, 2 proposals for you"). */
   countLabel?: string
 }
 

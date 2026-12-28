@@ -63,7 +63,7 @@ class DraftPlan
 
         $targetKind = isset($args['targetKind']) ? PlanTargetKind::from($args['targetKind']) : null;
 
-        // On "Automatisch" a project named in the first message is taken (Auftrag 121 B1); the answer says which.
+        // On "Automatic" a project named in the first message is taken (Auftrag 121 B1); the answer says which.
         if ($project === null && ! isset($args['templateId'])) {
             $project = NamedProject::find($viewer, $messages, $targetKind);
         }

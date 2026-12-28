@@ -77,7 +77,7 @@ class ProjectWebhookMutations
     }
 
     /**
-     * The short code in the language of the request: "timeout" becomes "Zeitüberschreitung". A code
+     * The short code in the language of the request: "timeout" becomes "Zeitüberschreitung" in German. A code
      * without a word ("HTTP 401") stays as it is.
      */
     private function errorText(string $code): string

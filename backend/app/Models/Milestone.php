@@ -44,7 +44,7 @@ class Milestone extends Model implements BelongsToProject
 
     /**
      * The release as the API shows it: version, status and the date of the
-     * release (JJJJ-MM-TT, null while there is none), or null when the
+     * release (YYYY-MM-DD, null while there is none), or null when the
      * milestone has no version.
      *
      * @return array{version: string, status: string, date: string|null}|null

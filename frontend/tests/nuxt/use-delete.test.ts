@@ -41,7 +41,7 @@ describe('useDelete', () => {
     expect(onDeleted).toHaveBeenCalledWith('7')
     const item = document.querySelector('wa-toast-item')!
     expect(item.getAttribute('duration')).toBe(String(UNDO_DURATION))
-    // The tests run in English: „Gelöscht“ / „Rückgängig“ in German.
+    // The tests run in English: „Deleted“ / „Undo“ in German.
     expect(item.textContent).toContain('Deleted')
     expect(item.querySelector('.toast-action')!.textContent).toBe('Undo')
   })

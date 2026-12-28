@@ -8,7 +8,7 @@ import { formatDateTime } from '~/utils/dates'
 import { tokenVariableName } from '~/utils/token-store'
 
 /**
- * The section «Zugänge» on the page of an agent (docs/ux-agenten.md 7.4), taken from the former dialog «Zugang für …»:
+ * The section «Access» on the page of an agent (docs/ux-agenten.md 7.4), taken from the former dialog «Access for …»:
  * the accesses (name, last use, end), a new access with the password as a field, shown once in the section until it was
  * stored, revoking with a question in the row. Questions and the password stay in the section (rule R11).
  */
@@ -61,7 +61,7 @@ function onName(value: string): void {
 
 /**
  * One access at a time, from the click to the answer (password field included): a second click must not make a second
- * token that nobody sees. A token on screen is not replaced either: first «Abgelegt», then the next one (Auftrag 52).
+ * token that nobody sees. A token on screen is not replaced either: first «Stored», then the next one (Auftrag 52).
  */
 async function createAccess(): Promise<void> {
   if (createStep.working || created.value !== null) {
@@ -113,7 +113,7 @@ function cancelRevoke(): void {
   revokeStep.cancel()
 }
 
-/** The question of the row was answered with «Widerrufen»: asks for the password in the row first, if needed. */
+/** The question of the row was answered with «Revoke»: asks for the password in the row first, if needed. */
 async function confirmRevoke(): Promise<void> {
   const target = revoking.value
 

@@ -4,7 +4,7 @@ import { documentText } from '~/utils/rich-text'
 
 /**
  * The projects as cards (name, role, description, progress, members): the
- * list of the projects and its section „Archiv“.
+ * list of the projects and its section „Archive“.
  */
 defineProps<{
   projects: ProjectsQuery['projects']

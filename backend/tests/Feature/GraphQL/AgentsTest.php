@@ -58,7 +58,7 @@ class AgentsTest extends GraphQLTestCase
         ]);
     }
 
-    /** The Projektleitung gets the function «Agenten», but not users.manage. */
+    /** The Projektleitung gets the function «Agents», but not users.manage. */
     private function grantAgentsToProjektleitung(): void
     {
         DB::table('role_functions')->insert([

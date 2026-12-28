@@ -29,8 +29,8 @@ useViewShortcuts()
 const roleName = useRoleName()
 
 /**
- * «Projekt anlegen» from every page (Auftrag 89): the command is here, not on one page, and the dialog hangs here once.
- * The button stays at the page «Projekte» and at the dashboard; they open the same dialog.
+ * «New project» from every page (Auftrag 89): the command is here, not on one page, and the dialog hangs here once.
+ * The button stays at the page «Projects» and at the dashboard; they open the same dialog.
  */
 const projectCreate = useProjectCreate()
 

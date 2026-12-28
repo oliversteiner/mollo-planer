@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InvoiceStatus } from '~/graphql/generated/graphql'
 
-/** Status of an invoice (Auftrag 39); an issued invoice past its due date shows «überfällig» (derived, no status). */
+/** Status of an invoice (Auftrag 39); an issued invoice past its due date shows «overdue» (derived, no status). */
 const props = defineProps<{ status: InvoiceStatus, overdue?: boolean }>()
 
 const { t } = useI18n()

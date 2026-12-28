@@ -18,7 +18,7 @@ use LogicException;
 
 /**
  * A document of a project (docs/dokumentenverwaltung.md): Markdown in the canonical form of the profile
- * "Dokument", owner, a level for all project members and shares per person. The owner and updated_by come from
+ * "Document", owner, a level for all project members and shares per person. The owner and updated_by come from
  * the login, never from input; project_id never changes. Every save writes a DocumentVersion.
  */
 /**

@@ -114,7 +114,7 @@ test.describe('assistant inputs', () => {
     await expect(page.getByText('Rahmen bauen')).toBeVisible()
     await expect(projectField).toHaveJSProperty('value', id)
 
-    // "Neu beginnen": both choices back on "Automatisch" (A-18).
+    // "Start over": both choices back on "Automatic" (A-18).
     await page.getByRole('button', { name: 'Neu beginnen' }).click()
     await expect(projectField).toHaveJSProperty('value', '')
     await expect(projectField).toHaveJSProperty('disabled', false)
@@ -143,7 +143,7 @@ test.describe('assistant inputs', () => {
     await screenshot(page, 'de-assistent-idee-entwurf')
   })
 
-  // Auftrag 129 C: a new label in an existing project shows in the preview and is created with "Jetzt eintragen".
+  // Auftrag 129 C: a new label in an existing project shows in the preview and is created with "Create now".
   for (const language of ['de', 'en'] as const) {
     test(`new labels in an existing project: preview section and import (${language})`, async ({ browser }) => {
       test.setTimeout(180_000)

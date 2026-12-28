@@ -5,8 +5,8 @@ import commands from '~/plugins/commands'
 import CommandPalette from '#layers/core/app/components/command/CommandPalette.vue'
 
 /**
- * The command palette in Zen (Auftrag 66 D): «Zen-Ansicht verlassen» and «Stimmung» stand side by side in a row above
- * «Aktionen» and not in the list of actions; outside Zen nothing changes.
+ * The command palette in Zen (Auftrag 66 D): «Leave zen view» and «Mood» stand side by side in a row above
+ * «Actions» and not in the list of actions; outside Zen nothing changes.
  */
 const { mode, leaveFocus } = vi.hoisted(() => ({ mode: { value: 'calm' as string }, leaveFocus: vi.fn() }))
 const view = ref('calm')
@@ -41,7 +41,7 @@ describe('command palette in Zen', () => {
     // Not again in the list of actions.
     expect(texts(palette, '.command-item:not(.command-zen-item)')).not.toContain('Zen-Ansicht verlassen')
     expect(texts(palette, '.command-item:not(.command-zen-item)')).not.toContain('Stimmung')
-    // The row is above the heading «Aktionen».
+    // The row is above the heading «Actions».
     const html = palette.html()
     expect(html.indexOf('command-zen-row')).toBeLessThan(html.indexOf('command-group'))
   })

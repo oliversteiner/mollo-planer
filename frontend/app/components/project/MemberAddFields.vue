@@ -2,7 +2,7 @@
 import type { PersonGroup } from '~/components/form/PersonSelect.vue'
 
 /**
- * The two fields to add a member, «Person» and «Rolle», for «Projekt › Mitglieder» and «Neues Projekt» (Auftrag 89).
+ * The two fields to add a member, «Person» and «Role», for «Project › Members» and «New project» (Auftrag 89).
  * The rule for agents is in `useMemberChoice`; here it only shows: for an agent the role is fixed and the hint says why.
  * The button stays with the caller, because adding differs (a mutation there, a list in the dialog here).
  */

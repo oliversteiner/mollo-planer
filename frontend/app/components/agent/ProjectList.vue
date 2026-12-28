@@ -3,7 +3,7 @@ import { SEARCH_FROM } from '~/utils/agents'
 
 /**
  * The projects of an agent as a list with tick boxes (docs/ux-agenten.md 7.3, 11): ticked = the agent is a member
- * (role fixed as «Agent»). Used on the page of an agent and in the dialog «Agent anlegen»; nothing is saved here, the
+ * (role fixed as «Agent»). Used on the page of an agent and in the dialog «Create agent»; nothing is saved here, the
  * owner decides when. Filter field only from 7 projects (UX rule 7); a filter hides rows, the choice stays.
  */
 const props = withDefaults(defineProps<{

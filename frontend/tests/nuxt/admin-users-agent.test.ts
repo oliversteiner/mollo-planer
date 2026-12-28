@@ -7,8 +7,8 @@ import { stubBackend } from './support/backend'
 import { installElementInternals } from './support/element-internals'
 
 /**
- * The page of users after Auftrag 78: agents are managed on the page «Agenten», here only a line says how many there
- * are (docs/ux-agenten.md 6.7). The dialogs «Zugang für …» and «Agent anlegen» moved with the agents
+ * The page of users after Auftrag 78: agents are managed on the page «Agents», here only a line says how many there
+ * are (docs/ux-agenten.md 6.7). The dialogs «Access for …» and «Create agent» moved with the agents
  * (agent-access-section.test.ts, agent-create-dialog.test.ts, agent-projects-section.test.ts).
  */
 const { users, canAgents, backend } = vi.hoisted(() => ({

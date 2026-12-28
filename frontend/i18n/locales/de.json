@@ -103,7 +103,9 @@
     "all": "Alle Projekte"
   },
   "form": {
-    "dateIncomplete": "Das Datum ist unvollständig. Gib Tag, Monat und Jahr ein oder leere das Feld."
+    "dateIncomplete": "Das Datum ist unvollständig. Gib Tag, Monat und Jahr ein oder leere das Feld.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
   },
   "error": {
     "notFound": "Diese Seite gibt es nicht.",

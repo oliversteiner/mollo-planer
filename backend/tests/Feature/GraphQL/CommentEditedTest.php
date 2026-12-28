@@ -5,7 +5,7 @@ namespace Tests\Feature\GraphQL;
 use App\Models\Comment;
 
 /**
- * „bearbeitet“ follows the text, not updated_at (docs/fix-m2.md F5.6):
+ * „edited“ follows the text, not updated_at (docs/fix-m2.md F5.6):
  * deleting and restoring a comment leave editedAt alone.
  */
 class CommentEditedTest extends GraphQLTestCase

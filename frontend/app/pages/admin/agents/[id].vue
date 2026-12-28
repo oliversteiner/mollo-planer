@@ -13,7 +13,7 @@ import { formatDate } from '~/utils/dates'
 
 /**
  * The page of one agent (docs/ux-agenten.md 7): head with identifier and launch command, then the sections Persona,
- * Projekte, Zugänge and Deaktivieren. Each section saves on its own; leaving with unsaved changes asks first.
+ * Projects, Access and Deactivate. Each section saves on its own; leaving with unsaved changes asks first.
  */
 const { t, localeProperties } = useI18n()
 const toast = useToast()
@@ -101,7 +101,7 @@ async function savePersona(savedMessageKey = 'agents.persona.saved', savedMessag
   }
 }
 
-/** An agent without a persona takes a template over: the fields are filled and saved at once, the same way as «Persona speichern». */
+/** An agent without a persona takes a template over: the fields are filled and saved at once, the same way as «Save persona». */
 const chosenTemplate = ref<string | null>(null)
 const pendingTemplateId = ref<string | null>(null)
 
@@ -118,7 +118,7 @@ async function applyTemplate(): Promise<void> {
     instructions: (template.instructions as Record<string, unknown> | null) ?? null
   }
   pendingTemplateId.value = template.id
-  // If saving fails, the form stays filled (and the notice stays); «Persona speichern» tries again with the template.
+  // If saving fails, the form stays filled (and the notice stays); «Save persona» tries again with the template.
   await savePersona('agents.persona.applied', { name: template.name })
 }
 

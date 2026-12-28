@@ -138,7 +138,7 @@ describe('ProjectTabs', () => {
       ['Statistik', '/projects/7/statistics']
     ])
 
-    // The number of open ideas is a pill at «Ideen» (Auftrag 90).
+    // The number of open ideas is a pill at «Ideas» (Auftrag 90).
     await tabs.setProps({ ideasCount: 3 })
 
     expect(tabs.findAll('a')[3]!.text()).toBe('Ideen, 3')

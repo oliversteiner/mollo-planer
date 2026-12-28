@@ -5,7 +5,7 @@ import AgentProjectsSection from '~/components/agent/ProjectsSection.vue'
 import { installElementInternals } from './support/element-internals'
 
 /**
- * The projects of an agent as tick boxes (Auftrag 78, docs/ux-agenten.md 7.3): saved only with «Projekte speichern»,
+ * The projects of an agent as tick boxes (Auftrag 78, docs/ux-agenten.md 7.3): saved only with «Save projects»,
  * a summary says what changes first, a refused change keeps its row with the reason, a filter appears from 7 projects.
  */
 const { setProjects } = vi.hoisted(() => ({ setProjects: vi.fn() }))

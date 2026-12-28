@@ -5,7 +5,7 @@ import PasswordConfirmField from '~/components/PasswordConfirmField.vue'
 import { stubBackend } from './support/backend'
 import { installElementInternals } from './support/element-internals'
 
-/** The dialog «Agent anlegen» (Auftrag 78 A, docs/ux-agenten.md 11): one form, the password inside the dialog. */
+/** The dialog «Create agent» (Auftrag 78 A, docs/ux-agenten.md 11): one form, the password inside the dialog. */
 const { createAgent, backend } = vi.hoisted(() => ({ createAgent: vi.fn(), backend: vi.fn() }))
 
 vi.mock('@vue/apollo-composable', () => ({

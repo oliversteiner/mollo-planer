@@ -43,7 +43,7 @@ test.describe('help navigation', () => {
     await page.locator('#help-previous').click()
     await expect(page).toHaveURL(/\/help\/task-anlegen$/)
 
-    // The contents open from the bar; the focus is on the chapter and goes back to «Inhalt» with Escape.
+    // The contents open from the bar; the focus is on the chapter and goes back to «Content» with Escape.
     await page.locator('#help-toc').click()
     await expect(page.locator('wa-drawer .help-toc-link[aria-current="page"]')).toBeFocused()
     await shot(page, 'de-inhalt-offen')
@@ -100,7 +100,7 @@ test.describe('help navigation', () => {
     await expect(page.locator('#help-next')).toHaveAttribute('aria-label', /^Nächstes Kapitel: /)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-    // Arrows, titles and «Inhalt» are all inside the bar and inside the screen; «Inhalt» is reachable.
+    // Arrows, titles and «Content» are all inside the bar and inside the screen; «Content» is reachable.
     const bar = (await page.locator('.help-nav').boundingBox())!
     for (const id of ['#help-previous', '#help-toc', '#help-next']) {
       const box = (await page.locator(id).boundingBox())!

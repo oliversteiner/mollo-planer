@@ -20,11 +20,11 @@ type Rgb = [number, number, number]
 
 /** The ramp: position and colour (sRGB), spread evenly between the points. */
 export const RAMP: readonly (readonly [number, string])[] = [
-  [0, '#F4EEE3'], // Leinen
+  [0, '#F4EEE3'], // Linen
   [25, '#E2D6C3'], // Sand
-  [50, '#A39A8C'], // Stein
+  [50, '#A39A8C'], // Stone
   [75, '#5E5348'], // Taupe
-  [100, '#2B1E16'] // Leder
+  [100, '#2B1E16'] // Leather
 ]
 
 export const DEFAULT_BRIGHTNESS = 12
@@ -82,7 +82,7 @@ export function contrastRatio(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-/** The name of the tone at a brightness, for the slider ("Leinen", "Sand", ...). */
+/** The name of the tone at a brightness, for the slider ("Linen", "Sand", ...). */
 export function toneKey(brightness: number): 'linen' | 'sand' | 'stone' | 'taupe' | 'leather' {
   const keys = ['linen', 'sand', 'stone', 'taupe', 'leather'] as const
 

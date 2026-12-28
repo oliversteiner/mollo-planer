@@ -1,7 +1,7 @@
 import { graphql } from '~/graphql/generated'
 
 /**
- * The page «Agenten» (Auftrag 78, docs/ux-agenten.md): agents with persona, templates, shared rules. Everything needs
+ * The page «Agents» (Auftrag 78, docs/ux-agenten.md): agents with persona, templates, shared rules. Everything needs
  * the system right agents.manage; the backend checks it again.
  */
 

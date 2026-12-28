@@ -27,7 +27,7 @@ describe('TaskComments', () => {
       props: { taskId: '2', canComment: false, comments: [comment('1', null), comment('2', '2026-11-05 10:00:00')] }
     })
 
-    // The tests run in English: „bearbeitet“ in German.
+    // The tests run in English: „edited“ in German.
     expect(view.findAll('.comment-quiet').filter(element => element.text() === 'edited')).toHaveLength(1)
   })
 

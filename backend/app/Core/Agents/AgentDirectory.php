@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * Reads agents for the page "Agenten" and the CLI (Auftrag 76 C and E) with a fixed number of queries, whatever the
+ * Reads agents for the page "Agents" and the CLI (Auftrag 76 C and E) with a fixed number of queries, whatever the
  * number of agents: profile and template, connector accesses, and the projects of each agent that the reading person
  * may see (other memberships stay invisible). The relations are loaded once and read by AgentFields.
  */

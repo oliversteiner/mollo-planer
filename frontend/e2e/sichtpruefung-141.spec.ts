@@ -6,7 +6,7 @@ import { artisan, enterCode, freshTotp, login, PASSWORD, resetThrottles, TOTP_SE
 
 /**
  * Auftrag 141 in the real interface (rule R1): A) quick typing of a reference in the palette raises no error toast,
- * B) the label of the field «GitHub-Repository» stays above the placeholder. Pictures go to next-work/abnahme/141
+ * B) the label of the field «GitHub repository» stays above the placeholder. Pictures go to next-work/abnahme/141
  * (the folder is not in Git).
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '141')

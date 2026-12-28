@@ -7,7 +7,7 @@ use GraphQL\Error\ProvidesExtensions;
 use RuntimeException;
 
 /**
- * A change of the order was refused (task 47): a condition of "Nach Version ordnen" is not met, the list of siblings
+ * A change of the order was refused (task 47): a condition of "Order by version" is not met, the list of siblings
  * is not complete, or the plan changed since the caller looked. Nothing was written. The error carries a code and,
  * where it helps, the revision or the milestones concerned.
  */

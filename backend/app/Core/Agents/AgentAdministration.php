@@ -80,7 +80,7 @@ class AgentAdministration
 
     /**
      * Changes the persona; an agent without one (made before Auftrag 76) gets one. A template given here only records
-     * where the text came from ("Übernehmen", docs/ux-agenten.md 7.2); the fields themselves come from the input.
+     * where the text came from ("Apply", docs/ux-agenten.md 7.2); the fields themselves come from the input.
      *
      * @param  array{name?: string|null, roleLabel?: string|null, instructions?: array<string, mixed>|null, defaultModel?: string|null, startPrompt?: string|null, templateId?: int|string|null}  $input
      */

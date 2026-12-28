@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test'
 import { artisan, enterCode, expectAtMostOneDialog, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Ideas per project (Auftrag 90): the project filter on «Ideen», editing an idea (project, shown to the project, status),
- * the menu entry «Ideen» of a project with its number, and the hint on the tasks that ideas are hidden.
+ * Ideas per project (Auftrag 90): the project filter on «Ideas», editing an idea (project, shown to the project, status),
+ * the menu entry «Ideas» of a project with its number, and the hint on the tasks that ideas are hidden.
  * Screenshots for the review (rule R1) go to next-work/abnahme/90 of the main working copy, never into Git.
  */
 const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR ?? join(process.cwd(), '..', 'next-work', 'abnahme', '90')
@@ -87,7 +87,7 @@ test.describe('ideas per project', () => {
     await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
     await expect(b).toContainText('Fürs Projekt sichtbar')
 
-    // The menu entry of the project: «Ideen» with the number, the list of the project only.
+    // The menu entry of the project: «Ideas» with the number, the list of the project only.
     await page.goto('/projects/1')
     const tab = page.locator('.project-tab', { hasText: 'Ideen' })
 

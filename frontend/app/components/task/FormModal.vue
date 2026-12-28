@@ -17,7 +17,7 @@ export interface TaskFormTarget {
     userStory?: { role: string, goal: string, benefit: string } | null
     /** Only present when the caller loaded the commit; without it the commit is left as it is. */
     commit?: string | null
-    /** The status, to offer «Ohne Commit» for a done task only; without it the button is not shown. */
+    /** The status, to offer «No commit» for a done task only; without it the button is not shown. */
     status?: string
   }
 }

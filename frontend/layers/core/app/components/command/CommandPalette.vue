@@ -92,7 +92,7 @@ const missingLines = computed(() => (search.answered.value ? search.missing.valu
 const asking = computed(() => search.recognised.value && !search.answered.value)
 const announcement = computed(() => (search.recognised.value && search.answered.value ? t('command.hitCount', search.hits.value.length) : ''))
 
-/** In Zen «Zen-Ansicht verlassen» and «Stimmung» are a row above the actions, side by side (Auftrag 66 D); they are first in `shown`, so the arrow keys reach them first. */
+/** In Zen «Leave zen view» and «Mood» are a row above the actions, side by side (Auftrag 66 D); they are first in `shown`, so the arrow keys reach them first. */
 const zenRow = computed(() => (inZen.value ? shown.value.filter(command => zenIds.value.includes(command.id)) : []))
 
 const groups = computed(() => groupList

@@ -7,8 +7,8 @@ import { enterCode, expectAtMostOneDialog, freshTotp, login, PASSWORD, resetThro
 
 /**
  * Auftrag 58 in the real interface (rule R1): an agent is made without an address and shows its identifier
- * («Kennung»); in the dialog of its access the role is fixed, choosing a project assigns it at once and «Fertig» loses
- * nothing (H1, rule R2); one «Fertig» per dialog; under Projekt → Mitglieder an agent gets the role Agent, fixed,
+ * («Identifier»); in the dialog of its access the role is fixed, choosing a project assigns it at once and «Done» loses
+ * nothing (H1, rule R2); one «Done» per dialog; under Project → Members an agent gets the role Agent, fixed,
  * a person never sees the role Agent.
  */
 
@@ -62,7 +62,7 @@ test.describe('Agenten: Rolle fest, Kennung statt E-Mail (Auftrag 58)', () => {
     await row.getByRole('link', { name: agent }).click()
     await expect(page.getByText(`Kennung: ${identifier}`)).toBeVisible()
 
-    // A project is ticked and saved with «Projekte speichern»; nothing happens before.
+    // A project is ticked and saved with «Save projects»; nothing happens before.
     const list = page.locator('.agent-projects')
     const first = list.locator('wa-checkbox').first()
     const projectName = (await first.textContent())!.trim()

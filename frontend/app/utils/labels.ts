@@ -200,7 +200,7 @@ export function templateLabelsPlan(
 }
 
 /**
- * What deleting labels does, in the singular or plural of each number: "1 Label wird gelöscht und von 3 Tasks entfernt."
+ * What deleting labels does, in the singular or plural of each number: "1 label is deleted and removed from 3 tasks."
  * `t` takes a key and the number it counts.
  */
 export function removalText(t: (key: string, count: number) => string, removed: { count: number, tasks: number }): string {

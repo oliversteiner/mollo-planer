@@ -23,7 +23,7 @@ export interface MilestonePlace {
   /** Place in the stored order (position), from 0. */
   index: number
   count: number
-  /** The page shows the newest first: «Nach oben» is then the next place in the stored order. */
+  /** The page shows the newest first: «Move up» is then the next place in the stored order. */
   reversed: boolean
 }
 
@@ -34,11 +34,11 @@ const props = defineProps<{
    * menu. For a milestone, `place` is its index among the milestones.
    */
   actions?: (kind: 'milestone' | 'todo', item: NonNullable<ItemFormTarget['item']>, place?: MilestonePlace) => ActionMenuItem[]
-  /** Below "Noch keine Milestones" */
+  /** Below "No milestones yet" */
   emptyHint?: string
-  /** Shows "ToDo anlegen" under the todos of each milestone */
+  /** Shows "New todo" under the todos of each milestone */
   canCreateTodo?: boolean
-  /** Shows "Task anlegen" under the tasks of each todo */
+  /** Shows "New task" under the tasks of each todo */
   canCreateTask?: boolean
   /** Tasks can be dragged into another todo */
   canMoveTask?: boolean
@@ -80,10 +80,10 @@ const current = computed(() => (milestones.value.find(milestone => milestone.sta
 
 /**
  * The order of the display (Auftrag 47 F): newest on top by default, remembered in this browser. It only turns the
- * display; the stored order, the numbers (M1, M2 …), «Nach oben»/«Nach unten» and dragging work on the stored order.
+ * display; the stored order, the numbers (M1, M2 …), «Move up»/«Move down» and dragging work on the stored order.
  */
 const newestFirst = useStoredSwitch('mollo.timeline.newestFirst', true)
-/** «Preise anzeigen» (Auftrag 47 G): off for a shared screen; remembered like «Bilder anzeigen» in the help. */
+/** «Show prices» (Auftrag 47 G): off for a shared screen; remembered like «Show pictures» in the help. */
 /** Per project, switched in the project settings (Auftrag 114); off by default. */
 const showPrices = computed(() => result.value?.project?.showPrices ?? false)
 
@@ -358,7 +358,7 @@ const sums = computed(() => (showPrices.value ? priceSums(milestones.value) : nu
 const money = (cents: number) => formatMoney(cents, language.value)
 
 /**
- * «Nach Version ordnen» (Auftrag 47 C). The conditions are the backend's (milestoneVersionOrder): the button is only
+ * «Order by version» (Auftrag 47 C). The conditions are the backend's (milestoneVersionOrder): the button is only
  * there with the right to edit milestones, off with the first condition that is not met as its tooltip, and for invalid
  * or doubled versions the milestones are listed with a link each.
  */

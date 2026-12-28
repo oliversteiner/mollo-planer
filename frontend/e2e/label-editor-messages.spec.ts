@@ -107,7 +107,7 @@ test('assistant: the projects in the order of the sidebar', async ({ page }) => 
   await expect(options.filter({ hasText: 'Zebra' })).toHaveCount(1)
 
   const names = (await sidebar.allTextContents()).map(name => name.trim())
-  // The first option is "Automatisch".
+  // The first option is "Automatic".
   const offered = (await options.allTextContents()).map(name => name.trim()).slice(1)
 
   expect(offered).toEqual(names.filter(name => offered.includes(name)))

@@ -7,9 +7,9 @@ import { FRONTEND_URL } from './support/environment'
 import { enterCode, expectAtMostOneDialog, expirePasswordConfirmation, freshTotp, login, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Agents and their accesses on the page «Agenten» (Auftrag 78; before: Auftrag 55, rule R11: no dialog on top of another
+ * Agents and their accesses on the page «Agents» (Auftrag 78; before: Auftrag 55, rule R11: no dialog on top of another
  * one). Flow: create an agent in the dialog (it closes and opens nothing), open its page, the name of the access is
- * suggested, the token stays visible until «Abgelegt». The password is asked for in a field of the place that needs it,
+ * suggested, the token stays visible until «Stored». The password is asked for in a field of the place that needs it,
  * never in a dialog of its own. The questions of revoking are in the row. Agents are made here with unique names: the
  * tests share one database.
  */
@@ -31,7 +31,7 @@ async function signIn(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/$/)
 }
 
-/** The section «Zugänge» on the page of the agent. */
+/** The section «Access» on the page of the agent. */
 function accessContent(page: Page) {
   return page.locator('#zugaenge')
 }
@@ -95,7 +95,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await signIn(page)
     await createAgent(page, agent)
 
-    // Step 1 is done: no second dialog, the row is marked and shows «Zugang einrichten».
+    // Step 1 is done: no second dialog, the row is marked and shows «Set up access».
     const row = page.locator('.agent-row', { hasText: agent })
     await expect(row).toHaveAttribute('data-new', '')
     await expect(row.locator('[data-agent-access] wa-icon')).toHaveAttribute('aria-label', 'Zugang einrichten')
@@ -160,7 +160,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await accessContent(page).getByRole('button', { name: 'Abgelegt', exact: true }).click()
 
-    // The dialog «Agent anlegen» with «Zugang gleich hier erzeugen».
+    // The dialog «Create agent» with «Create access here now».
     await context.addCookies([{ name: 'locale', value: 'en', url: FRONTEND_URL }])
     await page.goto('/admin/agents')
     await page.getByRole('button', { name: 'Create agent' }).first().click()
@@ -349,7 +349,7 @@ test.describe('Agent anlegen und Zugang einrichten', () => {
     expect(made).toBe(1)
     await expect(content.locator('.access-name')).toHaveCount(1)
 
-    // While the token is on screen there is no second one that could replace it: first «Abgelegt».
+    // While the token is on screen there is no second one that could replace it: first «Stored».
     await expect(create).toHaveAttribute('disabled', '')
   })
 })

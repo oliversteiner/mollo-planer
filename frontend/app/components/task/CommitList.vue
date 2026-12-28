@@ -3,13 +3,13 @@
  * The commits of a task (Auftrag 48): the field to add one on top (in the row of the status), below it the list, one
  * commit per line: short hash (the full one as title), a button that opens it on GitHub (only with a repository; the
  * hash itself is no link) and a button to remove it. Removing asks in the same line (R11, no dialog over the dialog).
- * «Ohne Commit» stands in the list in the same form. Without the right to edit the task, only the list.
+ * «No commit» stands in the list in the same form. Without the right to edit the task, only the list.
  */
 const props = defineProps<{
   commits: readonly string[]
   withoutCommit: boolean
   editable: boolean
-  /** none is allowed only for done tasks (the field offers «Ohne Commit» only then). */
+  /** none is allowed only for done tasks (the field offers «No commit» only then). */
   canNone: boolean
   error?: string
   /** `owner/name` of the project's repository on GitHub; without it there is no link button. */
@@ -27,7 +27,7 @@ const { t } = useI18n()
 const draft = ref('')
 /** A message of the list itself (the hash is there already); the server stays silent about that. */
 const localError = ref('')
-/** The entry (a hash or `none`) that asks «Commit entfernen?» in its line. */
+/** The entry (a hash or `none`) that asks «Remove commit?» in its line. */
 const confirming = ref<string | null>(null)
 const rows = ref<HTMLElement | null>(null)
 

@@ -10,7 +10,7 @@ const props = defineProps<{
   withSettings?: boolean
   /** Show "Trash" (only with trash.restore or trash.purge). */
   withTrash?: boolean
-  /** Open ideas the viewer reads in this project: the number at «Ideen». */
+  /** Open ideas the viewer reads in this project: the number at «Ideas». */
   ideasCount?: number
 }>()
 

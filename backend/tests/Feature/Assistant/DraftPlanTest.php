@@ -575,7 +575,7 @@ class DraftPlanTest extends GraphQLTestCase
 
         $draft = fn (string $kind) => $this->as('manager')->gql('mutation ($k: PlanTargetKind) { draftPlan(messages: [{role: USER, content: "Mollo Planer"}], targetKind: $k) { projectId } }', ['k' => $kind])->assertJsonMissingPath('errors')->json('data.draftPlan.projectId');
 
-        // Without planer.import the field "Projekt" does not list the project: the server does not take it either (Auftrag 121 C9).
+        // Without planer.import the field "Project" does not list the project: the server does not take it either (Auftrag 121 C9).
         $this->giveManagerOnlyProjectRight(Right::TASK_CREATE);
         $this->assertNull($draft('TASK'), 'no planer.import');
 

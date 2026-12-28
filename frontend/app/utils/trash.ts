@@ -1,10 +1,10 @@
-/** Order of the children in „mit 2 Milestones, 3 ToDos, 12 Tasks“: from the top down. */
+/** Order of the children in „with 2 milestones, 3 todos, 12 tasks“: from the top down. */
 const ORDER = ['PROJECT', 'MILESTONE', 'TODO', 'TASK', 'COMMENT', 'DOCUMENT', 'IDEA'] as const
 
 export type TrashType = typeof ORDER[number]
 
 /**
- * What went with a deletion, as one list: „2 ToDos, 12 Tasks“. `name`
+ * What went with a deletion, as one list: „2 todos, 12 tasks“. `name`
  * gives the words for one type and count (the i18n plural). Empty when
  * nothing went with it.
  */

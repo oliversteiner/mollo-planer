@@ -390,7 +390,7 @@ class DraftProcessor
 
     private function title(mixed $title): string
     {
-        // Titles say "und", not "&" (Auftrag 121 C7).
+        // Titles spell out "and", not "&" (Auftrag 121 C7).
         $title = trim((string) preg_replace('/\s&\s/u', app()->getLocale() === 'de' ? ' und ' : ' and ', (string) $title));
 
         return mb_strlen($title) < 2 ? str_pad($title, 2, '.') : Str::limit($title, 160, '');

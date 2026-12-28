@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Guard (Auftrag 81 E, "Pro läuft aus"): the app must not use NEW parts of Web Awesome Pro or Font Awesome Pro.
+// Guard (Auftrag 81 E, "Pro runs out"): the app must not use NEW parts of Web Awesome Pro or Font Awesome Pro.
 // Allowed is exactly what the free editions have (scripts/webawesome-free.json, the file list of
 // @awesome.me/webawesome with its version; Font Awesome Free from node_modules) plus the fixed exception lists below,
 // which hold the state of 26.11.2026. THE EXCEPTION LISTS MAY ONLY GET SHORTER: never add an entry, replace the Pro part
