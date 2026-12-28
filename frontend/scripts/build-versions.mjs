@@ -4,7 +4,7 @@
  * spec/format.md in the mollo-version repository):
  *
  * - the versions come from `mollo-version json`,
- * - the release notes come from the done tasks (feature → neu, design → verbessert, bug → behoben),
+ * - the release notes come from the done tasks (feature → new, design → improved, bug → fixed),
  * - the release date comes from the git tag vM.m.0 (the date of the commit it points to).
  *   Without a tag the date stays null.
  *
@@ -26,7 +26,7 @@ const source = join(root, 'docs/entwicklung.md')
 const output = join(here, '../app/data/versions.json')
 const cli = process.env.MOLLO_VERSION_BIN ?? join(root, '../mollo-version/bin/mollo-version.mjs')
 
-const KIND_TO_GROUP = { feature: 'neu', design: 'verbessert', bug: 'behoben' }
+const KIND_TO_GROUP = { feature: 'new', design: 'improved', bug: 'fixed' }
 
 /** Commit date (YYYY-MM-DD) of the release tag, or null if the tag does not exist. */
 function releaseDate(tag) {

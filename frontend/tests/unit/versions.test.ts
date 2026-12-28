@@ -29,13 +29,13 @@ describe('versions', () => {
 
   it('groups release notes by kind in a fixed order and drops unknown kinds', () => {
     const groups = groupChanges([
-      { kind: 'behoben', text: 'Fehler' },
-      { kind: 'neu', text: 'Neu A' },
-      { kind: 'neu', text: 'Neu B' },
-      { kind: 'unbekannt' as 'neu', text: 'egal' }
+      { kind: 'fixed', text: 'Fehler' },
+      { kind: 'new', text: 'Neu A' },
+      { kind: 'new', text: 'Neu B' },
+      { kind: 'unbekannt' as 'new', text: 'egal' }
     ])
 
-    expect(groups).toEqual({ neu: ['Neu A', 'Neu B'], verbessert: [], behoben: ['Fehler'] })
+    expect(groups).toEqual({ new: ['Neu A', 'Neu B'], improved: [], fixed: ['Fehler'] })
   })
 
   it('splits a description into paragraphs and drops empty lines', () => {

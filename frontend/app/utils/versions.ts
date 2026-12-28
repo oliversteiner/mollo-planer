@@ -4,9 +4,9 @@
  * scripts/build-versions.mjs.
  */
 
-export type ChangeKind = 'neu' | 'verbessert' | 'behoben'
+export type ChangeKind = 'new' | 'improved' | 'fixed'
 
-export const CHANGE_KINDS: readonly ChangeKind[] = ['neu', 'verbessert', 'behoben']
+export const CHANGE_KINDS: readonly ChangeKind[] = ['new', 'improved', 'fixed']
 
 export const STATUS_RELEASED = 'veröffentlicht'
 
@@ -53,7 +53,7 @@ export function currentVersion(versions: readonly AppVersion[]): AppVersion | nu
 
 /** Release notes grouped by kind, in the order of CHANGE_KINDS. Unknown kinds are ignored. */
 export function groupChanges(changes: readonly VersionChange[]): Record<ChangeKind, string[]> {
-  const groups: Record<ChangeKind, string[]> = { neu: [], verbessert: [], behoben: [] }
+  const groups: Record<ChangeKind, string[]> = { new: [], improved: [], fixed: [] }
   for (const change of changes) {
     if (change.kind in groups) {
       groups[change.kind].push(change.text)
