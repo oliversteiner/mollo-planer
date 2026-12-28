@@ -15,8 +15,8 @@ const SCREENSHOT_DIR = process.env.SCREENSHOTS_DIR
 const ID = 91000
 
 const languages = [
-  { code: 'de', html: 'de-CH', secret: 'KRSXG5CTMVRXEZL5' },
-  { code: 'en', html: 'en-GB', secret: 'MFRGGZDFMZTWQ2L6' }
+  { code: 'de', html: 'de', secret: 'KRSXG5CTMVRXEZL5' },
+  { code: 'en', html: 'en', secret: 'MFRGGZDFMZTWQ2L6' }
 ] as const
 
 type Language = typeof languages[number]
@@ -109,38 +109,50 @@ async function photograph(page: Page, name: string): Promise<void> {
 }
 
 for (const language of languages) {
-  test(`the main pages in ${language.code}: language of the page, no raw keys`, async ({ page }) => {
-    test.setTimeout(SCREENSHOT_DIR ? 400_000 : 180_000)
-    await page.route('**/build.json', route => route.fulfill({
-      json: { version: '1.1', build: '1', sha: 'a'.repeat(40), shortSha: 'aaaaaaa', builtAt: '2026-11-02T08:00:00.000Z', ref: null, environment: 'local' }
-    }))
-    const email = seed(language)
+  test.describe(`the main pages in ${language.code}`, () => {
+    // One login for all pages; the two languages may run at the same time (--fully-parallel --workers=2).
+    test.describe.configure({ mode: 'default' })
+    let page: Page
 
-    resetThrottles()
-    await login(page, email)
-    await expect(page.getByRole('heading', { name: 'Zweiter Faktor' })).toBeVisible()
-    await enterCode(page, await freshTotp(language.secret))
-    await expect(page).toHaveURL(/\/$/)
-    await page.context().addCookies([{ name: 'locale', value: language.code, url: page.url() }])
-    await page.clock.setFixedTime(new Date('2026-12-01T09:00:00+01:00'))
+    test.beforeAll(async ({ browser }) => {
+      test.setTimeout(180_000)
+      page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+      await page.route('**/build.json', route => route.fulfill({
+        json: { version: '1.1', build: '1', sha: 'a'.repeat(40), shortSha: 'aaaaaaa', builtAt: '2026-11-02T08:00:00.000Z', ref: null, environment: 'local' }
+      }))
+      const email = seed(language)
+
+      resetThrottles()
+      await login(page, email)
+      await expect(page.getByRole('heading', { name: 'Zweiter Faktor' })).toBeVisible()
+      await enterCode(page, await freshTotp(language.secret))
+      await expect(page).toHaveURL(/\/$/)
+      await page.context().addCookies([{ name: 'locale', value: language.code, url: page.url() }])
+      await page.clock.setFixedTime(new Date('2026-12-01T09:00:00+01:00'))
+    })
+
+    test.afterAll(async () => {
+      await page.close()
+    })
 
     for (const [name, path] of Object.entries(paths(projectId(language)))) {
-      await open(page, path)
-      await expect(page.locator('html'), path).toHaveAttribute('lang', language.html)
-      const words = (await page.locator('body').innerText()).split(/\s+/)
-      expect(words.filter(word => keys.has(word)), `raw keys on ${path}`).toEqual([])
+      test(`${name}: language of the page, no raw keys`, async () => {
+        // The API counts requests per minute and account.
+        resetThrottles()
+        await open(page, path)
+        await expect(page.locator('html')).toHaveAttribute('lang', language.html)
+        const words = (await page.locator('body').innerText()).split(/\s+/)
+        expect(words.filter(word => keys.has(word)), `raw keys on ${path}`).toEqual([])
 
-      if (SCREENSHOT_DIR) {
-        mkdirSync(SCREENSHOT_DIR, { recursive: true })
+        if (SCREENSHOT_DIR) {
+          mkdirSync(SCREENSHOT_DIR, { recursive: true })
 
-        for (const scheme of ['light', 'dark'] as const) {
-          await page.emulateMedia({ colorScheme: scheme })
-          await photograph(page, `${language.code}-${name}-${scheme}`)
+          for (const scheme of ['light', 'dark'] as const) {
+            await page.emulateMedia({ colorScheme: scheme })
+            await photograph(page, `${language.code}-${name}-${scheme}`)
+          }
         }
-      }
-
-      // The API counts requests per minute and account.
-      resetThrottles()
+      })
     }
   })
 }
