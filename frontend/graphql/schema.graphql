@@ -253,7 +253,7 @@ type Contact {
  id: ID!
  kind: ContactKind!
  "Language in which to write to this contact"
- locale: Locale!
+ locale: LocaleCode!
  name: String!
  "Internal note"
  notes: String
@@ -271,7 +271,7 @@ input ContactInput {
  "Without it: an organization if there is a company, else a person"
  kind: ContactKind
  "Without it: the language of the configuration"
- locale: Locale
+ locale: LocaleCode
  name: String!
  notes: String
  phone: String
@@ -338,7 +338,7 @@ input CreateMilestoneInput {
 input CreateProjectInput {
  description: RichText
  icon: String
- locale: Locale = DE
+ locale: LocaleCode = "DE"
  "Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht."
  members: [ProjectMemberInput!]
  name: String!
@@ -404,7 +404,7 @@ type Customer {
  id: ID!
  kind: ContactKind!
  "Sprache der Rechnungen an diesen Kunden"
- locale: Locale!
+ locale: LocaleCode!
  name: String!
  "Interne Notiz, erscheint nie auf einer Rechnung"
  notes: String
@@ -422,7 +422,7 @@ input CustomerInput {
  houseNumber: String
  "Ohne Angabe beim Anlegen: Organisation, wenn eine Firma da ist, sonst Person. Beim Ändern bleibt die Art."
  kind: ContactKind
- locale: Locale!
+ locale: LocaleCode!
  name: String!
  notes: String
  "Fehlt das Feld, bleibt die Nummer, wie sie ist."
@@ -680,7 +680,7 @@ type Invoice {
  issuedBy: User
  items: [InvoiceItem!]!
  "Sprache der Rechnung (Sprache des Kunden)"
- locale: Locale!
+ locale: LocaleCode!
  "Text auf der Rechnung"
  notes: String
  "Rechnungsnummer, leer im Entwurf"
@@ -893,12 +893,12 @@ input LabelInput {
 }
 "Der Name eines Labels in einer Sprache"
 type LabelName {
- locale: Locale!
+ locale: LocaleCode!
  name: String!
 }
 "Der Name eines Labels in einer Sprache"
 input LabelNameInput {
- locale: Locale!
+ locale: LocaleCode!
  name: String!
 }
 "Hochgeladenes Briefpapier"
@@ -908,11 +908,11 @@ type Letterhead {
  pages: Int!
  uploadedAt: DateTime!
 }
-"Sprache eines Projekts. Bestimmt die Sprache der Mails."
-enum Locale {
- DE
- EN
-}
+"""
+Code of a language of the app. Written in capitals, for example DE or EN ("pt-BR" would be PT-BR); read in any case, DE or de.
+A field can allow fewer languages than the app has.
+"""
+scalar LocaleCode
 "Ein Name in beiden Sprachen der Oberfläche"
 type LocalizedName {
  de: String!
@@ -1181,7 +1181,7 @@ type Mutation {
  "Widerruft einen Client und alle seine Tokens. Gleiche Voraussetzungen wie createOAuthClient. null, wenn es den Client nicht gibt."
  revokeOAuthClient(id: ID!): OAuthClient
  "Musterrechnung mit Testdaten, mit Briefpapier, Satzspiegel und Schrift von jetzt"
- sampleInvoicePdf(locale: Locale): DocumentFile!
+ sampleInvoicePdf(locale: LocaleCode): DocumentFile!
  "Nimmt den Agenten in Projekte auf und aus Projekten heraus, je Projekt einzeln; die Antwort nennt je Projekt Erfolg oder Grund"
  setAgentProjects(add: [ID!]! = [], agentId: ID!, remove: [ID!]! = []): SetAgentProjectsResult!
  "Macht die Rolle zur Standardrolle ihres Bereichs: für neue Personen (System) bzw. neue Mitglieder (Projekt)."
@@ -1515,7 +1515,7 @@ type Project {
  "Die Labels dieses Projekts in ihrer Reihenfolge"
  labels: [Label!]!
  "Sprache der Benachrichtigungsmails dieses Projekts"
- locale: Locale!
+ locale: LocaleCode!
  members: [ProjectMember!]!
  milestones: [Milestone!]!
  name: String!
@@ -1996,7 +1996,7 @@ type Template {
  key: String
  labels: [TemplateLabel!]!
  "Sprache der Vorlage (ihrer Titel und Beschreibungen)"
- locale: Locale!
+ locale: LocaleCode!
  "Mitgelieferte Vorlagen: übersetzt nach Accept-Language"
  name: String!
  "Das Gerüst zum Ansehen: Milestones, ToDos und Tasks nach Titel"
@@ -2012,7 +2012,7 @@ input TemplateInput {
  "Mindestens ein, höchstens 30 Labels"
  labels: [LabelInput!]!
  "Sprache der Vorlage"
- locale: Locale!
+ locale: LocaleCode!
  name: String!
 }
 "Ein Label einer Vorlage"
@@ -2157,7 +2157,7 @@ input UpdateMilestoneInput {
 input UpdateProjectInput {
  description: RichText
  icon: String
- locale: Locale
+ locale: LocaleCode
  name: String
  "GitHub-Repository als `besitzer/name`; null oder leer entfernt es."
  repository: String

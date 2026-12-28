@@ -74,7 +74,7 @@ type Documents = {
     "\n  mutation UploadLetterhead($file: Upload!) {\n    uploadLetterhead(file: $file) { letterhead { fileName pages uploadedAt } }\n  }\n": typeof types.UploadLetterheadDocument,
     "\n  mutation RemoveLetterhead {\n    removeLetterhead { letterhead { fileName } }\n  }\n": typeof types.RemoveLetterheadDocument,
     "\n  mutation UpdatePdfFrame($input: PdfFrameInput!) {\n    updatePdfFrame(input: $input) {\n      layout { topFirst topFollowing bottom left right addressLeft addressTop addressWidth addressHeight }\n      font\n      addressWindow\n    }\n  }\n": typeof types.UpdatePdfFrameDocument,
-    "\n  mutation SampleInvoicePdf($locale: Locale) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n": typeof types.SampleInvoicePdfDocument,
+    "\n  mutation SampleInvoicePdf($locale: LocaleCode) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n": typeof types.SampleInvoicePdfDocument,
     "\n  mutation SetProjectCustomer($projectId: ID!, $customerId: ID) {\n    setProjectCustomer(projectId: $projectId, customerId: $customerId) { id customer { id company name } }\n  }\n": typeof types.SetProjectCustomerDocument,
     "\n  mutation SetProjectShowPrices($projectId: ID!, $showPrices: Boolean!) {\n    setProjectShowPrices(projectId: $projectId, showPrices: $showPrices) { id showPrices }\n  }\n": typeof types.SetProjectShowPricesDocument,
     "\n  mutation SetMilestonePrice($milestoneId: ID!, $priceCents: Int) {\n    setMilestonePrice(milestoneId: $milestoneId, priceCents: $priceCents) { id priceCents }\n  }\n": typeof types.SetMilestonePriceDocument,
@@ -253,7 +253,7 @@ const documents: Documents = {
     "\n  mutation UploadLetterhead($file: Upload!) {\n    uploadLetterhead(file: $file) { letterhead { fileName pages uploadedAt } }\n  }\n": types.UploadLetterheadDocument,
     "\n  mutation RemoveLetterhead {\n    removeLetterhead { letterhead { fileName } }\n  }\n": types.RemoveLetterheadDocument,
     "\n  mutation UpdatePdfFrame($input: PdfFrameInput!) {\n    updatePdfFrame(input: $input) {\n      layout { topFirst topFollowing bottom left right addressLeft addressTop addressWidth addressHeight }\n      font\n      addressWindow\n    }\n  }\n": types.UpdatePdfFrameDocument,
-    "\n  mutation SampleInvoicePdf($locale: Locale) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n": types.SampleInvoicePdfDocument,
+    "\n  mutation SampleInvoicePdf($locale: LocaleCode) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n": types.SampleInvoicePdfDocument,
     "\n  mutation SetProjectCustomer($projectId: ID!, $customerId: ID) {\n    setProjectCustomer(projectId: $projectId, customerId: $customerId) { id customer { id company name } }\n  }\n": types.SetProjectCustomerDocument,
     "\n  mutation SetProjectShowPrices($projectId: ID!, $showPrices: Boolean!) {\n    setProjectShowPrices(projectId: $projectId, showPrices: $showPrices) { id showPrices }\n  }\n": types.SetProjectShowPricesDocument,
     "\n  mutation SetMilestonePrice($milestoneId: ID!, $priceCents: Int) {\n    setMilestonePrice(milestoneId: $milestoneId, priceCents: $priceCents) { id priceCents }\n  }\n": types.SetMilestonePriceDocument,
@@ -629,7 +629,7 @@ export function graphql(source: "\n  mutation UpdatePdfFrame($input: PdfFrameInp
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation SampleInvoicePdf($locale: Locale) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n"): (typeof documents)["\n  mutation SampleInvoicePdf($locale: Locale) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n"];
+export function graphql(source: "\n  mutation SampleInvoicePdf($locale: LocaleCode) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n"): (typeof documents)["\n  mutation SampleInvoicePdf($locale: LocaleCode) {\n    sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

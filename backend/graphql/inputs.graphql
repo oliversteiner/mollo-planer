@@ -6,7 +6,7 @@ input CreateProjectInput {
   name: String! @rules(apply: ["min:2", "max:120"])
   description: RichText @rules(apply: ["App\\Rules\\DescriptionRule"])
   icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
-  locale: Locale = DE
+  locale: LocaleCode = "DE" @rules(apply: ["App\\Rules\\PlanLocale"])
   "Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht."
   members: [ProjectMemberInput!]
   "Vorlage: Die Labels und das Gerüst werden übernommen. Ohne eigene Beschreibung gilt die der Vorlage."
@@ -24,7 +24,7 @@ input UpdateProjectInput {
   name: String @rules(apply: ["min:2", "max:120"])
   description: RichText @rules(apply: ["App\\Rules\\DescriptionRule"])
   icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
-  locale: Locale
+  locale: LocaleCode @rules(apply: ["App\\Rules\\PlanLocale"])
   "GitHub-Repository als `besitzer/name`; null oder leer entfernt es."
   repository: String @rules(apply: ["App\\Rules\\GitHubRepositoryRule"])
 }
@@ -75,7 +75,7 @@ input UpdateTodoInput {
 
 "Der Name eines Labels in einer Sprache"
 input LabelNameInput {
-  locale: Locale!
+  locale: LocaleCode!
   name: String! @rules(apply: ["min:1", "max:40"])
 }
 
@@ -94,7 +94,7 @@ input TemplateInput {
   name: String! @rules(apply: ["min:2", "max:60"])
   description: String @rules(apply: ["max:500"])
   "Sprache der Vorlage"
-  locale: Locale!
+  locale: LocaleCode! @rules(apply: ["App\\Rules\\PlanLocale"])
   "Mindestens ein, höchstens 30 Labels"
   labels: [LabelInput!]! @rulesForArray(apply: ["min:1"])
 }

@@ -372,6 +372,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `GraphQL\Resolvers\UserTasks` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Resolvers\ViewerRole` | core | accounts, tokens, roles, settings | `core` package | `Models\Project` | K6 |
 | `GraphQL\Scalars\DateTime` | core | GraphQL helpers for all resolvers | `core` package | – | K6 |
+| `GraphQL\Scalars\LocaleCode` | core | GraphQL helpers for all resolvers | `core` package | – | K6 |
 | `GraphQL\Scalars\RichText` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Validators\BillingSettingsInputValidator` | app | billing (optional module) | billing module (later) | – | – |
 | `GraphQL\Validators\CustomerInputValidator` | app | billing (optional module) | billing module (later) | – | – |
@@ -497,6 +498,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Rules\KeepsProjectHolders` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\NoAgentIdentifier` | core | rule for accounts or icons | `core` package | `Models\User` | K6 |
 | `Rules\NoBillingForAgents` | app | billing (optional module) | billing module (later) | – | – |
+| `Rules\PlanLocale` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\RichTextRule` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\SwissIban` | app | billing (optional module) | billing module (later) | – | – |
 | `Services\AgentAccess` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
@@ -702,7 +704,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `inputtype PdfFrameInput` (core/pdf.graphql) | core | core type | in `graphql/core` | – | – |
 | `extend type Project` (billing.graphql) | app | extension in billing.graphql: billing (optional module) | – (stays in the planner) | – | – |
 | `extend type Milestone` (billing.graphql) | app | extension in billing.graphql: billing (optional module) | – (stays in the planner) | – | – |
-| `enum Locale` (core/settings.graphql) | core | core type | in `graphql/core` | – | – |
+| `scalar LocaleCode` (core/scalars.graphql) | core | core type | in `graphql/core` | – | – |
 | `enum ItemStatus` (enums.graphql) | app | domain type | – (stays in the planner) | – | – |
 | `enum Right` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |
 | `enum RoleScope` (core/rights.graphql) | core | core type | in `graphql/core` | – | – |

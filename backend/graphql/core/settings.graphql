@@ -1,10 +1,4 @@
-# Basis: Sprache, Einstellungen der App
-
-"Sprache eines Projekts. Bestimmt die Sprache der Mails."
-enum Locale {
-  DE @enum(value: "de")
-  EN @enum(value: "en")
-}
+# Basis: Einstellungen der App
 
 "Einstellungen der ganzen App. Lesen alle Angemeldeten, ändern nur Admins."
 type AppSettings {

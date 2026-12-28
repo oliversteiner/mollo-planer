@@ -1,10 +1,16 @@
-# Basis: Skalare (Datum, Zeitpunkt, Upload)
+# Basis: Skalare (Datum, Zeitpunkt, Sprache, Upload)
 
 "Datum ohne Uhrzeit, Format YYYY-MM-DD"
 scalar Date @scalar(class: "Date")
 
 "Zeitpunkt, Format ISO 8601"
 scalar DateTime @scalar(class: "DateTime")
+
+"""
+Code of a language of the app. Written in capitals, for example DE or EN ("pt-BR" would be PT-BR); read in any case, DE or de.
+A field can allow fewer languages than the app has.
+"""
+scalar LocaleCode @scalar(class: "LocaleCode")
 
 "Datei-Upload (GraphQL multipart request), zum Beispiel mit apollo-upload-client"
 scalar Upload @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\Upload")

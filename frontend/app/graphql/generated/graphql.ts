@@ -110,7 +110,7 @@ export type CreateMilestoneInput = {
 export type CreateProjectInput = {
   description?: Record<string, unknown> | null | undefined;
   icon?: string | null | undefined;
-  locale?: Locale | null | undefined;
+  locale?: 'DE' | 'EN' | null | undefined;
   /** Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht. */
   members?: Array<ProjectMemberInput> | null | undefined;
   name: string;
@@ -312,14 +312,9 @@ export type LabelInput = {
 
 /** Der Name eines Labels in einer Sprache */
 export type LabelNameInput = {
-  locale: Locale;
+  locale: 'DE' | 'EN';
   name: string;
 };
-
-/** Sprache eines Projekts. Bestimmt die Sprache der Mails. */
-export type Locale =
-  | 'DE'
-  | 'EN';
 
 /** Ein Name in beiden Sprachen der Oberfläche */
 export type LocalizedNameInput = {
@@ -479,7 +474,7 @@ export type TemplateInput = {
   /** Mindestens ein, höchstens 30 Labels */
   labels: Array<LabelInput>;
   /** Sprache der Vorlage */
-  locale: Locale;
+  locale: 'DE' | 'EN';
   name: string;
 };
 
@@ -550,7 +545,7 @@ export type UpdateMilestoneInput = {
 export type UpdateProjectInput = {
   description?: Record<string, unknown> | null | undefined;
   icon?: string | null | undefined;
-  locale?: Locale | null | undefined;
+  locale?: 'DE' | 'EN' | null | undefined;
   name?: string | null | undefined;
   /** GitHub-Repository als `besitzer/name`; null oder leer entfernt es. */
   repository?: string | null | undefined;
@@ -913,14 +908,14 @@ export type BillingCustomersQueryVariables = Exact<{
 }>;
 
 
-export type BillingCustomersQuery = { customers: Array<{ id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean, projects: Array<{ id: string, name: string }> }> };
+export type BillingCustomersQuery = { customers: Array<{ id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean, projects: Array<{ id: string, name: string }> }> };
 
 export type BillingCustomerQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type BillingCustomerQuery = { customer: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean, projects: Array<{ id: string, name: string, archivedAt: string | null }> } | null };
+export type BillingCustomerQuery = { customer: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean, projects: Array<{ id: string, name: string, archivedAt: string | null }> } | null };
 
 export type BillingSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -953,7 +948,7 @@ export type BillingInvoiceQueryVariables = Exact<{
 }>;
 
 
-export type BillingInvoiceQuery = { invoice: { id: string, number: string | null, status: InvoiceStatus, overdue: boolean, issueDate: string | null, dueDate: string | null, totalCents: number, reference: string | null, locale: Locale, notes: string | null, hasPdf: boolean, paidAt: string | null, cancelledAt: string | null, cancelReason: string | null, issuedAt: string | null, customer: { id: string, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string }, recipient: { company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string } | null, items: Array<{ id: string, projectId: string | null, projectName: string, milestoneId: string | null, title: string, description: string | null, amountCents: number }> } | null };
+export type BillingInvoiceQuery = { invoice: { id: string, number: string | null, status: InvoiceStatus, overdue: boolean, issueDate: string | null, dueDate: string | null, totalCents: number, reference: string | null, locale: 'DE' | 'EN', notes: string | null, hasPdf: boolean, paidAt: string | null, cancelledAt: string | null, cancelReason: string | null, issuedAt: string | null, customer: { id: string, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string }, recipient: { company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string } | null, items: Array<{ id: string, projectId: string | null, projectName: string, milestoneId: string | null, title: string, description: string | null, amountCents: number }> } | null };
 
 export type CreateInvoiceDraftMutationVariables = Exact<{
   customerId: string | number;
@@ -1041,7 +1036,7 @@ export type UpdatePdfFrameMutationVariables = Exact<{
 export type UpdatePdfFrameMutation = { updatePdfFrame: { font: string, addressWindow: string, layout: { topFirst: number, topFollowing: number, bottom: number, left: number, right: number, addressLeft: number, addressTop: number, addressWidth: number, addressHeight: number } } };
 
 export type SampleInvoicePdfMutationVariables = Exact<{
-  locale?: Locale | null | undefined;
+  locale?: 'DE' | 'EN' | null | undefined;
 }>;
 
 
@@ -1274,7 +1269,7 @@ export type KanbanMilestonesQuery = { project: { id: string, milestones: Array<{
 export type TemplatesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type TemplatesQuery = { viewerRights: Array<Right>, templates: Array<{ id: string, key: string | null, name: string, description: string | null, locale: Locale, isBuiltin: boolean, projectCount: number, viewerCanUpdate: boolean, viewerCanDelete: boolean, file: string, createdBy: { id: string, name: string } | null, labels: Array<{ key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, names: Array<{ locale: Locale, name: string }> }>, outline: Array<{ title: string, version: string | null, todos: Array<{ title: string, tasks: Array<{ title: string, labels: Array<string> }> }> }> }> };
+export type TemplatesQuery = { viewerRights: Array<Right>, templates: Array<{ id: string, key: string | null, name: string, description: string | null, locale: 'DE' | 'EN', isBuiltin: boolean, projectCount: number, viewerCanUpdate: boolean, viewerCanDelete: boolean, file: string, createdBy: { id: string, name: string } | null, labels: Array<{ key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, names: Array<{ locale: 'DE' | 'EN', name: string }> }>, outline: Array<{ title: string, version: string | null, todos: Array<{ title: string, tasks: Array<{ title: string, labels: Array<string> }> }> }> }> };
 
 export type CreateTemplateMutationVariables = Exact<{
   input: TemplateInput;
@@ -1310,7 +1305,7 @@ export type ProjectLabelsQueryVariables = Exact<{
 }>;
 
 
-export type ProjectLabelsQuery = { project: { id: string, locale: Locale, labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: Locale, name: string }> }> } | null };
+export type ProjectLabelsQuery = { project: { id: string, locale: 'DE' | 'EN', labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: 'DE' | 'EN', name: string }> }> } | null };
 
 export type UpdateProjectLabelsMutationVariables = Exact<{
   projectId: string | number;
@@ -1318,7 +1313,7 @@ export type UpdateProjectLabelsMutationVariables = Exact<{
 }>;
 
 
-export type UpdateProjectLabelsMutation = { updateProjectLabels: { id: string, labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: Locale, name: string }> }> } };
+export type UpdateProjectLabelsMutation = { updateProjectLabels: { id: string, labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: 'DE' | 'EN', name: string }> }> } };
 
 export type ApplyTemplateLabelsMutationVariables = Exact<{
   projectId: string | number;
@@ -1327,7 +1322,7 @@ export type ApplyTemplateLabelsMutationVariables = Exact<{
 }>;
 
 
-export type ApplyTemplateLabelsMutation = { applyTemplateLabels: { id: string, labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: Locale, name: string }> }> } };
+export type ApplyTemplateLabelsMutation = { applyTemplateLabels: { id: string, labels: Array<{ id: string, key: string, name: string, category: string | null, categoryLabel: string | null, color: LabelColor, position: number, taskCount: number, names: Array<{ locale: 'DE' | 'EN', name: string }> }> } };
 
 export type SetTaskLabelsMutationVariables = Exact<{
   taskId: string | number;
@@ -1699,7 +1694,7 @@ export type ProjectSettingsQueryVariables = Exact<{
 }>;
 
 
-export type ProjectSettingsQuery = { project: { id: string, name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale, repository: string | null, showPrices: boolean, customer: { id: string, company: string | null, name: string } | null, members: Array<{ role: { key: string, names: { de: string, en: string } }, user: { id: string, name: string, email: string, avatarUrl: string | null, isAgent: boolean } }> } | null };
+export type ProjectSettingsQuery = { project: { id: string, name: string, description: Record<string, unknown> | null, icon: string | null, locale: 'DE' | 'EN', repository: string | null, showPrices: boolean, customer: { id: string, company: string | null, name: string } | null, members: Array<{ role: { key: string, names: { de: string, en: string } }, user: { id: string, name: string, email: string, avatarUrl: string | null, isAgent: boolean } }> } | null };
 
 export type MemberCandidatesQueryVariables = Exact<{
   projectId?: string | number | null | undefined;
@@ -1714,7 +1709,7 @@ export type UpdateProjectMutationVariables = Exact<{
 }>;
 
 
-export type UpdateProjectMutation = { updateProject: { id: string, name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale, repository: string | null } };
+export type UpdateProjectMutation = { updateProject: { id: string, name: string, description: Record<string, unknown> | null, icon: string | null, locale: 'DE' | 'EN', repository: string | null } };
 
 export type SetProjectMemberMutationVariables = Exact<{
   projectId: string | number;
@@ -1971,7 +1966,7 @@ export const PdfFrameDocument = {"kind":"Document","definitions":[{"kind":"Opera
 export const UploadLetterheadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UploadLetterhead"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"file"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Upload"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uploadLetterhead"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"file"},"value":{"kind":"Variable","name":{"kind":"Name","value":"file"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"letterhead"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fileName"}},{"kind":"Field","name":{"kind":"Name","value":"pages"}},{"kind":"Field","name":{"kind":"Name","value":"uploadedAt"}}]}}]}}]}}]} as unknown as DocumentNode<UploadLetterheadMutation, UploadLetterheadMutationVariables>;
 export const RemoveLetterheadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveLetterhead"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removeLetterhead"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"letterhead"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fileName"}}]}}]}}]}}]} as unknown as DocumentNode<RemoveLetterheadMutation, RemoveLetterheadMutationVariables>;
 export const UpdatePdfFrameDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdatePdfFrame"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PdfFrameInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updatePdfFrame"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"layout"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"topFirst"}},{"kind":"Field","name":{"kind":"Name","value":"topFollowing"}},{"kind":"Field","name":{"kind":"Name","value":"bottom"}},{"kind":"Field","name":{"kind":"Name","value":"left"}},{"kind":"Field","name":{"kind":"Name","value":"right"}},{"kind":"Field","name":{"kind":"Name","value":"addressLeft"}},{"kind":"Field","name":{"kind":"Name","value":"addressTop"}},{"kind":"Field","name":{"kind":"Name","value":"addressWidth"}},{"kind":"Field","name":{"kind":"Name","value":"addressHeight"}}]}},{"kind":"Field","name":{"kind":"Name","value":"font"}},{"kind":"Field","name":{"kind":"Name","value":"addressWindow"}}]}}]}}]} as unknown as DocumentNode<UpdatePdfFrameMutation, UpdatePdfFrameMutationVariables>;
-export const SampleInvoicePdfDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SampleInvoicePdf"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"locale"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Locale"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sampleInvoicePdf"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"locale"},"value":{"kind":"Variable","name":{"kind":"Name","value":"locale"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fileName"}},{"kind":"Field","name":{"kind":"Name","value":"mimeType"}},{"kind":"Field","name":{"kind":"Name","value":"contentBase64"}}]}}]}}]} as unknown as DocumentNode<SampleInvoicePdfMutation, SampleInvoicePdfMutationVariables>;
+export const SampleInvoicePdfDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SampleInvoicePdf"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"locale"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"LocaleCode"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sampleInvoicePdf"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"locale"},"value":{"kind":"Variable","name":{"kind":"Name","value":"locale"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fileName"}},{"kind":"Field","name":{"kind":"Name","value":"mimeType"}},{"kind":"Field","name":{"kind":"Name","value":"contentBase64"}}]}}]}}]} as unknown as DocumentNode<SampleInvoicePdfMutation, SampleInvoicePdfMutationVariables>;
 export const SetProjectCustomerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetProjectCustomer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"customerId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"setProjectCustomer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"projectId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}}},{"kind":"Argument","name":{"kind":"Name","value":"customerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"customerId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"customer"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"company"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]}}]} as unknown as DocumentNode<SetProjectCustomerMutation, SetProjectCustomerMutationVariables>;
 export const SetProjectShowPricesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetProjectShowPrices"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"showPrices"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"setProjectShowPrices"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"projectId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}}},{"kind":"Argument","name":{"kind":"Name","value":"showPrices"},"value":{"kind":"Variable","name":{"kind":"Name","value":"showPrices"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"showPrices"}}]}}]}}]} as unknown as DocumentNode<SetProjectShowPricesMutation, SetProjectShowPricesMutationVariables>;
 export const SetMilestonePriceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetMilestonePrice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"milestoneId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"priceCents"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"setMilestonePrice"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"milestoneId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"milestoneId"}}},{"kind":"Argument","name":{"kind":"Name","value":"priceCents"},"value":{"kind":"Variable","name":{"kind":"Name","value":"priceCents"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"priceCents"}}]}}]}}]} as unknown as DocumentNode<SetMilestonePriceMutation, SetMilestonePriceMutationVariables>;

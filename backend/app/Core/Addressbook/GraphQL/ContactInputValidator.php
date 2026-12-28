@@ -3,6 +3,7 @@
 namespace App\Core\Addressbook\GraphQL;
 
 use App\Core\Addressbook\PostalCode;
+use Illuminate\Validation\Rule;
 use Nuwave\Lighthouse\Validation\Validator;
 
 /**
@@ -25,6 +26,7 @@ class ContactInputValidator extends Validator
             'country' => ['sometimes', 'required', 'string', 'regex:/^[A-Z]{2}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^\+?[0-9 ()\/.\-]{3,}$/'],
+            'locale' => ['nullable', Rule::in((array) config('addressbook.locales'))],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

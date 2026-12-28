@@ -15,7 +15,7 @@ type Project {
   "Name eines Font-Awesome-Icons (Stil fest im Frontend), z. B. `rocket`. Wird in der Seitenleiste gezeigt."
   icon: String
   "Sprache der Benachrichtigungsmails dieses Projekts"
-  locale: Locale!
+  locale: LocaleCode!
   "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
   repository: String
   "Zeigt die Zeitachse die Preise der Milestones? Nur die Anzeige: einen Preis sieht weiter nur, wer billing.manage hat."
@@ -159,7 +159,7 @@ type Task {
 
 "Der Name eines Labels in einer Sprache"
 type LabelName {
-  locale: Locale!
+  locale: LocaleCode!
   name: String!
 }
 
@@ -192,7 +192,7 @@ type Template {
   name: String! @field(resolver: "App\\GraphQL\\Resolvers\\TemplateText@name")
   description: String @field(resolver: "App\\GraphQL\\Resolvers\\TemplateText@description")
   "Sprache der Vorlage (ihrer Titel und Beschreibungen)"
-  locale: Locale!
+  locale: LocaleCode!
   labels: [TemplateLabel!]! @field(resolver: "App\\GraphQL\\Resolvers\\TemplateText@labels")
   "Das Gerüst zum Ansehen: Milestones, ToDos und Tasks nach Titel"
   outline: [TemplateOutlineMilestone!]! @field(resolver: "App\\GraphQL\\Resolvers\\TemplateText@outline")

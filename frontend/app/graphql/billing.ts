@@ -159,7 +159,7 @@ export const updatePdfFrameMutation = graphql(`
 `)
 
 export const sampleInvoicePdfMutation = graphql(`
-  mutation SampleInvoicePdf($locale: Locale) {
+  mutation SampleInvoicePdf($locale: LocaleCode) {
     sampleInvoicePdf(locale: $locale) { fileName mimeType contentBase64 }
   }
 `)

@@ -21,7 +21,7 @@ type Customer {
   email: String
   phone: String
   "Sprache der Rechnungen an diesen Kunden"
-  locale: Locale!
+  locale: LocaleCode!
   "Interne Notiz, erscheint nie auf einer Rechnung"
   notes: String
   archived: Boolean! @method(name: "isArchived")
@@ -67,7 +67,7 @@ input CustomerInput @validator {
   email: String
   "Fehlt das Feld, bleibt die Nummer, wie sie ist."
   phone: String
-  locale: Locale!
+  locale: LocaleCode!
   notes: String
 }
 
@@ -159,7 +159,7 @@ type Invoice {
   "Creditor Reference (RF…), aus der Nummer"
   reference: String
   "Sprache der Rechnung (Sprache des Kunden)"
-  locale: Locale!
+  locale: LocaleCode!
   "Text auf der Rechnung"
   notes: String
   items: [InvoiceItem!]! @hasMany
@@ -352,7 +352,7 @@ extend type Mutation @guard {
     @can(ability: "manage", model: "App\\Models\\BillingSetting")
     @field(resolver: "App\\GraphQL\\Billing\\PdfFrameMutations@update")
   "Musterrechnung mit Testdaten, mit Briefpapier, Satzspiegel und Schrift von jetzt"
-  sampleInvoicePdf(locale: Locale): DocumentFile!
+  sampleInvoicePdf(locale: LocaleCode @rules(apply: ["in:de,en"])): DocumentFile!
     @can(ability: "manage", model: "App\\Models\\BillingSetting")
     @field(resolver: "App\\GraphQL\\Billing\\PdfFrameMutations@sample")
 }

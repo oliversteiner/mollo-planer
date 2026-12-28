@@ -20,6 +20,8 @@ const options = {
     ID: { input: 'string | number', output: 'string' },
     Date: 'string',
     DateTime: 'string',
+    // The scalar knows every language of the app; every field of today allows these two (App\Rules\PlanLocale).
+    LocaleCode: '\'DE\' | \'EN\'',
     RichText: 'Record<string, unknown>',
     Upload: 'File'
   }

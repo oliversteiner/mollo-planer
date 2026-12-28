@@ -36,7 +36,9 @@ The frontend reads it with `frontend/scripts/locales.mjs` in `nuxt.config.ts`: t
 
 The manual (`frontend/scripts/manual/`) is built in every language with `ui` that has a folder `handbuch/<code>/`. A chapter a language does not have is shown in English with a sentence that says so. The stable languages must have the same chapters; for the others `npm run manual` lists the gaps. Title, sentence and headings of a further language stand in `handbuch/config.mjs` (`texts.<code>`, with `missing` and `sections`), without them they are English.
 
-The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2 and of the enum `Locale` of the API.
+The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2. Contacts and invoices are as narrow (`addressbook.locales` in `config/addressbook.php`).
+
+The API has the scalar `LocaleCode` for all of them. It writes codes in capitals (`DE`, `EN`; `pt-BR` would be `PT-BR`), because clients in use read them so, and reads any case (`DE` or `de`). It knows every language people may choose; the narrower fields refuse the others with a rule (`App\Rules\PlanLocale`).
 
 ## Commands
 
