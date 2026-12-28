@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { isEmptyDocument } from '~/utils/rich-text'
-import type { Locale } from '~/graphql/generated/graphql'
+import type { PlanLocale } from '~/utils/plan-locale'
 import { updateProjectMutation } from '~/graphql/settings'
 
 /** Name, description, icon, mail language and GitHub repository of the project. */
 const props = defineProps<{
-  project: { id: string, name: string, description?: Record<string, unknown> | null, icon?: string | null, locale: Locale, repository?: string | null }
+  project: { id: string, name: string, description?: Record<string, unknown> | null, icon?: string | null, locale: PlanLocale, repository?: string | null }
 }>()
 
 const { t } = useI18n()
@@ -15,7 +15,7 @@ const { errors, pending, run } = useGraphqlForm()
 /** The help anchor of the field (hilfe.md, section 2); the done event is sent after the answer, not in the click. */
 const HELP_REPOSITORY = 'project-settings.repository'
 
-const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale, repository: string }>({ name: '', description: null, icon: null, locale: 'DE', repository: '' })
+const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: PlanLocale, repository: string }>({ name: '', description: null, icon: null, locale: 'DE', repository: '' })
 
 watch(() => props.project, (project) => {
   Object.assign(state, { name: project.name, description: project.description ?? null, icon: project.icon ?? null, locale: project.locale, repository: project.repository ?? '' })

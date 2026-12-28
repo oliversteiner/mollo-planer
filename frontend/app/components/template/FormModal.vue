@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation } from '@vue/apollo-composable'
-import type { Locale } from '~/graphql/generated/graphql'
+import type { PlanLocale } from '~/utils/plan-locale'
 import { createTemplateMutation, updateTemplateMutation } from '~/graphql/labels'
 import type { LabelRow, LabelLocale, LabelSource } from '~/utils/labels'
 import { labelInputs, rowFromLabel } from '~/utils/labels'
@@ -27,7 +27,7 @@ const { t } = useI18n()
 const toast = useToast()
 const { errors, pending, run } = useGraphqlForm()
 
-const state = reactive<{ name: string, description: string, locale: Locale, rows: LabelRow[] }>({ name: '', description: '', locale: 'DE', rows: [] })
+const state = reactive<{ name: string, description: string, locale: PlanLocale, rows: LabelRow[] }>({ name: '', description: '', locale: 'DE', rows: [] })
 
 const open = computed({
   get: () => props.target !== null,
@@ -49,7 +49,7 @@ watch(() => props.target, (target) => {
   const template = target?.template
   state.name = template?.name ?? ''
   state.description = template?.description ?? ''
-  state.locale = (template?.locale.toUpperCase() as Locale | undefined) ?? 'DE'
+  state.locale = (template?.locale.toUpperCase() as PlanLocale | undefined) ?? 'DE'
   state.rows = (template?.labels ?? []).map(rowFromLabel)
 }, { immediate: true })
 

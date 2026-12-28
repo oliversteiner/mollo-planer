@@ -14,7 +14,7 @@ export type ContactInput = {
   /** Without it: an organization if there is a company, else a person */
   kind?: ContactKind | null | undefined;
   /** Without it: the language of the configuration */
-  locale?: Locale | null | undefined;
+  locale?: 'DE' | 'EN' | null | undefined;
   name: string;
   notes?: string | null | undefined;
   phone?: string | null | undefined;
@@ -26,31 +26,26 @@ export type ContactKind =
   | 'ORGANIZATION'
   | 'PERSON';
 
-/** Sprache eines Projekts. Bestimmt die Sprache der Mails. */
-export type Locale =
-  | 'DE'
-  | 'EN';
-
 export type AddressbookContactsQueryVariables = Exact<{
   archived?: boolean | null | undefined;
 }>;
 
 
-export type AddressbookContactsQuery = { contacts: Array<{ id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean }> };
+export type AddressbookContactsQuery = { contacts: Array<{ id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean }> };
 
 export type AddressbookContactQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type AddressbookContactQuery = { contact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean } | null };
+export type AddressbookContactQuery = { contact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean } | null };
 
 export type AddressbookCreateContactMutationVariables = Exact<{
   input: ContactInput;
 }>;
 
 
-export type AddressbookCreateContactMutation = { createContact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean } };
+export type AddressbookCreateContactMutation = { createContact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean } };
 
 export type AddressbookUpdateContactMutationVariables = Exact<{
   id: string | number;
@@ -58,7 +53,7 @@ export type AddressbookUpdateContactMutationVariables = Exact<{
 }>;
 
 
-export type AddressbookUpdateContactMutation = { updateContact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: Locale, notes: string | null, archived: boolean } };
+export type AddressbookUpdateContactMutation = { updateContact: { id: string, kind: ContactKind, company: string | null, name: string, street: string, houseNumber: string | null, postalCode: string, city: string, country: string, email: string | null, phone: string | null, locale: 'DE' | 'EN', notes: string | null, archived: boolean } };
 
 export type AddressbookArchiveContactMutationVariables = Exact<{
   id: string | number;

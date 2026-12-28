@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { isEmptyDocument } from '~/utils/rich-text'
 import { useMutation, useQuery } from '@vue/apollo-composable'
-import type { Locale } from '~/graphql/generated/graphql'
+import type { PlanLocale } from '~/utils/plan-locale'
 import { appSettingsQuery } from '~/graphql/admin'
 import { templatesQuery } from '~/graphql/labels'
 import { createProjectMutation } from '~/graphql/projects'
@@ -27,7 +27,7 @@ function startFromFile(): void {
   fromFile.value = true
 }
 
-const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: Locale, templateId: string }>({ name: '', description: null, icon: null, locale: 'DE', templateId: 'none' })
+const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: PlanLocale, templateId: string }>({ name: '', description: null, icon: null, locale: 'DE', templateId: 'none' })
 
 interface NewMember {
   userId: string

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ContactKind, Locale } from '../../graphql/generated/graphql'
+import type { ContactKind } from '../../graphql/generated/graphql'
 import { contactName, type Contact } from '../../utils/contact'
 
 /**
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   contact?: Contact | null
   texts?: Partial<ContactFormTexts>
   defaultCountry?: string
-  defaultLocale?: Locale
+  defaultLocale?: Contact['locale']
 }>(), { contact: null, texts: () => ({}), defaultCountry: 'CH', defaultLocale: 'DE' })
 const emit = defineEmits<{ close: [], saved: [id: string, name: string] }>()
 
@@ -29,7 +29,7 @@ const { t } = useI18n()
 const { errors, pending, run } = useGraphqlForm()
 const { save } = useContactStore()
 
-const state = reactive({ company: '', name: '', street: '', houseNumber: '', postalCode: '', city: '', country: '', email: '', phone: '', locale: 'DE' as Locale, notes: '' })
+const state = reactive({ company: '', name: '', street: '', houseNumber: '', postalCode: '', city: '', country: '', email: '', phone: '', locale: 'DE' as Contact['locale'], notes: '' })
 /** What the person chose; until then the type of a new contact follows the company. */
 const chosenKind = ref<ContactKind | null>(null)
 const kind = computed<string | null>({

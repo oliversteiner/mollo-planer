@@ -29,7 +29,7 @@ type Contact @model(class: "App\\Core\\Addressbook\\Contact") {
   email: String
   phone: String
   "Language in which to write to this contact"
-  locale: Locale!
+  locale: LocaleCode!
   "Internal note"
   notes: String
   archived: Boolean! @method(name: "isArchived")
@@ -51,7 +51,7 @@ input ContactInput @validator(class: "App\\Core\\Addressbook\\GraphQL\\ContactIn
   email: String
   phone: String
   "Without it: the language of the configuration"
-  locale: Locale
+  locale: LocaleCode
   notes: String
 }
 

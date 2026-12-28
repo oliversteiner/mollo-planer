@@ -1,4 +1,4 @@
-import type { ContactKind, Locale } from '../graphql/generated/graphql'
+import type { ContactKind } from '../graphql/generated/graphql'
 
 /** The address of a contact, as the server gives it. */
 export interface ContactAddress {
@@ -17,7 +17,7 @@ export interface Contact extends ContactAddress {
   kind: ContactKind
   email?: string | null
   phone?: string | null
-  locale: Locale
+  locale: 'DE' | 'EN'
   notes?: string | null
   archived: boolean
 }

@@ -151,14 +151,12 @@ class LocalesTest extends TestCase
         $this->assertSame('de', $user->fresh()?->accountLocale());
     }
 
-    public function test_the_languages_of_plans_are_those_of_the_format_and_of_the_api(): void
+    public function test_the_languages_of_plans_are_those_of_the_format_and_of_the_address_book(): void
     {
         $format = json_decode((string) file_get_contents(base_path('../spec/planer-v2.schema.json')), true, 512, JSON_THROW_ON_ERROR);
-        preg_match('/^enum Locale \{(.*?)^\}/ms', (string) file_get_contents(base_path('graphql/core/settings.graphql')), $enum);
-        preg_match_all('/^\s*[A-Z]+ @enum\(value: "([^"]+)"\)/m', $enum[1] ?? '', $values);
 
         $this->assertSame(PlanLocales::CODES, $format['$defs']['locale']['enum']);
-        $this->assertSame(PlanLocales::CODES, $values[1]);
+        $this->assertSame(PlanLocales::CODES, config('addressbook.locales'));
         foreach (PlanLocales::CODES as $code) {
             $this->assertTrue(app(Locales::class)->isAvailable($code));
         }
