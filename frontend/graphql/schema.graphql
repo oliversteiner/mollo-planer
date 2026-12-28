@@ -338,7 +338,8 @@ input CreateMilestoneInput {
 input CreateProjectInput {
  description: RichText
  icon: String
- locale: LocaleCode = "DE"
+ "Without it: the default language of the app"
+ locale: LocaleCode
  "Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht."
  members: [ProjectMemberInput!]
  name: String!

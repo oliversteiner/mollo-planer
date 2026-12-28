@@ -157,3 +157,21 @@ for (const language of languages) {
     }
   })
 }
+
+/** Before the person chose a language (no cookie, no account) the browser decides, and English when it asks for none of ours (Auftrag 165). */
+for (const { browser, html, heading } of [
+  { browser: 'es', html: 'en-GB', heading: 'Sign in' },
+  { browser: 'es-ES', html: 'en-GB', heading: 'Sign in' },
+  { browser: 'en-US', html: 'en-GB', heading: 'Sign in' },
+  { browser: 'de-CH', html: 'de-CH', heading: 'Anmelden' }
+]) {
+  test.describe(`a browser in ${browser}`, () => {
+    test.use({ locale: browser })
+
+    test(`shows the sign-in in ${html}`, async ({ page }) => {
+      await page.goto('/login')
+      await expect(page.locator('html')).toHaveAttribute('lang', html)
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+    })
+  })
+}

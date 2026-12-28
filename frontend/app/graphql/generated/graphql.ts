@@ -110,6 +110,7 @@ export type CreateMilestoneInput = {
 export type CreateProjectInput = {
   description?: Record<string, unknown> | null | undefined;
   icon?: string | null | undefined;
+  /** Without it: the default language of the app */
   locale?: 'DE' | 'EN' | null | undefined;
   /** Weitere Mitglieder, gleich beim Anlegen. Die Person, die anlegt, bekommt die Ersteller-Rolle; steht sie hier, gilt der Eintrag nicht. */
   members?: Array<ProjectMemberInput> | null | undefined;

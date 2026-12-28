@@ -28,6 +28,8 @@ class McpPolishTest extends GraphQLTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The texts below are German.
+        app()->setLocale('de');
 
         $this->task->forceFill(['status' => TaskStatus::REVIEW, 'title' => 'Erster Task'])->saveQuietly();
         $this->otherTodo = Todo::factory()->for(Milestone::factory()->for($this->project)->create(['position' => 1]))->create();

@@ -45,9 +45,10 @@ class LocaleCodeScalarTest extends GraphQLTestCase
         $this->as('admin')->gql('query ($id: ID!) { project(id: $id) { locale } }', ['id' => $id])->assertJsonPath('data.project.locale', $shown);
     }
 
-    public function test_a_project_without_a_language_is_german_as_before(): void
+    public function test_a_project_without_a_language_gets_the_default_of_the_app(): void
     {
-        $this->as('admin')->gql(self::CREATE, ['in' => ['name' => 'Neu']])->assertJsonPath('data.createProject.locale', 'DE');
+        $this->as('admin')->gql(self::CREATE, ['in' => ['name' => 'Neu']])->assertJsonPath('data.createProject.locale', 'EN');
+        $this->as('admin')->gql(self::CREATE, ['in' => ['name' => 'Null', 'locale' => null]])->assertJsonPath('data.createProject.locale', 'EN');
     }
 
     public function test_a_code_that_is_not_in_the_list_is_refused(): void

@@ -17,6 +17,13 @@ class RightsAddMissingTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The texts below are German.
+        app()->setLocale('de');
+    }
+
     private function functionId(string $key, string $scope = 'project'): int
     {
         return (int) DB::table('functions')->where(['scope' => $scope, 'key' => $key])->value('id');

@@ -6,10 +6,13 @@ use App\Core\LocaleCode;
 use App\Core\LocaleEntry;
 use App\Core\Locales;
 use App\Core\LocaleStatus;
+use App\Http\Middleware\SetLocaleFromRequest;
 use App\Models\Project;
 use App\Models\User;
 use App\Planer\PlanLocales;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,7 +42,9 @@ class LocalesTest extends TestCase
 
         $this->assertSame(['de', 'en', 'fr', 'it'], array_column($locales->all(), 'code'));
         $this->assertSame(['de-CH', 'en-GB', 'fr-CH', 'it-CH'], array_column($locales->ui(), 'region'));
-        $this->assertSame('de', $locales->default()->code);
+        $this->assertSame('en', $locales->default()->code);
+        // A new project without a language gets it (CreateProject).
+        $this->assertTrue(PlanLocales::has($locales->default()->code));
         $this->assertSame('en', $locales->source()->code);
         $this->assertSame(LocaleStatus::BETA, $locales->find('fr')?->status);
         $this->assertNull($locales->find('xx'));
@@ -101,6 +106,8 @@ class LocalesTest extends TestCase
             'a country' => ['fr-CH', 'fr'],
             'a country with others after it' => ['fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7', 'fr'],
             'the first is unknown' => ['es-ES, it-CH;q=0.9, de;q=0.5', 'it'],
+            'none of the app' => ['es', 'en'],
+            'none of the app, with a country' => ['es-ES, pt;q=0.8', 'en'],
             'by weight, not by order' => ['de;q=0.5, en-US;q=0.9', 'en'],
         ];
     }
@@ -111,6 +118,20 @@ class LocalesTest extends TestCase
         Route::middleware('api')->get('/locale-probe', fn (): string => app()->getLocale());
 
         $this->assertSame($expected, $this->withHeader('Accept-Language', $header)->get('/locale-probe')->content());
+    }
+
+    public function test_no_match_takes_the_default_of_the_list_and_no_header_the_language_of_the_installation(): void
+    {
+        Route::middleware('api')->get('/locale-probe', fn (): string => app()->getLocale());
+        // As with APP_LOCALE=it. The test client always sends a language, so the middleware is asked itself.
+        app()->setLocale('it');
+        $request = Request::create('/locale-probe');
+        $request->headers->remove('Accept-Language');
+        app(SetLocaleFromRequest::class)->handle($request, fn (): Response => new Response);
+        $this->assertSame('it', app()->getLocale());
+
+        $this->app->instance(Locales::class, self::list([self::row('de'), self::row('en'), self::row('fr')], default: 'fr'));
+        $this->assertSame('fr', $this->withHeader('Accept-Language', 'es')->get('/locale-probe')->content());
     }
 
     public function test_a_draft_is_not_chosen_by_accept_language(): void
