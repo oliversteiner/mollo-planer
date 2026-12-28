@@ -7,8 +7,8 @@ use App\Core\Translation\TranslationFiles;
 use PHPUnit\Framework\TestCase;
 
 /**
- * English is the source of all texts, German a translation of it (Auftrag 132): both have the same keys, in the backend,
- * in the frontend and in its layers, and the keys are English.
+ * The files and the rules for keys behind locale:check. That the languages of the repository keep the rules is checked by
+ * tests/Feature/Core/LocaleCheckTest.php, which calls the command.
  */
 class TranslationKeysTest extends TestCase
 {
@@ -19,22 +19,7 @@ class TranslationKeysTest extends TestCase
         $this->assertContains('backend/lang/*/validation.php', $files);
         $this->assertContains('frontend/i18n/locales/*.json', $files);
         $this->assertContains('frontend/layers/addressbook/i18n/locales/*.json', $files);
-        $this->assertSame($files, array_keys($this->texts('de')));
-    }
-
-    public function test_german_has_every_key_of_the_english_source(): void
-    {
-        $this->assertSame([], KeyRules::missing($this->texts('en'), $this->texts('de')));
-    }
-
-    public function test_german_has_no_key_that_the_english_source_lacks(): void
-    {
-        $this->assertSame([], KeyRules::missing($this->texts('de'), $this->texts('en')));
-    }
-
-    public function test_keys_are_english(): void
-    {
-        $this->assertSame([], KeyRules::foreign($this->texts('en'), [$this->texts('de')]));
+        $this->assertSame([TranslationFiles::SENTENCES], array_values(array_diff(array_keys($this->texts('de')), $files)));
     }
 
     public function test_a_missing_key_and_a_missing_file_are_found(): void

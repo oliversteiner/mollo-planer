@@ -11,6 +11,7 @@ use App\Core\Mcp\McpRegistry;
 use App\Core\Rights\AreaDirectory;
 use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
+use App\Core\Translation\LocaleChecker;
 use App\Mcp\PlannerMcp;
 use App\Models\User;
 use App\Planer\PlanerRevision;
@@ -34,6 +35,7 @@ use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\Eloquent\Model;
@@ -56,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // One list of languages for backend, frontend and manual (Auftrag 164).
         $this->app->singleton(Locales::class, fn (): Locales => Locales::fromFile(base_path('../config/locales.json')));
+        $this->app->bind(LocaleChecker::class, fn (Application $app): LocaleChecker => new LocaleChecker(base_path('..'), $app->make(Locales::class)));
 
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());

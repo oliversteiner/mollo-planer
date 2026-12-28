@@ -288,4 +288,22 @@ return [
         ],
         'admin_hint' => 'Admins: sign in with your password and set up 2FA or a passkey again. The password stays.',
     ],
+    'locale_check' => [
+        'unknown' => 'config/locales.json has no language “:code”.',
+        'format' => 'The format is text or json.',
+        'summary' => ':code (:status): :percent % translated, :errors errors, :warnings warnings, :notes notes',
+        'no_glossary' => 'Glossary check skipped: no readable `docs/glossary.md` (Auftrag 162)',
+        'rules' => [
+            'missing' => 'key missing',
+            'extra' => 'not in the source',
+            'placeholders' => 'other placeholders than the source',
+            'plural' => 'plural forms',
+            'empty' => 'empty',
+            'identical' => 'same as the source',
+            'length' => 'much longer than the source',
+            'key' => 'key is not English',
+            'word' => 'word the glossary avoids',
+            'chapter' => 'chapter of the manual missing',
+        ],
+    ],
 ];
