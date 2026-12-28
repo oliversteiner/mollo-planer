@@ -32,11 +32,7 @@ final readonly class TranslationFiles
                 continue;
             }
 
-            $data = str_ends_with($path, '.php')
-                ? require $path
-                : json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-
-            $texts[$name] = self::flatten($data);
+            $texts[$name] = self::flatten($this->read(substr($path, strlen($this->root) + 1)));
         }
 
         return $texts;
@@ -66,6 +62,22 @@ final readonly class TranslationFiles
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * One file as it is, nested.
+     *
+     * @param  string  $path  Relative to the root
+     * @return array<array-key, mixed>
+     */
+    public function read(string $path): array
+    {
+        $path = "{$this->root}/{$path}";
+
+        // Read each time: locale:translate writes a file and reads it again.
+        return str_ends_with($path, '.php')
+            ? (static fn (): array => require $path)()
+            : json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**

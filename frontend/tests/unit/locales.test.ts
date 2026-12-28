@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { interfaceLocales, readLocales } from '../../scripts/locales.mjs'
+import { filledTexts, filledTextsPlugin, interfaceLocales, readLocales } from '../../scripts/locales.mjs'
 
 /** One list of languages for backend, frontend and manual (Auftrag 164 B). */
 describe('languages of the interface', () => {
@@ -35,6 +35,17 @@ describe('languages of the interface', () => {
 
     expect(codes(result)).toEqual(['de', 'en', 'it'])
     expect(result.missing).toEqual(['fr'])
+  })
+
+  it('takes an empty text for a missing one, so the source language shows', () => {
+    const texts = { save: '', nested: { title: 'Titre', hint: '' }, none: { a: '' } }
+    const file = join(folder, 'i18n', 'locales', 'fr.json')
+    mkdirSync(join(folder, 'i18n', 'locales'), { recursive: true })
+    writeFileSync(file, JSON.stringify(texts))
+
+    expect(filledTexts(texts)).toEqual({ nested: { title: 'Titre' }, none: {} })
+    expect(filledTextsPlugin().load(`${file}?import`)).toBe('{"nested":{"title":"Titre"},"none":{}}')
+    expect(filledTextsPlugin().load(join(folder, 'it.json'))).toBeNull()
   })
 
   it('shows a draft in development only, and a language for content never', () => {

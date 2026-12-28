@@ -306,4 +306,26 @@ return [
             'chapter' => 'Kapitel des Handbuchs fehlt',
         ],
     ],
+    'locale_list' => [
+        'code' => 'Code',
+        'name' => 'Name',
+        'region' => 'Region',
+        'direction' => 'Richtung',
+        'status' => 'Status',
+        'translated' => 'Übersetzt',
+    ],
+    'locale_add' => [
+        'no_code' => '«:code» ist kein Sprachcode (BCP 47), zum Beispiel fr oder pt-BR.',
+        'direction' => 'Die Richtung ist ltr oder rtl.',
+        'exists' => 'Die Sprache «:code» gibt es schon.',
+        'done' => 'Sprache :code als Entwurf angelegt. Weiter: `php artisan locale:translate :code --dry-run`.',
+    ],
+    'locale_translate' => [
+        'source' => 'Das ist die Quellsprache: Sie wird geschrieben, nicht übersetzt.',
+        'skipped' => ':file enthält Kommentare und wird nicht neu geschrieben. Ergänze die fehlenden Texte von Hand.',
+        'by_hand' => 'Von Hand geschrieben, der englische Text hat sich geändert: :where',
+        'refused' => 'Kein brauchbarer Entwurf (Platzhalter oder Plural-Form): :where',
+        'dry_run' => ':count Texte würden übersetzt. Nichts wurde gesendet oder geschrieben.',
+        'done' => ':count Entwürfe geschrieben. Bitte lies sie, bevor die Sprache den Status «draft» verlässt.',
+    ],
 ];

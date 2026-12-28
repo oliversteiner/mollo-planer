@@ -306,4 +306,26 @@ return [
             'chapter' => 'chapter of the manual missing',
         ],
     ],
+    'locale_list' => [
+        'code' => 'Code',
+        'name' => 'Name',
+        'region' => 'Region',
+        'direction' => 'Direction',
+        'status' => 'Status',
+        'translated' => 'Translated',
+    ],
+    'locale_add' => [
+        'no_code' => '“:code” is no language code (BCP 47), for example fr or pt-BR.',
+        'direction' => 'The direction is ltr or rtl.',
+        'exists' => 'The language “:code” exists already.',
+        'done' => 'Language :code added as a draft. Next: `php artisan locale:translate :code --dry-run`.',
+    ],
+    'locale_translate' => [
+        'source' => 'This is the source language: it is written, not translated.',
+        'skipped' => ':file has comments and is not written anew. Add its missing texts by hand.',
+        'by_hand' => 'Written by hand, the English text changed: :where',
+        'refused' => 'No usable draft (placeholder or plural form): :where',
+        'dry_run' => ':count texts would be translated. Nothing was sent or written.',
+        'done' => ':count drafts written. Please read them before the language leaves the status draft.',
+    ],
 ];

@@ -38,6 +38,24 @@ The manual (`frontend/scripts/manual/`) is built in every language with `ui` tha
 
 The language of a project, of a template and of the names of labels is narrower: `App\Planer\PlanLocales`, the languages of the format planer-v2 and of the enum `Locale` of the API.
 
+## Commands
+
+In `backend/`:
+
+| Command | What it does |
+|---|---|
+| `php artisan locale:list` | The languages with region, direction, status and how much is translated |
+| `php artisan locale:add {code} {--region=} {--name=} {--direction=ltr}` | Makes the files of a new language with all keys and empty texts, a folder for the manual and the entry in `config/locales.json` with the status `draft`. It stops when the language exists or the code is not BCP 47 |
+| `php artisan locale:translate {code} {--changed} {--dry-run}` | Drafts the missing texts of the interface and the backend with the Claude API, not the manual. `--changed` renews the drafts whose English text changed. `--dry-run` shows what would be translated and calls nothing |
+| `php artisan locale:check` | See below |
+
+- **An empty text counts as missing** and shows the English one, in the backend (`FilledTextsLoader`) and in the frontend (`filledTextsPlugin` in `scripts/locales.mjs`).
+- `locale:translate` sends the English texts, the name of their file and the terms of `docs/glossary.md`, nothing else. It needs `ANTHROPIC_API_KEY`; the model is `ANTHROPIC_MODEL`.
+- **Texts of a person are never overwritten.** `config/translations/<code>.json` keeps a hash of the source and of the draft for each drafted text; what differs from its draft was changed by a person and is only named when its English text changes. The file belongs in the commit.
+- A draft with other placeholders or plural forms than it needs is not written. Drafts are read by a person before the language leaves `draft`.
+- A PHP file with comments is not written anew, because the comments would be lost.
+- Before the first texts with three plural forms (French, Italian) go live, vue-i18n needs `pluralRules` for them in `i18n/i18n.config.ts`.
+
 ## Check
 
 `php artisan locale:check {code?} {--format=text|json}` in `backend/` compares every language with the source: backend, frontend, layers and the chapters of the manual. The rules are in `App\Core\Translation` (`LocaleChecker`, `KeyRules`, `MessageRules`); the tests and the CI call the same command.
