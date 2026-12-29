@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Enums\TaskStatus;
 use App\Models\Concerns\DerivesProject;
 use App\Models\Concerns\RecordsCreator;
@@ -27,8 +30,8 @@ use Illuminate\Support\Facades\Auth;
  * Status and Kanban position are changed by moveTask, the assignee by assignTask.
  */
 #[Fillable(['todo_id', 'title', 'description', 'icon', 'due_date', 'user_story', 'commit'])]
-#[ObservedBy(TaskObserver::class)]
-class Task extends Model implements BelongsToProject
+#[ObservedBy([TaskObserver::class, ActivityObserver::class])]
+class Task extends Model implements BelongsToProject, Recordable
 {
     /** @use HasFactory<TaskFactory> */
     use DerivesProject, HasFactory, RecordsCreator, SoftDeletes, VisibleToViewer;
@@ -297,5 +300,41 @@ class Task extends Model implements BelongsToProject
     protected static function projectPath(): ?string
     {
         return 'project';
+    }
+
+    public static function activityType(): string
+    {
+        return 'task';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'title' => ActivityField::VALUE,
+            'description' => ActivityField::TEXT,
+            'user_story' => ActivityField::TEXT,
+            'icon' => ActivityField::VALUE,
+            'due_date' => ActivityField::VALUE,
+            'status' => ActivityField::VALUE,
+            'commits' => ActivityField::VALUE,
+            'labels' => ActivityField::VALUE,
+            'assigned_user_id' => ActivityField::USER,
+            'todo_id' => ActivityField::PARENT,
+            'position' => ActivityField::PLACE,
+            'board_position' => ActivityField::PLACE,
+        ];
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->title;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->project_id;
     }
 }

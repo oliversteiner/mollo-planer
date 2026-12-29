@@ -43,6 +43,8 @@ class LabelSetMigrationTest extends TestCase
         Artisan::call('migrate:fresh', ['--path' => $before]);
         // The webhooks of projects are asked for at every change of a plan: their table is needed, whatever the date of its migration.
         Artisan::call('migrate', ['--path' => 'database/migrations/2026_11_18_100000_create_project_webhooks_table.php']);
+        // The same for the activity log, which every new element writes to.
+        Artisan::call('migrate', ['--path' => 'database/migrations/2026_12_29_060000_create_activity_log_table.php']);
         $this->assertTrue(Schema::hasTable('label_sets'));
 
         $now = now();

@@ -74,13 +74,35 @@ Neuer Basis-Code in `App\Core\Activity`; die Basis importiert nichts aus dem Fac
 - **`ActivityContext`** (je Anfrage, Befehl oder Job): Akteur, `channel`, `access`, `batch_id`. Ein Eingang umschliesst seine Arbeit mit `through()`, danach gilt wieder der Zustand davor. Gesetzt an den Eingängen: jede HTTP-Anfrage ist `web` (`RecordWebActivity`), die Route `/mcp` ist `mcp` mit dem Namen des Zugangs oder des OAuth-Clients (`RecordMcpActivity`; die Werkzeuge rufen GraphQL intern auf und behalten den Kanal), die Werkzeuge des Assistenten sind `assistant` (`ToolBridge`), Befehle sind `console`, der Scheduler und die Befehle, die er als eigene Prozesse startet, sind `system` (Umgebungsvariable `ACTIVITY_CHANNEL`).
 - **Akteur:** das angemeldete Konto oder das mit `actingAs()` angegebene; ohne Konto `system`.
 - **`Activity::record(subject, action, changes)`**: schreibt einen Eintrag mit dem Kontext, sofort und in derselben Transaktion.
-- **Vertrag `Recordable`** für Modelle: `activityType()`, `activityLabel()`, `activityProjectId()`, `activityFields()` (Erlaubnisliste). Jedes Feld hat eine Art (`ActivityField`): `VALUE` alt und neu, `TEXT` nur «geändert», `USER` ein Verweis auf ein Konto. Der **`ActivityObserver`** hört auf `created`, `updated`, `deleting`, `restored` und schreibt nur die erlaubten Felder; das Modell nennt ihn in `#[ObservedBy]`. Ein neues Element steht ohne Werte im Protokoll: Die erste Änderung nennt die alten.
+- **Vertrag `Recordable`** für Modelle: `activityType()`, `activityLabel()`, `activityProjectId()`, `activityFields()` (Erlaubnisliste). Jedes Feld hat eine Art (`ActivityField`): `VALUE` alt und neu, `TEXT` nur «geändert», `USER` ein Verweis auf ein Konto (eigener Eintrag `assigned`), `PARENT` das Element darüber (eigener Eintrag `moved`), `PLACE` der Platz unter Geschwistern (nie von selbst, nur wer das Element bewegt, schreibt ihn). Der **`ActivityObserver`** hört auf `created`, `updated`, `deleting`, `restored` und schreibt nur die erlaubten Felder; das Modell nennt ihn in `#[ObservedBy]`. Ein neues Element steht ohne Werte im Protokoll: Die erste Änderung nennt die alten.
 - **`ActivityTypes`**: Die App meldet ihre Arten an (`models(Task::class, …)`, `type('setting', …)`). Eine unbekannte Art wird abgewiesen, die Basis nennt kein Modell der App.
 - **`ActivitySubject`** steht für Dinge ohne eigenes Modell (Einstellung, Mitgliedschaft).
 - **Assistent heute:** Er schreibt selbst nichts. Übernimmt eine Person seinen Entwurf, geht das über `importPlan` der Oberfläche und steht als `web` im Protokoll.
 - **Bewusste Ereignisse**, wo Model-Ereignisse nicht reichen: Verschieben (`Ordering`), Mitglieder und Projektrollen, Labels einer Task, Archivieren, Papierkorb leeren, Import (ein `batch_id` je Import), Freigabe und Ablehnung von Konten, 2FA zurücksetzen, Agent anlegen, Zugang erzeugen und widerrufen, Rollen und Rechte, App-Einstellungen, OAuth-Clients, Vorlagen.
 - Die bestehenden `Log::warning`-Zeilen zu Sicherheitsereignissen bleiben (Logdatei für den Betrieb) und bekommen zusätzlich einen Eintrag im Protokoll.
 - `mcp_tool_calls` bleibt für die Kosten zuständig und unverändert.
+
+### Was der Planer aufzeichnet (Teil B)
+
+Angemeldet in `App\Support\PlannerActivity`. Die Felder stehen beim Modell (`activityFields()`).
+
+| Art | Werte | nur «geändert» | eigene Einträge |
+|---|---|---|---|
+| `project` | Name, Symbol, Sprache, Repository | Beschreibung | `archived`, `unarchived` |
+| `milestone` | Titel, Symbol, Datum, Version, Status und Datum der Veröffentlichung | Beschreibung | `moved` (Platz) |
+| `todo` | Titel, Symbol, Datum | Beschreibung | `moved` (Milestone oder Platz) |
+| `task` | Titel, Symbol, Datum, Status, Commits, Labels (Schlüssel) | Beschreibung, User Story | `moved` (ToDo, Platz im ToDo, Platz in der Kanban-Spalte), `assigned` |
+| `comment` | – (Titel des Eintrags: Titel des Tasks) | Text | – |
+| `document` | Titel, Art, Stufe für Mitglieder | Inhalt, Freigaben | `assigned` (Besitz) |
+| `label` | Kategorie, Farbe (Titel des Eintrags: Schlüssel) | Namen | – |
+
+- `created`, `deleted`, `restored` und `purged` gibt es für alle, die es im Papierkorb gibt; beim Löschen steht nur das gewählte Element, nicht sein Inhalt.
+- Zuweisung, Labels und Commits, die ein neuer Task mitbringt, gehören zu `created`.
+- Plätze zählen ab 0, wie in der Datenbank.
+- **Eine ganze Liste sortieren** (`reorderSiblings`, `sortMilestones`, Reihenfolge eines Imports) hinterlässt keinen Eintrag.
+- **Import:** ein `batch_id` je `importPlan`, ein Eintrag je geändertem Element.
+- **Nicht aufgezeichnet:** private Ideen, Preise und Kunden (nur für einen Teil der Mitglieder sichtbar), KI-Kontext, Webhook.
+- **Für Teil D:** Titel von Dokumenten mit der Stufe «keine» stehen im Protokoll. Die Abfrage muss sie für Personen ohne Zugriff ausblenden.
 
 ## 6. Lesen (API und Rechte)
 

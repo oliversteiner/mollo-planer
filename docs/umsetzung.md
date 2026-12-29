@@ -410,3 +410,5 @@ Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das 
 ## Protokoll (Auftrag 53, Branch `feature/activity-log-base`)
 
 Stand 2026-12-29: Teil A umgesetzt, die Basis unter `App\Core\Activity`: Tabelle `activity_log` (nur Anfügen, eine neue Migration), Kontext mit Akteur, Kanal, Zugang und Gruppe an allen Eingängen, Aufzeichnung mit Erlaubnisliste je Feld. Der Planer meldet noch keine Arten an, es entsteht noch kein Eintrag (Teil B). Plan und Aufbau: `docs/protokoll.md`.
+
+Teil B umgesetzt (Branch `feature/activity-log-plan`): Der Planer meldet Projekt, Milestone, ToDo, Task, Kommentar, Dokument und Label an (`App\Support\PlannerActivity`), dazu Verschieben, Labels, Commits, Archiv, Papierkorb und Import als Gruppe. Keine Einträge bei Probelauf, Rollback, Sortieren einer Liste und abgeleitetem Status. Tabelle der Felder: `docs/protokoll.md` §5. Offen: C bis G.

@@ -43,21 +43,30 @@ final class Activity
         ]);
     }
 
-    /** The changes of a model that was just saved. Nothing to see in the log (only other fields changed): no entry. */
+    /**
+     * The changes of a model that was just saved, one entry per action (ActivityField::action()): a title and a new
+     * parent saved together are an update and a move. Nothing to see in the log (only other fields changed): no entry.
+     */
     public function recordUpdate(Model&Recordable $model): void
     {
         $changes = [];
 
-        foreach (array_keys(array_intersect_key($this->types->fieldsOf($model::activityType()), $model->getChanges())) as $field) {
+        foreach (array_intersect_key($this->types->fieldsOf($model::activityType()), $model->getChanges()) as $field => $kind) {
+            $action = $kind->action();
+
+            if ($action === null) {
+                continue;
+            }
+
             $isDate = $model->hasCast($field, ['date', 'immutable_date']);
-            $changes[$field] = array_map(
+            $changes[$action->value][$field] = array_map(
                 fn (mixed $value): mixed => $isDate && $value instanceof DateTimeInterface ? $value->format('Y-m-d') : $value,
                 [$model->getOriginal($field), $model->getAttribute($field)],
             );
         }
 
-        if ($changes !== []) {
-            $this->record($model, ActivityAction::UPDATED, $changes);
+        foreach ($changes as $action => $fields) {
+            $this->record($model, ActivityAction::from($action), $fields);
         }
     }
 
@@ -75,7 +84,7 @@ final class Activity
             $visible[$field] = match ($kind) {
                 ActivityField::TEXT => true,
                 ActivityField::USER => array_map(fn (mixed $id): ?array => $id === null ? null : ['user' => (int) $id], $values),
-                ActivityField::VALUE => array_all($values, self::isShort(...)) ? $values : true,
+                ActivityField::VALUE, ActivityField::PARENT, ActivityField::PLACE => array_all($values, self::isShort(...)) ? $values : true,
             };
         }
 

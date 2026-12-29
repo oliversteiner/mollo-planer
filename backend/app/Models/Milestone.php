@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Enums\ItemStatus;
 use App\Enums\ReleaseStatus;
 use App\Models\Concerns\RecordsCreator;
@@ -27,8 +30,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $price_cents fixed price in Rappen (Auftrag 39), only through setMilestonePrice
  */
 #[Fillable(['project_id', 'title', 'description', 'icon', 'due_date', 'position', 'release_version', 'release_status', 'release_date'])]
-#[ObservedBy(MilestoneObserver::class)]
-class Milestone extends Model implements BelongsToProject
+#[ObservedBy([MilestoneObserver::class, ActivityObserver::class])]
+class Milestone extends Model implements BelongsToProject, Recordable
 {
     /** @use HasFactory<MilestoneFactory> */
     use HasFactory, RecordsCreator, SoftDeletes, VisibleToViewer;
@@ -120,5 +123,37 @@ class Milestone extends Model implements BelongsToProject
     protected static function projectPath(): ?string
     {
         return 'project';
+    }
+
+    public static function activityType(): string
+    {
+        return 'milestone';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'title' => ActivityField::VALUE,
+            'description' => ActivityField::TEXT,
+            'icon' => ActivityField::VALUE,
+            'due_date' => ActivityField::VALUE,
+            'release_version' => ActivityField::VALUE,
+            'release_status' => ActivityField::VALUE,
+            'release_date' => ActivityField::VALUE,
+            'position' => ActivityField::PLACE,
+        ];
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->title;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->project_id;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Observers;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
 use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Models\TaskCommit;
@@ -26,6 +28,7 @@ class TaskObserver
         private readonly ItemStatusSync $statusSync,
         private readonly KanbanOrdering $kanban,
         private readonly Ordering $ordering,
+        private readonly Activity $activity,
     ) {}
 
     public function creating(Task $task): void
@@ -70,6 +73,23 @@ class TaskObserver
         }
 
         $task->unsetRelation('commitRows');
+        $this->recordCommits($task, $stored, $hashes);
+    }
+
+    /**
+     * The commits before and after, `none` for a task on purpose without one. Those of a new task belong to its creation.
+     *
+     * @param  list<string>  $before
+     * @param  list<string>  $after
+     */
+    private function recordCommits(Task $task, array $before, array $after): void
+    {
+        $text = fn (array $hashes, mixed $none): ?string => $hashes === [] ? ($none ? 'none' : null) : implode(', ', $hashes);
+        $changes = [$text($before, $task->getOriginal('without_commit')), $text($after, $task->without_commit)];
+
+        if (! $task->wasRecentlyCreated && $changes[0] !== $changes[1]) {
+            $this->activity->record($task, ActivityAction::UPDATED, ['commits' => $changes]);
+        }
     }
 
     public function created(Task $task): void

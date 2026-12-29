@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Core\LocaleCode;
 use App\Core\Rights\RegisteredRight;
 use App\Core\Rights\RightsScope;
@@ -23,8 +26,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['name', 'description', 'icon', 'locale', 'repository'])]
-#[ObservedBy(ProjectObserver::class)]
-class Project extends Model implements RightsScope
+#[ObservedBy([ProjectObserver::class, ActivityObserver::class])]
+class Project extends Model implements Recordable, RightsScope
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory, SoftDeletes, VisibleToViewer;
@@ -207,5 +210,34 @@ class Project extends Model implements RightsScope
     protected static function projectPath(): ?string
     {
         return null;
+    }
+
+    public static function activityType(): string
+    {
+        return 'project';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'name' => ActivityField::VALUE,
+            'description' => ActivityField::TEXT,
+            'icon' => ActivityField::VALUE,
+            'locale' => ActivityField::VALUE,
+            'repository' => ActivityField::VALUE,
+        ];
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->name;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->getKey();
     }
 }

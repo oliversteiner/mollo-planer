@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
 use App\Enums\DocumentAccess;
 use App\Enums\DocumentKind;
 use App\GraphQL\Errors\DocumentConflict;
@@ -19,6 +21,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class DocumentService
 {
+    public function __construct(private readonly Activity $activity) {}
+
     /**
      * @param  array{title: string, kind?: string|null, contentJson: array<string, mixed>, projectAccess?: string|null}  $input
      */
@@ -128,15 +132,26 @@ final class DocumentService
             });
 
             if ($shares !== null) {
+                $before = $this->sharesOf($document);
                 $document->shares()->delete();
 
                 foreach ($shares as $share) {
                     $document->shares()->updateOrCreate(['user_id' => $share['userId']], ['access' => $share['access']]);
                 }
+
+                if ($this->sharesOf($document) !== $before) {
+                    $this->activity->record($document, ActivityAction::UPDATED, ['shares' => [null, null]]);
+                }
             }
 
             return $document->unsetRelation('shares');
         });
+    }
+
+    /** @return array<int, string> access by account */
+    private function sharesOf(Document $document): array
+    {
+        return $document->shares()->toBase()->orderBy('user_id')->pluck('access', 'user_id')->all();
     }
 
     /**

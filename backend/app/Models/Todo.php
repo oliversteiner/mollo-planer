@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Enums\ItemStatus;
 use App\Models\Concerns\DerivesProject;
 use App\Models\Concerns\RecordsCreator;
@@ -22,8 +25,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Status is computed by the status observer, never set from input.
  */
 #[Fillable(['milestone_id', 'title', 'description', 'icon', 'due_date', 'position'])]
-#[ObservedBy(TodoObserver::class)]
-class Todo extends Model implements BelongsToProject
+#[ObservedBy([TodoObserver::class, ActivityObserver::class])]
+class Todo extends Model implements BelongsToProject, Recordable
 {
     /** @use HasFactory<TodoFactory> */
     use DerivesProject, HasFactory, RecordsCreator, SoftDeletes, VisibleToViewer;
@@ -110,5 +113,35 @@ class Todo extends Model implements BelongsToProject
     protected static function projectPath(): ?string
     {
         return 'project';
+    }
+
+    public static function activityType(): string
+    {
+        return 'todo';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'title' => ActivityField::VALUE,
+            'description' => ActivityField::TEXT,
+            'icon' => ActivityField::VALUE,
+            'due_date' => ActivityField::VALUE,
+            'milestone_id' => ActivityField::PARENT,
+            'position' => ActivityField::PLACE,
+        ];
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->title;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->project_id;
     }
 }

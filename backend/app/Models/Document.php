@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Enums\DocumentAccess;
 use App\Enums\DocumentKind;
 use App\Services\DocumentAccessService;
 use Database\Factories\DocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +35,8 @@ use LogicException;
  * @property string $content
  */
 #[Fillable(['title', 'kind', 'content', 'project_access'])]
-class Document extends Model
+#[ObservedBy(ActivityObserver::class)]
+class Document extends Model implements Recordable
 {
     /** @use HasFactory<DocumentFactory> */
     use HasFactory, SoftDeletes;
@@ -129,5 +134,35 @@ class Document extends Model
     public function versions(): HasMany
     {
         return $this->hasMany(DocumentVersion::class)->orderByDesc('revision');
+    }
+
+    public static function activityType(): string
+    {
+        return 'document';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'title' => ActivityField::VALUE,
+            'kind' => ActivityField::VALUE,
+            'content' => ActivityField::TEXT,
+            'project_access' => ActivityField::VALUE,
+            'shares' => ActivityField::TEXT,
+            'owner_id' => ActivityField::USER,
+        ];
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->title;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->project_id;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\GraphQL\Mutations;
 
+use App\Core\Activity\ActivityContext;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Idea;
 use App\Models\Project;
@@ -9,6 +10,7 @@ use App\Models\Template;
 use App\Planer\Canonical;
 use App\Planer\Import;
 use App\Planer\ImportMode;
+use App\Planer\ImportResult;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +27,7 @@ class ImportPlan
 {
     use ResolvesViewer;
 
-    public function __construct(private readonly Import $import) {}
+    public function __construct(private readonly Import $import, private readonly ActivityContext $activity) {}
 
     /**
      * @param  array{projectId?: int|string|null, document: string, mode?: string, dryRun?: bool, notifyAssignees?: bool, templateId?: int|string|null, ideaId?: int|string|null, appendOnly?: bool, expectedRevision?: int|null}  $args
@@ -72,7 +74,8 @@ class ImportPlan
             return $this->failed(__('planer.import.invalid', ['message' => 'not an object']), (bool) ($args['dryRun'] ?? false));
         }
 
-        $result = $this->import->run(
+        // One import is one group in the activity log, also when a request holds several.
+        $result = $this->activity->batch(fn (): ImportResult => $this->import->run(
             $project,
             $document,
             ImportMode::from($args['mode'] ?? 'full'),
@@ -83,7 +86,7 @@ class ImportPlan
             $templateId === null ? null : (int) $templateId,
             $idea,
             isset($args['expectedRevision']) ? (int) $args['expectedRevision'] : null,
-        );
+        ));
 
         return [
             'ok' => $result->ok(),

@@ -934,13 +934,15 @@ final class Import
                 'status' => $status,
                 'board_position' => $this->kanban->nextPosition($this->project->getKey(), $status),
             ]);
-            $this->save($model, $path);
             $fields = [...$fields, 'status'];
 
+            // Before the first save: a new task with an assignee is one entry in the activity log.
             if ($assigneeGiven && $assignee !== null) {
-                $this->assign($model, $assignee, $path, null);
+                $this->assign($model, $assignee, $path);
                 $fields[] = 'assigneeEmail';
             }
+
+            $this->save($model, $path);
 
             if ($labelsDiffer) {
                 $this->setLabels($model, $labelKeys, $path);
@@ -1072,16 +1074,15 @@ final class Import
         ];
     }
 
-    private function assign(Task $task, User $assignee, string $path, ?int $current): void
+    private function assign(Task $task, User $assignee, string $path): void
     {
-        if (! TaskAssignment::allows($this->actor, $this->project, $assignee->getKey(), $current)) {
+        if (! TaskAssignment::allows($this->actor, $this->project, $assignee->getKey(), null)) {
             $this->error($path, 'denied', __('planer.import.denied', ['what' => __('planer.import.what.assign')]));
 
             return;
         }
 
         $task->assigned_user_id = $assignee->getKey();
-        $this->save($task, $path);
     }
 
     /**
