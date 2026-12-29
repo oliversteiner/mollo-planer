@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\RichTextCast;
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Models\Contracts\BelongsToProject;
 use App\Observers\CommentObserver;
 use Database\Factories\CommentFactory;
@@ -19,8 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, mixed>|null $body
  */
 #[Fillable(['body'])]
-#[ObservedBy(CommentObserver::class)]
-class Comment extends Model implements BelongsToProject
+#[ObservedBy([CommentObserver::class, ActivityObserver::class])]
+class Comment extends Model implements BelongsToProject, Recordable
 {
     /** @use HasFactory<CommentFactory> */
     use HasFactory, SoftDeletes;
@@ -67,5 +70,31 @@ class Comment extends Model implements BelongsToProject
     public function rightsScope(): Project
     {
         return $this->owningProject();
+    }
+
+    public static function activityType(): string
+    {
+        return 'comment';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'body' => ActivityField::TEXT,
+        ];
+    }
+
+    /** A comment has no title: the one of its task. */
+    public function activityLabel(): string
+    {
+        return (string) $this->task->title;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->task->project_id;
     }
 }

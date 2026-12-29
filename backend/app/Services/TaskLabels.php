@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
+use App\Models\Label;
 use App\Models\Project;
 use App\Models\Task;
 use App\Planer\PlanerRevision;
@@ -14,6 +17,8 @@ use Illuminate\Validation\ValidationException;
  */
 class TaskLabels
 {
+    public function __construct(private readonly Activity $activity) {}
+
     /**
      * Checks the ids and gives the task exactly these labels.
      *
@@ -23,9 +28,31 @@ class TaskLabels
      */
     public function set(Task $task, array $labelIds, string $field = 'labelIds'): void
     {
-        $task->labels()->sync($this->validated($task->owningProject(), $labelIds, $task, $field));
+        $synced = $task->labels()->sync($this->validated($task->owningProject(), $labelIds, $task, $field));
+        $this->record($task, $synced['attached'], $synced['detached']);
         // Pivot changes fire no model events; the labels are in the planer file.
         app(PlanerRevision::class)->touch($task->project_id);
+    }
+
+    /**
+     * The labels before and after, as keys. The first labels of a new task belong to its creation.
+     *
+     * @param  array<int, int|string>  $attached
+     * @param  array<int, int|string>  $detached
+     */
+    private function record(Task $task, array $attached, array $detached): void
+    {
+        if ($task->wasRecentlyCreated || ($attached === [] && $detached === [])) {
+            return;
+        }
+
+        $now = $task->labels()->pluck('labels.id')->all();
+        $labels = Label::query()->whereKey([...$now, ...$detached])->orderBy('position')->orderBy('id')->pluck('key', 'id');
+
+        $this->activity->record($task, ActivityAction::UPDATED, ['labels' => [
+            $labels->except($attached)->implode(', ') ?: null,
+            $labels->only($now)->implode(', ') ?: null,
+        ]]);
     }
 
     /**

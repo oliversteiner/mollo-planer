@@ -2,6 +2,8 @@
 
 namespace App\Observers;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
 use App\Models\Project;
 use App\Observers\Concerns\TouchesPlanerRevision;
 
@@ -18,8 +20,14 @@ class ProjectObserver
     /** Columns whose change alone leaves the planer file as it is. */
     private const NOT_IN_FILE = ['archived_at', 'updated_at', 'deleted_at', 'deleted_by', 'deletion_id'];
 
+    public function __construct(private readonly Activity $activity) {}
+
     public function updated(Project $project): void
     {
+        if ($project->wasChanged('archived_at')) {
+            $this->activity->record($project, $project->isArchived() ? ActivityAction::ARCHIVED : ActivityAction::UNARCHIVED);
+        }
+
         if (array_diff(array_keys($project->getChanges()), self::NOT_IN_FILE) === []) {
             return;
         }

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Assistant\ClaudeTranslator;
 use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
+use App\Core\Activity\ActivityTypes;
 use App\Core\Addressbook\AddressbookRight;
 use App\Core\Agents\AgentAreas;
 use App\Core\Locales;
@@ -35,6 +36,7 @@ use App\Services\ProjectAreaDirectory;
 use App\Services\TaskNotifier;
 use App\Support\DeploymentEnvironment;
 use App\Support\PasswordPolicy;
+use App\Support\PlannerActivity;
 use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -71,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
 
         // The rights of the planner, registered with the base (Auftrag 125, K2b).
         $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
+
+        // What the planner records in the activity log (Auftrag 53 B).
+        $this->app->singleton(ActivityTypes::class, fn (): ActivityTypes => PlannerActivity::types());
 
         // The MCP server of the planner: name, instructions and tools (Auftrag 154 A).
         $this->app->singleton(McpRegistry::class, fn (): McpRegistry => PlannerMcp::registry());

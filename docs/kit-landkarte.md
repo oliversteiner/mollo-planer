@@ -572,6 +572,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Support\McpTokens` | core | settings, build, environment, MCP, search | `core` package | `Models\User` | K6 |
 | `Support\PasswordPolicy` | identity | sign-in, password, strong authentication | `identity` module | – | K6 |
 | `Support\PermissionMatrix` | core | table role × right for the system and an area, from the catalog | `core` package | – | K6 |
+| `Support\PlannerActivity` | app | registers what the planner records in the activity log | – (stays in the planner) | – | – |
 | `Support\PlannerRights` | app | registers the rights of the planner with the base | – (stays in the planner) | – | – |
 | `Support\ProjectHolders` | app | who keeps a project alive (last holder) | – (stays in the planner) | – | – |
 | `Support\RichTextDocument` | app | domain helper (commit, document, RichText) | – (stays in the planner) | – | – |

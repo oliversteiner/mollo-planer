@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use App\Core\Activity\ActivityField;
+use App\Core\Activity\ActivityObserver;
+use App\Core\Activity\Recordable;
 use App\Enums\LabelColor;
 use Database\Factories\LabelFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * unique in the project) and never changes; the names are one per language.
  */
 #[Fillable(['key', 'names', 'category', 'color', 'position'])]
-class Label extends Model
+#[ObservedBy(ActivityObserver::class)]
+class Label extends Model implements Recordable
 {
     /** @use HasFactory<LabelFactory> */
     use HasFactory;
@@ -83,5 +88,33 @@ class Label extends Model
     public function tasks(): BelongsToMany
     {
         return $this->belongsToMany(Task::class);
+    }
+
+    public static function activityType(): string
+    {
+        return 'label';
+    }
+
+    /**
+     * @return array<string, ActivityField>
+     */
+    public static function activityFields(): array
+    {
+        return [
+            'names' => ActivityField::TEXT,
+            'category' => ActivityField::VALUE,
+            'color' => ActivityField::VALUE,
+        ];
+    }
+
+    /** The key, because the name depends on the language of the reader. */
+    public function activityLabel(): string
+    {
+        return (string) $this->key;
+    }
+
+    public function activityProjectId(): int
+    {
+        return (int) $this->project_id;
     }
 }

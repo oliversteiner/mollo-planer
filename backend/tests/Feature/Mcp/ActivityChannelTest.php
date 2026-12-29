@@ -3,14 +3,10 @@
 namespace Tests\Feature\Mcp;
 
 use App\Assistant\ToolBridge;
-use App\Core\Activity\Activity;
-use App\Core\Activity\ActivityAction;
 use App\Core\Activity\ActivityChannel;
 use App\Core\Activity\ActivityContext;
 use App\Core\Activity\ActivityEntry;
 use App\Core\Activity\ActivityServiceProvider;
-use App\Core\Activity\ActivitySubject;
-use App\Core\Activity\ActivityTypes;
 use App\Core\Activity\ActorKind;
 use App\Enums\ProjectRole;
 use App\Models\Task;
@@ -28,12 +24,13 @@ class ActivityChannelTest extends GraphQLTestCase
 {
     private const HEADERS = ['Accept' => 'application/json, text/event-stream'];
 
+    private int $from = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->app->make(ActivityTypes::class)->type('probe');
-        Event::listen('eloquent.updated: '.Task::class, fn (Task $task) => $this->app->make(Activity::class)->record(new ActivitySubject('probe', (int) $task->id), ActivityAction::UPDATED));
+        $this->from = (int) ActivityEntry::query()->max('id');
     }
 
     protected function tearDown(): void
@@ -66,6 +63,10 @@ class ActivityChannelTest extends GraphQLTestCase
         $this->assertCount(2, $entries);
         $this->assertSame([ActivityChannel::MCP, 'cli-mac', $agent->id, ActorKind::AGENT], $this->origin($entries[0]));
         $this->assertSame($entries[0]->batch_id, $entries[1]->batch_id, 'one call is one group');
+        $this->assertSame(['title' => [$this->task->title, 'Over MCP']], $entries[0]->changes);
+
+        $this->callUpdateTasks($token, [['id' => (string) $this->task->id, 'title' => 'Over MCP'], ['id' => (string) $other->id, 'title' => 'As well']]);
+        $this->assertCount(2, $this->entries(), 'the same call again changes nothing and leaves no entry');
         $this->assertStringNotContainsString(explode('|', $token)[1], ActivityEntry::query()->get()->toJson());
     }
 
@@ -108,7 +109,7 @@ class ActivityChannelTest extends GraphQLTestCase
     /** @return list<ActivityEntry> */
     private function entries(): array
     {
-        return array_values(ActivityEntry::query()->where('subject_type', 'probe')->orderBy('id')->get()->all());
+        return array_values(ActivityEntry::query()->where('id', '>', $this->from)->where('action', 'updated')->orderBy('id')->get()->all());
     }
 
     /** @return array{ActivityChannel, string|null, int|null, ActorKind} */

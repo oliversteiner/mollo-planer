@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
+use App\Core\Activity\Recordable;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Ordering
 {
+    public function __construct(private readonly Activity $activity) {}
+
     public function lockProject(int|string $projectId): void
     {
         Project::query()->whereKey($projectId)->lockForUpdate()->first();
@@ -66,6 +71,7 @@ class Ordering
 
         $ordered = $this->rowsOf((clone $target)->whereKeyNot($item->getKey()), $column);
         $position = max(0, min($position, count($ordered)));
+        $before = $this->placeAmong($ordered, $item, $column);
         array_splice($ordered, $position, 0, [$item]);
 
         $this->renumber($ordered, $column);
@@ -73,6 +79,23 @@ class Ordering
         if ($source !== null) {
             $this->renumber($this->rowsOf((clone $source)->whereKeyNot($item->getKey()), $column), $column);
         }
+
+        // Only the element somebody moved is recorded. With another group its new parent or status is, by its event.
+        if ($source === null && $before !== $position && $item instanceof Recordable) {
+            $this->activity->record($item, ActivityAction::MOVED, [$column => [$before, $position]]);
+        }
+    }
+
+    /**
+     * The place the item had, counted among the others (its number may have gaps before it).
+     *
+     * @param  list<Model>  $others  in their order
+     */
+    private function placeAmong(array $others, Model $item, string $column): int
+    {
+        $place = [(int) $item->getOriginal($column), (int) $item->getKey()];
+
+        return count(array_filter($others, fn (Model $other): bool => [(int) $other->getAttribute($column), (int) $other->getKey()] < $place));
     }
 
     /**
