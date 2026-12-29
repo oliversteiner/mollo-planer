@@ -31,6 +31,11 @@ test('app icon: head, manifest and files, also on the login page', async ({ page
   expect(json.name).toBe('Mollo Planer')
   expect(json.icons).toHaveLength(3)
 
+  // Chrome reads the manifest without complaints (DevTools «Application → Manifest»).
+  const devtools = await page.context().newCDPSession(page)
+  const { errors } = await devtools.send('Page.getAppManifest')
+  expect(errors).toEqual([])
+
   for (const file of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png']) {
     const response = await request.get(file)
 

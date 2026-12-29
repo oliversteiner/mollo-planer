@@ -55,6 +55,8 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' }
       ],
+      // Bar colour: the grays of the theme «Matter» (--wa-color-gray-95 light, --wa-color-gray-10 dark), like the page.
+      // site.webmanifest has one colour per field and takes the light one (tests/unit/manifest.test.ts).
       meta: [
         { name: 'theme-color', content: '#f4f3f4', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#1f1d22', media: '(prefers-color-scheme: dark)' }

@@ -15,6 +15,11 @@
   RewriteRule ^ /200.html [L]
 </IfModule>
 
+# The type of the web app manifest, which not every web server knows.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
 <IfModule mod_headers.c>
   # Built files carry a hash in their name: they never change under one name.
   <If "%{REQUEST_URI} =~ m#^/_nuxt/#">
@@ -31,6 +36,11 @@
   </ElseIf>
   # The manual for agents (HTML, Markdown, llms.txt) changes under the same names.
   <ElseIf "%{REQUEST_URI} =~ m#^/manual/#">
+    Header set Cache-Control "no-cache"
+  </ElseIf>
+
+  # The manifest changes under the same name.
+  <ElseIf "%{REQUEST_URI} == '/site.webmanifest'">
     Header set Cache-Control "no-cache"
   </ElseIf>
 

@@ -1,10 +1,15 @@
 {
+  "id": "/",
   "name": "Mollo Planer",
   "short_name": "Planer",
+  "description": "Plan projects with milestones, todos and tasks, for people and agents.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#564a7e",
-  "background_color": "#edebf1",
+  "theme_color": "#f4f3f4",
+  "background_color": "#f4f3f4",
+  "categories": ["productivity", "business"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
