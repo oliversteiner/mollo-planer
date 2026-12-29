@@ -52,6 +52,7 @@ jobs:
           config.fallback_models: '["anthropic/claude-haiku-4-5-20251001"]'
           config.response_language: "de-DE"
           litellm.cache_control_injection_points: '[{"location": "message", "role": "system"}]'
+          pr_description.publish_description_as_comment: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           github_action_config.auto_describe: "false"
           github_action_config.auto_review: "true"

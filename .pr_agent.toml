@@ -14,6 +14,10 @@ ignore_pr_target_branches = ["^main$"]
 # for every run, so they are cached. Needs PR-Agent 0.50.0 or newer.
 cache_control_injection_points = [{location = "message", role = "system"}]
 
+[pr_description]
+# No automatic description. A manual /describe posts a comment instead of overwriting the author's text.
+publish_description_as_comment = true
+
 [pr_reviewer]
 extra_instructions = '''
 Repository: Mollo Planer, web app for project planning (milestones, todos, tasks, kanban). Laravel 13 backend (headless, GraphQL with Lighthouse, Sanctum, Fortify, MariaDB) in backend/, Nuxt 4 single-page frontend with Web Awesome in frontend/. The repo is public.
