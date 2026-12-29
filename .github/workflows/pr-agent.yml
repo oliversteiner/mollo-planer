@@ -1,5 +1,5 @@
 # PR-Agent (https://github.com/The-PR-Agent/pr-agent, MIT) reviews pull requests into dev.
-# Runs /describe, /review and /improve when a PR is opened or marked ready for review,
+# Runs /review and /improve when a PR is opened or marked ready for review,
 # and answers /ask, /review, /improve, /describe comments on any PR.
 # Note: GitHub runs issue_comment workflows from the default branch (main),
 # so comment commands only work once this file is on main.
@@ -52,8 +52,8 @@ jobs:
           config.fallback_models: '["anthropic/claude-haiku-4-5-20251001"]'
           config.response_language: "de-DE"
           litellm.cache_control_injection_points: '[{"location": "message", "role": "system"}]'
-          pr_description.publish_description_as_comment: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          github_action_config.auto_describe: "true"
+          github_action_config.auto_describe: "false"
           github_action_config.auto_review: "true"
           github_action_config.auto_improve: "true"
+          pr_code_suggestions.suggestions_score_threshold: "5"
