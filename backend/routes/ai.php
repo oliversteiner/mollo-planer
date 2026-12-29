@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Activity\Http\RecordMcpActivity;
 use App\Http\Middleware\AuthenticateMcp;
 use App\Mcp\Servers\MolloPlanerServer;
 use Illuminate\Support\Facades\Route;
@@ -14,4 +15,4 @@ Route::middleware('throttle:oauth-register')->group(fn () => Mcp::oauthRoutes())
 // MCP server for Claude: a personal access token from the profile or an access token of the OAuth server
 // (Authorization: Bearer ...), acting with its owner's permissions.
 Mcp::web('/mcp', MolloPlanerServer::class)
-    ->middleware([AddWwwAuthenticateHeader::class, AuthenticateMcp::class, 'throttle:mcp']);
+    ->middleware([AddWwwAuthenticateHeader::class, AuthenticateMcp::class, 'throttle:mcp', RecordMcpActivity::class]);

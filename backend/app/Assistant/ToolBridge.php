@@ -2,6 +2,8 @@
 
 namespace App\Assistant;
 
+use App\Core\Activity\ActivityChannel;
+use App\Core\Activity\ActivityContext;
 use App\Models\User;
 use App\Tools\Tool;
 use App\Tools\ToolRegistry;
@@ -47,7 +49,9 @@ final class ToolBridge
         }
 
         try {
-            return $tool->call($actor, $input);
+            $context = app(ActivityContext::class);
+
+            return $context->within(ActivityChannel::ASSISTANT, fn (): ToolResult => $context->actingAs($actor, fn (): ToolResult => $tool->call($actor, $input)));
         } catch (ValidationException $invalid) {
             return ToolResult::error(ValidationMessages::from($invalid));
         }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Activity\Http\RecordWebActivity;
 use App\Core\Identity\Http\Middleware\EnsureStrongAuthenticationForOAuth;
 use App\Http\Middleware\ProtectAccountSecurityRoutes;
 use App\Http\Middleware\RedirectIfStronglyAuthenticated;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SetLocaleFromRequest::class);
+        $middleware->append(RecordWebActivity::class);
         $middleware->web(append: [ProtectAccountSecurityRoutes::class]);
         // Login routes accept a session that still lacks the second factor.
         $middleware->alias(['guest' => RedirectIfStronglyAuthenticated::class]);

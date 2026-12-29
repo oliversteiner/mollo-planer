@@ -406,3 +406,7 @@ Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das 
 135 B umgesetzt (Branch `feature/addressbook-layer`): Layer `frontend/layers/addressbook` mit Liste, Formular, Adresskarte und Auswahl. Die Kundenseiten nutzen ihn mit eigenen Worten, neu sichtbar sind Art und Telefon.
 
 135 C umgesetzt (Branch `feature/addressbook-rights`): Rechte `addressbook.view` und `addressbook.manage`, nie für Agent-Konten. `billing.manage` schliesst beide ein.
+
+## Protokoll (Auftrag 53, Branch `feature/activity-log-base`)
+
+Stand 2026-12-29: Teil A umgesetzt, die Basis unter `App\Core\Activity`: Tabelle `activity_log` (nur Anfügen, eine neue Migration), Kontext mit Akteur, Kanal, Zugang und Gruppe an allen Eingängen, Aufzeichnung mit Erlaubnisliste je Feld. Der Planer meldet noch keine Arten an, es entsteht noch kein Eintrag (Teil B). Plan und Aufbau: `docs/protokoll.md`.
