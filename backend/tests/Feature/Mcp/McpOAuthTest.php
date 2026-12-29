@@ -2,12 +2,22 @@
 
 namespace Tests\Feature\Mcp;
 
+use App\Core\Activity\Activity;
+use App\Core\Activity\ActivityAction;
+use App\Core\Activity\ActivityChannel;
+use App\Core\Activity\ActivityEntry;
+use App\Core\Activity\ActivitySubject;
+use App\Core\Activity\ActivityTypes;
 use App\Core\Identity\OAuthClients;
 use App\Enums\ProjectRole;
+use App\Models\Milestone;
 use App\Models\Project;
+use App\Models\Task;
+use App\Models\Todo;
 use App\Models\User;
 use App\Support\StrongAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Client;
 use Tests\TestCase;
@@ -67,6 +77,21 @@ class McpOAuthTest extends TestCase
 
         $refused = $this->callTool($token, 'create_agent_token', ['agent' => 'bob', 'name' => 'cli-mac', 'password' => 'password']);
         $this->assertStringNotContainsString('"token_id"', $refused->getContent());
+    }
+
+    public function test_the_activity_log_names_the_client_of_the_token(): void
+    {
+        $owner = User::factory()->create();
+        $project = Project::factory()->withMember($owner, ProjectRole::OWNER)->create();
+        $task = Task::factory()->for(Todo::factory()->for(Milestone::factory()->for($project)->create())->create())->create();
+        $this->app->make(ActivityTypes::class)->type('probe');
+        Event::listen('eloquent.updated: '.Task::class, fn (Task $changed) => $this->app->make(Activity::class)->record(new ActivitySubject('probe', (int) $changed->id), ActivityAction::UPDATED));
+
+        $this->callTool($this->tokenFor($owner, 'mcp:use'), 'update_tasks', ['project_id' => (string) $project->id, 'tasks' => [['id' => (string) $task->id, 'title' => 'Over OAuth']]])
+            ->assertJsonPath('result.isError', false);
+
+        $entry = ActivityEntry::query()->where('subject_type', 'probe')->sole();
+        $this->assertSame([ActivityChannel::MCP, 'Claude', $owner->id], [$entry->channel, $entry->access, $entry->actor_id]);
     }
 
     public function test_a_client_registers_itself_as_a_public_client_for_the_addresses_of_claude_and_localhost(): void

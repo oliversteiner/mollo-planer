@@ -24,6 +24,8 @@ H1 (Auftrag 157, 2026-12-27): the manual is detached. `frontend/scripts/manual/`
 
 Address book (Auftrag 135 A, 2026-12-27): the customers of the billing are contacts of the module `addressbook` now. `App\Core\Addressbook` and `graphql/addressbook/` name nothing of the planner. The table `customers` was renamed to `addressbook_contacts`, ids unchanged. In the planner `Models\Customer` extends `Contact` by its projects, and the names `customers`, `Customer` and their mutations stay for the clients. Who may use contacts say the rights `addressbook.view` and `addressbook.manage` (`Core\Addressbook\AddressbookRight`, 135 C), registered by the app; in the planner `billing.manage` includes both, and agents never have them. The pages of the customers use the layer `frontend/layers/addressbook` with words of their own (135 B).
 
+Activity log (Auftrag 53 A, 2026-12-29): `App\Core\Activity` writes who changed what, when and through which entrance (`docs/protokoll.md`). The app registers its kinds in `Core\Activity\ActivityTypes` and lets its models implement `Recordable`; the base names no model of the app. The column `project_id` refers to the area of the app, in the planner a project.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -184,6 +186,23 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `Core\Accounts\Local\KeepLocalAccounts` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\LocalOnly` | core | save accounts and keep them locally (base package) | `core` package | – | – |
 | `Core\Accounts\Local\MariaDbDumpLoader` | core | save accounts and keep them locally (base package) | `core` package | – | – |
+| `Core\Activity\Activity` | core | writes the activity log | `core` package | – | – |
+| `Core\Activity\ActivityAction` | core | what happened | `core` package | – | – |
+| `Core\Activity\ActivityActor` | core | the account behind an entry, only id and kind | `core` package | – | – |
+| `Core\Activity\ActivityChannel` | core | through which entrance | `core` package | – | – |
+| `Core\Activity\ActivityContext` | core | who acts, entrance and group of the current request, command or job | `core` package | – | – |
+| `Core\Activity\ActivityEntry` | core | one line of the log, append-only | `core` package | – | – |
+| `Core\Activity\ActivityEntryBuilder` | core | refuses changes of the log | `core` package | – | – |
+| `Core\Activity\ActivityField` | core | how a field may appear | `core` package | – | – |
+| `Core\Activity\ActivityObserver` | core | writes the changes of a recordable model | `core` package | – | – |
+| `Core\Activity\ActivityOrigin` | core | one state of the context | `core` package | – | – |
+| `Core\Activity\ActivityServiceProvider` | core | provider of the activity log | `core` package | – | – |
+| `Core\Activity\ActivitySubject` | core | what an entry is about | `core` package | – | – |
+| `Core\Activity\ActivityTypes` | core | the kinds the app registers | `core` package | – | – |
+| `Core\Activity\ActorKind` | core | person, agent or system | `core` package | – | – |
+| `Core\Activity\Http\RecordMcpActivity` | core | marks requests over MCP | `core` package | – | – |
+| `Core\Activity\Http\RecordWebActivity` | core | marks requests of the web app | `core` package | – | – |
+| `Core\Activity\Recordable` | core | contract of a recorded model | `core` package | – | – |
 | `Core\Addressbook\AddressbookRight` | core | the rights of the address book, never for agents | module `addressbook` | – | D (135) |
 | `Core\Addressbook\AddressbookServiceProvider` | core | provider of the address book | module `addressbook` | – | D (135) |
 | `Core\Addressbook\Contact` | core | a contact: person or organization with a structured address | module `addressbook` | – | D (135) |

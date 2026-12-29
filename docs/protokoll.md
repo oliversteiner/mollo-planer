@@ -55,7 +55,7 @@ Tabelle `activity_log`, **nur Anfügen** (kein Update, kein Delete über die Anw
 | `action` | varchar(20) | `created`, `updated`, `moved`, `deleted`, `restored`, `purged`, `archived`, `unarchived`, `assigned`, `granted`, `revoked`, `approved`, `rejected`, `reset` |
 | `changes` | json, nullable | `{ "feld": [alt, neu] }`; lange Texte als `{ "description": true }` |
 
-Indizes: `(project_id, id)`, `(subject_type, subject_id, id)`, `(actor_id, id)`, `(batch_id)`, `(created_at)`.
+Indizes: `(project_id, id)`, `(subject_type, subject_id, id)`, `(actor_id, id)`, `(actor_kind, id)`, `(batch_id)`, `(created_at)`. `(actor_kind, id)` ist für den Filter Mensch, Agent, System (Idee 61).
 
 Regeln:
 - **Erlaubnisliste:** Jedes Modell nennt die Felder, die ins Protokoll dürfen. Nie: Passwort, Token, 2FA-Geheimnisse, Wiederherstellungscodes, `remember_token`, Inhalte von Dokumenten und Kommentaren.
@@ -71,9 +71,13 @@ Regeln:
 
 Neuer Basis-Code in `App\Core\Activity`; die Basis importiert nichts aus dem Fachcode.
 
-- **`ActivityContext`** (je Anfrage): Akteur, `channel`, `access`, `batch_id`. Gesetzt an den Eingängen: GraphQL-Route der Oberfläche (`web`), MCP-Server (`mcp`, vor dem Aufruf der Werkzeuge; die Werkzeuge rufen intern GraphQL auf und dürfen den Kanal nicht auf `web` zurücksetzen), Assistent (`assistant`), Konsole (`console`), Scheduler und Webhooks (`system`).
-- **`Activity::record(subject, action, changes)`**: schreibt einen Eintrag mit dem Kontext.
-- **Vertrag `Recordable`** für Modelle: `activityType()`, `activityLabel()`, `activityProjectId()`, `activityFields()` (Erlaubnisliste), optional `activityValue(feld, wert)` für die lesbare Form. Ein Trait hört auf `created`, `updated`, `deleted`, `restored`, `forceDeleted` und schreibt nur die erlaubten Felder.
+- **`ActivityContext`** (je Anfrage, Befehl oder Job): Akteur, `channel`, `access`, `batch_id`. Ein Eingang umschliesst seine Arbeit mit `through()`, danach gilt wieder der Zustand davor. Gesetzt an den Eingängen: jede HTTP-Anfrage ist `web` (`RecordWebActivity`), die Route `/mcp` ist `mcp` mit dem Namen des Zugangs oder des OAuth-Clients (`RecordMcpActivity`; die Werkzeuge rufen GraphQL intern auf und behalten den Kanal), die Werkzeuge des Assistenten sind `assistant` (`ToolBridge`), Befehle sind `console`, der Scheduler und die Befehle, die er als eigene Prozesse startet, sind `system` (Umgebungsvariable `ACTIVITY_CHANNEL`).
+- **Akteur:** das angemeldete Konto oder das mit `actingAs()` angegebene; ohne Konto `system`.
+- **`Activity::record(subject, action, changes)`**: schreibt einen Eintrag mit dem Kontext, sofort und in derselben Transaktion.
+- **Vertrag `Recordable`** für Modelle: `activityType()`, `activityLabel()`, `activityProjectId()`, `activityFields()` (Erlaubnisliste). Jedes Feld hat eine Art (`ActivityField`): `VALUE` alt und neu, `TEXT` nur «geändert», `USER` ein Verweis auf ein Konto. Der **`ActivityObserver`** hört auf `created`, `updated`, `deleting`, `restored` und schreibt nur die erlaubten Felder; das Modell nennt ihn in `#[ObservedBy]`. Ein neues Element steht ohne Werte im Protokoll: Die erste Änderung nennt die alten.
+- **`ActivityTypes`**: Die App meldet ihre Arten an (`models(Task::class, …)`, `type('setting', …)`). Eine unbekannte Art wird abgewiesen, die Basis nennt kein Modell der App.
+- **`ActivitySubject`** steht für Dinge ohne eigenes Modell (Einstellung, Mitgliedschaft).
+- **Assistent heute:** Er schreibt selbst nichts. Übernimmt eine Person seinen Entwurf, geht das über `importPlan` der Oberfläche und steht als `web` im Protokoll.
 - **Bewusste Ereignisse**, wo Model-Ereignisse nicht reichen: Verschieben (`Ordering`), Mitglieder und Projektrollen, Labels einer Task, Archivieren, Papierkorb leeren, Import (ein `batch_id` je Import), Freigabe und Ablehnung von Konten, 2FA zurücksetzen, Agent anlegen, Zugang erzeugen und widerrufen, Rollen und Rechte, App-Einstellungen, OAuth-Clients, Vorlagen.
 - Die bestehenden `Log::warning`-Zeilen zu Sicherheitsereignissen bleiben (Logdatei für den Betrieb) und bekommen zusätzlich einen Eintrag im Protokoll.
 - `mcp_tool_calls` bleibt für die Kosten zuständig und unverändert.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Accounts\AccountsServiceProvider;
+use App\Core\Activity\ActivityServiceProvider;
 use App\Core\Addressbook\AddressbookServiceProvider;
 use App\Core\Agents\AgentsServiceProvider;
 use App\Core\Identity\IdentityServiceProvider;
@@ -16,4 +17,5 @@ return [
     AgentsServiceProvider::class,
     SearchServiceProvider::class,
     AddressbookServiceProvider::class,
+    ActivityServiceProvider::class,
 ];
