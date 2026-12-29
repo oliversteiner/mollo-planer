@@ -2,6 +2,7 @@
 
 use App\Core\Accounts\AccountsServiceProvider;
 use App\Core\Addressbook\AddressbookServiceProvider;
+use App\Core\Admin\AdminServiceProvider;
 use App\Core\Agents\AgentsServiceProvider;
 use App\Core\Identity\IdentityServiceProvider;
 use App\Core\Search\SearchServiceProvider;
@@ -16,4 +17,5 @@ return [
     AgentsServiceProvider::class,
     SearchServiceProvider::class,
     AddressbookServiceProvider::class,
+    AdminServiceProvider::class,
 ];

@@ -104,6 +104,8 @@ All custom Artisan commands defined by Mollo Planer (`backend/app/Console/Comman
 | `planer:check-limits` | Lists every project whose existing data breaks a limit of the planer file (counts, description length) without changing data. | no |
 | `planer:sync-templates` | Writes the built-in templates (`spec/templates/*.planer.json`) into the database. | yes |
 | `planer:user` | Opens an interactive menu that lists all users (with admins marked) and runs the user and project-member commands on them. | yes (via called commands) |
+| `app:doctor` | State of the installation: environment, version, PHP, database, pending migrations, roles, OAuth keys, schema cache, maintenance mode, age of the newest backup, scheduler, disk, mail, `APP_DEBUG`. Exit code 0, 1 (warnings) or 2 (errors); `--json`. | no |
+| `kit` | Menu of the administration commands: status (`app:doctor`) and users (`planer:user`). `deploy/planer` starts it. | yes (via called commands) |
 
 Examples:
 

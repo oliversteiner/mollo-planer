@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kurzbefehl für die Nutzerverwaltung auf dem Server: "planer" statt "php artisan planer:user".
+# Kurzbefehl für die Administration auf dem Server: "planer" statt "php artisan kit" (Menü: Zustand, Benutzer).
 #
 # Einmalig auf dem Server als Link anlegen (Pfad an den App-Ordner anpassen):
 #   mkdir -p ~/bin && ln -s ~/<app-ordner>/deploy/planer ~/bin/planer
@@ -19,4 +19,4 @@ if [ -f "$BACKEND/.env" ]; then
 fi
 
 cd "$BACKEND"
-exec "$PHP" artisan planer:user "$@"
+exec "$PHP" artisan kit "$@"
