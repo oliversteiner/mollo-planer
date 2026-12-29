@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <!-- Mollo Planer Favicon (Richtung 1: Plantafel, abgestimmt auf V2 Schiefer-Violett) -->
   <style>
     .bg { fill: #564a7e; }
     @media (prefers-color-scheme: dark) {
@@ -7,8 +6,6 @@
     }
   </style>
   <rect class="bg" width="32" height="32" rx="7"/>
-  <!-- Drei pixelgenaue Kanban-Spalten (3 / 2 / 1 gestaffelt) -->
-  <rect x="6" y="7" width="5" height="18" rx="1.5" fill="#ffffff"/>
-  <rect x="13.5" y="7" width="5" height="13" rx="1.5" fill="#ffffff"/>
-  <rect x="21" y="7" width="5" height="8" rx="1.5" fill="#ffffff"/>
+  <path fill="#fff" fill-rule="evenodd" d="M6 4H26A2 2 0 0 1 28 6V28A2 2 0 0 1 26 30H6A2 2 0 0 1 4 28V6A2 2 0 0 1 6 4ZM6 6V28H26V6Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M10 2H22V8H10ZM8 10H24V14H8ZM12 16H24V26H12ZM14 20V22H22V20Z"/>
 </svg>
