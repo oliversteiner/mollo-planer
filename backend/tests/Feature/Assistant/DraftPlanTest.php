@@ -518,6 +518,22 @@ class DraftPlanTest extends GraphQLTestCase
         $this->assertSame($template->id, $project->template_id);
     }
 
+    public function test_a_new_project_without_a_language_in_the_draft_gets_that_of_the_interface(): void
+    {
+        $this->claude($this->answer([
+            'project' => ['name' => 'Sommerfest', 'description' => null, 'locale' => null, 'labels' => []],
+            'milestones' => [['id' => 'x', 'title' => 'Start', 'description' => null, 'dueDate' => null, 'todos' => []]],
+        ]));
+
+        foreach (['de' => 'de', 'en' => 'en', 'fr' => 'en'] as $interface => $expected) {
+            $draft = $this->as('admin')->withHeaders(['Accept-Language' => $interface])
+                ->gql('mutation { draftPlan(messages: [{role: USER, content: "Ein neues Projekt"}]) { plan } }')
+                ->json('data.draftPlan');
+
+            $this->assertSame($expected, json_decode($draft['plan'], true)['project']['locale'], $interface);
+        }
+    }
+
     public function test_a_template_named_in_the_text_is_found_by_the_server_and_links_the_new_project(): void
     {
         $template = Template::factory()->create(['name' => 'Veranstaltung Übersicht']);
