@@ -21,6 +21,16 @@ export function parseBuildInfo(data: unknown): BuildInfo | null {
   return { version: text('version'), build, shortSha: text('shortSha'), builtAt: text('builtAt'), environment: text('environment') }
 }
 
+/**
+ * Whether the server now has another build than the one this tab has loaded (Auftrag 115 B). An answer that is no
+ * build.json (offline page, error) counts as the same.
+ */
+export function isNewBuild(loaded: BuildInfo | null, answer: unknown): boolean {
+  const next = parseBuildInfo(answer)
+
+  return loaded !== null && next !== null && (next.build !== loaded.build || next.shortSha !== loaded.shortSha)
+}
+
 /** «Build 412 · a1b2c3d»; the word comes from the caller (translated). */
 export function buildLabel(info: Pick<BuildInfo, 'build' | 'shortSha'>, word: string): string {
   return info.shortSha ? `${word} ${info.build} · ${info.shortSha}` : `${word} ${info.build}`

@@ -26,6 +26,13 @@ watch(calm, (value) => {
   announcement.value = value ? t('zen.announceOn') : t('zen.announceOff')
 })
 
+// A newer build on the server (Auftrag 115 B): shown above the header bar and announced once.
+const { available: newVersion } = useNewVersion()
+
+watch(newVersion, (value) => {
+  if (value) announcement.value = t('newVersion.text')
+})
+
 useViewShortcuts()
 const roleName = useRoleName()
 
@@ -69,6 +76,10 @@ onMounted(() => {
     :can="can"
     :account="viewer?.email"
   >
+    <template #banner>
+      <NewVersionNotice v-if="newVersion" />
+    </template>
+
     <!-- The header bar: search (the magnifier) and Zen. -->
     <template #topbar>
       <wa-badge
