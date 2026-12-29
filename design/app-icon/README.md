@@ -1,6 +1,8 @@
 # App-Icon Mollo Planer (Auftrag 104)
 
-Gewählte Gestaltung (Entscheid Oliver 14.12.2026):
+> **Replaced on 2026-12-28 (task 168, approved by Oliver):** the icon now shows a timeline on the clipboard instead of the kanban board. The files in `web/` and `apple/` come from the App Icon Generator (`src/icons.rs`, ramp `v2-slate-violet`, symbol from `mollo-icons`, `planer/originals/`). The text below describes the first version; do **not** run `build_final.py`, it would overwrite the new files with the old drawing.
+
+**Historisch (erste Fassung, ersetzt am 28.12.2026):** gewählte Gestaltung, Entscheid Oliver 14.12.2026:
 
 * **Zeichen:** **Richtung 1 · Plantafel** (schräges Kanban-Klemmbrett mit drei gestaffelten Spalten 3 / 2 / 1, `#12141A` mit echten Trennfugen, innerhalb des 80-%-Sicherheitskreises `r = 358,3 px ≤ 409,6 px`)
 * **Hintergrund:** **V2 · Schiefer-Violett** (`hintergruende/hintergrund-v2-schiefer-violett.png`, umgefärbt aus `hintergrund-original-warm.png` wie bei Glyph Atelier)
