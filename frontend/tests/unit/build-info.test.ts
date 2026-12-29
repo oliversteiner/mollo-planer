@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildIdentifier, buildLabel, builtAtLabel, buildsDiffer, environmentLabel, parseBuildInfo } from '../../app/utils/build-info'
+import { buildIdentifier, buildLabel, builtAtLabel, buildsDiffer, environmentLabel, isNewBuild, parseBuildInfo } from '../../app/utils/build-info'
 // @ts-expect-error plain ESM script without types
 import { buildInfo, currentVersionNumber } from '../../scripts/build-info.mjs'
 
@@ -69,5 +69,25 @@ describe('build identifier', () => {
     expect(builtAtLabel(null, 'de-CH', t)).toBe('build.unknownDate:')
     expect(builtAtLabel('nonsense', 'de-CH', t)).toBe('build.unknownDate:')
     expect(builtAtLabel('2026-12-10T08:00:00Z', 'de-CH', t)).toMatch(/^build\.builtAt:.*2026/)
+  })
+})
+
+describe('a new version (Auftrag 115 B)', () => {
+  const loaded = parseBuildInfo({ build: '412', shortSha: 'a1b2c3d' })
+
+  it('is not there when the server has the same build', () => {
+    expect(isNewBuild(loaded, { build: '412', shortSha: 'a1b2c3d' })).toBe(false)
+  })
+
+  it.each([{ build: '413', shortSha: 'a1b2c3d' }, { build: '412', shortSha: 'f00dbee' }])('is there for another build or commit %o', (answer) => {
+    expect(isNewBuild(loaded, answer)).toBe(true)
+  })
+
+  it.each([null, '<!doctype html>', {}, { shortSha: 'f00dbee' }])('stays silent for an answer that is no build.json: %o', (answer) => {
+    expect(isNewBuild(loaded, answer)).toBe(false)
+  })
+
+  it('stays silent when the loaded build is unknown', () => {
+    expect(isNewBuild(null, { build: '413' })).toBe(false)
   })
 })

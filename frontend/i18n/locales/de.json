@@ -3289,6 +3289,10 @@
       "billedDraft": "Rechnung im Entwurf"
     }
   },
+  "newVersion": {
+    "text": "Es gibt eine neue Version.",
+    "reload": "Neu laden"
+  },
   "build": {
     "installation": "Diese Installation",
     "word": "Build",

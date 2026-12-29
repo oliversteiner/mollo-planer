@@ -3289,6 +3289,10 @@
       "billedDraft": "Invoice in draft"
     }
   },
+  "newVersion": {
+    "text": "A new version is available.",
+    "reload": "Reload"
+  },
   "build": {
     "installation": "This installation",
     "word": "Build",

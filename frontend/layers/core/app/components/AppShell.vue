@@ -3,8 +3,8 @@
  * The shell of an app of the kit, on <wa-page>: the navigation is a sidebar on wide screens and a drawer (with its own
  * hamburger button) on narrow ones. It draws the registered menus (composables/useMenu.ts) and knows no page of the app.
  *
- * Slots: `topbar` (right side of the header bar), `brand` (logo), `account` (who is signed in, on the button of the user
- * menu), `meta` (the quiet line under it), the page itself, and `after` (dialogs and drawers that hang in the shell once).
+ * Slots: `banner` (a notice above the header bar; its root carries slot="banner"), `topbar` (right side of the header
+ * bar), `brand` (logo), `account` (who is signed in, on the button of the user menu), `meta` (the quiet line under it), the page itself, and `after` (dialogs and drawers that hang in the shell once).
  */
 const props = defineProps<{
   /** Whether the person has a system right; an entry without its right is not there. */
@@ -14,6 +14,7 @@ const props = defineProps<{
 }>()
 
 defineSlots<{
+  banner?: () => unknown
   topbar: () => unknown
   brand: () => unknown
   account: () => unknown
@@ -80,6 +81,8 @@ function closeNavigationOnLink(event: MouseEvent): void {
     @click="skipToContent"
   >
     <span slot="skip-to-content">{{ t('nav.skipToContent') }}</span>
+
+    <slot name="banner"></slot>
 
     <!-- Zen has its own frame, so the header bar and the sidebar are hidden there. -->
     <div
