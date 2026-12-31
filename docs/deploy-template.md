@@ -15,7 +15,7 @@ Platzhalter `<…>` ersetzen. Felder, die nicht zutreffen, streichen.
 ## 1. Voraussetzungen
 
 - Webhosting mit SSH-Zugang
-- PHP im Panel des Webhosters: `<8.5>`. Auf dem Server liegt die Version unter `/usr/local/php<85>/bin/php`
+- PHP im Panel des Webhosters: `<8.5>` (nur für das Web). Auf der Kommandozeile liegt die Version unter `/usr/local/php<85>/bin/php` und wird dort eigens gewählt (Abschnitt 12, «PHP: Web und Kommandozeile»)
 - MariaDB: `<10.11>`
 - GitHub-Repository: `<owner>/<repo>`, Branch `main`
 - Lokal: Node `<24>` (nvm), PHP `<8.5>`, Composer, GitHub CLI (`gh`) angemeldet
@@ -191,12 +191,12 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
    git fetch -q origin main && git checkout -q -f -B main origin/main
    ```
 2. `backend/.env` aus Abschnitt 5 anlegen, `chmod 600`.
-3. Backend-Abhängigkeiten mit PHP 8.5 (beim Webhoster ist `php` seit Neuem immer 8.5, prüfen mit `php -v`; `DEPLOY_PHP` in `backend/.env` ist nur nötig, wenn das `php` des Servers einmal nicht 8.5 wäre):
+3. Backend-Abhängigkeiten mit PHP 8.5 (voller Pfad, weil `php` allein die Standardversion des Servers sein kann; `DEPLOY_PHP` in `backend/.env` ist **Pflicht**, siehe Abschnitt 12):
    ```bash
    # AUF DEM SERVER (per SSH angemeldet, z. B. mit deinem persönlichen Schlüssel)
    cd ~/apps/<projekt>/backend
-   php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
-   php artisan storage:link
+   /usr/local/php85/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
+   /usr/local/php85/bin/php artisan storage:link
    ```
 4. **Migration nur nach Freigabe und mit Backup:** `php artisan migrate --force`, danach `php artisan planer:sync-templates` (schreibt die mitgelieferten Vorlagen aus `spec/templates/` in die Datenbank, wiederholbar).
    **Vor dem Deployment von M4:** `php artisan planer:check-limits` (listet je Projekt, wo Daten eine Grenze der Planer-Datei verletzen: 200 Milestones, 50 ToDos je Milestone, 50 Tasks je ToDo, 50 Mitglieder, 30 Labels, Beschreibung höchstens 5000 Zeichen als Markdown; ändert nichts, Exit-Code 1 bei Funden). Funde zuerst von Hand bereinigen: Ein Projekt mit Überschreitungen lässt sich nicht exportieren.
@@ -217,7 +217,7 @@ Mails und Webhooks (Benachrichtigung bei Änderungen der Planer-Datei) warten in
 * * * * * cd <api-pfad> && <php-pfad> artisan schedule:run >> /dev/null 2>&1
 ```
 
-`<api-pfad>` ist der Ordner des Backends (`~/apps/<projekt>/backend`), `<php-pfad>` das PHP 8.5 des Servers: beim Webhoster genügt `php`. Cron hat manchmal einen anderen `PATH` als SSH; einmal prüfen mit dem Eintrag `* * * * * php -v > ~/cron-php.txt` und die Datei nach einer Minute lesen, dann den Eintrag wieder ersetzen.
+`<api-pfad>` ist der Ordner des Backends (`~/apps/<projekt>/backend`), `<php-pfad>` der volle Pfad zum PHP 8.5 des Servers (`/usr/local/php85/bin/php`). `php` allein genügt nicht: Cron liest `~/.bash_profile` nicht und nimmt die Standardversion des Servers.
 
 **Ohne diesen Eintrag gehen weder Mails noch Webhooks raus**, und es erscheint kein Fehler. Prüfen: In der App einen Task zuweisen oder in den Projekteinstellungen „Testen“ drücken; innerhalb von zwei Minuten kommt die Mail bzw. der Test an. Der Eintrag ist ein einmaliger Schritt (macht Oliver im Panel).
 
@@ -231,7 +231,7 @@ Mails und Webhooks (Benachrichtigung bei Änderungen der Planer-Datei) warten in
 
 Vorlage: `deploy/deploy.sh` und `.github/workflows/deploy.yml` aus dem Projekt `mollo-planer`.
 
-- In `deploy.sh` die Variablen oben anpassen: `APP`, `BACKEND`, `WEB_ROOT`, `PHP`, `COMPOSER`. Das PHP nimmt das Skript aus der Zeile `DEPLOY_PHP=` in `backend/.env` auf dem Server (voller Pfad); fehlt sie oder ist sie leer, gilt `php`, beim Webhoster immer 8.5. Welches `php` eine SSH-Sitzung ohne Terminal findet, hängt von der Umgebung des Servers ab, darum den Pfad ausdrücklich setzen.
+- In `deploy.sh` die Variablen oben anpassen: `APP`, `BACKEND`, `WEB_ROOT`, `PHP`, `COMPOSER`. Das PHP nimmt das Skript aus der Zeile `DEPLOY_PHP=` in `backend/.env` auf dem Server (voller Pfad, `/usr/local/php85/bin/php`). Die Zeile ist **Pflicht**: Ohne sie nimmt das Skript `php`, und das ist in einer SSH-Sitzung ohne Terminal, also auch beim Deploy aus der CI, die Standardversion des Servers.
 - **Wichtig:** `deploy.sh` führt die Fassung aus, die **auf dem Server liegt**, bevor es den neuen Code holt. Eine Änderung an `deploy.sh` wirkt deshalb erst beim übernächsten Deploy, ausser man holt die Datei vorher von Hand: `git fetch origin main && git checkout origin/main -- deploy/deploy.sh`.
 - Bei einem Frontend ohne Backend die Schritte Datenbank-Backup, Migrationen und Caches streichen.
 - In `deploy.yml` bestimmt der Branch die GitHub-Umgebung; `API_BASE` und `FRONTEND_URL` kommen aus der Umgebung, `DEPLOY_HOST` und `DEPLOY_USER` aus den Variablen des Repositorys (Abschnitt 7).
@@ -270,7 +270,7 @@ Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seite
 ## 12. Stolpersteine
 
 - **DB-Host:** Nicht `localhost` verwenden. Der Socket existiert beim Webhoster nicht.
-- **PHP-Version:** `deploy.sh` nimmt `DEPLOY_PHP` aus `backend/.env` (voller Pfad), sonst `php` (beim Webhoster immer 8.5). Ist die Version älter als 8.5, bricht es ab, bevor etwas geändert wird, und nennt den benutzten Pfad. Zeigt der Pfad auf eine nicht ausführbare Datei, bricht es ebenfalls ab. Die Shell-Sitzung mit Terminal und die ohne Terminal können verschiedene `php` finden; massgeblich ist `DEPLOY_PHP`.
+- **PHP-Version:** `deploy.sh` nimmt `DEPLOY_PHP` aus `backend/.env` (voller Pfad, Pflicht), sonst `php`, die Standardversion des Servers. Ist die Version älter als 8.5, bricht es ab, bevor etwas geändert wird, und nennt den benutzten Pfad. Zeigt der Pfad auf eine nicht ausführbare Datei, bricht es ebenfalls ab. Die Shell-Sitzung mit Terminal und die ohne Terminal können verschiedene `php` finden; massgeblich ist `DEPLOY_PHP`.
 - **Schema-Cache von Lighthouse liegt ausserhalb von Git:** Ausserhalb von `APP_ENV=local` liest Lighthouse das GraphQL-Schema aus `bootstrap/cache/lighthouse-schema.php`. Die Datei ist nicht in Git, `git reset` lässt sie stehen. Ein alter Stand zeigt auf Resolver-Klassen, die es nicht mehr gibt («Failed to find class … for directive @field», «Internal server error»). `deploy.sh` führt darum nach `config:cache` `lighthouse:clear-cache` und `lighthouse:cache` aus. Der Query-Cache (`query_cache`, Modus `store`) braucht das nicht: Er hält geparste Abfragetexte, die vom Schema unabhängig sind. Von Hand: `php artisan lighthouse:clear-cache && php artisan lighthouse:cache`.
 - **Rauchtest der Frontend-Routen:** Danach prüft `deploy.sh` `FRONTEND_URL`: `/projects/1` muss mit 200 und HTML antworten (der Rückfall auf die SPA in `.htaccess`, sonst gibt es für dynamische Routen einen Apache-404), `/_nuxt/gibtsnicht.js` mit 404. Sonst nur eine Warnung.
 - **Rauchtest nach dem Deploy:** Nach `artisan up` schickt `deploy.sh` `{ viewerRights }` ohne Sitzung an `APP_URL/api` (ohne `Origin`, damit Sanctum die Anfrage nicht als SPA-Anfrage mit CSRF behandelt). Erwartet: die Antwort enthält `Unauthenticated.`. Sonst meldet der Lauf «Rauchtest GraphQL fehlgeschlagen: …» und endet mit Fehler. Der neue Code ist dann schon live, es wird nichts zurückgerollt.
@@ -285,7 +285,11 @@ Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seite
 
 - **Alle Docroots liegen unter `~/www/<domain>`.** Der Webhoster legt sie beim Anlegen der Domain dort an (`~/www/planer-test.example.com`, `~/www/api.planer-test.example.com`, …). Eigene Ordnerbäume wie `~/test/www` gibt es nicht, sie würden vom Webserver nicht ausgeliefert. Der App-Ordner und die Sicherungen dürfen frei liegen (`~/test/apps/…`, `~/prod/apps/…`), nur der Docroot nicht. `DEPLOY_WEB_ROOT` zeigt deshalb auf `~/www/<frontend-domain>`; `deploy.sh` verlangt, dass der letzte Pfadteil dem Host von `FRONTEND_URL` entspricht, und einen vorhandenen Ordner.
 - **Das Standardhosting des Webhosters läuft auf BSD, nicht auf Linux (GNU).** Die Kommandozeilenwerkzeuge verhalten sich deshalb wie auf dem Mac. Beispiel `sed -i`: `sed -i 's/a/b/' datei` bricht dort mit «sed: 1: … invalid command code .» ab, weil BSD-`sed` nach `-i` eine Endung für die Sicherungskopie verlangt. Portabel (läuft beim Webhoster, auf dem Mac und unter Linux) ist `sed -i.bak 's/a/b/' datei && rm datei.bak`. Alle `sed`-Befehle in dieser Anleitung sind so geschrieben. Auch sonst gilt: Es sind die BSD-Varianten. Linux-Beispiele aus dem Netz (`sed -i`, `grep -P`, `readlink -f`, `date -d`) vorher mit der Hilfe (`man sed`) abgleichen. `deploy.sh` nutzt nur Optionen, die auf beiden laufen (`sed -E`, `grep -E`, `xargs -r`).
-- **`php` ist beim Webhoster immer 8.5**, ein voller Pfad ist nicht mehr nötig (`DEPLOY_PHP` leer lassen). Cron hat manchmal einen anderen `PATH` als SSH: einmal im Panel des Webhosters den Cron-Eintrag `* * * * * php -v > ~/cron-php.txt` anlegen und die Datei nach einer Minute **auf dem Server** lesen (`cat ~/cron-php.txt`), dann den echten Eintrag setzen.
+- **PHP: Web und Kommandozeile sind getrennt eingestellt.** Das Panel des Webhosters ändert nur das Web, nicht die Kommandozeile.
+  - **Web:** im Control Panel unter «Explorer» beim Ordner der Domain die «Web-Einstellungen» öffnen und die Version auswählen; sie gilt auch für die Unterordner ohne eigene Wahl. 8.5 erscheint dort als «Latest» und steht als `Use php-fpm latest` oben in der `.htaccess`. Die Wahl wandert mit, sobald der Webhoster eine neuere Version freigibt.
+  - **Skripte, Cron, Composer und Deploy:** immer der volle Pfad `/usr/local/php85/bin/php`, nie `php`. `DEPLOY_PHP=/usr/local/php85/bin/php` in `backend/.env` ist **Pflicht**, Composer läuft als `/usr/local/php85/bin/php /usr/local/bin/composer …`. Ohne Login-Shell ist `php` die Standardversion des Servers (am 23.12.2026 gemessen: 8.3).
+  - **Angemeldete Sitzung (SSH mit Terminal):** `php` ist dort nur 8.5, wenn in `~/.bash_profile` diese Zeile steht: `export PATH=/usr/local/php85/bin:$PATH`. Die Befehle «AUF DEM SERVER» in dieser Anleitung mit `php artisan …` setzen sie voraus.
+  - **Prüfen** (lokal): `ssh <host> 'php -v'` zeigt die Standardversion des Servers, `ssh <host> 'bash -lc "php -v"'` die Version einer angemeldeten Sitzung.
 - **Die `index.php` im API-Docroot hat absolute Pfade** auf `<App-Ordner>/backend` (`/home/<benutzer>/<dev|ch>/apps/<projekt>/backend/…`, drei Stellen). Zieht der App-Ordner um, muss sie angepasst werden, sonst liefert die API-Domain einen Fehler:
   ```bash
   # AUF DEM SERVER (per SSH angemeldet, z. B. mit deinem persönlichen Schlüssel)
@@ -302,7 +306,7 @@ Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seite
 
 ## 13. Betrieb: Nutzer verwalten
 
-Wenn niemand sich anmelden kann, helfen drei Artisan-Befehle auf dem Server (per SSH im Ordner `backend/`, das `php` der Shell ist 8.5). `<Nutzer>` ist die E-Mail-Adresse oder die ID.
+Wenn niemand sich anmelden kann, helfen drei Artisan-Befehle auf dem Server (per SSH im Ordner `backend/`; `php` ist dort nur mit der Zeile in `~/.bash_profile` 8.5, Abschnitt 12). `<Nutzer>` ist die E-Mail-Adresse oder die ID.
 
 | Aufruf | Zweck |
 |---|---|
@@ -330,7 +334,7 @@ Gemeinsam:
 
 Ein **Agent-Konto** hat keinen Zugang zur Oberfläche: keine Anmeldung mit Passwort oder Passkey, kein Zurücksetzen, keine Einladung. Der einzige Weg ist ein Token für den Connector (`/mcp`). Es braucht keinen zweiten Faktor, weil es keine Web-Sitzung gibt. In der Oberfläche trägt es das Kennzeichen «Agent». **Das Token erscheint einmal im Terminal und nie in einer Datei, einem Log oder einem Chat.**
 
-Alle Befehle laufen **AUF DEM SERVER** (per SSH, im Ordner `backend/`; beim Webhoster ist `php` 8.5). Auf TEST und PROD je einzeln.
+Alle Befehle laufen **AUF DEM SERVER** (per SSH, im Ordner `backend/`; `php` ist dort nur mit der Zeile in `~/.bash_profile` 8.5, Abschnitt 12). Auf TEST und PROD je einzeln.
 
 ```bash
 # AUF DEM SERVER
@@ -470,7 +474,8 @@ FRONTEND_URL=https://planer-test.example.com   # PROD: https://planer.example.co
 SANCTUM_STATEFUL_DOMAINS=planer-test.example.com
 SESSION_DOMAIN=.planer-test.example.com
 PASSKEYS_RELYING_PARTY_ID=planer-test.example.com
-# DEPLOY_PHP bleibt leer: beim Webhoster ist `php` immer 8.5
+# Pflicht, voller Pfad (Abschnitt 12); nichts hinter den Wert schreiben, deploy.sh nimmt die ganze Zeile
+DEPLOY_PHP=/usr/local/php85/bin/php
 DEPLOY_BRANCH=dev                       # PROD: main
 DEPLOY_WEB_ROOT=~/www/planer-test.example.com         # PROD: ~/www/planer.example.com
 DEPLOY_BACKUP_DIR=~/test/backups/planer         # PROD: ~/prod/backups/planer
@@ -487,8 +492,8 @@ DEPLOY_BACKUP_DIR=~/test/backups/planer         # PROD: ~/prod/backups/planer
   ```
 - Cron (Panel des Webhosters, Pfad prüfen, Abschnitt 12), **zwei** Einträge:
   ```
-  * * * * * cd ~/test/apps/mollo-planer/backend && php artisan schedule:run >> /dev/null 2>&1
-  * * * * * cd ~/prod/apps/mollo-planer/backend && php artisan schedule:run >> /dev/null 2>&1
+  * * * * * cd ~/test/apps/mollo-planer/backend && /usr/local/php85/bin/php artisan schedule:run >> /dev/null 2>&1
+  * * * * * cd ~/prod/apps/mollo-planer/backend && /usr/local/php85/bin/php artisan schedule:run >> /dev/null 2>&1
   ```
 
 ### GitHub: Umgebungen
@@ -536,7 +541,7 @@ php artisan config:show database.connections.mariadb.database      # muss die Da
 # 4. Branch auf dev, Datenbank aufbauen, Admin anlegen, Caches
 cd ~/test/apps/mollo-planer && git fetch origin dev && git checkout -f -B dev origin/dev
 cd backend
-php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
+/usr/local/php85/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
 php artisan planer:sync-templates
 php artisan config:cache && php artisan route:cache && php artisan event:cache
@@ -558,12 +563,12 @@ Danach (im Panel, auf dem Server, lokal wie angegeben): Cron-Eintrag im Panel au
    git fetch -q origin main && git checkout -q -f -B main origin/main
    chmod 700 ~/prod/backups/planer
    ```
-3. **`backend/.env`** neu anlegen (`chmod 600`, Vorlage die von TEST): eigener `APP_KEY` (`php artisan key:generate --show`), eigene Datenbank, `APP_ENV=production`, `APP_NAME="Mollo Planer"`, `APP_URL=https://api.planer.example.com`, `FRONTEND_URL=https://planer.example.com`, `SANCTUM_STATEFUL_DOMAINS=planer.example.com`, `SESSION_DOMAIN=.planer.example.com`, `PASSKEYS_RELYING_PARTY_ID=planer.example.com`, Mail, `DEPLOY_BRANCH=main`, `DEPLOY_WEB_ROOT=~/www/planer.example.com`, `DEPLOY_BACKUP_DIR=~/prod/backups/planer` (Rest wie Abschnitt 5).
+3. **`backend/.env`** neu anlegen (`chmod 600`, Vorlage die von TEST): eigener `APP_KEY` (`php artisan key:generate --show`), eigene Datenbank, `APP_ENV=production`, `APP_NAME="Mollo Planer"`, `APP_URL=https://api.planer.example.com`, `FRONTEND_URL=https://planer.example.com`, `SANCTUM_STATEFUL_DOMAINS=planer.example.com`, `SESSION_DOMAIN=.planer.example.com`, `PASSKEYS_RELYING_PARTY_ID=planer.example.com`, Mail, `DEPLOY_PHP=/usr/local/php85/bin/php`, `DEPLOY_BRANCH=main`, `DEPLOY_WEB_ROOT=~/www/planer.example.com`, `DEPLOY_BACKUP_DIR=~/prod/backups/planer` (Rest wie Abschnitt 5).
 4. **Installieren** (enthält die Datenbank noch alte Daten, vorher den Namen prüfen und dann `migrate:fresh --force` statt `migrate --force`, Abschnitt 12):
    ```bash
    # AUF DEM SERVER (per SSH angemeldet, z. B. mit deinem persönlichen Schlüssel)
    cd ~/prod/apps/mollo-planer/backend
-   php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
+   /usr/local/php85/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
    php artisan config:show database.connections.mariadb.database      # muss die Datenbank von PROD sein
    php artisan migrate --force
    php artisan planer:sync-templates
