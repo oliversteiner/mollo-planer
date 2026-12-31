@@ -48,6 +48,7 @@ async function copy(prompt: string): Promise<void> {
 
 <template>
   <PageFrame
+    class="help-page"
     :title="chapter?.title ?? t('help.notFound')"
     :breadcrumbs="[{ label: t('help.title'), to: '/help' }, { label: chapter?.title ?? t('help.notFound') }]"
   >
@@ -125,6 +126,8 @@ async function copy(prompt: string): Promise<void> {
                     :key="image.src"
                     :src="image.src"
                     :alt="image.alt"
+                    :width="image.width"
+                    :height="image.height"
                     class="help-image"
                     loading="lazy"
                   >
@@ -193,10 +196,26 @@ async function copy(prompt: string): Promise<void> {
 </template>
 
 <style scoped>
+/*
+ * The bar of the chapter (HelpChapterNav) stays at the bottom of the window (Auftrag 92). A sticky element stays only
+ * within its parent: the parent therefore ends with the bar (no padding below it), and a short chapter fills the window.
+ */
+.help-page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(100dvh - var(--banner-height, 0px) - var(--header-height, 0px) - var(--subheader-height, 0px));
+}
+
+.help-page :deep(.page-body) {
+  flex: 1;
+  padding-block-end: 0;
+}
+
 .help-layout {
   display: flex;
   align-items: flex-start;
   gap: var(--wa-space-xl);
+  padding-block-end: var(--wa-space-xl);
 }
 
 .help-aside {
@@ -220,6 +239,11 @@ async function copy(prompt: string): Promise<void> {
   flex: 1 1 0;
   min-inline-size: 0;
   max-inline-size: 48rem;
+}
+
+/* What gets the focus does not stay behind the bar at the bottom. On the document, because a margin on wa-button does not reach the button inside it. */
+:global(html:has(.help-nav)) {
+  scroll-padding-block-end: 6rem;
 }
 
 .help-right {
@@ -252,8 +276,10 @@ async function copy(prompt: string): Promise<void> {
 }
 
 .help-image {
-  box-sizing: border-box;
-  max-inline-size: 100%;
+  /* The width of the picture is that of its pixels; padding and border come on top and still fit the column. */
+  box-sizing: content-box;
+  max-inline-size: calc(100% - 2 * (var(--wa-space-2xs) + var(--wa-border-width-s)));
+  block-size: auto;
   padding: var(--wa-space-2xs);
   background: var(--wa-color-surface-default);
   border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-neutral-border-normal);

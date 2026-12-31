@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript module of the scripts folder
-import { buildManual, LANGUAGES, picturePath, readChapter, ROOT, SECTIONS } from '../../scripts/manual.mjs'
+import { buildManual, LANGUAGES, picturePath, pictureSize, readChapter, ROOT, SECTIONS } from '../../scripts/manual.mjs'
 // @ts-expect-error plain JavaScript module of the scripts folder
 import { commands, inventory, mentioned, pages, rights, tools, withoutChapter } from '../../scripts/manual-inventory.mjs'
 
@@ -237,6 +237,27 @@ describe('labels and own pictures', () => {
     const chapter = readChapter('de', 'task-anlegen.md', messages) as Chapter
     expect(JSON.stringify(chapter.sections.steps)).toContain('Neuen Task erfassen')
     expect(JSON.stringify(chapter.sections.steps)).not.toContain('Task anlegen')
+  })
+
+  it('reads the size of a picture from its header, in every format the manual takes', () => {
+    const webp = (kind: string, write: (data: Buffer) => void) => {
+      const data = Buffer.alloc(32)
+      data.write('RIFF', 0, 'latin1')
+      data.write(`WEBP${kind}`, 8, 'latin1')
+      write(data)
+      return data
+    }
+    const png = Buffer.alloc(32)
+    png.write('PNG', 1, 'latin1')
+    png.writeUInt32BE(968, 16)
+    png.writeUInt32BE(488, 20)
+
+    const size = { width: 968, height: 488 }
+    expect(pictureSize(png)).toEqual(size)
+    expect(pictureSize(webp('VP8 ', data => [data.writeUInt16LE(968, 26), data.writeUInt16LE(488, 28)]))).toEqual(size)
+    expect(pictureSize(webp('VP8L', data => data.writeUInt32LE(967 | (487 << 14), 21)))).toEqual(size)
+    expect(pictureSize(webp('VP8X', data => [data.writeUIntLE(967, 24, 3), data.writeUIntLE(487, 27, 3)]))).toEqual(size)
+    expect(() => pictureSize(Buffer.alloc(32))).toThrow('cannot be read')
   })
 
   it('prefers an own picture of the same name to the automatic one', () => {
