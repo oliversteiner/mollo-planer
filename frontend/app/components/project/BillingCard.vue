@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useMutation, useQuery } from '@vue/apollo-composable'
 import { customersQuery, setProjectCustomerMutation, setProjectShowPricesMutation } from '~/graphql/billing'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * The customer of the project (Auftrag 39 D), only with billing.manage: done milestones with a price are billed to
@@ -25,7 +26,7 @@ async function setShowPrices(show: boolean): Promise<void> {
   const saved = await mutateShowPrices({ projectId: props.projectId, showPrices: show }).catch(() => null)
 
   if (saved?.data) {
-    window.dispatchEvent(new CustomEvent('help:done', { detail: { id: HELP_SHOW_PRICES } }))
+    helpDone(HELP_SHOW_PRICES)
     return
   }
 

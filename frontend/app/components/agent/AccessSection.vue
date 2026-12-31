@@ -280,6 +280,7 @@ defineExpose({ showsToken })
         @update:model-value="onName"
       />
       <wa-button
+        data-help="agent.create-token"
         type="submit"
         variant="brand"
         :loading="createStep.working"

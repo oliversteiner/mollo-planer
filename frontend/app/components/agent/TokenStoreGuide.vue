@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { helpDone } from '~/utils/help-done'
 import { HELP_STORE_TOKEN, TOKEN_STORE_SYSTEMS, tokenCheckCommand, tokenStoreSteps, tokenStoreSystem } from '~/utils/token-store'
 
 /**
@@ -26,6 +27,7 @@ async function copy(text: string): Promise<void> {
   try {
     await copyToClipboard(text)
     toast.add({ title: t('agents.launchCopied'), color: 'success' })
+    helpDone(HELP_STORE_TOKEN)
   } catch {
     toast.add({ title: t('help.copyFailed'), color: 'error' })
   }

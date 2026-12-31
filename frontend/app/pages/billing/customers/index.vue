@@ -56,6 +56,7 @@ function actions(customer: Customer): ActionMenuItem[][] {
     <template #actions>
       <wa-button
         variant="brand"
+        data-help="customer.create"
         @click="creating = true"
       >
         <wa-icon

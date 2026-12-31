@@ -155,6 +155,7 @@ function size(template: Template): string {
       </wa-button>
       <wa-button
         variant="brand"
+        data-help="template.create"
         @click="editing = {}"
       >
         <wa-icon

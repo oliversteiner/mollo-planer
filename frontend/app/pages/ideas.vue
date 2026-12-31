@@ -18,6 +18,7 @@ useHead({ title: () => t('ideas.title') })
     <template #actions>
       <wa-button
         variant="brand"
+        data-help="idea.create"
         @click="list?.openDialog()"
       >
         <wa-icon

@@ -326,6 +326,7 @@ watch(open, (isOpen) => {
       </wa-button>
       <wa-button
         type="submit"
+        data-help="project.create"
         form="create-project"
         variant="brand"
         :loading="pending"

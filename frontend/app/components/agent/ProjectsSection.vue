@@ -113,6 +113,7 @@ async function save(): Promise<void> {
         variant="brand"
         :disabled="!dirty"
         :loading="saving"
+        data-help="agent.set-projects"
         @click="save"
       >
         {{ t('agents.projects.save') }}

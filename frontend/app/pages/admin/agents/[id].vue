@@ -347,6 +347,7 @@ const originId = useId()
           <wa-button
             type="submit"
             variant="brand"
+            data-help="agent.edit-persona"
             :disabled="!personaDirty"
             :loading="savingPersona"
           >
@@ -384,6 +385,7 @@ const originId = useId()
             <wa-button
               variant="danger"
               appearance="outlined"
+              data-help="agent.deactivate"
               @click="asking = true"
             >
               {{ t('agents.deactivate.start') }}

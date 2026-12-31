@@ -521,6 +521,7 @@ const abilities = computed(() => ({
     >
       <wa-button
         variant="brand"
+        data-help="task.create"
         :disabled="!todos.length"
         @click="startCreating"
       >

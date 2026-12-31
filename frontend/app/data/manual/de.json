@@ -18,12 +18,40 @@
       "agent-copy-launch",
       "agent-create-token"
     ],
+    "functions": [
+      "agent.create",
+      "agent.set-projects",
+      "agent.edit-persona",
+      "agent.start",
+      "agent.edit-rules",
+      "agent.create-token",
+      "agent.storeToken",
+      "agent.deactivate"
+    ],
     "id": "agenten",
     "title": "Agent einsetzen",
     "area": "agents",
     "scope": "core",
     "since": "1.9",
     "type": "chapter",
+    "anchors": [
+      {
+        "id": "agent.edit-rules",
+        "section": "notes"
+      },
+      {
+        "id": "agent.create-token",
+        "section": "notes"
+      },
+      {
+        "id": "agent.storeToken",
+        "section": "notes"
+      },
+      {
+        "id": "agent.deactivate",
+        "section": "notes"
+      }
+    ],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -106,7 +134,8 @@
             "width": 968,
             "height": 488
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -152,7 +181,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "agent.create"
+        ]
       },
       {
         "doc": {
@@ -184,7 +216,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -216,7 +249,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "agent.set-projects"
+        ]
       },
       {
         "doc": {
@@ -255,7 +291,8 @@
             "width": 520,
             "height": 718
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -301,7 +338,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -375,7 +413,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "agent.edit-persona"
+        ]
       },
       {
         "doc": {
@@ -442,6 +483,9 @@
             "width": 968,
             "height": 1543
           }
+        ],
+        "anchors": [
+          "agent.start"
         ]
       },
       {
@@ -488,7 +532,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -534,7 +579,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -580,7 +626,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -640,7 +687,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       }
     ],
     "notes": {
@@ -1032,12 +1080,14 @@
     "pages": [],
     "tools": [],
     "commands": [],
+    "functions": [],
     "scope": "core",
     "since": "",
     "area": "appendix",
     "id": "anhang-schreibregeln",
     "title": "Schreibregeln",
     "type": "appendix",
+    "anchors": [],
     "body": {
       "type": "doc",
       "content": [
@@ -1088,12 +1138,14 @@
     ],
     "tools": [],
     "commands": [],
+    "functions": [],
     "id": "anmelden",
     "title": "Anmelden und angemeldet bleiben",
     "area": "first-steps",
     "scope": "core",
     "since": "1.4",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -1141,7 +1193,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -1187,7 +1240,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -1205,7 +1259,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       }
     ],
     "notes": {
@@ -1320,12 +1375,14 @@
     "pages": [],
     "tools": [],
     "commands": [],
+    "functions": [],
     "id": "features-overview",
     "title": "Funktionen im Überblick",
     "area": "first-steps",
     "scope": "app",
     "since": "1.9",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -3463,12 +3520,18 @@
     "commands": [
       "kanban-task-create"
     ],
+    "functions": [
+      "task.create",
+      "task.edit",
+      "task.move"
+    ],
     "id": "task-anlegen",
     "title": "Task anlegen und bearbeiten",
     "area": "plan",
     "scope": "app",
     "since": "1.6",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -3523,7 +3586,8 @@
             "width": 968,
             "height": 368
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -3555,7 +3619,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "task.create"
+        ]
       },
       {
         "doc": {
@@ -3587,7 +3654,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -3626,7 +3694,8 @@
             "width": 696,
             "height": 918
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -3672,7 +3741,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -3718,7 +3788,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -3750,7 +3821,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "task.edit"
+        ]
       },
       {
         "doc": {
@@ -3782,7 +3856,10 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": [
+          "task.move"
+        ]
       }
     ],
     "notes": {
@@ -3901,12 +3978,14 @@
       "add_comment"
     ],
     "commands": [],
+    "functions": [],
     "id": "tasks-ueber-mcp",
     "title": "Tasks über MCP ändern",
     "area": "agents",
     "scope": "app",
     "since": "1.6",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -3998,12 +4077,14 @@
       "page-status",
       "page-version"
     ],
+    "functions": [],
     "id": "version-und-build",
     "title": "Version und Build",
     "area": "admin",
     "scope": "core",
     "since": "1.4",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -4051,7 +4132,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4069,7 +4151,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4115,7 +4198,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4161,7 +4245,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4221,7 +4306,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       }
     ],
     "notes": {
@@ -4356,12 +4442,14 @@
     "commands": [
       "page-ideas"
     ],
+    "functions": [],
     "id": "vorschlaege-annehmen",
     "title": "Vorschläge von Agenten annehmen",
     "area": "agents",
     "scope": "app",
     "since": "1.9",
     "type": "chapter",
+    "anchors": [],
     "body": null,
     "purpose": {
       "type": "doc",
@@ -4423,7 +4511,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4462,7 +4551,8 @@
             "width": 792,
             "height": 315
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -4515,7 +4605,8 @@
             "width": 520,
             "height": 752
           }
-        ]
+        ],
+        "anchors": []
       },
       {
         "doc": {
@@ -4617,7 +4708,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4649,7 +4741,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       },
       {
         "doc": {
@@ -4723,7 +4816,8 @@
             }
           ]
         },
-        "images": []
+        "images": [],
+        "anchors": []
       }
     ],
     "notes": {

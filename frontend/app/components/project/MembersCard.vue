@@ -3,6 +3,7 @@ import { useQuery } from '@vue/apollo-composable'
 import { memberCandidatesQuery, removeProjectMemberMutation, setProjectMemberMutation } from '~/graphql/settings'
 import type { NamedRole } from '~/composables/useRoles'
 import { classifyApolloError } from '~/utils/api'
+import { helpDone } from '~/utils/help-done'
 import { copyToClipboard } from '~/utils/share'
 import { assignableRoles, isOwnershipRole } from '~/utils/role-rights'
 
@@ -109,6 +110,7 @@ async function add(): Promise<void> {
   const added = await change(() => setMember({ projectId: props.projectId, userId, role: newRole.value }), t('settings.members.added'))
 
   if (added) {
+    helpDone('project.add-member')
     resetNewMember()
   }
 }
@@ -239,6 +241,7 @@ async function confirmRemove(): Promise<void> {
         type="submit"
         variant="brand"
         :loading="pending"
+        data-help="project.add-member"
         :disabled="!newUserId || !newRole"
       >
         <wa-icon

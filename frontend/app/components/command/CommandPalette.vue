@@ -3,6 +3,7 @@ import { useQuery } from '@vue/apollo-composable'
 import { sidebarProjectsQuery } from '~/graphql/projects'
 import { filterCommands, isZenQuery, pageCommands, visibleCommands, withFirst, type Command } from '~/utils/commands'
 import { searchHitRoute, searchKindIcon } from '~/utils/refs'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * The command palette (docs/zen-modus.md §4.4): Ctrl/Cmd+K or the corner button of the zen frame. Search without
@@ -115,7 +116,7 @@ const hitCommands = computed<Command[]>(() => search.hits.value.map(hit => ({
   run: async () => {
     await navigateTo(searchHitRoute(hit))
     // The reference was used: the help notes that the step is done (Auftrag 127, anchor search.open-ref).
-    window.dispatchEvent(new CustomEvent('help:done', { detail: { id: 'search.open-ref' } }))
+    helpDone('search.open-ref')
   }
 })))
 

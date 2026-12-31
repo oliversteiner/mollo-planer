@@ -28,11 +28,11 @@ export const SECTIONS = [
   { key: 'prompts', de: 'Beispielprompts', en: 'Example prompts', human: true, agent: true }
 ]
 
-export const FIELDS = ['id', 'title', 'type', 'area', 'scope', 'right', 'pages', 'tools', 'commands', 'since']
+export const FIELDS = ['id', 'title', 'type', 'area', 'scope', 'right', 'pages', 'tools', 'commands', 'functions', 'since']
 
 /** The kinds of chapter: «chapter» has the fixed sections, «appendix» (Auftrag 66 B) has free headings and its own area. */
 export const TYPES = ['chapter', 'appendix']
-const LIST_FIELDS = ['pages', 'tools', 'commands']
+const LIST_FIELDS = ['pages', 'tools', 'commands', 'functions']
 
 /** Areas of the manual, in the order of the overview (next-work/54-handbuch-konzept.md, «Kapitel»). */
 export const AREAS = ['first-steps', 'projects', 'plan', 'kanban', 'my-tasks', 'comments', 'documents', 'ideas', 'assistant', 'templates', 'trash', 'statistics', 'calm', 'planer-file', 'agents', 'admin']
@@ -43,6 +43,16 @@ export const APPENDIX_AREA = 'appendix'
 const UI = /\{\{ui:([a-zA-Z0-9_.-]+)\}\}/g
 const PICTURE = /^( *)\{\{bild:([a-z0-9-]+)\|([^}]+)\}\}\s*$/
 const MARKER = '§§bild:'
+/** Where a function is explained, at the start of a step, a paragraph or a point: {{anchor:task.create}} (Auftrag 94). */
+const ANCHOR = /\{\{anchor:([a-zA-Z0-9.-]+)\}\} */g
+const ANCHOR_MARKER = /§§anchor:([a-zA-Z0-9.-]+)§§/g
+/** The place where a function is explained, as the target of a link: [Create a task]({{help:task.create}}). */
+const REFERENCE = /\{\{help:([a-zA-Z0-9.-]+)\}\}/g
+/** Stands for the target until the build knows the chapter; .invalid never exists (RFC 2606). */
+const REFERENCE_URL = 'https://help.invalid/'
+
+/** The id of the element in the page: the id of the function with a dash for the dot, so that it is a plain selector. */
+export const helpAnchor = id => id.replaceAll('.', '-')
 
 /** @param {string} lang */
 function translations(lang) {
@@ -109,8 +119,10 @@ export function readChapter(lang, file, messages = translations(lang)) {
     return escapeMarkdown(text)
   })
 
+  const withPlaces = withLabels.replace(ANCHOR, '§§anchor:$1§§').replace(REFERENCE, `${REFERENCE_URL}$1`)
+
   // A picture is a line of its own; it becomes a marker paragraph the parser keeps where it stands (under its step).
-  const lines = withLabels.split('\n').map((line) => {
+  const lines = withPlaces.split('\n').map((line) => {
     const picture = PICTURE.exec(line)
 
     if (!picture) {
@@ -160,6 +172,24 @@ export function readChapter(lang, file, messages = translations(lang)) {
     }
   }
 
+  const anchors = takeAnchors(sections)
+
+  // The app shows the steps and the prompts without what stands around them: an anchor there would lead nowhere.
+  for (const { id, section, step } of anchors) {
+    if (section === 'prompts' || (section === 'steps' && !step)) {
+      errors.push(`${lang}/${file}: anchor ${id} must be in a numbered step or in a section with text`)
+    }
+  }
+
+  for (const [index, { id }] of anchors.entries()) {
+    if (!(fields.functions ?? []).includes(id)) {
+      errors.push(`${lang}/${file}: anchor ${id} is not in functions`)
+    }
+    if (anchors.findIndex(anchor => anchor.id === id) !== index) {
+      errors.push(`${lang}/${file}: anchor ${id} twice`)
+    }
+  }
+
   for (const field of type === 'appendix' ? ['id', 'title'] : ['id', 'title', 'area', 'scope', 'since']) {
     if (!fields[field]) {
       errors.push(`${lang}/${file}: field ${field} is missing`)
@@ -194,7 +224,57 @@ export function readChapter(lang, file, messages = translations(lang)) {
 
   const defaults = type === 'appendix' ? { scope: 'core', since: '', area: APPENDIX_AREA } : {}
 
-  return { file, lang, fields: { right: '', pages: [], tools: [], commands: [], ...defaults, ...fields, type }, sections, pictures, uiKeys, errors }
+  return { file, lang, fields: { right: '', pages: [], tools: [], commands: [], functions: [], ...defaults, ...fields, type }, sections, anchors, pictures, uiKeys, errors }
+}
+
+/**
+ * Takes the markers of the anchors out of the texts. A step keeps its own (`anchors` of the list item); in every other
+ * section the anchor is that of the section, because a paragraph of rich text has no id.
+ *
+ * @returns {{ id: string, section: string, step: boolean }[]} in the order of the text
+ */
+function takeAnchors(sections) {
+  const found = []
+
+  for (const [section, doc] of Object.entries(sections)) {
+    const take = (nodes, item) => {
+      for (const node of nodes) {
+        const step = section === 'steps' && node.type === 'listItem' && !item ? node : item
+
+        if (node.text?.includes('§§anchor:')) {
+          node.text = node.text.replace(ANCHOR_MARKER, (_, id) => {
+            found.push({ id, section, step: Boolean(step) })
+            if (step) {
+              step.anchors = [...(step.anchors ?? []), id]
+            }
+
+            return ''
+          })
+        }
+        take(node.content ?? [], step)
+        node.content = node.content?.filter(child => child.type !== 'text' || child.text !== '')
+      }
+    }
+    take(doc.content ?? [], null)
+  }
+
+  return found
+}
+
+/** The document with the links to functions pointing to where `href` says they are explained. */
+function withReferences(doc, href) {
+  const turn = node => ({
+    ...node,
+    ...(node.content ? { content: node.content.map(turn) } : {}),
+    ...(node.marks ? { marks: node.marks.map(mark => (referenceOf(mark) ? { ...mark, attrs: { ...mark.attrs, ...href(referenceOf(mark)) } } : mark)) } : {})
+  })
+
+  return doc ? turn(doc) : doc
+}
+
+/** The function a link points to, or null. */
+function referenceOf(mark) {
+  return mark.type === 'link' && mark.attrs?.href?.startsWith(REFERENCE_URL) ? mark.attrs.href.slice(REFERENCE_URL.length) : null
 }
 
 /** Calls fn for every node of the trees. */
@@ -299,7 +379,7 @@ function stepsOf(doc, lang, chapter, pictures, images) {
       }
     }
 
-    return { doc: withoutPictures({ type: 'doc', content: item.content ?? [] }), images: shown }
+    return { doc: withoutPictures({ type: 'doc', content: item.content ?? [] }), images: shown, anchors: item.anchors ?? [] }
   })
 }
 
@@ -368,8 +448,8 @@ function blocksHtml(nodes, headingOffset = 2) {
 }
 
 const TEXTS = {
-  en: { title: 'Mollo Planer manual for agents', intro: 'What each function does, its limits, the tools of the MCP server and prompts to hand it over. Without the steps for people (those are in the help of the app).', right: 'Right', tools: 'Tools', pages: 'Pages of the app', all: 'All chapters on one page', none: '–', markdown: 'Markdown', humanOnly: 'This task is done by people in the app. The steps are in the help of the app (Help).', previous: 'Previous chapter', next: 'Next chapter', overview: 'All chapters' },
-  de: { title: 'Mollo Planer: Handbuch für Agenten', intro: 'Was jede Funktion bringt, ihre Grenzen, die Werkzeuge des MCP-Servers und Prompts, um sie zu übergeben. Ohne die Schritte für Menschen (die stehen in der Hilfe der App).', right: 'Recht', tools: 'Werkzeuge', pages: 'Seiten der App', all: 'Alle Kapitel auf einer Seite', none: '–', markdown: 'Markdown', humanOnly: 'Diese Aufgabe erledigen Menschen in der App. Die Schritte stehen in der Hilfe der App (Hilfe).', previous: 'Vorheriges Kapitel', next: 'Nächstes Kapitel', overview: 'Alle Kapitel' }
+  en: { title: 'Mollo Planer manual for agents', intro: 'What each function does, its limits, the tools of the MCP server and prompts to hand it over. Without the steps for people (those are in the help of the app).', right: 'Right', functions: 'Functions', tools: 'Tools', pages: 'Pages of the app', all: 'All chapters on one page', none: '–', markdown: 'Markdown', humanOnly: 'This task is done by people in the app. The steps are in the help of the app (Help).', previous: 'Previous chapter', next: 'Next chapter', overview: 'All chapters' },
+  de: { title: 'Mollo Planer: Handbuch für Agenten', intro: 'Was jede Funktion bringt, ihre Grenzen, die Werkzeuge des MCP-Servers und Prompts, um sie zu übergeben. Ohne die Schritte für Menschen (die stehen in der Hilfe der App).', right: 'Recht', functions: 'Funktionen', tools: 'Werkzeuge', pages: 'Seiten der App', all: 'Alle Kapitel auf einer Seite', none: '–', markdown: 'Markdown', humanOnly: 'Diese Aufgabe erledigen Menschen in der App. Die Schritte stehen in der Hilfe der App (Hilfe).', previous: 'Vorheriges Kapitel', next: 'Nächstes Kapitel', overview: 'Alle Kapitel' }
 }
 
 const isAppendix = chapter => chapter.fields.type === 'appendix'
@@ -381,24 +461,32 @@ function agentSections(chapter) {
   return SECTIONS.filter(section => section.agent && chapter.sections[section.key])
 }
 
+function anchorsHtml(anchors) {
+  return anchors.map(anchor => `<span id="${escapeHtml(helpAnchor(anchor.id))}"></span>`).join('')
+}
+
 function chapterHtmlBody(chapter, level) {
   const t = TEXTS[chapter.lang]
 
   if (isAppendix(chapter)) {
-    return `<h${level} id="${escapeHtml(chapter.fields.id)}">${escapeHtml(chapter.fields.title)}</h${level}>\n${blocksHtml(chapter.sections.body.content, level + 1)}`
+    return `<h${level} id="${escapeHtml(chapter.fields.id)}">${anchorsHtml(chapter.anchors)}${escapeHtml(chapter.fields.title)}</h${level}>\n${blocksHtml(chapter.sections.body.content, level + 1)}`
   }
 
   const facts = [
     `<li>${t.right}: ${chapter.fields.right ? `<code>${escapeHtml(chapter.fields.right)}</code>` : t.none}</li>`,
     `<li>${t.tools}: ${chapter.fields.tools.length ? chapter.fields.tools.map(tool => `<code>${escapeHtml(tool)}</code>`).join(', ') : t.none}</li>`,
-    `<li>${t.pages}: ${chapter.fields.pages.length ? chapter.fields.pages.map(page => `<code>${escapeHtml(page)}</code>`).join(', ') : t.none}</li>`
+    `<li>${t.pages}: ${chapter.fields.pages.length ? chapter.fields.pages.map(page => `<code>${escapeHtml(page)}</code>`).join(', ') : t.none}</li>`,
+    ...(chapter.fields.functions.length ? [`<li>${t.functions}: ${chapter.fields.functions.map(id => `<code>${escapeHtml(id)}</code>`).join(', ')}</li>`] : [])
   ].join('')
-  const parts = agentSections(chapter).map(section => `<h${level + 1}>${escapeHtml(section[chapter.lang])}</h${level + 1}>\n${blocksHtml(withoutPictures(chapter.sections[section.key]).content, level + 2)}`)
+  const parts = agentSections(chapter).map(section => `<h${level + 1}>${anchorsHtml(chapter.anchors.filter(anchor => anchor.section === section.key))}${escapeHtml(section[chapter.lang])}</h${level + 1}>\n${blocksHtml(withoutPictures(chapter.sections[section.key]).content, level + 2)}`)
 
   // A chapter without «For agents» is a task for people: one sentence points to the help of the app.
   const humanOnly = chapter.sections.agents ? '' : `<p>${escapeHtml(t.humanOnly)}</p>\n`
 
-  return `<h${level} id="${escapeHtml(chapter.fields.id)}">${escapeHtml(chapter.fields.title)}</h${level}>\n<ul>${facts}</ul>\n${humanOnly}${parts.join('\n')}`
+  // The steps are not in this output: their anchors are at the title, so that a link to them still arrives.
+  const elsewhere = chapter.anchors.filter(anchor => !agentSections(chapter).some(section => section.key === anchor.section))
+
+  return `<h${level} id="${escapeHtml(chapter.fields.id)}">${anchorsHtml(elsewhere)}${escapeHtml(chapter.fields.title)}</h${level}>\n<ul>${facts}</ul>\n${humanOnly}${parts.join('\n')}`
 }
 
 function page(lang, title, body) {
@@ -412,7 +500,7 @@ function chapterMarkdown(chapter) {
     return `# ${chapter.fields.title}\n\n${canonicalMarkdown(chapter.sections.body)}\n`
   }
 
-  const lines = [`# ${chapter.fields.title}`, '', `- ${t.right}: ${chapter.fields.right || t.none}`, `- ${t.tools}: ${chapter.fields.tools.join(', ') || t.none}`, `- ${t.pages}: ${chapter.fields.pages.join(', ') || t.none}`]
+  const lines = [`# ${chapter.fields.title}`, '', `- ${t.right}: ${chapter.fields.right || t.none}`, `- ${t.tools}: ${chapter.fields.tools.join(', ') || t.none}`, `- ${t.pages}: ${chapter.fields.pages.join(', ') || t.none}`, ...(chapter.fields.functions.length ? [`- ${t.functions}: ${chapter.fields.functions.join(', ')}`] : [])]
 
   if (!chapter.sections.agents) {
     lines.push('', t.humanOnly)
@@ -444,19 +532,48 @@ export function buildManual() {
     read.forEach(chapter => errors.push(...chapter.errors))
     chapters[lang] = read
 
+    // Where each function is explained: one place per language, so that a link has one target.
+    const places = new Map()
+
+    for (const chapter of read) {
+      for (const { id } of chapter.anchors) {
+        if (places.has(id)) {
+          errors.push(`${lang}/${chapter.file}: anchor ${id} is already in ${places.get(id)}.md`)
+        } else {
+          places.set(id, chapter.fields.id)
+        }
+      }
+    }
+
+    for (const chapter of read) {
+      walk(Object.values(chapter.sections), node => (node.marks ?? []).map(referenceOf).filter(Boolean).forEach((id) => {
+        if (!places.has(id)) {
+          errors.push(`${lang}/${chapter.file}: link to ${id}, but no chapter has its anchor`)
+        }
+      }))
+    }
+
+    // In the app a link stays in the window; TipTap would open every link in a new one.
+    const inApp = doc => withReferences(doc, id => ({ href: `/help/${places.get(id)}#${helpAnchor(id)}`, target: null, rel: null }))
     const data = read.map(chapter => ({
       ...chapter.fields,
-      body: isAppendix(chapter) ? chapter.sections.body : null,
-      purpose: chapter.sections.purpose ?? null,
-      steps: stepsOf(chapter.sections.steps, lang, chapter.fields.id, chapter.pictures, images),
-      notes: chapter.sections.notes ? withoutPictures(chapter.sections.notes) : null,
+      // Without the section for agents: the help of the app does not show it.
+      anchors: chapter.anchors.filter(anchor => !['steps', 'agents'].includes(anchor.section)).map(({ id, section }) => ({ id, section })),
+      body: isAppendix(chapter) ? inApp(chapter.sections.body) : null,
+      purpose: inApp(chapter.sections.purpose) ?? null,
+      steps: stepsOf(inApp(chapter.sections.steps), lang, chapter.fields.id, chapter.pictures, images),
+      notes: chapter.sections.notes ? withoutPictures(inApp(chapter.sections.notes)) : null,
       prompts: promptsOf(chapter.sections.prompts)
     }))
     files.set(`frontend/app/data/manual/${lang}.json`, `${JSON.stringify(data, null, 2)}\n`)
 
     const base = lang === 'en' ? 'frontend/public/manual' : 'frontend/public/manual/de'
     const t = TEXTS[lang]
-    const sorted = [...read].sort((a, b) => areaIndex(a.fields.area) - areaIndex(b.fields.area) || a.fields.title.localeCompare(b.fields.title))
+    const forAgents = read.map(chapter => ({
+      ...chapter,
+      sections: Object.fromEntries(Object.entries(chapter.sections).map(([key, doc]) => [key, withReferences(doc, id => ({ href: `${places.get(id)}.html#${helpAnchor(id)}` }))]))
+    }))
+    const sorted = forAgents.sort((a, b) => areaIndex(a.fields.area) - areaIndex(b.fields.area) || a.fields.title.localeCompare(b.fields.title))
 
     for (const [index, chapter] of sorted.entries()) {
       // At the end of a page: the chapter before and after, and the overview (plain links, no script, no fixed bar).

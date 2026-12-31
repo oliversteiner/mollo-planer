@@ -2,6 +2,7 @@
 import { isEmptyDocument } from '~/utils/rich-text'
 import type { Locale } from '~/graphql/generated/graphql'
 import { updateProjectMutation } from '~/graphql/settings'
+import { helpDone } from '~/utils/help-done'
 
 /** Name, description, icon, mail language and GitHub repository of the project. */
 const props = defineProps<{
@@ -36,7 +37,7 @@ async function submit(): Promise<void> {
 
   if (result) {
     if (state.repository.trim()) {
-      window.dispatchEvent(new CustomEvent('help:done', { detail: { id: HELP_REPOSITORY } }))
+      helpDone(HELP_REPOSITORY)
     }
     toast.add({ title: t('settings.project.saved'), color: 'success' })
   }

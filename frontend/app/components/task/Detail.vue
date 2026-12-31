@@ -240,6 +240,7 @@ const deletion = useDelete<string>(id => deleteTask({ id }), {
             appearance="outlined"
             variant="neutral"
             size="s"
+            data-help="task.edit"
             @click="emit('edit', task)"
           >
             <wa-icon

@@ -1,4 +1,5 @@
 import { buildIdentifier, parseBuildInfo, type BuildInfo } from '~/utils/build-info'
+import { helpDone } from '~/utils/help-done'
 
 /** The help anchor of the copy action (hilfe.md, section 2); the done event is sent here, not in the click handler. */
 export const HELP_COPY_BUILD = 'system.copyBuild'
@@ -33,7 +34,7 @@ export function useBuildInfo() {
       return
     }
     toast.add({ title: t('build.copied'), color: 'success' })
-    window.dispatchEvent(new CustomEvent('help:done', { detail: { id: HELP_COPY_BUILD } }))
+    helpDone(HELP_COPY_BUILD)
   }
 
   return { info, load, copyIdentifier }

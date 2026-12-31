@@ -7,6 +7,7 @@ right: agents.manage
 pages: /admin/agents, /admin/agents/[id], /admin/agents/templates/[id], /admin/users
 tools:
 commands: page-agents, page-users, agents-create, agents-template-create, agents-rules, agents-launch, agent-copy-launch, agent-create-token
+functions: agent.create, agent.set-projects, agent.edit-persona, agent.start, agent.edit-rules, agent.create-token, agent.storeToken, agent.deactivate
 since: 1.9
 ---
 
@@ -20,16 +21,16 @@ Ein Agent ist ein eigenes Konto für Claude. Er arbeitet über den Connector (MC
 
    {{bild:vorlagen|Der Reiter «Vorlagen» mit den vier mitgelieferten Vorlagen}}
 
-2. Wähle an der Karte der passenden Vorlage **{{ui:agents.templates.use}}**. Der Dialog **{{ui:agents.new.title}}** öffnet sich, die Vorlage steht oben.
+2. {{anchor:agent.create}} Wähle an der Karte der passenden Vorlage **{{ui:agents.templates.use}}**. Der Dialog **{{ui:agents.new.title}}** öffnet sich, die Vorlage steht oben.
 3. Gib im Feld **{{ui:agents.new.name}}** einen Namen ein.
-4. Schalte unter **{{ui:agents.projects.title}}** die Projekte ein, in denen der Agent arbeiten soll.
+4. {{anchor:agent.set-projects}} Schalte unter **{{ui:agents.projects.title}}** die Projekte ein, in denen der Agent arbeiten soll.
 5. Lass unter **{{ui:agents.new.model}}** die Vorgabe der Vorlage stehen oder wähle ein anderes Modell aus.
 
    {{bild:dialog|Der Dialog «Agent anlegen» mit Name, Projekten und Standardmodell}}
 
 6. Wähle **{{ui:agents.new.submit}}**. Der Dialog schliesst sich, und der Agent steht im Reiter **{{ui:agents.tabs.agents}}**.
-7. Um die Anweisungen anzupassen, wähle in der Liste seinen Namen. Die Seite des Agenten öffnet sich mit den Abschnitten **{{ui:agents.persona.title}}**, **{{ui:agents.projects.title}}** und **{{ui:agents.access.title}}**. Ändere, was du brauchst, und wähle **{{ui:agents.persona.save}}**.
-8. Öffne wieder **{{ui:nav.admin}} → {{ui:nav.agents}}** und wähle den Reiter **{{ui:agents.tabs.launch}}**. Die Seite zeigt die Befehle für deinen Rechner, je mit einer Taste mit Kopier-Symbol (**{{ui:agents.launch.copy}}**).
+7. {{anchor:agent.edit-persona}} Um die Anweisungen anzupassen, wähle in der Liste seinen Namen. Die Seite des Agenten öffnet sich mit den Abschnitten **{{ui:agents.persona.title}}**, **{{ui:agents.projects.title}}** und **{{ui:agents.access.title}}**. Ändere, was du brauchst, und wähle **{{ui:agents.persona.save}}**.
+8. {{anchor:agent.start}} Öffne wieder **{{ui:nav.admin}} → {{ui:nav.agents}}** und wähle den Reiter **{{ui:agents.tabs.launch}}**. Die Seite zeigt die Befehle für deinen Rechner, je mit einer Taste mit Kopier-Symbol (**{{ui:agents.launch.copy}}**).
 
    {{bild:einsetzen|Der Reiter «Agent einsetzen» mit den Schritten und Befehlen}}
 
@@ -41,12 +42,12 @@ Ein Agent ist ein eigenes Konto für Claude. Er arbeitet über den Connector (MC
 ## Gut zu wissen
 
 - Ein Agent aus einer Vorlage bekommt eine Kopie ihrer Anweisungen. Änderst du später die Vorlage, bleibt der Agent, wie er ist; änderst du den Agenten, bleibt die Vorlage.
-- Was für alle Agenten gilt, steht im Reiter **{{ui:agents.tabs.rules}}**. Jeder Agent erhält beim Start zuerst diese Regeln, dann seine Persona. Passe sie an, bevor du den ersten Agenten startest.
+- {{anchor:agent.edit-rules}} Was für alle Agenten gilt, steht im Reiter **{{ui:agents.tabs.rules}}**. Jeder Agent erhält beim Start zuerst diese Regeln, dann seine Persona. Passe sie an, bevor du den ersten Agenten startest.
 - Ohne Projekt sieht der Agent nichts. Projekte weist du im Dialog oder später auf der Seite des Agenten unter **{{ui:agents.projects.title}}** zu. Dort stehen nur Projekte, in denen du Mitglieder verwalten darfst.
 - Der Zugang eines Agenten ist ein Geheimnis. `mollo-planer` legt ihn im Schlüsselbund ab, nie in einer Datei. Mit den Schritten 11 und 12 musst du selbst nichts ablegen: Das erledigt `mollo-planer agent setup` auf macOS und Linux.
-- Einen Zugang zum Kopieren brauchst du nur, wenn du den Agenten von Hand verbindest, zum Beispiel mit einer eigenen `.mcp.json` statt mit dem Startbefehl. Erzeuge ihn auf der Seite des Agenten unter **{{ui:agents.access.title}}**; er wird nur einmal angezeigt. Darunter findest du **{{ui:agents.tokenStore.title}}**, mit den Befehlen für macOS, Linux und WSL 2. Diese Anleitung steht auch im Dialog **{{ui:agents.new.title}}**, wenn du dort **{{ui:agents.new.createToken}}** einschaltest. Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter `/mcp/`.
+- {{anchor:agent.create-token}} {{anchor:agent.storeToken}} Einen Zugang zum Kopieren brauchst du nur, wenn du den Agenten von Hand verbindest, zum Beispiel mit einer eigenen `.mcp.json` statt mit dem Startbefehl. Erzeuge ihn auf der Seite des Agenten unter **{{ui:agents.access.title}}**; er wird nur einmal angezeigt. Darunter findest du **{{ui:agents.tokenStore.title}}**, mit den Befehlen für macOS, Linux und WSL 2. Diese Anleitung steht auch im Dialog **{{ui:agents.new.title}}**, wenn du dort **{{ui:agents.new.createToken}}** einschaltest. Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter `/mcp/`.
 - Meldet `mollo-planer agent`, der Agent sei noch nicht eingerichtet, fehlt Schritt 11 auf diesem Rechner.
-- Wer den Agenten nicht mehr braucht: Seite des Agenten, **{{ui:agents.deactivate.title}}**. Alle Zugänge werden widerrufen; Tasks und Kommentare bleiben bei ihm. Du kannst ihn später reaktivieren.
+- {{anchor:agent.deactivate}} Wer den Agenten nicht mehr braucht: Seite des Agenten, **{{ui:agents.deactivate.title}}**. Alle Zugänge werden widerrufen; Tasks und Kommentare bleiben bei ihm. Du kannst ihn später reaktivieren.
 - Unter **{{ui:nav.admin}} → {{ui:nav.users}}** stehen nur Menschen. Agenten legst und verwaltest du hier unter **{{ui:nav.agents}}**; die Seite der Benutzer verweist darauf.
 - `mollo-planer` läuft auf macOS (Schlüsselbund) und Linux (Secret Service). Den kurzen Befehl `agent` richtet `mollo-planer agent --alias` ein.
 

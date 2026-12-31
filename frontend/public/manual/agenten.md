@@ -3,6 +3,7 @@
 - Right: agents.manage
 - Tools: –
 - Pages of the app: /admin/agents, /admin/agents/[id], /admin/agents/templates/[id], /admin/users
+- Functions: agent.create, agent.set-projects, agent.edit-persona, agent.start, agent.edit-rules, agent.create-token, agent.storeToken, agent.deactivate
 
 ## Purpose
 

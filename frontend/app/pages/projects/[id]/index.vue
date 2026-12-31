@@ -179,6 +179,7 @@ function actions(kind: 'milestone' | 'todo', item: Item, place?: MilestonePlace)
     >
       <wa-button
         variant="brand"
+        data-help="milestone.create"
         @click="editing = { kind: 'milestone', parentId: projectId }"
       >
         <wa-icon

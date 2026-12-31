@@ -26,7 +26,8 @@ export const RICH_TEXT_MARKS = ['bold', 'italic', 'code', 'link'] as const
 export const HEADING_LEVELS = [2, 3] as const
 
 /** Which elements an editor or view allows: descriptions and comments, or whole documents (task 17, docs/dokumente-versuch.md §2). */
-export type RichTextProfile = 'description' | 'document'
+/** "manual": a text of the manual, made by the build; as "description", and its links may lead to another chapter. */
+export type RichTextProfile = 'description' | 'document' | 'manual'
 
 /** The profile "document" (server: backend/app/Support/DocumentContent.php). */
 export const DOCUMENT_NODES = ['doc', 'paragraph', 'heading', 'bulletList', 'orderedList', 'listItem', 'taskList', 'taskItem', 'blockquote', 'codeBlock', 'horizontalRule', 'table', 'tableRow', 'tableHeader', 'tableCell', 'text', 'hardBreak'] as const
@@ -39,6 +40,11 @@ export const RICH_TEXT_MAX_LENGTH = 20000
 /** Links only to web pages and e-mail addresses (server: LINK_SCHEMES). */
 export function isAllowedLink(url: string): boolean {
   return /^(https?:\/\/[^\s]+|mailto:[^\s]+)$/i.test(url.trim())
+}
+
+/** Links from chapter to chapter (Auftrag 94), only in the texts of the manual, never in what people write. */
+export function isManualLink(url: string): boolean {
+  return /^\/help\/[a-z0-9-]+(#[a-zA-Z0-9-]+)?$/.test(url)
 }
 
 /**
@@ -71,7 +77,7 @@ export function richTextExtensions(profile: RichTextProfile = 'description'): An
       linkOnPaste: true,
       defaultProtocol: 'https',
       HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' },
-      isAllowedUri: url => isAllowedLink(url)
+      isAllowedUri: url => isAllowedLink(url) || (profile === 'manual' && isManualLink(url))
     }),
     Dropcursor.configure({ color: 'var(--wa-color-brand-fill-loud)', width: 2 }),
     Gapcursor,

@@ -3,6 +3,7 @@
 - Recht: agents.manage
 - Werkzeuge: –
 - Seiten der App: /admin/agents, /admin/agents/[id], /admin/agents/templates/[id], /admin/users
+- Funktionen: agent.create, agent.set-projects, agent.edit-persona, agent.start, agent.edit-rules, agent.create-token, agent.storeToken, agent.deactivate
 
 ## Wozu
 

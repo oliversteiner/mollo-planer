@@ -10,7 +10,7 @@ import { commands, inventory, mentioned, pages, rights, tools, withoutChapter } 
  * The manual (Auftrag 54 C, F): one source in handbuch/, the outputs made from it, and the chapters checked against the
  * code. What has no chapter yet is in handbuch/ohne-kapitel.txt, which only gets shorter.
  */
-type Chapter = { file: string, lang: string, fields: Record<string, string & string[]>, sections: Record<string, unknown>, pictures: { name: string, alt: string }[], uiKeys: string[] }
+type Chapter = { file: string, lang: string, fields: Record<string, string & string[]>, sections: Record<string, unknown>, pictures: { name: string, alt: string }[], uiKeys: string[], anchors: { id: string, section: string }[] }
 
 const built = buildManual() as { files: Map<string, string>, chapters: Record<string, Chapter[]>, errors: string[] }
 const byId = (lang: string) => new Map(built.chapters[lang]!.map(chapter => [chapter.fields.id, chapter]))
@@ -86,10 +86,11 @@ describe('both languages', () => {
         continue
       }
 
-      for (const field of ['area', 'scope', 'right', 'pages', 'tools', 'commands', 'since']) {
+      for (const field of ['area', 'scope', 'right', 'pages', 'tools', 'commands', 'functions', 'since']) {
         expect(english.fields[field], `${id}: ${field}`).toEqual(german.fields[field])
       }
 
+      expect(english.anchors, `${id}: anchors`).toEqual(german.anchors)
       expect(Object.keys(english.sections), `${id}: sections`).toEqual(Object.keys(german.sections))
       expect(count(english.sections.steps, 'orderedList'), `${id}: steps`).toBe(count(german.sections.steps, 'orderedList'))
       expect(count(english.sections.prompts, 'bulletList'), `${id}: prompts`).toBe(count(german.sections.prompts, 'bulletList'))
@@ -274,5 +275,61 @@ describe('labels and own pictures', () => {
     } finally {
       rmSync(join(ROOT, 'handbuch/bilder/eigen/de'), { recursive: true, force: true })
     }
+  })
+})
+
+describe('anchors and links in the chapters (Auftrag 94)', () => {
+  const head = (id: string, functions = '') => `---\nid: ${id}\ntitle: Prüfung\narea: plan\nscope: app\n${functions ? `functions: ${functions}\n` : ''}since: 1.6\n---\n\n`
+
+  /** Builds the manual with one more chapter in both languages. */
+  function withChapter<T>(text: string, look: (built: { errors: string[], files: Map<string, string> }) => T): T {
+    const paths = ['de', 'en'].map(lang => join(ROOT, 'handbuch', lang, 'zz-anker.md'))
+    const english = text.replace('## Wozu', '## Purpose').replace('## So geht\'s', '## How to').replace('## Gut zu wissen', '## Good to know')
+    paths.forEach((path, index) => {
+      expect(existsSync(path)).toBe(false)
+      mkdirSync(join(path, '..'), { recursive: true })
+      writeFileSync(path, index === 0 ? text : english)
+    })
+
+    try {
+      return look(buildManual())
+    } finally {
+      paths.forEach(path => rmSync(path))
+    }
+  }
+
+  it('takes the marker out of the text and keeps the anchor in the output for agents, also of a step it leaves out', () => {
+    const text = `${head('zz-anker', 'invoice.issue, customer.create')}## Wozu\n\nText.\n\n## So geht's\n\n1. {{anchor:invoice.issue}} Wähle **A**.\n\n## Gut zu wissen\n\n- {{anchor:customer.create}} Punkt.\n`
+
+    withChapter(text, ({ errors, files }) => {
+      expect(errors).toEqual([])
+      const html = files.get('frontend/public/manual/de/zz-anker.html')!
+      expect(html).toContain('<h1 id="zz-anker"><span id="invoice-issue"></span>Prüfung</h1>')
+      expect(html).toContain('<h2><span id="customer-create"></span>Gut zu wissen</h2>')
+      expect(files.get('frontend/public/manual/de/zz-anker.md')).toContain('- Funktionen: invoice.issue, customer.create')
+
+      for (const [path, content] of files) {
+        expect(content, path).not.toMatch(/§§anchor|\{\{anchor|help\.invalid/)
+      }
+    })
+  })
+
+  it('turns a link to a function into one inside the app and one to the file for agents', () => {
+    withChapter(`${head('zz-anker')}## Wozu\n\nZuerst [einen Task anlegen]({{help:task.create}}).\n`, ({ errors, files }) => {
+      expect(errors).toEqual([])
+      const chapter = (JSON.parse(files.get('frontend/app/data/manual/de.json')!) as { id: string, purpose: unknown }[]).find(entry => entry.id === 'zz-anker')!
+      expect(JSON.stringify(chapter.purpose)).toContain('"href":"/help/task-anlegen#task-create","target":null')
+      expect(files.get('frontend/public/manual/de/zz-anker.html')).toContain('<a href="task-anlegen.html#task-create">')
+      expect(files.get('frontend/public/manual/de/zz-anker.md')).toContain('(task-anlegen.html#task-create)')
+    })
+  })
+
+  it('refuses an anchor that is not in functions, a second one for the same function and a link to nowhere', () => {
+    const errors = (text: string) => withChapter(text, built => built.errors.join('\n'))
+
+    expect(errors(`${head('zz-anker')}## Wozu\n\n{{anchor:invoice.issue}} Text.\n`)).toContain('anchor invoice.issue is not in functions')
+    expect(errors(`${head('zz-anker', 'task.create')}## Wozu\n\n{{anchor:task.create}} Text.\n`)).toContain('anchor task.create is already in')
+    expect(errors(`${head('zz-anker', 'invoice.issue')}## Wozu\n\nText.\n\n## So geht's\n\n{{anchor:invoice.issue}} Vorweg.\n\n1. Wähle **A**.\n`)).toContain('anchor invoice.issue must be in a numbered step')
+    expect(errors(`${head('zz-anker')}## Wozu\n\n[Rechnung]({{help:invoice.issue}})\n`)).toContain('link to invoice.issue, but no chapter has its anchor')
   })
 })

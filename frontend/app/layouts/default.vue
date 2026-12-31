@@ -195,6 +195,7 @@ function closeNavigationOnLink(event: MouseEvent): void {
       <wa-button
         appearance="outlined"
         variant="neutral"
+        data-help="zen.start"
         @click="zen.start()"
       >
         <wa-icon

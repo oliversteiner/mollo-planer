@@ -143,6 +143,7 @@ function money(cents: number): string {
             variant="brand"
             :disabled="!chosen[group.customer.id]?.length"
             :loading="creating === group.customer.id"
+            data-help="invoice.create"
             @click="create(group.customer.id)"
           >
             <wa-icon

@@ -7,6 +7,7 @@ right: task.create
 pages: /projects/[id]/kanban
 tools: list_tasks, update_tasks, import_plan
 commands: kanban-task-create
+functions: task.create, task.edit, task.move
 since: 1.6
 ---
 
@@ -20,7 +21,7 @@ A task is a single step of work in a todo. On the board you see what is open, wh
 
    {{bild:board|The board of a project with a column for each status}}
 
-2. Choose **{{ui:task.create}}** at the top right. A form opens.
+2. {{anchor:task.create}} Choose **{{ui:task.create}}** at the top right. A form opens.
 3. Under **{{ui:task.todo}}**, select the todo the task belongs to.
 4. In the field **{{ui:item.fields.title}}**, enter a title.
 
@@ -28,8 +29,8 @@ A task is a single step of work in a todo. On the board you see what is open, wh
 
 5. Fill in more fields if you need them, for example **{{ui:task.assignee}}** or **{{ui:item.fields.dueDate}}**.
 6. Choose **{{ui:common.save}}**. The form closes, and the task is in the column **{{ui:status.OPEN}}**.
-7. To change the task, choose the button «…» on its card, then **{{ui:common.edit}}**.
-8. To change the status, choose the button «…» on the card, then the entry **Move to** with the column you want. Alternatively, hold the mouse button and drag the card into another column.
+7. {{anchor:task.edit}} To change the task, choose the button «…» on its card, then **{{ui:common.edit}}**.
+8. {{anchor:task.move}} To change the status, choose the button «…» on the card, then the entry **Move to** with the column you want. Alternatively, hold the mouse button and drag the card into another column.
 
 ## Good to know
 
