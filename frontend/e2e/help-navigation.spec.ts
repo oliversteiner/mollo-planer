@@ -84,6 +84,18 @@ test.describe('help navigation', () => {
     await page.getByRole('button', { name: 'Zen starten', exact: true }).click()
     await expect(page.locator('.help-aside')).toBeHidden()
     await expectBarStays(page, 'de-zen')
+
+    // With the keyboard: the button that gets the focus is above the bar, not behind it (WCAG 2.4.11).
+    for (const button of await page.locator('[data-copy-prompt]').all()) {
+      const top = (await button.boundingBox())!.y + await page.evaluate(() => window.scrollY)
+      await page.evaluate(y => window.scrollTo({ top: y - window.innerHeight + 50, behavior: 'instant' }), top)
+      await button.evaluate((element: HTMLElement) => element.focus())
+      await expect.poll(async () => {
+        const box = (await button.boundingBox())!
+
+        return box.y + box.height <= (await page.locator('.help-nav').boundingBox())!.y
+      }).toBe(true)
+    }
   })
 
   test('previous and next over the areas, the ends, the contents with the focus on the chapter', async ({ page }) => {

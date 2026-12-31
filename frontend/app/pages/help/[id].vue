@@ -241,6 +241,11 @@ async function copy(prompt: string): Promise<void> {
   max-inline-size: 48rem;
 }
 
+/* What gets the focus does not stay behind the bar at the bottom. On the document, because a margin on wa-button does not reach the button inside it. */
+:global(html:has(.help-nav)) {
+  scroll-padding-block-end: 6rem;
+}
+
 .help-right {
   margin: 0;
   color: var(--wa-color-text-quiet);
@@ -271,8 +276,9 @@ async function copy(prompt: string): Promise<void> {
 }
 
 .help-image {
-  box-sizing: border-box;
-  max-inline-size: 100%;
+  /* The width of the picture is that of its pixels; padding and border come on top and still fit the column. */
+  box-sizing: content-box;
+  max-inline-size: calc(100% - 2 * (var(--wa-space-2xs) + var(--wa-border-width-s)));
   block-size: auto;
   padding: var(--wa-space-2xs);
   background: var(--wa-color-surface-default);
