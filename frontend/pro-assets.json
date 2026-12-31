@@ -1,6 +1,7 @@
 {
   "repository": "oliversteiner/mollo-pro-assets",
   "ref": "fontawesome-7.3.1",
+  "commit": "a383df9e799152538b864d6680b74b730fe697c4",
   "version": "7.3.1",
   "webawesome": {
     "ref": "webawesome-3.14.0",

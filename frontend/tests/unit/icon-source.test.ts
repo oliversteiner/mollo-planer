@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript module of the scripts folder
-import { buildCatalog, resolveIconSource } from '../../scripts/icon-source.mjs'
+import { buildCatalog, proIcons, resolveIconSource } from '../../scripts/icon-source.mjs'
 
 function root(options: { pro?: boolean, free?: boolean }): string {
   const dir = mkdtempSync(join(tmpdir(), 'icons-'))
@@ -27,22 +27,19 @@ function root(options: { pro?: boolean, free?: boolean }): string {
 }
 
 describe('icon source', () => {
-  it('uses the Pro icons when they are there', () => {
-    const source = resolveIconSource(root({ pro: true, free: true }))
+  it('is Font Awesome Free with a catalogue made from its metadata, also when the Pro icons lie in vendor/', () => {
+    for (const pro of [false, true]) {
+      const source = resolveIconSource(root({ pro, free: true }))
 
-    expect(source).toMatchObject({ kind: 'pro', version: '7.3.1', style: 'duotone-light' })
-    expect(source.assets).toHaveLength(1)
+      expect(source).toMatchObject({ version: '7.3.1-free', style: 'solid' })
+      expect(source.assets.map((asset: { baseURL: string }) => asset.baseURL)).toEqual(['/icons/7.3.1-free/solid', '/icons/7.3.1-free'])
+      expect(source.assets.every((asset: { dir: string }) => !asset.dir.includes('vendor'))).toBe(true)
+    }
   })
 
-  it('falls back to Font Awesome Free without the Pro icons, with a catalogue made from its metadata', () => {
-    const source = resolveIconSource(root({ free: true }))
-
-    expect(source).toMatchObject({ kind: 'free', version: '7.3.1-free', style: 'solid' })
-    expect(source.assets.map((asset: { baseURL: string }) => asset.baseURL)).toEqual(['/icons/7.3.1-free/solid', '/icons/7.3.1-free'])
-  })
-
-  it('stops a deployment without the Pro icons instead of switching to Free silently', () => {
-    expect(() => resolveIconSource(root({ free: true }), { requirePro: true })).toThrow(/Font Awesome Pro icons 7\.3\.1 are missing/)
+  it('names the Pro version the app looks for on the server; only the development server has files to serve', () => {
+    expect(proIcons(root({ free: true }))).toEqual({ version: '7.3.1', style: 'duotone-light', assets: [] })
+    expect(proIcons(root({ pro: true })).assets).toMatchObject([{ baseURL: '/icons-pro/7.3.1' }])
   })
 
   it('builds catalogue rows with label and search terms, the name as label if there is no metadata', () => {

@@ -87,12 +87,16 @@ class BuildInfoTest extends TestCase
         config(['build' => ['version' => '1.1', 'build' => '412', 'sha' => self::SHA, 'shortSha' => 'a1b2c3d',
             'builtAt' => '2026-12-10T08:00:00Z', 'deployedAt' => '2026-12-10T08:03:00Z', 'environment' => 'test']]);
 
+        $status = $this->getJson('/status')->json();
+
         $this->getJson('/status')
             ->assertOk()
             ->assertJsonPath('appVersion', '1.1')
             ->assertExactJson([
-                'backend' => 'ok', 'database' => 'ok', 'checkedAt' => $this->getJson('/status')->json('checkedAt'),
+                'backend' => 'ok', 'database' => 'ok', 'checkedAt' => $status['checkedAt'],
                 'apiVersion' => 'v1', 'appVersion' => '1.1', 'siteName' => 'Mollo Planer',
+                // The icons come from the database (StatusTest), which this test does not need.
+                'icons' => $status['icons'],
                 'build' => ['version' => '1.1', 'build' => '412', 'shortSha' => 'a1b2c3d', 'builtAt' => '2026-12-10T08:00:00Z', 'environment' => 'test'],
             ]);
     }

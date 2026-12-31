@@ -231,7 +231,9 @@ log "GraphQL-Schema neu erzeugen"
 "$PHP" "$BACKEND/artisan" lighthouse:cache
 
 log "Frontend veröffentlichen"
-rsync -a --delete "$STAGE/" "$WEB_ROOT/"
+# /icons-pro/ (Auftrag 160): the operator puts the Font Awesome Pro icons there, they are never part of a build. The exclusion
+# keeps --delete away from the folder, and an archive cannot bring one along.
+rsync -a --delete --exclude=/icons-pro/ "$STAGE/" "$WEB_ROOT/"
 # frontend/public/.htaccess carries the cache headers (Auftrag 36 A); rsync -a copies dotfiles, but say so if the build lacks it.
 if [ ! -f "$WEB_ROOT/.htaccess" ]; then
     echo "WARNUNG: $WEB_ROOT/.htaccess fehlt: die Cache-Köpfe für /_nuxt/ und /icons/ sind nicht gesetzt (frontend/public/.htaccess gehört in den Build)." >&2

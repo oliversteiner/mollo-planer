@@ -2,6 +2,7 @@
 
 namespace App\GraphQL\Mutations;
 
+use App\Enums\IconSet;
 use App\GraphQL\Queries\AppSettings as AppSettingsQuery;
 use App\Models\Role;
 use App\Support\AppSettings;
@@ -18,7 +19,7 @@ class SetProjectCreatorRole
 {
     /**
      * @param  array{roleKey: string}  $args
-     * @return array{twoFactorEnabled: bool, twoFactorSwitchable: bool, isTestEnvironment: bool, projectCreatorRole: Role}
+     * @return array{twoFactorEnabled: bool, twoFactorSwitchable: bool, isTestEnvironment: bool, projectCreatorRole: Role, icons: IconSet}
      *
      * @throws ValidationException
      */

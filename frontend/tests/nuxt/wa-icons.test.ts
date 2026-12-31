@@ -19,7 +19,7 @@ describe('icon libraries', () => {
     }
   })
 
-  it('map system icons without a Duotone Light twin and refuse odd names', async () => {
+  it('map system icons under another name and refuse odd names', async () => {
     const config = useRuntimeConfig()
     const base = `${config.app.baseURL}icons/${config.public.iconVersion}/${config.public.iconStyle}/`
     const system = getIconLibrary('system')!

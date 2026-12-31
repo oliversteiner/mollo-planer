@@ -140,6 +140,8 @@ type ApiToken {
 }
 "Einstellungen der ganzen App. Lesen alle Angemeldeten, ändern nur Admins."
 type AppSettings {
+ "Gewählte Symbole (Standard: FREE). Fehlen die Pro-Dateien auf dem Server, zeigt die App trotz PRO die freien. Ohne Anmeldung steht der Wert in GET /status."
+ icons: IconSet!
  "Läuft das Backend nicht als Produktion (Testumgebung oder Entwicklungsrechner)? Dann zeigt die App ein Band «Testumgebung»."
  isTestEnvironment: Boolean!
  "Projektrolle, die man im Projekt bekommt, das man selbst anlegt (Standard: Owner). Muss project.delete haben."
@@ -484,6 +486,11 @@ type GlobalSearchResult {
  missing: [String!]!
  "One hit per reference found, in the order of the text."
  refs: [SearchHit!]!
+}
+"Symbole der ganzen Installation: Font Awesome Free (in jedem Build) oder Font Awesome Pro (Dateien, die der Betreiber auf den Server legt)."
+enum IconSet {
+ FREE
+ PRO
 }
 "Eine private Idee. Nur die Autorin oder der Autor ändert sie; wer ideas.viewAny hat, liest alle. Ein Vorschlag (addressedTo gesetzt) ist auch für die Person sichtbar, an die er geht; sie nimmt ihn an oder verwirft ihn."
 type Idea {
@@ -1136,6 +1143,8 @@ type Mutation {
  setDefaultRole(id: ID!): Role!
  "Stufe für alle Mitglieder und Freigaben je Person (Stufe MANAGE). Nur Projektmitglieder. Die Revision ändert sich nicht."
  setDocumentSharing(id: ID!, input: DocumentSharingInput!): Document!
+ "Wählt die Symbole der ganzen Installation. Prüft nicht, ob die Pro-Dateien auf dem Server liegen."
+ setIconSet(icons: IconSet!): AppSettings!
  "Setzt den Status einer eigenen Idee (verwerfen, wieder öffnen). Beim Verwerfen kann ein Grund mitgehen (optional)."
  setIdeaStatus(id: ID!, reason: String, status: IdeaStatus!): Idea!
  "Fixpreis des Meilensteins in Rappen setzen oder (null) entfernen. 0 bis 999 999 999 (Grenze der QR-Rechnung)."

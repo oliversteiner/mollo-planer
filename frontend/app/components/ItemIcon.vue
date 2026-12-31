@@ -1,10 +1,13 @@
 <script setup lang="ts">
 /**
  * Icon chosen for a milestone, todo or task (stored as a Font Awesome name,
- * for example "rocket"). A <wa-icon> of the library `default` (Duotone Light
- * from our server, see utils/wa-icons.ts): the colour of the text, the second
- * layer 40 % opaque. The two layers can be coloured apart with
+ * for example "rocket"). A <wa-icon> of the library `default` (from our server,
+ * see utils/wa-icons.ts) in the colour of the text. The icons of Font Awesome
+ * Pro have a second layer, 40 % opaque; the two can be coloured apart with
  * --primary-color and --secondary-color on this element.
+ *
+ * A name the shown set does not have stays stored and shows the fallback; when
+ * the set changes, it is tried again.
  */
 const props = withDefaults(defineProps<{
   /** Icon name from the API, null for none. */
@@ -20,7 +23,8 @@ const props = withDefaults(defineProps<{
 
 /** The chosen icon was not found on the server (stale or made-up name). */
 const missing = ref(false)
-watch(() => props.name, () => {
+const { active: iconSet } = useIconSet()
+watch([() => props.name, iconSet], () => {
   missing.value = false
 })
 

@@ -37,7 +37,7 @@ Für eine Neuinstallation oder bei einem Schlüsselwechsel:
 - **GitHub-Secrets** unter *Settings → Secrets and variables → Actions → Secrets*:
   - `DEPLOY_SSH_KEY`: Inhalt der privaten Datei `~/.ssh/mollo-planer-deploy`
   - `DEPLOY_KNOWN_HOSTS`: Ausgabe von `ssh-keygen -F <DEPLOY_HOST> | grep -v '^#'`, damit der Server fest geprüft wird
-  - `PRO_ASSETS_TOKEN` (wie bei der Frontend-CI; holt Font Awesome Pro und das Tarball von Web Awesome Pro aus dem privaten Repo; das Secret `WEBAWESOME_NPM_AUTH_TOKEN` wird nicht mehr gebraucht, Auftrag 93)
+  - `PRO_ASSETS_TOKEN` (wie bei der Frontend-CI; holt das Tarball von Web Awesome Pro aus dem privaten Repo; das Secret `WEBAWESOME_NPM_AUTH_TOKEN` wird nicht mehr gebraucht, Auftrag 93)
 - **Environment `production`** unter *Settings → Environments* mit mindestens einem Required Reviewer.
 - **Server:** `~/apps/mollo-planer` ist ein Git-Checkout von `origin/main`. Die Datei `backend/.env` mit den Produktionswerten liegt dort mit Rechten `600`.
 - **Docroots:** `~/www/planer-test.example.com` ist das Frontend. `~/www/api.planer-test.example.com` ist ein eigener Ordner mit einer `index.php`, die auf `~/apps/mollo-planer/backend` zeigt, und der Laravel-`.htaccess` unter dem Webhoster-Block. Ändert sich `backend/public/index.php` im Repo, muss die Kopie im Docroot von Hand angepasst werden.
@@ -65,4 +65,4 @@ Jedes Deploy sichert die Datenbank vorher nach `~/backups/planer/planer-<Zeit>-<
 ## Bekannte Punkte
 
 - Die CI-Workflows (`backend.yml`, `deploy.yml`) testen das Backend mit PHP 8.5, passend zum Server.
-- Das Skript kopiert das Frontend per `rsync --delete`. Eigene Dateien im Docroot `~/www/planer-test.example.com` gehen dabei verloren.
+- Das Skript kopiert das Frontend per `rsync --delete`. Eigene Dateien im Docroot `~/www/planer-test.example.com` gehen dabei verloren, ausser `icons-pro/` (Font Awesome Pro, `docs/deploy-template.md`).

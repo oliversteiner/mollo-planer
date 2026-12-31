@@ -104,7 +104,7 @@ function sanitizeFilename(name: string): string {
       :items="shareItems"
       :label="t('task.share.shareTitle')"
       :text="t('task.share.menu')"
-      icon="share-from"
+      icon="share-from-square"
       :disabled="!hasTasks"
       placement="bottom-start"
     />

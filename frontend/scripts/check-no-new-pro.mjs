@@ -39,7 +39,6 @@ export const allowedPro = {
     'image-slash',
     'message-bot',
     'paper-plane-top',
-    'share-from',
     'square-code',
     'sun-bright',
     'trash-can-xmark'

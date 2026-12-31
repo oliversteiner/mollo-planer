@@ -91,7 +91,13 @@ export const deleteUserMutation = graphql(`
 
 export const appSettingsQuery = graphql(`
   query AppSettings {
-    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } }
+    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } icons }
+  }
+`)
+
+export const setIconSetMutation = graphql(`
+  mutation SetIconSet($icons: IconSet!) {
+    setIconSet(icons: $icons) { icons }
   }
 `)
 

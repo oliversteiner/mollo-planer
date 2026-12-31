@@ -8,7 +8,7 @@
 # bundle must never come back as HTML with status 200.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{REQUEST_URI} !^/(_nuxt|icons|help-images|manual|mcp|downloads)/
+  RewriteCond %{REQUEST_URI} !^/(_nuxt|icons|icons-pro|help-images|manual|mcp|downloads)/
   RewriteCond %{REQUEST_URI} !^/favicon\.ico$
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
@@ -22,7 +22,8 @@
   </If>
 
   # Icons and their catalogue: the path holds the version of Font Awesome (/icons/<version>/...), a new version has new paths.
-  <ElseIf "%{REQUEST_URI} =~ m#^/icons/#">
+  # /icons-pro/ is put on the server by the operator, never by the build (docs/deploy-template.md).
+  <ElseIf "%{REQUEST_URI} =~ m#^/icons(-pro)?/#">
     Header set Cache-Control "public, max-age=2592000"
   </ElseIf>
   # Pictures of the help: the content hash is in the name (Auftrag 54).

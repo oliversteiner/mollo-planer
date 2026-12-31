@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Enums\IconSet;
 use App\Enums\IdeaKind;
 use App\Enums\InvoiceStatus;
 use App\Enums\ItemStatus;
@@ -28,6 +29,7 @@ class GraphqlEnumBindingTest extends TestCase
             'ItemStatus' => [ItemStatus::class],
             'TaskStatus' => [TaskStatus::class],
             'Locale' => [Locale::class],
+            'IconSet' => [IconSet::class],
             'InvoiceStatus' => [InvoiceStatus::class],
             'IdeaKind' => [IdeaKind::class],
             'KanbanScope' => [KanbanScope::class],

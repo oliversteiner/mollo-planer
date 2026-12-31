@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\IconSet;
 use App\Models\AppSetting;
 use App\Models\Role;
 use App\Models\User;
@@ -21,6 +22,8 @@ final class AppSettings
     private const TWO_FACTOR_ENABLED = 'two_factor_enabled';
 
     private const PROJECT_CREATOR_ROLE = 'project_creator_role';
+
+    private const ICONS = 'icons';
 
     /**
      * Is a second factor required? Checked by the login and both locks.
@@ -70,5 +73,21 @@ final class AppSettings
     public static function setProjectCreatorRole(Role $role): void
     {
         AppSetting::query()->updateOrCreate(['key' => self::PROJECT_CREATOR_ROLE], ['value' => $role->key]);
+    }
+
+    /**
+     * The icons of the installation (standard: free). A stored value that is no set any more counts as free, so the
+     * login page always gets icons that exist.
+     */
+    public static function iconSet(): IconSet
+    {
+        $value = AppSetting::query()->where('key', self::ICONS)->value('value');
+
+        return (is_string($value) ? IconSet::tryFrom($value) : null) ?? IconSet::FREE;
+    }
+
+    public static function setIconSet(IconSet $icons): void
+    {
+        AppSetting::query()->updateOrCreate(['key' => self::ICONS], ['value' => $icons->value]);
     }
 }

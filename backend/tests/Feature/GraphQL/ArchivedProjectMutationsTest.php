@@ -27,6 +27,7 @@ class ArchivedProjectMutationsTest extends GraphQLTestCase
         'unarchiveProject' => 'brings the project back (project.archive)',
         'restoreFromTrash' => 'allowed in the archive (trash.restore, §7.7)',
         'approveUser' => 'user administration',
+        'setIconSet' => 'app settings, belong to no project',
         'setProjectCreatorRole' => 'app settings, belong to no project',
         'createApiToken' => 'personal token',
         'createAgent' => 'user administration',

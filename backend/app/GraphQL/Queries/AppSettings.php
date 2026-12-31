@@ -2,6 +2,7 @@
 
 namespace App\GraphQL\Queries;
 
+use App\Enums\IconSet;
 use App\Models\Role;
 use App\Support\AppSettings as Settings;
 use App\Support\DeploymentEnvironment;
@@ -12,7 +13,7 @@ use App\Support\DeploymentEnvironment;
 class AppSettings
 {
     /**
-     * @return array{twoFactorEnabled: bool, twoFactorSwitchable: bool, isTestEnvironment: bool, projectCreatorRole: Role}
+     * @return array{twoFactorEnabled: bool, twoFactorSwitchable: bool, isTestEnvironment: bool, projectCreatorRole: Role, icons: IconSet}
      */
     public function __invoke(): array
     {
@@ -21,6 +22,7 @@ class AppSettings
             'twoFactorSwitchable' => Settings::twoFactorSwitchable(),
             'isTestEnvironment' => DeploymentEnvironment::showsTestBanner(),
             'projectCreatorRole' => Settings::projectCreatorRole(),
+            'icons' => Settings::iconSet(),
         ];
     }
 }

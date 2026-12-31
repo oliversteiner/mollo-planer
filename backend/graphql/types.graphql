@@ -339,6 +339,8 @@ type AppSettings {
   isTestEnvironment: Boolean!
   "Projektrolle, die man im Projekt bekommt, das man selbst anlegt (Standard: Owner). Muss project.delete haben."
   projectCreatorRole: Role!
+  "Gewählte Symbole (Standard: FREE). Fehlen die Pro-Dateien auf dem Server, zeigt die App trotz PRO die freien. Ohne Anmeldung steht der Wert in GET /status."
+  icons: IconSet!
 }
 
 "Anzahl Milestones, ToDos und Tasks eines Projekts"

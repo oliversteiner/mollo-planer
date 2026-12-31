@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\IconSet;
+use App\Support\AppSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class StatusTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_status_reports_backend_and_database_without_any_details(): void
     {
         $this->getJson('/status')
@@ -14,8 +19,17 @@ class StatusTest extends TestCase
             ->assertJsonPath('backend', 'ok')
             ->assertJsonPath('database', 'ok')
             ->assertJsonPath('apiVersion', 'v1')
-            ->assertJsonStructure(['backend', 'database', 'checkedAt', 'apiVersion', 'appVersion', 'siteName', 'build'])
-            ->assertJsonCount(7);
+            ->assertJsonStructure(['backend', 'database', 'checkedAt', 'apiVersion', 'appVersion', 'siteName', 'icons', 'build'])
+            ->assertJsonCount(8);
+    }
+
+    public function test_the_icon_set_is_readable_without_a_login(): void
+    {
+        $this->getJson('/status')->assertJsonPath('icons', 'free');
+
+        AppSettings::setIconSet(IconSet::PRO);
+
+        $this->getJson('/status')->assertJsonPath('icons', 'pro');
     }
 
     public function test_the_frontend_may_read_the_status_across_origins(): void
@@ -45,7 +59,7 @@ class StatusTest extends TestCase
 
         $this->getJson('/status')
             ->assertStatus(503)
-            ->assertJson(['backend' => 'ok', 'database' => 'error'])
+            ->assertJson(['backend' => 'ok', 'database' => 'error', 'icons' => null])
             ->assertJsonMissingPath('message');
     }
 }
