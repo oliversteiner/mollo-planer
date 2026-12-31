@@ -102,7 +102,9 @@
         "images": [
           {
             "src": "/help-images/agenten/vorlagen.en.208dddbd4e.webp",
-            "alt": "The «Templates» tab with the four built-in templates"
+            "alt": "The «Templates» tab with the four built-in templates",
+            "width": 968,
+            "height": 488
           }
         ]
       },
@@ -249,7 +251,9 @@
         "images": [
           {
             "src": "/help-images/agenten/dialog.en.328abc2210.webp",
-            "alt": "The «Create agent» dialog with name, projects and default model"
+            "alt": "The «Create agent» dialog with name, projects and default model",
+            "width": 520,
+            "height": 767
           }
         ]
       },
@@ -434,7 +438,9 @@
         "images": [
           {
             "src": "/help-images/agenten/einsetzen.en.8794a82541.webp",
-            "alt": "The «Use an agent» tab with the steps and commands"
+            "alt": "The «Use an agent» tab with the steps and commands",
+            "width": 968,
+            "height": 1441
           }
         ]
       },
@@ -3508,7 +3514,9 @@
         "images": [
           {
             "src": "/help-images/task-anlegen/board.en.230cda596b.webp",
-            "alt": "The board of a project with a column for each status"
+            "alt": "The board of a project with a column for each status",
+            "width": 968,
+            "height": 390
           }
         ]
       },
@@ -3609,7 +3617,9 @@
         "images": [
           {
             "src": "/help-images/task-anlegen/formular.en.eb73f90db4.webp",
-            "alt": "The form for a new task with todo and title"
+            "alt": "The form for a new task with todo and title",
+            "width": 696,
+            "height": 918
           }
         ]
       },
@@ -4443,7 +4453,9 @@
         "images": [
           {
             "src": "/help-images/vorschlaege-annehmen/karte.en.9ed0c4e2f6.webp",
-            "alt": "A proposal from an agent for a new project, with the buttons to accept, adjust and discard"
+            "alt": "A proposal from an agent for a new project, with the buttons to accept, adjust and discard",
+            "width": 792,
+            "height": 315
           }
         ]
       },
@@ -4494,7 +4506,9 @@
         "images": [
           {
             "src": "/help-images/vorschlaege-annehmen/annehmen.en.101de7d409.webp",
-            "alt": "The dialog «Create proposal as project» with project name and preview"
+            "alt": "The dialog «Create proposal as project» with project name and preview",
+            "width": 520,
+            "height": 777
           }
         ]
       },

@@ -7,7 +7,7 @@ import en from '~/data/manual/en.json'
  */
 export interface ManualStep {
   doc: Record<string, unknown>
-  images: { src: string, alt: string }[]
+  images: { src: string, alt: string, width: number, height: number }[]
 }
 
 export interface ManualChapter {

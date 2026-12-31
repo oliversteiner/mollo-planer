@@ -102,7 +102,9 @@
         "images": [
           {
             "src": "/help-images/agenten/vorlagen.de.9353f6c832.webp",
-            "alt": "Der Reiter «Vorlagen» mit den vier mitgelieferten Vorlagen"
+            "alt": "Der Reiter «Vorlagen» mit den vier mitgelieferten Vorlagen",
+            "width": 968,
+            "height": 488
           }
         ]
       },
@@ -249,7 +251,9 @@
         "images": [
           {
             "src": "/help-images/agenten/dialog.de.62a4ad2e3c.webp",
-            "alt": "Der Dialog «Agent anlegen» mit Name, Projekten und Standardmodell"
+            "alt": "Der Dialog «Agent anlegen» mit Name, Projekten und Standardmodell",
+            "width": 520,
+            "height": 718
           }
         ]
       },
@@ -434,7 +438,9 @@
         "images": [
           {
             "src": "/help-images/agenten/einsetzen.de.e90ff6c008.webp",
-            "alt": "Der Reiter «Agent einsetzen» mit den Schritten und Befehlen"
+            "alt": "Der Reiter «Agent einsetzen» mit den Schritten und Befehlen",
+            "width": 968,
+            "height": 1543
           }
         ]
       },
@@ -3513,7 +3519,9 @@
         "images": [
           {
             "src": "/help-images/task-anlegen/board.de.76a3bba0c7.webp",
-            "alt": "Das Board eines Projekts mit Spalten für jeden Status"
+            "alt": "Das Board eines Projekts mit Spalten für jeden Status",
+            "width": 968,
+            "height": 368
           }
         ]
       },
@@ -3614,7 +3622,9 @@
         "images": [
           {
             "src": "/help-images/task-anlegen/formular.de.bfe1b032e0.webp",
-            "alt": "Das Formular für einen neuen Task mit ToDo und Titel"
+            "alt": "Das Formular für einen neuen Task mit ToDo und Titel",
+            "width": 696,
+            "height": 918
           }
         ]
       },
@@ -4448,7 +4458,9 @@
         "images": [
           {
             "src": "/help-images/vorschlaege-annehmen/karte.de.f51b66b1e5.webp",
-            "alt": "Ein Vorschlag eines Agenten für ein neues Projekt, mit den Tasten zum Annehmen, Anpassen und Verwerfen"
+            "alt": "Ein Vorschlag eines Agenten für ein neues Projekt, mit den Tasten zum Annehmen, Anpassen und Verwerfen",
+            "width": 792,
+            "height": 315
           }
         ]
       },
@@ -4499,7 +4511,9 @@
         "images": [
           {
             "src": "/help-images/vorschlaege-annehmen/annehmen.de.b2bfc3be23.webp",
-            "alt": "Der Dialog «Vorschlag als Projekt anlegen» mit Projektname und Vorschau"
+            "alt": "Der Dialog «Vorschlag als Projekt anlegen» mit Projektname und Vorschau",
+            "width": 520,
+            "height": 752
           }
         ]
       },

@@ -251,6 +251,29 @@ function pictureUrl(path, lang, chapter, name) {
   return `/help-images/${chapter}/${name}.${lang}.${hash}${extension}`
 }
 
+/** Width and height from the header of a WebP or PNG file: the page keeps the room before the picture is loaded. */
+export function pictureSize(data) {
+  if (data.toString('latin1', 1, 4) === 'PNG') {
+    return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
+  }
+
+  const kind = data.toString('latin1', 8, 16)
+
+  if (kind === 'WEBPVP8 ') {
+    return { width: data.readUInt16LE(26) & 0x3FFF, height: data.readUInt16LE(28) & 0x3FFF }
+  }
+  if (kind === 'WEBPVP8L') {
+    const bits = data.readUInt32LE(21)
+
+    return { width: (bits & 0x3FFF) + 1, height: ((bits >>> 14) & 0x3FFF) + 1 }
+  }
+  if (kind === 'WEBPVP8X') {
+    return { width: data.readUIntLE(24, 3) + 1, height: data.readUIntLE(27, 3) + 1 }
+  }
+
+  throw new Error('The size of the picture cannot be read: neither PNG nor WebP.')
+}
+
 /**
  * The steps of «So geht's»: the items of the ordered lists, in order (a blank line before a picture ends a list for the
  * parser, the next step starts a new one), each with its text without pictures and its pictures.
@@ -271,7 +294,7 @@ function stepsOf(doc, lang, chapter, pictures, images) {
         if (path) {
           const src = pictureUrl(path, lang, chapter, name)
           images.push({ from: path, to: `frontend/public${src}` })
-          shown.push({ src, alt })
+          shown.push({ src, alt, ...pictureSize(readFileSync(join(ROOT, path))) })
         }
       }
     }
