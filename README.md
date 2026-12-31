@@ -109,6 +109,8 @@ The frontend is built beforehand and uploaded as static files. Details: [docs/in
 
 **Technology:** Laravel 13 with GraphQL (Lighthouse), Fortify and Sanctum for sign-in · Nuxt 4 (Vue 3) as a single-page app with Web Awesome and TipTap · MCP server in the backend, Claude API for the assistant.
 
+**Administration on the server.** `deploy/planer` (or `php artisan kit` in `backend/`) opens a menu with the state of the installation and the accounts. `php artisan app:doctor` checks it in one go (exit code 0, 1 for warnings, 2 for errors; `--json`) and reads only. Details: [docs/betrieb.md](docs/betrieb.md).
+
 ## Try it locally
 
 You need PHP 8.5 with Composer, Node 24 and a licence for [Web Awesome Pro](https://webawesome.com); the frontend does not build without it (setup in [frontend/README.md](frontend/README.md)). Font Awesome Pro is optional; without it the free icons are used.

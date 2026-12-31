@@ -6,6 +6,7 @@ use App\Assistant\ClaudeTranslator;
 use App\Console\ConsoleLocale;
 use App\Core\Accounts\AccountHoldings;
 use App\Core\Addressbook\AddressbookRight;
+use App\Core\Admin\AdminMenu;
 use App\Core\Agents\AgentAreas;
 use App\Core\Locales;
 use App\Core\Mcp\McpRegistry;
@@ -110,6 +111,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The areas of the app in the administration menu of the kit (Auftrag 46).
+        $this->callAfterResolving(AdminMenu::class, fn (AdminMenu $menu) => $menu->register('users', 'admin.area_users', 'planer:user'));
+
         Password::defaults(fn (): Password => PasswordPolicy::defaults());
 
         // TEST holds the real planning data (Auftrag 37 D): on both server environments (staging, production) the commands that
