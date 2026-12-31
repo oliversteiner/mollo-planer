@@ -1327,11 +1327,15 @@ type PdfFrame {
  fonts: [PdfFont!]!
  layout: PdfLayout!
  letterhead: Letterhead
+ "Seitenzahl unten rechts auf Rechnungen und Dokumenten mit Briefpapier, ab zwei Seiten (Vorgabe: ein)"
+ printPageNumber: Boolean!
 }
 input PdfFrameInput {
  addressWindow: String!
  font: String!
  layout: PdfLayoutInput!
+ "Fehlt die Angabe, bleibt die Einstellung."
+ printPageNumber: Boolean
 }
 "Satzspiegel eines Briefs in mm (Basis, Auftrag 39 F)"
 type PdfLayout {

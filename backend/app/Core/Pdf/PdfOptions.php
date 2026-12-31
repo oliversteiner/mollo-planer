@@ -14,6 +14,8 @@ final readonly class PdfOptions
      * @param  string|null  $header  a line at the top of every letter page, with a rule below
      * @param  string|null  $footer  a line at the bottom left of every letter page
      * @param  string|null  $pageLabel  bottom right of every letter page, with {current} and {total}
+     * @param  string|null  $letterPageNumber  in the area a letterhead keeps free for it (PageLayout::PAGE_NUMBER), only
+     *                                         from two letter pages on; with {current} and {total}
      * @param  string|null  $watermark  across every page, also the appended ones (a draft must not be paid)
      * @param  list<string>  $appendPages  PDFs (bytes) whose pages follow unchanged: no letterhead, header or footer
      */
@@ -26,6 +28,7 @@ final readonly class PdfOptions
         public ?string $header = null,
         public ?string $footer = null,
         public ?string $pageLabel = null,
+        public ?string $letterPageNumber = null,
         public ?string $watermark = null,
         public array $appendPages = [],
     ) {}

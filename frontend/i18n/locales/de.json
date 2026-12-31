@@ -3238,7 +3238,7 @@
     "letterhead": {
       "title": "Briefpapier und Satzspiegel",
       "guideTitle": "Anleitung und Massblätter (PDF)",
-      "guideText": "Masse, Exporteinstellungen und Vorlagen 1:1 für dein Grafikprogramm.",
+      "guideText": "Masse, Exporteinstellungen und Vorlagen 1:1 für dein Grafikprogramm. Unten rechts ist ein Bereich für die Seitenzahl reserviert: Lass ihn im Briefpapier frei.",
       "guide": "Anleitung herunterladen",
       "file": "Briefpapier",
       "current": "{name}, hochgeladen am {date}.",
@@ -3270,6 +3270,8 @@
       "windowLeft": "Links",
       "windowRight": "Rechts",
       "font": "Schrift",
+      "printPageNumber": "Seitenzahl drucken",
+      "printPageNumberHint": "«Seite 1 von 2» unten rechts auf Rechnungen und auf Dokumenten mit Briefpapier, ab zwei Seiten (ohne Zahlteil). Schalte sie aus, wenn dein Briefpapier dort eine eigene Fusszeile hat. Lage und Masse stehen in der Anleitung.",
       "defaults": "Vorgaben einsetzen",
       "layoutSaved": "Satzspiegel gespeichert.",
       "sample": "Musterrechnung (PDF)"

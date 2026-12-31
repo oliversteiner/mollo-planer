@@ -35,6 +35,7 @@ type LayoutKey = typeof keys[number]
 const layout = reactive<Record<LayoutKey, string>>(Object.fromEntries(keys.map(key => [key, ''])) as Record<LayoutKey, string>)
 const font = ref('dejavusans')
 const addressWindow = ref('left')
+const printPageNumber = ref(true)
 
 watch(frame, (current) => {
   if (current) {
@@ -43,6 +44,7 @@ watch(frame, (current) => {
     }
     font.value = current.font
     addressWindow.value = current.addressWindow
+    printPageNumber.value = current.printPageNumber
   }
 }, { immediate: true })
 
@@ -108,7 +110,8 @@ async function submitLayout(): Promise<void> {
       input: {
         layout: Object.fromEntries(keys.map(key => [key, Number(layout[key])])) as Record<LayoutKey, number>,
         font: font.value,
-        addressWindow: addressWindow.value
+        addressWindow: addressWindow.value,
+        printPageNumber: printPageNumber.value
       }
     }))
 
@@ -274,6 +277,12 @@ function downloadSample(): void {
           :items="fontItems"
           :label="t('billing.letterhead.font')"
           :error="errors.font"
+        />
+        <FormSwitch
+          v-model="printPageNumber"
+          name="printPageNumber"
+          :label="t('billing.letterhead.printPageNumber')"
+          :hint="t('billing.letterhead.printPageNumberHint')"
         />
         <PasswordConfirmField :step="layoutStep" />
         <div class="wa-cluster wa-gap-s">

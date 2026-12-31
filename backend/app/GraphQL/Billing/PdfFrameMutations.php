@@ -64,7 +64,7 @@ class PdfFrameMutations
     }
 
     /**
-     * @param  array{input: array{layout: array<string, float>, font: string, addressWindow: string}}  $args
+     * @param  array{input: array{layout: array<string, float>, font: string, addressWindow: string, printPageNumber?: bool|null}}  $args
      * @return array<string, mixed>
      *
      * @throws ValidationException
@@ -77,6 +77,7 @@ class PdfFrameMutations
             layout: PageLayout::fromArray($args['input']['layout']),
             font: $args['input']['font'],
             addressWindow: $args['input']['addressWindow'],
+            printPageNumber: $args['input']['printPageNumber'] ?? null,
         );
         $settings->save();
 
@@ -109,6 +110,7 @@ class PdfFrameMutations
             'font' => $settings->font,
             'fonts' => array_map(fn (string $key, string $name): array => ['key' => $key, 'name' => $name], array_keys(PdfFonts::ALL), PdfFonts::ALL),
             'addressWindow' => $settings->addressWindow,
+            'printPageNumber' => $settings->printPageNumber,
             'defaults' => (new PageLayout)->toArray(),
         ];
     }

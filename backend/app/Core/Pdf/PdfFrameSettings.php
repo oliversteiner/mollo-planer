@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Settings of the PDF frame (Auftrag 39 F): the letterhead, the layout in mm, the font of the text and on which side the
- * envelope has its window. One row of app_settings (key pdf_frame), so the frame of the starter kit needs no table of
+ * envelope has its window, and whether letters carry a page number (Auftrag 88, on unless turned off). One row of app_settings (key pdf_frame), so the frame of the starter kit needs no table of
  * a module. Who may change them is decided by the module that offers the page (billing.manage).
  */
 final readonly class PdfFrameSettings
@@ -18,6 +18,7 @@ final readonly class PdfFrameSettings
         public PageLayout $layout = new PageLayout,
         public string $font = PdfFrame::DEFAULT_FONT,
         public string $addressWindow = 'left',
+        public bool $printPageNumber = true,
     ) {}
 
     public static function load(): self
@@ -36,6 +37,7 @@ final readonly class PdfFrameSettings
             PageLayout::fromArray(is_array($values['layout'] ?? null) ? $values['layout'] : null),
             $font,
             ($values['addressWindow'] ?? 'left') === 'right' ? 'right' : 'left',
+            ($values['printPageNumber'] ?? true) !== false,
         );
     }
 
@@ -46,6 +48,7 @@ final readonly class PdfFrameSettings
             'layout' => $this->layout->toArray(),
             'font' => $this->font,
             'addressWindow' => $this->addressWindow,
+            'printPageNumber' => $this->printPageNumber,
         ], JSON_THROW_ON_ERROR);
 
         if (DB::table('app_settings')->where('key', self::KEY)->exists()) {
@@ -57,13 +60,14 @@ final readonly class PdfFrameSettings
         DB::table('app_settings')->insert(['key' => self::KEY, 'value' => $value, 'created_at' => now(), 'updated_at' => now()]);
     }
 
-    public function with(?Letterhead $letterhead = null, ?PageLayout $layout = null, ?string $font = null, ?string $addressWindow = null, bool $removeLetterhead = false): self
+    public function with(?Letterhead $letterhead = null, ?PageLayout $layout = null, ?string $font = null, ?string $addressWindow = null, ?bool $printPageNumber = null, bool $removeLetterhead = false): self
     {
         return new self(
             $removeLetterhead ? null : ($letterhead ?? $this->letterhead),
             $layout ?? $this->layout,
             $font ?? $this->font,
             $addressWindow ?? $this->addressWindow,
+            $printPageNumber ?? $this->printPageNumber,
         );
     }
 

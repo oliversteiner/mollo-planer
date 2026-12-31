@@ -107,6 +107,32 @@ final class PdfFrame
             $room = $right - $left - ($labelWidth > 0 ? $labelWidth + 6 * self::PT_PER_MM : 0);
             $canvas->page_text($left, $bottom, $this->fit($options->footer, $metrics, $font, $room), $font, self::SMALL, self::GREY);
         }
+
+        if ($options->letterPageNumber !== null) {
+            $this->letterPageNumber($canvas, $options->letterPageNumber, $font, $right);
+        }
+    }
+
+    /**
+     * «Seite 2 von 3» in the area the letterhead keeps free for it (PageLayout::PAGE_NUMBER), ending exactly at the right
+     * margin: page_text() cannot do that, it does not know how wide the numbers become, so each page is measured. A letter
+     * of one page has no number.
+     */
+    private function letterPageNumber(Canvas $canvas, string $label, string $font, float $right): void
+    {
+        $area = PageLayout::PAGE_NUMBER;
+        $middle = (297 - $area['pageNumberBottom'] - $area['pageNumberHeight'] / 2) * self::PT_PER_MM;
+
+        $canvas->page_script(function (int $current, int $total, Canvas $canvas, FontMetrics $metrics) use ($label, $font, $right, $middle): void {
+            if ($total < 2) {
+                return;
+            }
+
+            $text = str_replace(['{current}', '{total}'], [(string) $current, (string) $total], $label);
+            // The digits and capitals (0.73 of the size) stand in the middle of the area; dompdf wants the top of the line.
+            $top = $middle + 0.365 * self::SMALL - $metrics->getFontHeight($font, self::SMALL);
+            $canvas->text($right - $metrics->getTextWidth($text, $font, self::SMALL), $top, $text, $font, self::SMALL, self::GREY);
+        });
     }
 
     /** The text, shortened with an ellipsis until it fits the width (pt). */

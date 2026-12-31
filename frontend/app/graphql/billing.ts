@@ -152,6 +152,7 @@ export const pdfFrameQuery = graphql(`
       font
       fonts { key name }
       addressWindow
+      printPageNumber
     }
   }
 `)
@@ -174,6 +175,7 @@ export const updatePdfFrameMutation = graphql(`
       layout { topFirst topFollowing bottom left right addressLeft addressTop addressWidth addressHeight }
       font
       addressWindow
+      printPageNumber
     }
   }
 `)
