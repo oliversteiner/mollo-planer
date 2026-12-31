@@ -73,8 +73,13 @@ class Doctor
     private function php(string $key): Check
     {
         $supported = version_compare(PHP_VERSION, '8.5.0', '>=');
+        $extensions = get_loaded_extensions();
+        natcasesort($extensions);
 
-        return Check::of($key, $supported ? CheckStatus::Ok : CheckStatus::Error, 'php', ['version' => PHP_VERSION, 'binary' => PHP_BINARY]);
+        return Check::of($key, $supported ? CheckStatus::Ok : CheckStatus::Error, 'php', [
+            'version' => PHP_VERSION,
+            'extensions' => implode(', ', $extensions),
+        ]);
     }
 
     private function database(string $key): Check

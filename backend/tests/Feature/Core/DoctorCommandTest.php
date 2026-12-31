@@ -190,6 +190,24 @@ class DoctorCommandTest extends TestCase
         $this->assertStringNotContainsString($this->folder, $result['output']);
     }
 
+    public function test_the_output_names_no_path_of_the_machine(): void
+    {
+        $buffer = new BufferedOutput;
+        Artisan::call('app:doctor', [], $buffer);
+
+        foreach (['json' => $this->doctor()['output'], 'text' => $buffer->fetch()] as $format => $output) {
+            $this->assertStringContainsString('PHP '.PHP_VERSION, $output, $format);
+            $this->assertStringContainsString('pdo_', $output, $format);
+
+            foreach ([PHP_BINARY, dirname(PHP_BINARY), base_path(), $this->folder] as $path) {
+                $this->assertStringNotContainsString($path, $output, $format);
+            }
+
+            // Nothing that starts like an absolute path, whatever check it comes from.
+            $this->assertDoesNotMatchRegularExpression('~(?<![\w.])/[\w.]~', $output, $format);
+        }
+    }
+
     public function test_without_json_one_marked_line_per_check(): void
     {
         $this->artisan('app:doctor')->expectsOutputToContain('✓');

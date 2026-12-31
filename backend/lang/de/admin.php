@@ -10,7 +10,7 @@ return [
     'environment' => 'Umgebung :environment (:name)',
     'environment_unknown' => 'Unbekannte Umgebung :environment (:name); erwartet local, testing, staging oder production',
     'version' => 'Version :version, Commit :commit',
-    'php' => 'PHP :version (:binary)',
+    'php' => 'PHP :version, Erweiterungen: :extensions',
     'database' => 'Datenbank erreichbar',
     'migrations' => 'Keine offenen Migrationen',
     'migrations_open' => ':count offene Migrationen (php artisan migrate)',
