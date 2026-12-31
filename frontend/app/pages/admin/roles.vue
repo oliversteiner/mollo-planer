@@ -253,6 +253,7 @@ function create(): void {
       <wa-button
         v-if="state.view !== 'matrix'"
         variant="brand"
+        data-help="role.create"
         @click="create"
       >
         <wa-icon

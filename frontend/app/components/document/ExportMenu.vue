@@ -21,6 +21,7 @@ const items = computed<ActionMenuItem[]>(() => [
 
 <template>
   <ActionMenu
+    data-help="document.export"
     :items="items"
     :label="t('documents.export')"
     :text="t('documents.export')"

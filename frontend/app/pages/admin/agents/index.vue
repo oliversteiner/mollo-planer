@@ -215,6 +215,7 @@ const headerAction = computed(() => (tab.value === 'agents' ? 'agent' : tab.valu
       <wa-button
         v-if="headerAction === 'agent'"
         variant="brand"
+        data-help="agent.create"
         @click="startCreate()"
       >
         <wa-icon
@@ -382,6 +383,7 @@ const headerAction = computed(() => (tab.value === 'agents' ? 'agent' : tab.valu
             <wa-button
               type="submit"
               variant="brand"
+              data-help="agent.edit-rules"
               :disabled="!rulesDirty"
               :loading="savingRules"
             >

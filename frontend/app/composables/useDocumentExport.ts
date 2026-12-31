@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@vue/apollo-composable'
 import { exportDocumentPdfMutation, letterheadAvailableQuery } from '~/graphql/documents'
 import { base64Blob, downloadBlob, downloadName, downloadText } from '~/utils/planer'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * The two exports of a document, for the menu and for the command palette (calm view): Markdown from the content
@@ -21,6 +22,7 @@ export function useDocumentExport(document: () => { id: string, title: string, c
 
     if (current) {
       downloadText(downloadName(current.title, 'md', t('documents.fileFallback')), current.content, 'text/markdown;charset=utf-8')
+      helpDone('document.export')
     }
   }
 

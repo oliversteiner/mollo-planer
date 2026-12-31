@@ -104,6 +104,7 @@ useCommands(() => [{
     >
       <wa-button
         variant="brand"
+        data-help="todo.create"
         @click="editing = { kind: 'todo' }"
       >
         <wa-icon

@@ -22,6 +22,7 @@ right: task.create
 pages: /projects/[id]/kanban, /projects/[id]
 tools: list_tasks, update_tasks
 commands:
+functions: task.create
 since: 1.6
 ---
 
@@ -32,7 +33,7 @@ Ein, zwei Sätze: was die Funktion bringt.
 ## So geht's
 
 1. Öffne …
-2. Wähle {{ui:kanban.addTask}}.
+2. {{anchor:task.create}} Wähle {{ui:kanban.addTask}}.
 
    {{bild:neuer-task|Das Formular «Neuer Task» mit Titel und Status}}
 
@@ -64,9 +65,10 @@ Welche Werkzeuge, welche Felder, was über MCP nicht geht.
 | `pages` | Seiten der App, mit Komma getrennt, wie ihre Route (`/admin/users`, `/projects/[id]/kanban`) |
 | `tools` | Werkzeuge des MCP-Servers, mit Komma getrennt |
 | `commands` | Einträge der Befehlspalette (ihre `id`, zum Beispiel `page-users`), mit Komma getrennt |
+| `functions` | Funktions-Kennungen aus `frontend/app/help/functions.ts`, die das Kapitel erklärt, mit Komma getrennt (siehe «Funktionen und Anker»). Fehlt die Zeile, erklärt das Kapitel keine Handlung der App. |
 | `since` | Version, seit der es die Funktion so gibt |
 
-`pages`, `right`, `tools` und `commands` prüft ein Test gegen den Code: Was es nicht gibt, ist ein Fehler.
+`pages`, `right`, `tools`, `commands` und `functions` prüft ein Test gegen den Code: Was es nicht gibt, ist ein Fehler.
 
 ### Abschnitte
 
@@ -95,6 +97,17 @@ Wähle **{{ui:admin.users.newAgent.title}}**.
 ```
 
 Der Build setzt den Text der jeweiligen Sprache ein. Wird die Taste in der App umbenannt, steht nach dem nächsten Build der neue Name im Kapitel. Nur Schlüssel mit reinem Text (ohne `{…}` und ohne Mehrzahlformen) gehen; ein Test prüft, dass jeder Schlüssel in beiden Sprachen existiert.
+
+### Funktionen und Anker
+
+Jede Handlung der App hat eine **Funktions-Kennung** wie `task.create`. Dieselbe Kennung steht in der App am Bedienelement (`data-help`), in der Liste `frontend/app/help/functions.ts` und hier. So führt ein Link aus der App genau zur richtigen Stelle.
+
+- **Im Kopf** nennt `functions` alle Handlungen, die das Kapitel erklärt.
+- **Im Text** steht `{{anchor:task.create}}` am Anfang des Schritts, der die Handlung erklärt. Man sieht den Anker nicht. In einem anderen Abschnitt (zum Beispiel «Gut zu wissen») gilt er für den ganzen Abschnitt. In den Beispielprompts und neben den nummerierten Schritten ist kein Anker möglich, der Build meldet ihn als Fehler.
+- **Jede Kennung hat höchstens einen Anker** im ganzen Handbuch, in beiden Sprachen an derselben Stelle. Unter `functions` darf sie in mehreren Kapiteln stehen.
+- **Verweis auf ein anderes Kapitel:** `[Task anlegen]({{help:task.create}})`. Der Build setzt das Ziel ein. Er meldet einen Fehler, wenn kein Kapitel den Anker hat.
+
+Kennungen ohne Kapitel stehen in `ohne-kapitel.txt` (`function …`). Diese Liste wird nur kürzer.
 
 ## Anhang
 

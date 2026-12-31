@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { helpDone } from '~/utils/help-done'
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser'
 import type { Occasion } from '~/utils/account-outcome'
 
@@ -50,11 +51,15 @@ async function submitPasskey(): Promise<void> {
  * after a password an account with a passkey is told to use it.
  */
 async function finish(occasion: Occasion = 'submitted'): Promise<void> {
-  await proceed(occasion, {
+  const outcome = await proceed(occasion, {
     onPasskeyNeeded: () => {
       passkeyHint.value = passkeysSupported ? 'use' : 'unsupported'
     }
   })
+
+  if (occasion === 'submitted' && outcome?.kind === 'go') {
+    helpDone('auth.sign-in')
+  }
 }
 
 async function submitCredentials(): Promise<void> {
@@ -128,6 +133,7 @@ function backToCredentials(): void {
       />
 
       <wa-button
+        data-help="auth.sign-in"
         type="submit"
         :variant="passkeyHint === 'use' ? 'neutral' : 'brand'"
         :appearance="passkeyHint === 'use' ? 'outlined' : 'accent'"

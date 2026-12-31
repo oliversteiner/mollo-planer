@@ -1,13 +1,14 @@
-import type { ApolloLink } from '@apollo/client/core'
-import { ApolloClient, InMemoryCache, from } from '@apollo/client/core'
+import { ApolloClient, ApolloLink, InMemoryCache, from } from '@apollo/client/core'
 import { setContext } from '@apollo/client/link/context'
 import { onError } from '@apollo/client/link/error'
 import { fromPromise } from '@apollo/client/link/utils'
 import { DefaultApolloClient } from '@vue/apollo-composable'
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs'
 import type { $Fetch } from 'ofetch'
+import { functionDoneBy } from '~/help/functions'
 import type { ApiError } from '~/utils/api'
 import { classifyApolloError, classifyRestError, isAbortError, readCookie } from '~/utils/api'
+import { helpDone } from '~/utils/help-done'
 import { searchTypePolicies } from '~/utils/refs'
 import { trashTypePolicies } from '~/utils/trash'
 
@@ -119,13 +120,24 @@ export default defineNuxtPlugin({
       }
     })
 
+    // The help hears that an action is done, whichever way it was started (Auftrag 94).
+    const helpLink = new ApolloLink((operation, forward) => forward(operation).map((result) => {
+      const done = functionDoneBy(operation.operationName, operation.variables, result)
+
+      if (done) {
+        helpDone(done)
+      }
+
+      return result
+    }))
+
     const uploadLink = createUploadLink({
       uri: `${apiBase}/api`,
       credentials: 'include'
     }) as unknown as ApolloLink
 
     const apollo = new ApolloClient({
-      link: from([errorLink, contextLink, uploadLink]),
+      link: from([helpLink, errorLink, contextLink, uploadLink]),
       cache: new InMemoryCache({ typePolicies: { ...trashTypePolicies, ...searchTypePolicies } }),
       // The developer tools only in development: in the built app they would print a download hint into the console.
       devtools: { enabled: import.meta.dev }

@@ -191,6 +191,7 @@ const address = computed(() => {
         </wa-button>
         <wa-button
           variant="brand"
+          data-help="invoice.issue"
           @click="issuing = true"
         >
           <wa-icon

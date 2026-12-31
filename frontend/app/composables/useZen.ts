@@ -2,6 +2,7 @@ import { useQuery } from '@vue/apollo-composable'
 import { sidebarProjectsQuery } from '~/graphql/projects'
 import { chooseZenArea, cleanPath, isContentArea, projectIdOf, projectPageOf, rememberedArea } from '~/utils/zen-area'
 import { routeRight } from '~/utils/route-rights'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * Starting Zen (docs/zen-modus.md §4.4): the same for the hit "Zen · <area>" in the search and the button in the header.
@@ -57,6 +58,7 @@ export function useZen() {
     if (cleanPath(route.path) !== target) {
       await navigateTo(target)
     }
+    helpDone('zen.start')
   }
 
   return { area, areaLabel, remember, start }

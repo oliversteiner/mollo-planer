@@ -3,6 +3,7 @@
 - Right: task.create
 - Tools: list_tasks, update_tasks, import_plan
 - Pages of the app: /projects/[id]/kanban
+- Functions: task.create, task.edit, task.move
 
 ## Purpose
 

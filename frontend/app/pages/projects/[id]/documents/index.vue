@@ -107,6 +107,7 @@ function changed(document: (typeof documents.value)[number]): string {
     >
       <wa-button
         variant="brand"
+        data-help="document.create"
         @click="creating = true"
       >
         <wa-icon

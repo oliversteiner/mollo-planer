@@ -125,7 +125,8 @@ watch(tocOpen, async (open) => {
   align-items: center;
   gap: var(--wa-space-s);
   padding: var(--wa-space-xs) var(--wa-space-m);
-  margin-block-start: var(--wa-space-xl);
+  /* At the bottom also below a short chapter; the padding of the text keeps the distance. */
+  margin-block-start: auto;
   background: var(--wa-color-surface-default);
   border-block-start: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
 }

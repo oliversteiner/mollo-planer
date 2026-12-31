@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { helpDone } from '~/utils/help-done'
 import { useApolloClient, useMutation, useQuery } from '@vue/apollo-composable'
 import type { IdeasQuery } from '~/graphql/generated/graphql'
 import { createIdeaMutation, deleteIdeaMutation, discardIdeaMutation, ideaCountsQuery, ideaFilterOptionsQuery, ideasQuery, setIdeaStatusMutation, updateIdeaMutation } from '~/graphql/ideas'
@@ -58,6 +59,7 @@ function writeProjectFilter() {
       none: withoutProject.value ? '1' : undefined
     }
   })
+  helpDone('ideas-project-filter')
 }
 
 function toggleProject(id: string, on: boolean) {
@@ -747,6 +749,7 @@ defineExpose({ openDialog, filter })
               size="small"
               variant="brand"
               :disabled="idea.isDraftValid === false"
+              data-help="idea.adopt"
               @click="startAdopt(idea)"
             >
               {{ idea.kind === 'PLAN' ? t('ideas.adoptPlan') : t('ideas.adoptProject') }}
@@ -755,6 +758,7 @@ defineExpose({ openDialog, filter })
               size="small"
               variant="brand"
               appearance="outlined"
+              data-help="idea.adjust"
               @click="planWith(idea)"
             >
               <wa-icon
@@ -767,6 +771,7 @@ defineExpose({ openDialog, filter })
               size="small"
               appearance="plain"
               variant="neutral"
+              data-help="idea.discard"
               @click="startDiscard(idea)"
             >
               {{ t('ideas.discard') }}
@@ -842,6 +847,7 @@ defineExpose({ openDialog, filter })
             size="small"
             appearance="plain"
             variant="neutral"
+            data-help="idea.discard"
             @click="startDiscard(idea)"
           >
             {{ t('ideas.discard') }}

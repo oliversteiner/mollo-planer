@@ -59,13 +59,22 @@ export function tools() {
   return JSON.parse(readFileSync(join(ROOT, 'backend/tests/Fixtures/mcp-tools-list.json'), 'utf8')).map(tool => tool.name).sort()
 }
 
+/** Ids of the functions the help can explain (app/help/functions.ts, Auftrag 94). */
+export function functions() {
+  const source = readFileSync(join(ROOT, 'frontend/app/help/functions.ts'), 'utf8')
+  const list = source.slice(source.indexOf('HELP_FUNCTIONS = {'), source.indexOf('} as const'))
+
+  return [...list.matchAll(/^ {2}'([a-zA-Z.-]+)':/gm)].map(match => match[1]).sort()
+}
+
 /** Everything as "kind name" lines: page /admin/users, right users.manage, command page-users, tool list_tasks. */
 export function inventory() {
   return [
     ...pages().map(name => `page ${name}`),
     ...rights().map(name => `right ${name}`),
     ...commands().map(name => `command ${name}`),
-    ...tools().map(name => `tool ${name}`)
+    ...tools().map(name => `tool ${name}`),
+    ...functions().map(name => `function ${name}`)
   ]
 }
 
@@ -77,6 +86,7 @@ export function mentioned(chapters = buildManual().chapters.de) {
     chapter.fields.pages.forEach(name => lines.add(`page ${name}`))
     chapter.fields.tools.forEach(name => lines.add(`tool ${name}`))
     chapter.fields.commands.forEach(name => lines.add(`command ${name}`))
+    chapter.fields.functions.forEach(name => lines.add(`function ${name}`))
 
     if (chapter.fields.right) {
       lines.add(`right ${chapter.fields.right}`)

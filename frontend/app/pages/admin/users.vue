@@ -168,6 +168,7 @@ function factorLabel(user: User): string {
     <template #actions>
       <wa-button
         variant="brand"
+        data-help="user.create"
         @click="startEditing()"
       >
         <wa-icon

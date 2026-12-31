@@ -19,6 +19,7 @@ const list = ref<{ openDialog: () => void } | null>(null)
     >
       <wa-button
         variant="brand"
+        data-help="idea.create"
         @click="list?.openDialog()"
       >
         <wa-icon

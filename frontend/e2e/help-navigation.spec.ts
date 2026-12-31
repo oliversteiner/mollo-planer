@@ -26,8 +26,77 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(SHOTS, `${name}.png`) })
 }
 
+/** Where the bar is in the window at the top, on the way and at the end of the chapter: always the same place (Auftrag 92). */
+async function expectBarStays(page: Page, name: string): Promise<void> {
+  const height = page.viewportSize()!.height
+
+  for (const [part, at] of [['oben', 0], ['mitte', 0.5], ['fast-unten', 0.97], ['ende', 1]] as const) {
+    await page.evaluate(share => window.scrollTo({ top: (document.documentElement.scrollHeight - window.innerHeight) * share, behavior: 'instant' }), at)
+    await expect.poll(async () => {
+      const box = (await page.locator('.help-nav').boundingBox())!
+
+      return Math.round(box.y + box.height)
+    }, { message: `${name}, ${part}` }).toBe(height)
+    if (part !== 'fast-unten') {
+      await shot(page, `${name}-${part}`)
+    }
+  }
+
+  // At the end the bar covers nothing of the text.
+  const text = (await page.locator('.help-chapter').boundingBox())!
+  expect(text.y + text.height, name).toBeLessThanOrEqual((await page.locator('.help-nav').boundingBox())!.y)
+}
+
 test.describe('help navigation', () => {
   test.setTimeout(120_000)
+
+  test('the bar stays at the bottom of the window: wide, narrow, Zen, a short chapter; pictures keep their room', async ({ page }) => {
+    await signIn(page, 'admin@e2e.test')
+
+    // The pictures come late: the text below them must not move when they do.
+    let release = (): void => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route('**/help-images/**', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/help/task-anlegen')
+    await expect(page.locator('.help-image').first()).toBeAttached()
+    const chapterHeight = async () => (await page.locator('.help-chapter').boundingBox())!.height
+    await page.evaluate(() => document.querySelectorAll('.help-image').forEach(image => image.setAttribute('loading', 'eager')))
+    await page.evaluate(() => document.fonts.ready)
+    const before = await chapterHeight()
+    release()
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.help-image')].every(image => image.naturalWidth > 0))).toBe(true)
+    expect(Math.abs(await chapterHeight() - before)).toBeLessThanOrEqual(1)
+
+    await expectBarStays(page, 'de-breit')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expectBarStays(page, 'de-schmal-390')
+
+    // A window higher than the chapter: the bar is at the bottom of the window, not below the text.
+    await page.setViewportSize({ width: 1280, height: 3600 })
+    await expectBarStays(page, 'de-kurzes-kapitel')
+
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.getByRole('button', { name: 'Zen starten', exact: true }).click()
+    await expect(page.locator('.help-aside')).toBeHidden()
+    await expectBarStays(page, 'de-zen')
+
+    // With the keyboard: the button that gets the focus is above the bar, not behind it (WCAG 2.4.11).
+    for (const button of await page.locator('[data-copy-prompt]').all()) {
+      const top = (await button.boundingBox())!.y + await page.evaluate(() => window.scrollY)
+      await page.evaluate(y => window.scrollTo({ top: y - window.innerHeight + 50, behavior: 'instant' }), top)
+      await button.evaluate((element: HTMLElement) => element.focus())
+      await expect.poll(async () => {
+        const box = (await button.boundingBox())!
+
+        return box.y + box.height <= (await page.locator('.help-nav').boundingBox())!.y
+      }).toBe(true)
+    }
+  })
 
   test('previous and next over the areas, the ends, the contents with the focus on the chapter', async ({ page }) => {
     await signIn(page, 'admin@e2e.test')

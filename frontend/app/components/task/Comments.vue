@@ -198,6 +198,7 @@ async function saveEdit(): Promise<void> {
           type="submit"
           variant="brand"
           :loading="pending && !editingId"
+          data-help="comment.add"
           :disabled="isEmptyDocument(draft)"
         >
           <wa-icon

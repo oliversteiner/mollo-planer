@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { AgentsQuery } from '~/graphql/generated/graphql'
-import { manualChapters } from '~/utils/manual'
+import { helpLink } from '~/utils/manual'
 import { launchCommands, pickLabels } from '~/utils/agents'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * The tab «Agent einsetzen» (docs/ux-agenten.md 10): a short introduction, «Mehr erfahren», then the five steps from
@@ -23,7 +24,7 @@ const choice = ref<string | null>(null)
 const picked = computed(() => active.value.find(agent => agent.id === choice.value) ?? active.value[0] ?? null)
 const items = computed(() => pickLabels(active.value, (kind, values) => t(kind === 'pick' ? 'agents.launch.pick' : 'agents.launch.pickDuplicate', values)).map(item => ({ label: item.label, value: item.value })))
 const commands = computed(() => launchCommands(planerUrl, picked.value?.slug ?? '<name>'))
-const hasChapter = computed(() => manualChapters(locale.value).some(chapter => chapter.id === 'agenten'))
+const manualLink = computed(() => helpLink('agent.start', locale.value))
 
 interface Step {
   key: 'install' | 'login' | 'setup' | 'start' | 'alias'
@@ -41,10 +42,14 @@ const steps = computed<Step[]>(() => [
 
 const shown = computed(() => steps.value.filter(step => !step.needsAgent || picked.value))
 
-async function copy(text: string): Promise<void> {
+async function copy(text: string, key: Step['key']): Promise<void> {
   try {
     await copyToClipboard(text)
     toast.add({ title: t('agents.launchCopied'), color: 'success' })
+    // The commands before it only prepare this computer.
+    if (key === 'start') {
+      helpDone('agent.start')
+    }
   } catch {
     toast.add({ title: t('help.copyFailed'), color: 'error' })
   }
@@ -109,7 +114,8 @@ async function copy(text: string): Promise<void> {
             <wa-button
               appearance="outlined"
               variant="neutral"
-              @click="copy(command)"
+              :data-help="step.key === 'start' ? 'agent.start' : undefined"
+              @click="copy(command, step.key)"
             >
               <wa-icon
                 name="copy"
@@ -144,8 +150,8 @@ async function copy(text: string): Promise<void> {
       :description="t('agents.launch.platforms')"
     />
     <NuxtLink
-      v-if="hasChapter"
-      to="/help/agenten"
+      v-if="manualLink"
+      :to="manualLink"
     >
       {{ t('agents.launch.manual') }}
     </NuxtLink>

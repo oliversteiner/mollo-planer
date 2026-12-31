@@ -77,6 +77,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
       />
       <ActionMenu
         v-if="menuItems.length"
+        data-help="task.move"
         :items="menuItems"
         :label="t('kanban.moveMenu', { title: task.title })"
         size="s"

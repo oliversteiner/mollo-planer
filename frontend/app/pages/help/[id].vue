@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { copyToClipboard } from '~/utils/share'
-import { isSystemRight, isUserRight, manualChapters, rightEnum } from '~/utils/manual'
+import { helpAnchor, isSystemRight, isUserRight, manualChapters, rightEnum } from '~/utils/manual'
+import { isManualLink } from '~/utils/rich-text'
 
 /**
  * One chapter of the manual (Auftrag 54): purpose, steps (with pictures, which a switch hides for all chapters and the
@@ -36,6 +37,39 @@ const rightNote = computed(() => {
   return t('help.needsProjectRight', { right: name })
 })
 
+const anchorsOf = (section: string) => (chapter.value?.anchors ?? []).filter(anchor => anchor.section === section).map(anchor => anchor.id)
+
+/** A link to another chapter stays in the app; the new tab is left to the browser. */
+function followReference(event: MouseEvent): void {
+  const href = (event.target as Element).closest?.('a')?.getAttribute('href') ?? ''
+
+  if (isManualLink(href) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    event.preventDefault()
+    // The address stays the same when the step was already the target: then only the way back to it is wanted.
+    void (href === route.fullPath ? focusAnchor() : navigateTo(href))
+  }
+}
+
+/**
+ * With an anchor in the address (helpLink) the step comes into view, also when the page is opened with it: then the router
+ * looks for it before the chapter is there. The focus goes there too, so that the keyboard and a screen reader go on from it.
+ */
+async function focusAnchor(): Promise<void> {
+  await nextTick()
+  // The texts are drawn by TipTap in the frame after; before that the page is shorter and the step is somewhere else.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  const place = route.hash ? document.getElementById(route.hash.slice(1))?.closest<HTMLElement>('.help-step, section') : null
+
+  if (place) {
+    place.tabIndex = -1
+    place.focus({ preventScroll: true })
+    place.scrollIntoView({ behavior: 'instant', block: 'start' })
+  }
+}
+
+onMounted(focusAnchor)
+watch(() => route.fullPath, focusAnchor)
+
 async function copy(prompt: string): Promise<void> {
   try {
     await copyToClipboard(prompt)
@@ -48,6 +82,7 @@ async function copy(prompt: string): Promise<void> {
 
 <template>
   <PageFrame
+    class="help-page"
     :title="chapter?.title ?? t('help.notFound')"
     :breadcrumbs="[{ label: t('help.title'), to: '/help' }, { label: chapter?.title ?? t('help.notFound') }]"
   >
@@ -79,6 +114,7 @@ async function copy(prompt: string): Promise<void> {
       </aside>
       <article
         class="help-chapter wa-stack wa-gap-l"
+        @click="followReference"
       >
         <!-- A quiet line, not a box at the top (M5). -->
         <p
@@ -88,9 +124,16 @@ async function copy(prompt: string): Promise<void> {
           {{ rightNote }}
         </p>
 
+        <span
+          v-for="anchor in anchorsOf('body')"
+          :id="helpAnchor(anchor)"
+          :key="anchor"
+          class="help-anchor"
+        />
         <RichTextView
           v-if="chapter.body"
           :content="chapter.body"
+          profile="manual"
           class="help-appendix"
         />
 
@@ -99,9 +142,17 @@ async function copy(prompt: string): Promise<void> {
           class="wa-stack wa-gap-s"
         >
           <h2 class="wa-heading-l help-heading">
-            {{ t('help.sections.purpose') }}
+            <span
+              v-for="anchor in anchorsOf('purpose')"
+              :id="helpAnchor(anchor)"
+              :key="anchor"
+              class="help-anchor"
+            />{{ t('help.sections.purpose') }}
           </h2>
-          <RichTextView :content="chapter.purpose" />
+          <RichTextView
+            :content="chapter.purpose"
+            profile="manual"
+          />
         </section>
 
         <section
@@ -118,13 +169,24 @@ async function copy(prompt: string): Promise<void> {
               class="help-step"
             >
               <div class="help-step-body">
-                <RichTextView :content="step.doc" />
+                <span
+                  v-for="anchor in step.anchors"
+                  :id="helpAnchor(anchor)"
+                  :key="anchor"
+                  class="help-anchor"
+                />
+                <RichTextView
+                  :content="step.doc"
+                  profile="manual"
+                />
                 <template v-if="showImages">
                   <img
                     v-for="image in step.images"
                     :key="image.src"
                     :src="image.src"
                     :alt="image.alt"
+                    :width="image.width"
+                    :height="image.height"
                     class="help-image"
                     loading="lazy"
                   >
@@ -139,9 +201,17 @@ async function copy(prompt: string): Promise<void> {
           class="wa-stack wa-gap-s"
         >
           <h2 class="wa-heading-l help-heading">
-            {{ t('help.sections.notes') }}
+            <span
+              v-for="anchor in anchorsOf('notes')"
+              :id="helpAnchor(anchor)"
+              :key="anchor"
+              class="help-anchor"
+            />{{ t('help.sections.notes') }}
           </h2>
-          <RichTextView :content="chapter.notes" />
+          <RichTextView
+            :content="chapter.notes"
+            profile="manual"
+          />
         </section>
 
         <section
@@ -193,10 +263,26 @@ async function copy(prompt: string): Promise<void> {
 </template>
 
 <style scoped>
+/*
+ * The bar of the chapter (HelpChapterNav) stays at the bottom of the window (Auftrag 92). A sticky element stays only
+ * within its parent: the parent therefore ends with the bar (no padding below it), and a short chapter fills the window.
+ */
+.help-page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(100dvh - var(--banner-height, 0px) - var(--header-height, 0px) - var(--subheader-height, 0px));
+}
+
+.help-page :deep(.page-body) {
+  flex: 1;
+  padding-block-end: 0;
+}
+
 .help-layout {
   display: flex;
   align-items: flex-start;
   gap: var(--wa-space-xl);
+  padding-block-end: var(--wa-space-xl);
 }
 
 .help-aside {
@@ -220,6 +306,16 @@ async function copy(prompt: string): Promise<void> {
   flex: 1 1 0;
   min-inline-size: 0;
   max-inline-size: 48rem;
+}
+
+/* What gets the focus or is the target of a link does not stay behind the header or the bar at the bottom. On the document, because a margin on wa-button does not reach the button inside it. */
+:global(html:has(.help-nav)) {
+  scroll-padding-block: calc(var(--wa-space-3xl) + var(--wa-space-m)) 6rem;
+}
+
+/* The target of a link to a step or section: takes no room. */
+.help-anchor {
+  position: absolute;
 }
 
 .help-right {
@@ -252,8 +348,10 @@ async function copy(prompt: string): Promise<void> {
 }
 
 .help-image {
-  box-sizing: border-box;
-  max-inline-size: 100%;
+  /* The width of the picture is that of its pixels; padding and border come on top and still fit the column. */
+  box-sizing: content-box;
+  max-inline-size: calc(100% - 2 * (var(--wa-space-2xs) + var(--wa-border-width-s)));
+  block-size: auto;
   padding: var(--wa-space-2xs);
   background: var(--wa-color-surface-default);
   border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-neutral-border-normal);

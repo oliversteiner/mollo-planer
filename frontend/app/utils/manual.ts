@@ -1,3 +1,4 @@
+import type { HelpFunction } from '~/help/functions'
 import de from '~/data/manual/de.json'
 import en from '~/data/manual/en.json'
 
@@ -7,7 +8,9 @@ import en from '~/data/manual/en.json'
  */
 export interface ManualStep {
   doc: Record<string, unknown>
-  images: { src: string, alt: string }[]
+  images: { src: string, alt: string, width: number, height: number }[]
+  /** Functions this step explains (their ids are the targets of links) */
+  anchors: string[]
 }
 
 export interface ManualChapter {
@@ -22,6 +25,10 @@ export interface ManualChapter {
   pages: string[]
   tools: string[]
   commands: string[]
+  /** Functions of help/functions.ts the chapter explains */
+  functions: string[]
+  /** Those explained in a section other than the steps */
+  anchors: { id: string, section: string }[]
   since: string
   purpose: Record<string, unknown> | null
   steps: ManualStep[]
@@ -70,4 +77,26 @@ export function manualGroups(language: string): ManualGroup[] {
 /** All chapters in reading order: the order of the overview, over the borders of the areas. A chapter without the right for it stays in. */
 export function manualOrder(language: string): ManualChapter[] {
   return manualGroups(language).flatMap(group => group.chapters)
+}
+
+/** The id of the element for a function (the same rule as helpAnchor in scripts/manual.mjs). */
+export function helpAnchor(id: string): string {
+  return id.replaceAll('.', '-')
+}
+
+/**
+ * The way to where the manual explains a function: the step or section with its anchor, else the first chapter that names
+ * it, else null (no chapter yet: show no link). For the «?» of a page and for «Mehr in der Hilfe» at a tip.
+ */
+export function helpLink(id: HelpFunction, language: string): string | null {
+  const chapters = manualOrder(language)
+  const place = chapters.find(chapter => chapter.anchors.some(anchor => anchor.id === id) || chapter.steps.some(step => step.anchors.includes(id)))
+
+  if (place) {
+    return `/help/${place.id}#${helpAnchor(id)}`
+  }
+
+  const chapter = chapters.find(candidate => candidate.functions.includes(id))
+
+  return chapter ? `/help/${chapter.id}` : null
 }

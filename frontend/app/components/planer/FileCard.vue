@@ -2,6 +2,7 @@
 import { useApolloClient, useMutation } from '@vue/apollo-composable'
 import { createTemplateFromProjectMutation, exportPlanQuery } from '~/graphql/planer'
 import { downloadName, downloadText, planerMarkdown, readPlanerFile } from '~/utils/planer'
+import { helpDone } from '~/utils/help-done'
 
 /**
  * Project settings: the planer file of the project (docs/auftrag-m4.md §7).
@@ -56,6 +57,7 @@ async function downloadJson(): Promise<void> {
 
   if (text) {
     downloadText(downloadName(props.projectName, 'planer.json'), text, 'application/json')
+    helpDone('plan.export')
   }
 }
 
@@ -66,6 +68,7 @@ async function downloadMarkdown(): Promise<void> {
   if (read && 'document' in read) {
     try {
       downloadText(downloadName(props.projectName, 'md'), planerMarkdown(read.document, language.value, legend.value), 'text/markdown')
+      helpDone('plan.export')
     } catch (error) {
       // The view refuses a description or label that would break its structure.
       toast.add({ title: t('planer.file.markdownFailed'), description: error instanceof Error ? error.message : undefined, color: 'error' })
@@ -119,6 +122,7 @@ async function saveTemplate(): Promise<void> {
             appearance="outlined"
             variant="neutral"
             :loading="busy"
+            data-help="plan.export"
             @click="downloadJson"
           >
             <wa-icon
@@ -171,6 +175,7 @@ async function saveTemplate(): Promise<void> {
           <wa-button
             appearance="outlined"
             variant="brand"
+            data-help="plan.import"
             @click="importing = true"
           >
             <wa-icon

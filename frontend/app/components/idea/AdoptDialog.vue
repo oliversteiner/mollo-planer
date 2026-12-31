@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { helpDone } from '~/utils/help-done'
 import { useMutation, useQuery } from '@vue/apollo-composable'
 import type { FormSelectItem } from '~/components/form/Select.vue'
 import { manageableProjectsQuery } from '~/graphql/agents'
@@ -136,6 +137,9 @@ async function adopt() {
     const result = response?.data?.adoptIdea
 
     if (result?.ok) {
+      if (template.value) {
+        helpDone('idea.adoptLabels')
+      }
       open.value = false
       emit('adopted', { projectId: result.projectId ?? intoProject.value?.id ?? props.idea.project?.id ?? null, name: createsProject.value ? name.value.trim() : (intoProject.value?.name ?? props.idea.project?.name ?? ''), created: createsProject.value })
     } else {

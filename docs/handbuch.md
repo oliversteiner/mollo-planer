@@ -32,7 +32,7 @@ Die drei Varianten werden nicht dreimal geschrieben. Jede Funktion ist **ein Kap
 
 | Abschnitt | Inhalt | Geht in |
 |---|---|---|
-| Kopf (Frontmatter) | `id`, Titel, Bereich, nötiges Recht, Seiten der App (für das «?»), MCP-Werkzeuge, seit Version | alle |
+| Kopf (Frontmatter) | `id`, Titel, Bereich, nötiges Recht, Seiten der App (für das «?»), MCP-Werkzeuge, Funktions-Kennungen (`functions`, führen mit `helpLink` zum Schritt), seit Version | alle |
 | Wozu | ein, zwei Sätze: was die Funktion bringt | Mensch, Agent |
 | So geht's | nummerierte Schritte, ein Handgriff je Schritt | Mensch |
 | Gut zu wissen | Grenzen, Sonderfälle, typische Fehler | Mensch, Agent |

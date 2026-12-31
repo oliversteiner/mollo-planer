@@ -3,6 +3,7 @@
 - Recht: task.create
 - Werkzeuge: list_tasks, update_tasks, import_plan
 - Seiten der App: /projects/[id]/kanban
+- Funktionen: task.create, task.edit, task.move
 
 ## Wozu
 

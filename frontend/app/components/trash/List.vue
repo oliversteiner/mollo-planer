@@ -76,6 +76,7 @@ function deleted(entry: TrashEntry): string {
           appearance="outlined"
           variant="neutral"
           size="s"
+          data-help="trash.restore"
           @click="emit('restore', entry)"
         >
           <wa-icon
