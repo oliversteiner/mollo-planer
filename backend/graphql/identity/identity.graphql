@@ -1,0 +1,74 @@
+# ─── Identität: Anmeldung (2FA, Passkeys, Freigabe) und Anmeldedienst (Clients, docs/oauth-sso.md) ───
+
+"Eine Anwendung, die sich über den Planer anmelden darf (OAuth-Client). Nur für Admins (Recht settings.manage)."
+type OAuthClient {
+  id: ID!
+  name: String!
+  "Exakte Adressen, zu denen die Anwendung nach der Anmeldung zurückgeleitet werden darf"
+  redirectUris: [String!]! @rename(attribute: "redirect_uris")
+  "Vertraulich: hat ein Geheimnis (Server einer Anwendung). Öffentlich: Browser- oder App-Client, nur mit PKCE."
+  confidential: Boolean! @method(name: "confidential")
+  revoked: Boolean!
+  "Hat sich selbst registriert (dynamische Client-Registrierung), kein Admin hat es angelegt oder geprüft"
+  selfRegistered: Boolean! @field(resolver: "App\\Core\\Identity\\GraphQL\\SelfRegistered")
+  createdAt: DateTime! @rename(attribute: "created_at")
+}
+
+"Ein neu angelegter Client. Das Geheimnis eines vertraulichen Clients gibt es nur in dieser Antwort."
+type NewOAuthClient {
+  client: OAuthClient!
+  secret: String
+}
+
+"Ein Passkey zum Anmelden, zum Beispiel auf dem Laptop oder im Passwortmanager"
+type Passkey {
+  id: ID!
+  name: String!
+  createdAt: DateTime! @rename(attribute: "created_at")
+  "null, solange der Passkey noch nie benutzt wurde"
+  lastUsedAt: DateTime @rename(attribute: "last_used_at")
+}
+
+extend type User {
+  "Hat die Person eine bestätigte 2FA-App? Nur für dich selbst und für Admins, sonst null."
+  twoFactorConfirmed: Boolean @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@twoFactorConfirmed")
+  "Hat die Person mindestens einen Passkey? Nur für dich selbst und für Admins, sonst null."
+  hasPasskey: Boolean @with(relation: "passkeys") @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@hasPasskey")
+  "Deine Passkeys, neueste zuerst. Nur für dich selbst, sonst null. Hinzufügen und Entfernen über die Passkey-Routen (REST)."
+  passkeys: [Passkey!] @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@passkeys")
+  "Hat ein Admin das Konto freigegeben? Selbst registrierte Konten warten, bis ein Admin es freigibt."
+  approved: Boolean!
+  "Ist die E-Mail-Adresse bestätigt? Selbst registrierte Konten bestätigen sie zuerst."
+  emailVerified: Boolean!
+}
+
+extend type Query @guard {
+  "Alle Clients des Anmeldedienstes, auch widerrufene. Nur Admins."
+  oauthClients: [OAuthClient!]!
+    @can(ability: "viewAny", model: "Laravel\\Passport\\Client")
+    @field(resolver: "App\\Core\\Identity\\GraphQL\\OAuthClients")
+}
+
+extend type Mutation @guard {
+  "Entfernt 2FA-Gerät und Passkeys (zum Beispiel bei verlorenem Gerät). Beim nächsten Login wird ein neuer zweiter Faktor eingerichtet."
+  resetUserTwoFactor(id: ID!): User!
+    @can(ability: "update", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\ResetUserTwoFactor")
+  "Gibt ein selbst registriertes Konto frei, nachdem die E-Mail bestätigt ist. Nur Admins."
+  approveUser(id: ID!): User!
+    @can(ability: "approve", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\ApproveUser")
+  "Lehnt ein wartendes Konto ab und löscht es. Gibt wie deleteUser die Person zurück (vor dem Löschen gelesen). Freigegebene Konten löscht deleteUser."
+  rejectUser(id: ID!): User!
+    @can(ability: "reject", find: "id", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\RejectUser")
+
+  "Legt einen Client an. Redirect-Adressen exakt: https, http nur für localhost, ein eigenes URL-Schema nur für öffentliche Clients (Apps). Recht settings.manage und frische Passwortbestätigung; das Geheimnis gibt es nur in der Antwort."
+  createOAuthClient(name: String! @rules(apply: ["min:2", "max:80"]), redirectUris: [String!]!, confidential: Boolean!): NewOAuthClient!
+    @can(ability: "create", model: "Laravel\\Passport\\Client")
+    @field(resolver: "App\\Core\\Identity\\GraphQL\\CreateOAuthClient")
+  "Widerruft einen Client und alle seine Tokens. Gleiche Voraussetzungen wie createOAuthClient. null, wenn es den Client nicht gibt."
+  revokeOAuthClient(id: ID!): OAuthClient
+    @can(ability: "revoke", model: "Laravel\\Passport\\Client")
+    @field(resolver: "App\\Core\\Identity\\GraphQL\\RevokeOAuthClient")
+}

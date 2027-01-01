@@ -41,7 +41,7 @@ Für eine Neuinstallation oder bei einem Schlüsselwechsel:
 - **Environment `production`** unter *Settings → Environments* mit mindestens einem Required Reviewer.
 - **Server:** `~/apps/mollo-planer` ist ein Git-Checkout von `origin/main`. Die Datei `backend/.env` mit den Produktionswerten liegt dort mit Rechten `600`.
 - **Docroots:** `~/www/planer-test.example.com` ist das Frontend. `~/www/api.planer-test.example.com` ist ein eigener Ordner mit einer `index.php`, die auf `~/apps/mollo-planer/backend` zeigt, und der Laravel-`.htaccess` unter dem Webhoster-Block. Ändert sich `backend/public/index.php` im Repo, muss die Kopie im Docroot von Hand angepasst werden.
-- **PHP:** Die Standard-`php` des Servers ist 8.5, das Skript nutzt sie. `composer.json` verlangt PHP 8.5; ist `php` älter, bricht das Skript ab, bevor es etwas ändert.
+- **PHP:** Das Skript nimmt `DEPLOY_PHP` aus `backend/.env`; der volle Pfad (`/usr/local/php85/bin/php`) ist Pflicht. Ohne ihn gilt `php`, und das ist beim Deploy aus der CI die Standardversion des Servers, nicht 8.5 (`deploy-template.md`, Abschnitt 12). `composer.json` verlangt PHP 8.5; ist die Version älter, bricht das Skript ab, bevor es etwas ändert.
 
 ## Fehlersuche
 

@@ -1,35 +1,5 @@
+import type { Command } from '#layers/core/app/utils/commands'
 import { routeRight } from './route-rights'
-import { matchesSearch, normalizeText } from './text-search'
-
-/**
- * One entry of the command palette (docs/zen-modus.md §4.4). `right` is a system right (viewerRights, for example
- * USERS_MANAGE); an entry without it is for everybody. `visible` is for what only the page knows (a right in the
- * project, an archived project): the page gives a function that is true when the entry may show.
- */
-export interface Command {
-  id: string
-  label: string
-  icon?: string
-  right?: string | null
-  visible?: () => boolean
-  /** Words besides the label that find the entry */
-  keywords?: readonly string[]
-  group: 'hit' | 'action' | 'page' | 'project'
-  /** Hits of the search by reference (Auftrag 127): the reference at the right, a second line, a note */
-  ref?: string
-  detail?: string
-  note?: string
-  run: () => void | Promise<void>
-}
-
-/** Without the right the entry is not there, also not greyed out. */
-export function visibleCommands(commands: readonly Command[], can: (right: string) => boolean): Command[] {
-  return commands.filter(command => (command.right == null || can(command.right)) && (command.visible?.() ?? true))
-}
-
-export function filterCommands(commands: readonly Command[], query: string): Command[] {
-  return commands.filter(command => matchesSearch(query, [command.label, ...(command.keywords ?? [])]))
-}
 
 interface PageEntry {
   id: string
@@ -72,16 +42,14 @@ export function pageCommands(t: (key: string) => string, go: (to: string) => voi
   }))
 }
 
-/** The words that bring the zen entries to the top: from two letters of "zen", "ruhig", "calm", "stimmung" or "mood". */
-export function isZenQuery(query: string): boolean {
-  const word = normalizeText(query).trim()
-
-  return word.length >= 2 && ['zen', 'ruhig', 'calm', 'stimmung', 'mood'].some(candidate => candidate.startsWith(word))
+/** Signing out, from every page. */
+export function accountCommands(t: (key: string) => string, logout: () => void | Promise<void>): Command[] {
+  return [{ id: 'logout', label: t('auth.logout'), icon: 'right-from-bracket', group: 'action', run: () => logout() }]
 }
 
-/** The entries by their ids first, in the order given; the rest stays as it was. */
-export function withFirst<T extends { id: string }>(items: readonly T[], ids: readonly string[]): T[] {
-  const first = ids.flatMap(id => items.filter(item => item.id === id))
-
-  return [...first, ...items.filter(item => !ids.includes(item.id))]
+/** Every project of the person, alphabetical. */
+export function projectCommands(projects: readonly { id: string, name: string }[], go: (to: string) => void | Promise<void>): Command[] {
+  return [...projects]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(project => ({ id: `project-${project.id}`, label: project.name, icon: 'folder', group: 'project', run: () => go(`/projects/${project.id}`) }))
 }

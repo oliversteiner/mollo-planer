@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * A tool, described once (task 34): name, description, input schema and a handler that gets the PERSON and the
  * arguments. Two thin adapters offer it: the MCP server (routes/ai.php) and the Claude tool use of the assistant
- * (App\Assistant\ToolBridge). A new tool is written here and entered in ToolRegistry, nowhere else.
+ * (App\Assistant\ToolBridge). A new tool is written here and entered in App\Mcp\PlannerMcp, nowhere else.
  *
  * A tool acts through the app's GraphQL schema (or a service) as the given person, so every right and rule of the app
  * applies. It does not read the person from the request: the caller names them.

@@ -394,3 +394,15 @@ Nachbesserung (Auftrag 173, Branch `fix/deactivate-people-locks`): Neue Systemro
 ## Dokumente über den Connector (Auftrag 124 A, Branch `feature/mcp-documents`)
 
 Stand 2026-12-27: Vier Werkzeuge in `App\Tools` (für MCP und Assistent): `list_documents`, `get_document` (Abschnitte, ältere Fassungen), `create_document`, `update_document` (`base_revision` Pflicht, `append`). Rechte über `DocumentAccessService` und die bestehenden Mutationen; was die Person nicht lesen darf, antwortet wie «nicht gefunden». `GraphQLFailed` reicht die Codes `DOCUMENT_*` weiter. Freigeben, Übergeben und Löschen bleiben in der App. Teil B (Anhänge) wartet auf 67 A.
+
+## Kit-Grenze: Registrierungen (Lauf Kit, Aufträge 154 bis 157)
+
+Stand 2026-12-27: 154 A umgesetzt (Branch `refactor/kit-mcp-registration`). Das MCP-Gerüst ist neutral: Name, Version, Anweisungen und Werkzeuge meldet der Planer in `App\Mcp\PlannerMcp` bei `App\Core\Mcp\McpRegistry` an. Werkzeugliste und Anweisungen sind für Clients unverändert (`tests/Fixtures/mcp-tools-list.json`, `mcp-instructions-*.txt`). Grenze und Zahlen: `docs/kit-landkarte.md`.
+
+154 B umgesetzt (Branch `refactor/kit-menu-as-data`): Der Layer `frontend/layers/core` enthält die Schale (`AppShell`, `MenuNavigation`, `NavList`) und die Registrierung der Menüs (`registerMenu`, `useMenu`). Der Planer meldet seine Einträge, die Projektliste und das Benutzermenü in `plugins/menu.ts` an, die Rechte kommen weiter aus `utils/route-rights.ts`. Ein neuer Menüeintrag kommt in `plugins/menu.ts`. Test: `e2e/menue-als-daten.spec.ts` (Schnappschüsse je Rolle).
+
+155 umgesetzt (Branch `refactor/kit-zen-palette`): Suche (Befehlspalette) und Zen-Ansicht liegen im Layer `frontend/layers/core`. Der Planer meldet seine Einträge und die Suche nach Kennung in `plugins/commands.ts` an, die Inhaltsbereiche und Fokus-Ziele in `plugins/zen.ts`. Ein neuer Eintrag für jede Seite kommt in `utils/commands.ts`, einer für eine einzelne Seite weiter über `useCommands`. Test: `e2e/zen-und-palette.spec.ts`.
+
+156 umgesetzt (Branch `refactor/kit-split-schema`): Die Schema-Dateien sind geteilt in Basis (`backend/graphql/core/`), Identität (`identity/`) und Planer (die Dateien daneben). Der Planer ergänzt `User`, `Agent` und `Right` mit `extend`. Das gedruckte Schema ist byte-gleich. Ein Feld mit einem Typ des Planers kommt nie in `core/`; das prüft `tests/Architecture/SchemaBoundaryTest.php`.
+
+157 umgesetzt (Branch `refactor/kit-manual-detached`): Der Build des Handbuchs (`frontend/scripts/manual/`) kennt den Planer nicht mehr. Bereiche, Titel und Quellen des Inventars stehen in `handbuch/config.mjs`, der Markdown-Parser liegt beim Build, und die Hilfe liest die Art eines Rechts aus der Registrierung. Die Ausgabe ist byte-gleich.

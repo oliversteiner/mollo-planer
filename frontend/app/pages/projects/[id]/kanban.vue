@@ -8,7 +8,7 @@ import type { KanbanFilterInput, TaskStatus } from '~/graphql/generated/graphql'
 import { projectTodosQuery } from '~/graphql/project'
 import { deleteTaskMutation, projectMembersQuery, TASK_STATUSES, taskQuery } from '~/graphql/task'
 import { BY_DATE, findCard, firstPlace, type NewRow, type Place } from '~/utils/kanban'
-import type { Command } from '~/utils/commands'
+import type { Command } from '#layers/core/app/utils/commands'
 import { STATUS_ICONS } from '~/utils/status'
 
 const { t } = useI18n()

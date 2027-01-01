@@ -9,3 +9,10 @@ export const permissionMatrixQuery = graphql(`
     }
   }
 `)
+
+/** The rights of the whole app, as the base and the app register them (the others hold within a project). */
+export const systemRightsQuery = graphql(`
+  query SystemRights {
+    rights(scope: SYSTEM)
+  }
+`)

@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { useQuery } from '@vue/apollo-composable'
-import type { NavItem } from '~/components/NavList.vue'
-import { proposalsForMeQuery } from '~/graphql/ideas'
-import { trashQuery } from '~/graphql/trash'
 import versionData from '~/data/versions.json'
-import { routeRight } from '~/utils/route-rights'
 import { currentVersion, type VersionFile, versionNumber } from '~/utils/versions'
 import { buildLabel, builtAtLabel, environmentLabel } from '~/utils/build-info'
 
 /**
- * App shell on <wa-page>: the navigation is a sidebar on wide screens and a
- * drawer (with its own hamburger button) on narrow ones.
+ * The frame of the planner: the shell of the kit (layers/core, AppShell) with what belongs to this app in its slots. The
+ * entries of the menus are registered in plugins/menu.ts.
  */
 const { t, localeProperties } = useI18n()
-const { viewer, can, logout, testEnvironment } = useViewer()
+const { viewer, can, testEnvironment } = useViewer()
 const { calm } = useViewMode()
 const zen = useZen()
+const zenTitle = useZenTitle()
 const route = useRoute()
 const palette = useCommandPalette()
 
@@ -65,114 +61,15 @@ const buildEnvironment = computed(() => environmentLabel(buildInfo.value?.enviro
 onMounted(() => {
   void loadBuildInfo()
 })
-
-/** A menu entry is shown when its route needs no right or the viewer has it (utils/route-rights.ts). */
-function allowed(item: NavItem): boolean {
-  const right = routeRight(item.to)
-
-  return right === null || can(right)
-}
-
-/** Deleted projects the viewer may bring back: „Papierkorb“ shows when there are some, or always with projects.manageAny. */
-const { result: deletedProjects } = useQuery(trashQuery, { projectId: null }, { fetchPolicy: 'cache-and-network' })
-const withTrash = computed(() => can('PROJECTS_MANAGE_ANY') || (deletedProjects.value?.trash.length ?? 0) > 0)
-
-/** Open proposals of agents for the viewer: the pill at «Ideen» (the Ideas page refetches it after adopting or discarding). */
-const { result: proposals } = useQuery(proposalsForMeQuery, null, { fetchPolicy: 'cache-and-network' })
-const openProposals = computed(() => proposals.value?.me?.openProposalsForMe ?? 0)
-
-const mainItems = computed<NavItem[]>(() => [
-  { label: t('nav.dashboard'), icon: 'gauge-high', to: '/', exact: true },
-  { label: t('nav.projects'), icon: 'folder-open', to: '/projects', exact: true },
-  { label: t('nav.myTasks'), icon: 'list-check', to: '/my-tasks' },
-  { label: t('nav.assistant'), icon: 'wand-magic-sparkles', to: '/assistant' },
-  { label: t('nav.ideas'), icon: 'lightbulb', to: '/ideas', count: openProposals.value, countLabel: t('ideas.menuLabel', { count: openProposals.value }, openProposals.value) }
-].filter(allowed))
-
-/**
- * The section "Billing" (Auftrag 39), only with billing.manage. Offers and orders come later as further entries,
- * under /billing as well.
- */
-const billingItems = computed<NavItem[]>(() => [
-  { label: t('nav.invoices'), icon: 'file-invoice-dollar', to: '/billing/invoices' },
-  { label: t('nav.billable'), icon: 'list-check', to: '/billing/billable' },
-  { label: t('nav.customers'), icon: 'address-book', to: '/billing/customers' },
-  { label: t('nav.billingSettings'), icon: 'sliders', to: '/billing/settings' }
-].filter(allowed))
-
-/** The section "System": the database documentation (admins), the status and the version (everyone), then administration. */
-const adminItems = computed<NavItem[]>(() => [
-  { label: t('nav.database'), icon: 'database', to: '/system/db' },
-  { label: t('nav.status'), icon: 'heart-pulse', to: '/system/status' },
-  { label: t('nav.version'), icon: 'code-branch', to: '/system/version' },
-  { label: t('nav.users'), icon: 'users', to: '/admin/users' },
-  { label: t('nav.agents'), icon: 'robot', to: '/admin/agents' },
-  { label: t('nav.roles'), icon: 'user-shield', to: '/admin/roles' },
-  { label: t('nav.templates'), icon: 'copy', to: '/templates' },
-  // Auftrag 114: the trash lives in "Administration"; who sees it is unchanged (withTrash).
-  ...(withTrash.value ? [{ label: t('nav.trash'), icon: 'trash-can', to: '/trash' }] : []),
-  { label: t('nav.appSettings'), icon: 'sliders', to: '/admin/settings' },
-  { label: t('nav.oauthClients'), icon: 'key', to: '/admin/oauth-clients' }
-].filter(allowed))
-
-function onUserMenu(event: CustomEvent<{ item: { value: string } }>): void {
-  if (event.detail.item.value === 'profile') {
-    void navigateTo('/profile')
-  } else if (event.detail.item.value === 'help') {
-    void navigateTo('/help')
-  } else if (event.detail.item.value === 'logout') {
-    void logout()
-  }
-}
-
-/**
- * The mobile navigation drawer of wa-page does not give the focus back to its
- * toggle button when it closes (Escape, click outside, or a link). The drawer
- * reports its hiding to wa-page; the event comes from inside the page's shadow
- * DOM, so its target is the page itself. Then the focus goes back to the toggle.
- */
-function returnFocusToNavigationToggle(event: Event): void {
-  const page = event.currentTarget as HTMLElement
-
-  if (event.target !== page) {
-    return
-  }
-
-  page.shadowRoot?.querySelector<HTMLElement>('[part~="navigation-toggle"]')?.focus()
-}
-
-/**
- * On narrow screens the navigation is a drawer that stays open after a link was chosen (Auftrag 95). It closes
- * when the route changes (main menu, projects, administration, user menu) and when the link of the current page
- * is chosen again (no route change then). wa-page closes it; the focus goes back to the toggle (see above).
- */
-const page = useTemplateRef<HTMLElement & { hideNavigation: () => void }>('page')
-
-watch(() => route.fullPath, () => page.value?.hideNavigation())
-
-function closeNavigationOnLink(event: MouseEvent): void {
-  if ((event.target as HTMLElement).closest('a[href]')) {
-    page.value?.hideNavigation()
-  }
-}
 </script>
 
 <template>
-  <wa-page
-    ref="page"
-    mobile-breakpoint="1024px"
-    class="app-shell"
-    @wa-after-hide="returnFocusToNavigationToggle"
-    @click="skipToContent"
+  <AppShell
+    :can="can"
+    :account="viewer?.email"
   >
-    <span slot="skip-to-content">{{ t('nav.skipToContent') }}</span>
-
-    <!-- The header bar: search (the magnifier) and Zen. Zen has its own frame, so it is hidden there. -->
-    <div
-      slot="header"
-      class="app-topbar"
-      data-zen="hide"
-    >
+    <!-- The header bar: search (the magnifier) and Zen. -->
+    <template #topbar>
       <wa-badge
         v-if="testEnvironment"
         variant="warning"
@@ -207,112 +104,29 @@ function closeNavigationOnLink(event: MouseEvent): void {
           aria-hidden="true"
         >{{ t('zen.name') }}</span>
       </wa-button>
-    </div>
+    </template>
 
-    <div
-      slot="navigation-header"
-      class="app-header"
-      data-zen="hide"
-    >
+    <template #brand>
       <NuxtLink
         to="/"
         class="app-name"
       >
         <AppLogo />
       </NuxtLink>
-    </div>
+    </template>
 
-    <div
-      slot="navigation"
-      class="app-navigation"
-      data-zen="hide"
-      @click="closeNavigationOnLink"
-    >
-      <NavList
-        :items="mainItems"
-        :label="t('nav.main')"
-      />
-      <SidebarProjectList />
-      <wa-details
-        v-if="billingItems.length"
-        class="app-admin"
-        appearance="plain"
-      >
-        <span
-          slot="summary"
-          class="app-heading"
-        >{{ t('nav.billing') }}</span>
-        <NavList
-          :items="billingItems"
-          :label="t('nav.billing')"
-        />
-      </wa-details>
-      <!-- Closed by default; the user opens it with the summary. -->
-      <wa-details
-        v-if="adminItems.length"
-        class="app-admin"
-        appearance="plain"
-      >
-        <span
-          slot="summary"
-          class="app-heading"
-        >{{ t('nav.admin') }}</span>
-        <NavList
-          :items="adminItems"
-          :label="t('nav.admin')"
-        />
-      </wa-details>
-    </div>
-
-    <div
-      slot="navigation-footer"
-      class="app-footer"
-      data-zen="hide"
-    >
-      <wa-dropdown
+    <template #account>
+      <UserLine
         v-if="viewer"
-        placement="top-start"
-        @wa-select="onUserMenu"
-      >
-        <wa-button
-          slot="trigger"
-          appearance="plain"
-          variant="neutral"
-          with-caret
-          class="user-menu-button"
-          :aria-label="t('auth.userMenu')"
-        >
-          <UserLine
-            :name="viewer.name"
-            :src="viewer.avatarUrl"
-            :description="viewer.email"
-            :detail="roleName(viewer.role)"
-            size="sm"
-          />
-        </wa-button>
-        <h3>{{ viewer.email }}</h3>
-        <wa-dropdown-item value="profile">
-          <wa-icon
-            slot="icon"
-            name="user-gear"
-          ></wa-icon>
-          {{ t('profile.title') }}
-        </wa-dropdown-item>
-        <wa-dropdown-item value="help">
-          <wa-icon
-            slot="icon"
-            name="circle-question"
-          ></wa-icon>
-          {{ t('help.title') }}
-        </wa-dropdown-item>
-        <wa-dropdown-item value="logout">
-          <wa-icon
-            slot="icon"
-            name="right-from-bracket"
-          ></wa-icon>
-          {{ t('auth.logout') }}
-        </wa-dropdown-item>
-      </wa-dropdown>
+        :name="viewer.name"
+        :src="viewer.avatarUrl"
+        :description="viewer.email"
+        :detail="roleName(viewer.role)"
+        size="sm"
+      />
+    </template>
+
+    <template #meta>
       <div
         v-if="appVersion"
         class="app-meta"
@@ -348,42 +162,32 @@ function closeNavigationOnLink(event: MouseEvent): void {
         href="/mcp/"
         class="app-mcp-link"
       >MCP</a>
-    </div>
+    </template>
 
-    <main
-      id="main-content"
-      tabindex="-1"
-    >
-      <ZenShell />
-      <slot />
-    </main>
-    <p
-      class="wa-visually-hidden"
-      role="status"
-      aria-live="polite"
-    >
-      {{ announcement }}
-    </p>
+    <ZenShell :title="zenTitle" />
+    <slot></slot>
 
-    <PasswordPromptModal />
-    <LazyProjectCreateModal
-      v-if="projectCreateBuilt"
-      v-model:open="projectCreate.open.value"
-    />
-    <CommandPalette />
-    <ZenMoodDrawer />
-  </wa-page>
+    <template #after>
+      <p
+        class="wa-visually-hidden"
+        role="status"
+        aria-live="polite"
+      >
+        {{ announcement }}
+      </p>
+
+      <PasswordPromptModal />
+      <LazyProjectCreateModal
+        v-if="projectCreateBuilt"
+        v-model:open="projectCreate.open.value"
+      />
+      <CommandPalette :can="can" />
+      <ZenMoodDrawer />
+    </template>
+  </AppShell>
 </template>
 
 <style scoped>
-.app-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-2xs) var(--wa-space-m);
-}
-
 /* The band of the test environment stands at the left edge of the bar, the buttons stay at the right. */
 .app-test-badge {
   margin-inline-end: auto;
@@ -394,32 +198,6 @@ function closeNavigationOnLink(event: MouseEvent): void {
   .app-topbar-label {
     display: none;
   }
-}
-
-/*
- * The sidebar stands out: it keeps the surface of cards and panels, the
- * content area behind the pages is one step lower.
- */
-.app-shell {
-  --menu-width: 16rem;
-
-  background-color: var(--wa-color-surface-lowered);
-}
-
-/* On small screens the navigation is a drawer: no column may stay reserved for it. */
-.app-shell[view='mobile'] {
-  --menu-width: auto;
-}
-
-.app-shell::part(menu) {
-  background-color: var(--wa-color-surface-default);
-  border-inline-end: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
-}
-
-/* The logo sits in the middle of the header of the sidebar. */
-.app-header {
-  display: flex;
-  justify-content: center;
 }
 
 /* Logo in the colour of the brand: the colour of the SVG in light mode, a lighter shade in dark mode. */
@@ -436,64 +214,6 @@ function closeNavigationOnLink(event: MouseEvent): void {
 .app-name:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-offset);
-}
-
-.app-navigation {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xl);
-}
-
-/*
- * A short window: the navigation scrolls on its own, between the header and the user menu. No section shrinks to
- * nothing (the projects did) and none slides under the user menu (Auftrag 39, with the section «Abrechnung»).
- */
-.app-navigation {
-  min-block-size: 0;
-  overflow-y: auto;
-}
-
-.app-navigation > * {
-  flex-shrink: 0;
-}
-
-.app-heading {
-  margin: 0;
-  padding: 0 var(--wa-space-s);
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-xs);
-  font-weight: var(--wa-font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.app-admin {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
-}
-
-/* In the drawer (small screens) the footer is placed at the right; it takes the whole width. */
-.app-footer {
-  flex: 1;
-  inline-size: 100%;
-}
-
-.user-menu-button {
-  inline-size: 100%;
-  text-align: start;
-}
-
-/* Avatar, name and second line from the left; the caret stays at the right. */
-.user-menu-button::part(base) {
-  justify-content: flex-start;
-}
-
-.user-menu-button::part(label) {
-  display: flex;
-  flex: 1;
-  min-inline-size: 0;
-  text-align: start;
 }
 
 /* One quiet line under the user menu: the version (link to the version page) left, MCP right. */
@@ -548,23 +268,5 @@ function closeNavigationOnLink(event: MouseEvent): void {
 .app-mcp-link:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: var(--wa-focus-ring-offset);
-}
-
-wa-dropdown:has(> .user-menu-button) {
-  display: block;
-  inline-size: 100%;
-}
-
-/*
- * wa-page gives a slotted <main> a large padding (--wa-space-3xl). The pages
- * bring their own spacing (PageFrame), and a page that fills the screen must
- * not get taller than it, so the padding goes.
- */
-main {
-  padding: 0;
-}
-
-main:focus {
-  outline: none;
 }
 </style>

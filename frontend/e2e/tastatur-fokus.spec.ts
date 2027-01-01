@@ -581,7 +581,7 @@ test('Bildschirmfotos des Fokusrings, hell und dunkel', async ({ page }) => {
     ['projekt-reiter-aktiv', `/projects/${project}/members`, p => p.locator('a.project-tab', { hasText: 'Mitglieder' }).first()],
     ['projekt-reiter', `/projects/${project}/members`, p => p.locator('a.project-tab', { hasText: 'Milestones' }).first()],
     ['tabelle-rollbar', '/system/rechte', p => p.locator('.rights-matrix-scroll').first()],
-    ['seitenleiste-projekt', '/', p => p.locator('.sidebar-project-list a').first()],
+    ['seitenleiste-projekt', '/', p => p.locator('.sidebar-list-entries a').first()],
     ['chat-verlauf', '/assistant', p => p.locator('.chat-log').first()],
     ['reiter-rechte', '/system/rechte', p => p.locator('wa-tab').nth(1)]
   ]

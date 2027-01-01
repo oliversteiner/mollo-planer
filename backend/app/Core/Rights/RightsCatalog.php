@@ -6,8 +6,7 @@ use InvalidArgumentException;
 
 /**
  * Every right there is: those of the base (CoreRight) and those the app registers (Auftrag 125, K2b). The app binds
- * one catalog in its service provider; App\Support\Rights reads it. The order is the one of the settings page and of
- * the GraphQL enum Right.
+ * one catalog in its service provider; App\Support\Rights reads it. The order is the one of the settings page.
  *
  * The base also needs to know four rights of the app by what they mean, not by name: seeing every area, managing
  * every area, deleting an area (who may delete it keeps it alive), and creating one (who may choose its members).

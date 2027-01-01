@@ -93,7 +93,7 @@ Person gelten dann zusätzlich.
     `ch.mollo.planer:/oauth/callback`) nur für öffentliche Clients. Keine Platzhalter, kein Fragment, keine Zugangsdaten in der Adresse.
   - Anlegen und Widerrufen verlangen eine frische Passwortbestätigung. Widerrufen sperrt den Client und widerruft alle seine
     Zugänge und Refresh-Tokens. Beides steht im Log (wer, welcher Client, nie ein Geheimnis).
-  - GraphQL: `oauthClients`, `createOAuthClient`, `revokeOAuthClient` (`backend/graphql/identity.graphql`).
+  - GraphQL: `oauthClients`, `createOAuthClient`, `revokeOAuthClient` (`backend/graphql/identity/identity.graphql`).
 
 ## Sicherheit (was erzwungen ist)
 

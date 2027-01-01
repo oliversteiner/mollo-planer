@@ -1,0 +1,14 @@
+- navigation "Abrechnung":
+  - list:
+    - listitem:
+      - link "Rechnungen":
+        - /url: /billing/invoices
+    - listitem:
+      - link "Verrechenbar":
+        - /url: /billing/billable
+    - listitem:
+      - link "Kunden":
+        - /url: /billing/customers
+    - listitem:
+      - link "Einstellungen":
+        - /url: /billing/settings

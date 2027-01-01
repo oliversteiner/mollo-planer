@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 /**
  * The border between the kit and the planner in the frontend (Auftrag 123, docs/kit-landkarte.md): files of the kit
  * layer import nothing of the app, neither through `~/` or `@/` (in a layer they point at the app) nor through a
- * relative path out of the layer. The layer comes with K4; until then the check is skipped.
+ * relative path out of the layer.
  */
 const layer = join(dirname(fileURLToPath(import.meta.url)), '../../layers/core')
 
@@ -47,9 +47,10 @@ describe('kit border in the frontend', () => {
     ])
   })
 
-  it.skipIf(!existsSync(layer))('layers/core imports nothing of the app (applies from K4)', () => {
+  it('layers/core imports nothing of the app', () => {
     const found = filesIn(layer).flatMap(file => importsOfTheApp(layer, file, readFileSync(file, 'utf8')))
 
+    expect(filesIn(layer).length).toBeGreaterThan(0)
     expect(found).toEqual([])
   })
 })

@@ -972,6 +972,7 @@
       "scan": "Scanne den QR-Code mit deiner App und gib dann den angezeigten Code ein.",
       "qrAlt": "QR-Code für die Authenticator-App",
       "manual": "Ohne Kamera: Gib in der App diesen Schlüssel ein:",
+      "copyKey": "Schlüssel kopieren",
       "confirm": "Bestätigen",
       "enabled": "Die Authenticator-App ist eingerichtet.",
       "remove": "App entfernen",

@@ -1,53 +1,17 @@
-/**
- * The area Zen starts with (docs/zen-modus.md §4.4). Content areas are the pages with work in them: the dashboard,
- * my tasks, ideas, the assistant, and in a project the timeline, the kanban, the todos and the documents (list, one document, its history). Zen starts with the page
- * the person is on if it is a content area (an open task or todo stays, it is the same page); on any other page
- * (settings, members, templates, trash, admin, profile, system) with the content area last visited on this device
- * (cookie `zen_area`), and without one with "Meine Tasks".
- */
-const CONTENT = [/^\/$/, /^\/my-tasks$/, /^\/ideas$/, /^\/assistant$/, /^\/projects\/[^/]+$/, /^\/projects\/[^/]+\/(kanban|todos|documents)$/, /^\/projects\/[^/]+\/documents\/[^/]+(\/history)?$/]
-
-/** The help stays where it is in Zen (it is read, not left); it is not a work area, so it is never remembered for Zen. */
-const HELP = /^\/help(\/[^/]+)?$/
-
-export const FALLBACK_AREA = '/my-tasks'
-
-/** A path without query and trailing slash. */
-export function cleanPath(path: string): string {
-  const bare = (path.split(/[?#]/)[0] ?? '').replace(/\/+$/, '')
-
-  return bare === '' ? '/' : bare
-}
-
-export function isContentArea(path: string): boolean {
-  const clean = cleanPath(path)
-
-  return CONTENT.some(pattern => pattern.test(clean))
-}
+import { cleanPath, type ZenAreas } from '#layers/core/app/utils/zen-areas'
 
 /**
- * @param current  The path of the page now
- * @param remembered  The path in the cookie `zen_area`, if any
- * @param allowed  Whether the person may see a path (the right of the page, the project exists for them)
+ * The areas of the planner Zen starts with (docs/zen-modus.md §4.4), registered in plugins/zen.ts: the dashboard, my tasks,
+ * ideas, the assistant, and in a project the timeline, the kanban, the todos and the documents (list, one document, its
+ * history). An open task or todo stays, it is the same page. Without a remembered area it is "Meine Tasks".
  */
-export function chooseZenArea(current: string, remembered: string | null | undefined, allowed: (path: string) => boolean): string {
-  if (isContentArea(current) || HELP.test(cleanPath(current))) {
-    return cleanPath(current)
-  }
-
-  if (remembered && isContentArea(remembered) && allowed(cleanPath(remembered))) {
-    return cleanPath(remembered)
-  }
-
-  return FALLBACK_AREA
-}
-
-/**
- * What is remembered of a content area (cookie `zen_area`): one document and its history are remembered as the list
- * of documents, because the document may be gone the next day.
- */
-export function rememberedArea(path: string): string {
-  return cleanPath(path).replace(/^(\/projects\/[^/]+\/documents)\/[^/]+(?:\/history)?$/, '$1')
+export const plannerZenAreas: ZenAreas = {
+  content: [/^\/$/, /^\/my-tasks$/, /^\/ideas$/, /^\/assistant$/, /^\/projects\/[^/]+$/, /^\/projects\/[^/]+\/(kanban|todos|documents)$/, /^\/projects\/[^/]+\/documents\/[^/]+(\/history)?$/],
+  // The help stays where it is in Zen (it is read, not left); it is not a work area, so it is never remembered for Zen.
+  stay: [/^\/help(\/[^/]+)?$/],
+  fallback: '/my-tasks',
+  // One document and its history are remembered as the list of documents, because the document may be gone the next day.
+  remember: path => path.replace(/^(\/projects\/[^/]+\/documents)\/[^/]+(?:\/history)?$/, '$1')
 }
 
 /** The project id in a project path, or null. */

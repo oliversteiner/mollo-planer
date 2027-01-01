@@ -15,9 +15,6 @@ const systemAliases: Record<string, string> = {
   'play-circle': 'circle-play'
 }
 
-/** Same format as the server rule FontAwesomeIconRule. */
-export const iconNameFormat = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
 /** Folder of the catalogue with the version: `${baseURL}icons/${iconVersion}/`; the SVGs are in its subfolder <style>. */
 export function iconBaseUrl(baseURL: string, iconVersion: string): string {
   return `${baseURL}icons/${iconVersion}/`

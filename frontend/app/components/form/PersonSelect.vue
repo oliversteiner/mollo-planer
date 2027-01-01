@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { matchesSearch } from '~/utils/text-search'
+import { matchesSearch } from '#layers/core/app/utils/text-search'
 
 /** One person to choose. A person with a reason is shown but cannot be chosen. */
 export interface PersonOption {

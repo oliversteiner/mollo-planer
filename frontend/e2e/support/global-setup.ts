@@ -19,8 +19,9 @@ export default function globalSetup(): void {
     mkdirSync(join(STORAGE, folder), { recursive: true })
   }
 
-  // The backend of these tests must use the database file of the tests, whatever backend/.env says.
-  const used = execFileSync('php', ['artisan', 'tinker', '--execute=echo "DB:" . config("database.default") . "|" . config("database.connections.sqlite.database");'], {
+  // The backend of these tests must use the database file of the tests, whatever backend/.env says. Asked of the
+  // connection itself (it does not connect for that), because a DB_URL wins over the settings (Auftrag 171).
+  const used = execFileSync('php', ['artisan', 'tinker', '--execute=echo "DB:" . DB::connection()->getDriverName() . "|" . DB::connection()->getDatabaseName();'], {
     cwd: '../backend',
     env: { ...process.env, ...backendEnv },
     encoding: 'utf8'

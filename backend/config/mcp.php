@@ -1,8 +1,8 @@
 <?php
 
 /*
- * MCP server and its OAuth (docs/oauth-sso.md, docs/claude-connector.md). Only what the planer sets; the rest comes
- * from the package.
+ * MCP server and its OAuth (docs/oauth-sso.md, docs/claude-connector.md). Only the defaults of the framework: name,
+ * instructions and tools of the server are registered by the app (App\Core\Mcp\McpRegistry).
  */
 return [
     /*

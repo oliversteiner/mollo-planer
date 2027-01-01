@@ -4,7 +4,8 @@ import withNuxt from './.nuxt/eslint.config.mjs'
 export default withNuxt(
   {
     // Written by GraphQL Code Generator ("npm run codegen"), not by hand.
-    ignores: ['app/graphql/generated/**']
+    // The pages of the example app of the manual only stand for their routes.
+    ignores: ['app/graphql/generated/**', 'tests/fixtures/manual/**/*.vue']
   },
   {
     rules: {

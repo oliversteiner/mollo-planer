@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/planer/**'
       - 'spec/**'
+      - 'frontend/scripts/manual/**'
       - 'backend/app/Mcp/**'
       - 'backend/app/Planer/**'
       - '.github/workflows/tools.yml'

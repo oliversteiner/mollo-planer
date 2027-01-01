@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchesSearch, normalizeText } from '../../app/utils/text-search'
+import { matchesSearch, normalizeText } from '../../layers/core/app/utils/text-search'
 
 /** The person selection (PersonSelect) filters names with this search. */
 describe('search in names', () => {

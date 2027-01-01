@@ -1,0 +1,144 @@
+# Basis: Konten, Zugänge für Claude, Auswahl von Personen
+#
+# Die Anmeldung (2FA, Passkeys, Freigabe) ergänzt identity/identity.graphql, was die App zu einem Konto hat, ergänzt
+# sie selbst mit `extend type User` (im Planer: account.graphql).
+
+"Tätigkeit eines Benutzers (zum Beispiel Designer). Nur zur Anzeige, sie gibt keine Rechte."
+enum UserActivity {
+  DESIGNER @enum(value: "designer")
+  ENTWICKLUNG @enum(value: "entwicklung")
+  TESTER @enum(value: "tester")
+  CONTENT @enum(value: "content")
+  TECHNIK @enum(value: "technik")
+  VOLUNTEER @enum(value: "volunteer")
+}
+
+"Eine Person mit Zugang. Anlegen und Löschen nur durch Admins."
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  "Globale Berechtigungsrolle, unabhängig von Projekten"
+  role: Role!
+  "Tätigkeit, zum Beispiel Designer. Nur zur Anzeige."
+  activity: UserActivity
+  "Will diese Person E-Mail-Benachrichtigungen? Standard: ja. Ändern nur sie selbst."
+  notifyByEmail: Boolean! @rename(attribute: "notify_by_email")
+  "Adresse des Avatarbilds (500 x 500 Pixel, WebP). null = kein Bild, das Frontend zeigt dann zum Beispiel die Initialen."
+  avatarUrl: String @rename(attribute: "avatar_url")
+  "Zugänge für Claude (MCP), neueste zuerst. Nur für dich selbst; bei einem Agent-Konto auch für Admins (users.manage), sonst null. Nie der Wert."
+  apiTokens: [ApiToken!] @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@apiTokens")
+  createdAt: DateTime! @rename(attribute: "created_at")
+  "Konto eines Agenten (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors (Befehl app:user-token)."
+  isAgent: Boolean! @rename(attribute: "is_agent")
+  "Darf das Konto hinein? false: deaktiviert; es bekommt keine neuen Tasks, Daten und Mitgliedschaften bleiben."
+  isActive: Boolean! @rename(attribute: "active")
+  "Seit wann das Konto deaktiviert ist, null = aktiv. Nur für Admins (users.manage), sonst null."
+  deactivatedAt: DateTime @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@deactivatedAt")
+}
+
+"Ein persönlicher Zugang für Claude (MCP-Server unter /mcp). Er handelt mit deinen Rechten."
+type ApiToken {
+  id: ID!
+  name: String!
+  createdAt: DateTime! @rename(attribute: "created_at")
+  "null, solange er noch nie benutzt wurde"
+  lastUsedAt: DateTime @rename(attribute: "last_used_at")
+  expiresAt: DateTime @rename(attribute: "expires_at")
+}
+
+"Ein neu erzeugter Zugang. Den Klartext gibt es nur in dieser Antwort."
+type NewApiToken {
+  token: ApiToken!
+  plainTextToken: String!
+}
+
+"Eine Person für die Auswahl von Mitgliedern: nur Name und Bild, ohne E-Mail und Sicherheitsstatus."
+type MemberCandidate {
+  id: ID!
+  name: String!
+  avatarUrl: String
+  "Schon Mitglied des Projekts (nur mit projectId, sonst false)"
+  isMember: Boolean!
+  "Konto eines Agenten (Claude): in der Auswahl mit dem Kennzeichen «Agent»"
+  isAgent: Boolean!
+}
+
+input CreateUserInput {
+  name: String! @rules(apply: ["min:2", "max:120"])
+  email: String! @rules(apply: ["email", "unique:users,email", "App\\Rules\\NoAgentIdentifier"])
+  "Schlüssel einer Systemrolle (siehe roles). Ohne Angabe: die Standardrolle."
+  role: String @rules(apply: ["max:64"])
+  activity: UserActivity
+}
+
+input UpdateUserInput {
+  name: String @rules(apply: ["min:2", "max:120"])
+  email: String @rules(apply: ["email"])
+  "Schlüssel einer Systemrolle (siehe roles)"
+  role: String @rules(apply: ["max:64"])
+  activity: UserActivity
+}
+
+type Query @guard {
+  "Der angemeldete Benutzer"
+  me: User! @auth
+
+  "Alle Benutzer. Nur für Benutzerverwaltung (Rolle Admin)."
+  users: [User!]! @can(ability: "viewAny", model: "App\\Models\\User") @all
+  "Personen, die in ein Projekt aufgenommen werden können (alle freigegebenen, nach Name). Mit projectId: Recht members.manage in diesem Projekt; ohne: Recht projects.create. Sonst leer."
+  memberCandidates(projectId: ID): [MemberCandidate!]! @field(resolver: "App\\GraphQL\\Queries\\MemberCandidates")
+}
+
+type Mutation @guard {
+  # Benutzer: nur Admins. Neue Benutzer bekommen eine Einladungsmail
+  # mit Link zum Setzen des Passworts.
+  createUser(input: CreateUserInput! @spread): User!
+    @can(ability: "create", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\CreateUser")
+  "Ein Admin kann sich die Admin-Rolle nicht selbst entziehen. Eine geänderte E-Mail darf noch nicht vergeben sein."
+  updateUser(id: ID!, input: UpdateUserInput! @spread): User!
+    @can(ability: "update", find: "id", injectArgs: true)
+    @validator
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateUser")
+  deleteUser(id: ID!): User!
+    @can(ability: "delete", find: "id")
+    @validator
+    @field(resolver: "App\\GraphQL\\Mutations\\DeleteUser")
+  "Deaktiviert eine Person: Sitzungen, Zugänge und Reset-Links enden sofort, sie kommt nirgends mehr hinein. Daten, Mitgliedschaften, Passkeys und 2FA bleiben. Recht users.manage und frische Passwortbestätigung; nicht das eigene Konto (OWN_ACCOUNT), nicht die letzte aktive Person mit users.manage oder roles.manage (LAST_ADMIN), kein Agent (AGENT_ACCOUNT, dafür deactivateAgent)."
+  deactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@deactivate")
+  "Hebt die Sperre auf: Die Person meldet sich wieder mit Passwort und bestehendem zweitem Faktor an. Widerrufene Zugänge bleiben widerrufen. Recht users.manage und frische Passwortbestätigung."
+  reactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@reactivate")
+  "Schaltet die E-Mail-Benachrichtigungen für dich selbst an oder aus"
+  updateMyNotifications(notifyByEmail: Boolean!): User!
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyNotifications")
+
+  "Setzt dein Avatarbild: JPG oder PNG, höchstens 5 MB. Es wird quadratisch auf 500 x 500 Pixel zugeschnitten."
+  updateMyAvatar(avatar: Upload!): User!
+    @validator
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyAvatar")
+  "Entfernt ein Avatarbild: dein eigenes, als Admin auch das einer anderen Person."
+  deleteUserAvatar(id: ID!): User!
+    @can(ability: "deleteAvatar", find: "id")
+    @field(resolver: "App\\GraphQL\\Mutations\\DeleteUserAvatar")
+
+  "Erzeugt einen Zugang für Claude (MCP), 90 Tage gültig. Den Klartext gibt es nur in der Antwort."
+  createApiToken(name: String! @rules(apply: ["min:2", "max:60"])): NewApiToken!
+    @field(resolver: "App\\GraphQL\\Mutations\\CreateApiToken")
+  "Widerruft einen eigenen Zugang für Claude. null, wenn es ihn nicht (mehr) gibt."
+  deleteApiToken(id: ID!): ApiToken
+    @field(resolver: "App\\GraphQL\\Mutations\\DeleteApiToken")
+
+  "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage oder agents.manage und frischer Passwortbestätigung; nicht für deaktivierte Agenten (AGENT_DEACTIVATED). Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
+  createAgentToken(userId: ID!, name: String! @rules(apply: ["min:2", "max:60"])): NewApiToken!
+    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\CreateAgentToken")
+  "Widerruft einen Zugang eines Agent-Kontos. null, wenn er nicht zu diesem Agenten gehört. Gleiche Voraussetzungen wie createAgentToken."
+  revokeAgentToken(userId: ID!, tokenId: ID!): ApiToken
+    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\RevokeAgentToken")
+}

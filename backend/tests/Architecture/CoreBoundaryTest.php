@@ -17,10 +17,10 @@ use Symfony\Component\Finder\Finder;
 class CoreBoundaryTest extends TestCase
 {
     /**
-     * Namespaces of the kit that are built new after the map (search, push, activity log, admin tools): they start
+     * Namespaces of the kit that are built new after the map (search, push, activity log, admin tools, MCP): they start
      * clean and get no exceptions. A namespace that does not exist yet is skipped.
      */
-    private const array CLEAN_NAMESPACES = ['Search', 'Push', 'Activity', 'Admin'];
+    private const array CLEAN_NAMESPACES = ['Search', 'Push', 'Activity', 'Admin', 'Mcp'];
 
     public function test_core_imports_nothing_of_the_planner_beyond_the_known_exceptions(): void
     {
