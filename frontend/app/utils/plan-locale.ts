@@ -2,7 +2,7 @@
 export type PlanLocale = 'DE' | 'EN'
 
 /**
- * The language a new project starts with: that of the interface (Auftrag 170). planer-v2 knows German and English
+ * The language a new project or template starts with: that of the interface (Auftrag 170). planer-v2 knows German and English
  * only, every other language of the interface gets English.
  */
 export function suggestPlanLocale(interfaceLocale: string): PlanLocale {

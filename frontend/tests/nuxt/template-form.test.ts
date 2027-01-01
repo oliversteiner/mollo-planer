@@ -92,6 +92,27 @@ describe('TemplateFormModal', () => {
     expect(languageSelect(edit)).toBeUndefined()
   })
 
+  it.each([['en', 'EN'], ['de', 'DE']] as const)('suggests the language of the interface (%s) for a new template, also when it is opened again', async (ui, expected) => {
+    await useNuxtApp().$i18n.setLocale(ui)
+    const form = await mountSuspended(TemplateFormModal, { props: { target: null } })
+    const send = async () => {
+      createTemplate.mockClear()
+      await form.find('form').trigger('submit')
+      await flushPromises()
+
+      return createTemplate.mock.calls[0]?.[0].input.locale
+    }
+
+    await form.setProps({ target: {} })
+    expect(await send()).toBe(expected)
+
+    // A template in the other language looked at in between does not leave its language behind.
+    await form.setProps({ target: { template: { ...template, locale: ui === 'de' ? 'en' : 'de' } } })
+    await form.setProps({ target: {} })
+    expect(await send()).toBe(expected)
+    await useNuxtApp().$i18n.setLocale('de')
+  })
+
   it('shows what the server refuses at the label', async () => {
     updateTemplate.mockRejectedValue({ graphQLErrors: [{ message: 'x', extensions: { validation: { 'input.labels.1.names': ['Jeder Name darf in einer Sprache nur einmal vorkommen.'] } } }] })
     const form = await mountSuspended(TemplateFormModal, { props: { target: { template } } })

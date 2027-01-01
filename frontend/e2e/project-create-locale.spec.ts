@@ -6,14 +6,14 @@ import { expect, test } from '@playwright/test'
 import { enterCode, fillField, freshTotp, PASSWORD, resetThrottles, TOTP_SECRET } from './support/helpers'
 
 /**
- * Auftrag 170: «New project» suggests the language of the interface (here: the language of the browser, no cookie),
+ * Auftrag 170: «New project» and «Create template» suggest the language of the interface (here: the language of the browser, no cookie),
  * and the person can still choose the other one. Screenshots (R1) go to SCREENSHOTS_DIR, never into the repository.
  */
 const SHOTS = process.env.SCREENSHOTS_DIR ?? join(tmpdir(), 'mollo-planer-project-create-locale')
 
 const interfaces = {
-  'en-GB': { signIn: 'Sign in', open: 'New project', submit: 'Create', cancel: 'Cancel', suggested: 'EN', label: 'English' },
-  'de-CH': { signIn: 'Anmelden', open: 'Projekt anlegen', submit: 'Anlegen', cancel: 'Abbrechen', suggested: 'DE', label: 'Deutsch' }
+  'en-GB': { signIn: 'Sign in', open: 'New project', submit: 'Create', cancel: 'Cancel', suggested: 'EN', label: 'English', template: 'Create template' },
+  'de-CH': { signIn: 'Anmelden', open: 'Projekt anlegen', submit: 'Anlegen', cancel: 'Abbrechen', suggested: 'DE', label: 'Deutsch', template: 'Vorlage anlegen' }
 } as const
 
 async function openDialog(page: Page, language: keyof typeof interfaces) {
@@ -64,6 +64,14 @@ for (const [language, name] of [['en-GB', '1-oberflaeche-englisch'], ['de-CH', '
       await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
       await page.getByRole('button', { name: words.open }).first().click()
       await expect(locale).toHaveJSProperty('value', words.suggested)
+
+      // A new template starts the same way.
+      await page.goto('/templates')
+      await page.getByRole('button', { name: words.template }).first().click()
+      const templateLocale = page.locator('wa-dialog.template-dialog[open] wa-select[name="locale"]')
+      await expect(templateLocale).toHaveJSProperty('value', words.suggested)
+      await expect(templateLocale.locator('input[part~="display-input"]')).toHaveValue(words.label)
+      await shot(page, name.replace('oberflaeche', 'neue-vorlage'))
     })
   })
 }
