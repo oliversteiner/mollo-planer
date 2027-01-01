@@ -103,7 +103,7 @@ All custom Artisan commands defined by Mollo Planer (`backend/app/Console/Comman
 | `app:user-role {user} {role?}` | Shows the current system role and sets a new system role for a user. | yes |
 | `app:user-token {user} {name=Claude} {--revoke}` | Creates a connector access token (shown once) for an agent account, or revokes all its tokens with `--revoke`. | yes |
 | `assistant:ping` | Sends a small real request with the real answer schema to the Claude API (requires `ANTHROPIC_API_KEY`). | no |
-| `permissions:sync-defaults {--check} {--add-missing}` | Writes the standard roles and rights from `config/permissions.php` into the database (resets them without options; `--add-missing` only adds new entries; `--check` only lists what is missing). | yes (no with `--check`) |
+| `permissions:sync-defaults {--check} {--add-missing}` | Writes the standard roles and rights from `config/permissions.php` into the database (resets them without options, refused when nobody active would keep `users.manage` or `roles.manage`; `--add-missing` only adds new entries; `--check` only lists what is missing). | yes (no with `--check`) |
 | `planer:after-move {--execute} {--force} {--allow-env=} {--old-host=} {--again-i-know-what-this-deletes}` | Counts (dry run) or removes environment-specific data (queue, 2FA, passkeys, sessions, caches, OAuth tokens) and rotates webhook secrets after restoring another environment's database. | yes (no without `--execute`) |
 | `planer:check-limits` | Lists every project whose existing data breaks a limit of the planer file (counts, description length) without changing data. | no |
 | `planer:sync-templates` | Writes the built-in templates (`spec/templates/*.planer.json`) into the database. | yes |

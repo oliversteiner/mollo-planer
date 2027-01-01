@@ -2,11 +2,16 @@
 
 namespace App\Console\Commands;
 
+use App\Core\Rights\CoreRight;
 use App\Core\Rights\DefaultsAddMissing;
+use App\Policies\UserPolicy;
+use App\Services\AccountChange;
+use App\Support\Rights;
 use App\Support\RightsDefaults;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Validation\ValidationException;
 
 #[Signature('permissions:sync-defaults {--check : Only list what is missing in the tables (standard roles and functions, and what --add-missing would add), change nothing (exit code 2 when there is anything)} {--add-missing : Add only what is new in config/permissions.php, overwrite nothing (safe for every deployment)}')]
 #[Description('Write the standard roles and rights from config/permissions.php into the tables (without options: reset them; --add-missing: only add what is new)')]
@@ -32,11 +37,37 @@ class PermissionsSyncDefaults extends Command
             return $this->addMissing();
         }
 
-        RightsDefaults::apply();
+        try {
+            AccountChange::run(fn () => $this->reset());
+        } catch (ValidationException $refused) {
+            Rights::clearCache();
+            $this->components->error($refused->getMessage());
+
+            return self::FAILURE;
+        }
 
         $this->info('Standard rights written.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Somebody active keeps users.manage and roles.manage, as when the settings change them (Auftrag 173 D). A new
+     * installation has nobody yet.
+     *
+     * @throws ValidationException
+     */
+    private function reset(): void
+    {
+        $held = array_filter(UserPolicy::PROTECTED_RIGHTS, fn (CoreRight $right): bool => Rights::countUsersWith($right) > 0);
+
+        RightsDefaults::apply();
+
+        foreach ($held as $right) {
+            if (Rights::countUsersWith($right) === 0) {
+                throw ValidationException::withMessages(['rights' => __('roles.last_holder', ['right' => $right->label()])]);
+            }
+        }
     }
 
     private function addMissing(): int

@@ -4,15 +4,19 @@ namespace Tests\Feature;
 
 use App\Core\Rights\CoreRight;
 use App\Models\Role;
+use App\Models\RoleFunction;
 use App\Models\User;
+use App\Policies\UserPolicy;
 use App\Services\AccountChange;
 use App\Services\UserDeletion;
 use App\Support\Rights;
 use App\Support\StrongAuthentication;
 use Closure;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Events\TransactionCommitting;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -34,6 +38,10 @@ class AccountChangeAtTheSameTimeTest extends TestCase
         'delete' => 'mutation ($id: ID!) { deleteUser(id: $id) { id } }',
         'deactivate' => 'mutation ($id: ID!) { deactivateUser(userId: $id) { id } }',
     ];
+
+    private const UPDATE_FUNCTION = 'mutation ($id: ID!) { updateRoleFunction(id: $id, input: {rights: []}) { id } }';
+
+    private const UPDATE_ROLE = 'mutation ($id: ID!) { updateRole(id: $id, input: {functionIds: []}) { id } }';
 
     private User $anna;
 
@@ -67,10 +75,7 @@ class AccountChangeAtTheSameTimeTest extends TestCase
     {
         $overtaken = $this->beforeTheLock($this->removal($this->anna, $theirs));
 
-        $this->actingAs($this->anna)
-            ->withSession([StrongAuthentication::SESSION_KEY => (string) $this->anna->id, 'auth.password_confirmed_at' => time()])
-            ->withHeader('Referer', 'http://localhost');
-        $response = $this->graphQL(self::MUTATIONS[$mine], ['id' => $this->ben->id]);
+        $response = $this->asAnna()->graphQL(self::MUTATIONS[$mine], ['id' => $this->ben->id]);
 
         $this->assertTrue($overtaken(), 'the change took no lock');
         $this->assertNotNull($response->json('errors.0.message'));
@@ -108,6 +113,72 @@ class AccountChangeAtTheSameTimeTest extends TestCase
         $this->assertBenIsTheAdmin();
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function rightsAndRemovals(): iterable
+    {
+        foreach (['function', 'role'] as $what) {
+            foreach (array_keys(self::MUTATIONS) as $theirs) {
+                yield "{$what} loses its rights while the other one does: {$theirs}" => [$what, $theirs];
+            }
+        }
+    }
+
+    /** Auftrag 173 D: Anna takes the rights of Ben's role while Ben removes Anna, after Anna's last check. */
+    #[DataProvider('rightsAndRemovals')]
+    public function test_nobody_is_removed_while_a_role_loses_its_rights(string $what, string $theirs): void
+    {
+        $ids = $this->benWithARoleOfHisOwn();
+        $removal = $this->removal($this->anna, $theirs);
+        $waited = null;
+        Event::listen(TransactionCommitting::class, function (TransactionCommitting $event) use (&$waited, $removal): void {
+            if ($waited !== null || $event->connectionName === 'second') {
+                return;
+            }
+
+            try {
+                DB::connection('second')->transaction(function (Connection $other) use ($removal): void {
+                    $other->select('select id from roles where scope = ? for update nowait', [Role::SCOPE_SYSTEM]);
+                    $removal($other);
+                });
+                $waited = false;
+            } catch (QueryException) {
+                $waited = true;
+            }
+        });
+
+        $this->asAnna()->graphQL($what === 'function' ? self::UPDATE_FUNCTION : self::UPDATE_ROLE, ['id' => $ids[$what]])
+            ->assertJsonMissingPath('errors');
+
+        $this->assertTrue($waited, 'the removal did not have to wait');
+        $this->assertSomebodyHoldsTheProtectedRights();
+    }
+
+    /** Auftrag 173 D: Ben removed Anna first, so Anna changes no role any more. */
+    #[DataProvider('rightsAndRemovals')]
+    public function test_who_was_removed_meanwhile_takes_no_rights_from_a_role(string $what, string $theirs): void
+    {
+        $ids = $this->benWithARoleOfHisOwn();
+        $overtaken = $this->beforeTheLock($this->removal($this->anna, $theirs));
+
+        $response = $this->asAnna()->graphQL($what === 'function' ? self::UPDATE_FUNCTION : self::UPDATE_ROLE, ['id' => $ids[$what]]);
+
+        $this->assertTrue($overtaken(), 'the change took no lock');
+        $this->assertNotNull($response->json('errors.0.message'));
+        $this->assertBenIsTheAdmin();
+        $this->assertSomebodyHoldsTheProtectedRights();
+    }
+
+    public function test_the_last_admin_stays_when_the_other_role_lost_its_rights_meanwhile(): void
+    {
+        $ids = $this->benWithARoleOfHisOwn();
+        $overtaken = $this->beforeTheLock(fn (Connection $other) => $other->table('function_rights')->where('function_id', $ids['function'])->delete());
+        $refusal = app(UserDeletion::class)->delete($this->anna);
+
+        $this->assertTrue($overtaken());
+        $this->assertSame(__('roles.last_holder', ['right' => CoreRight::USERS_MANAGE->label()]), $refusal);
+        $this->assertSomebodyHoldsTheProtectedRights();
+    }
+
     public function test_a_second_change_waits_until_the_first_one_is_done(): void
     {
         $second = DB::connection('second');
@@ -123,6 +194,43 @@ class AccountChangeAtTheSameTimeTest extends TestCase
         });
 
         $this->assertNotEmpty($lock());
+    }
+
+    private function asAnna(): static
+    {
+        return $this->actingAs($this->anna)
+            ->withSession([StrongAuthentication::SESSION_KEY => (string) $this->anna->id, 'auth.password_confirmed_at' => time()])
+            ->withHeader('Referer', 'http://localhost');
+    }
+
+    /**
+     * Ben is an admin through a role and a function nobody else has.
+     *
+     * @return array{role: int, function: int}
+     */
+    private function benWithARoleOfHisOwn(): array
+    {
+        $names = ['de' => 'Personen', 'en' => 'People'];
+        $function = RoleFunction::create(['scope' => Role::SCOPE_SYSTEM, 'key' => 'people', 'names' => $names]);
+        DB::table('function_rights')->insert(array_map(
+            fn (CoreRight $right): array => ['function_id' => $function->id, 'right' => $right->value],
+            UserPolicy::PROTECTED_RIGHTS,
+        ));
+        $role = Role::create(['scope' => Role::SCOPE_SYSTEM, 'key' => 'people', 'names' => $names]);
+        $role->functions()->sync([$function->id]);
+        $this->ben->forceFill(['role_id' => $role->id])->save();
+        Rights::clearCache();
+
+        return ['role' => $role->id, 'function' => $function->id];
+    }
+
+    private function assertSomebodyHoldsTheProtectedRights(): void
+    {
+        Rights::clearCache();
+
+        foreach (UserPolicy::PROTECTED_RIGHTS as $right) {
+            $this->assertGreaterThan(0, Rights::countUsersWith($right), $right->value);
+        }
     }
 
     /** @return Closure(Connection): mixed */
