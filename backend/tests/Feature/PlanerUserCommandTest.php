@@ -29,6 +29,7 @@ class PlanerUserCommandTest extends TestCase
             'two_factor' => __('console.planer_user.actions.two_factor'),
             'project' => __('console.planer_user.actions.project'),
             'delete' => __('console.planer_user.actions.delete'),
+            'deactivate' => __('console.planer_user.actions.deactivate'),
             'back' => __('console.planer_user.back'),
         ];
     }
@@ -80,6 +81,32 @@ class PlanerUserCommandTest extends TestCase
             ->assertSuccessful();
 
         $this->assertSame('admin', $user->fresh()->role->key);
+    }
+
+    public function test_the_menu_deactivates_shows_since_when_and_reactivates(): void
+    {
+        $user = $this->user(['approved_at' => now()]);
+        $list = [(string) $user->id => 'Anna Keller <anna@example.com>', 'new' => __('console.planer_user.new'), 'quit' => __('console.planer_user.quit')];
+        $deactivated = $this->actions();
+        unset($deactivated['deactivate'], $deactivated['back']);
+        $deactivated += ['reactivate' => __('console.planer_user.actions.reactivate'), 'back' => __('console.planer_user.back')];
+        $what = __('console.planer_user.action', ['name' => 'Anna Keller']);
+        $names = ['name' => 'Anna Keller', 'email' => 'anna@example.com'];
+
+        $this->artisan('planer:user')
+            ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, $list)
+            ->expectsChoice($what, 'deactivate', $this->actions())
+            ->expectsConfirmation(__('console.user_deactivate.confirm', $names), 'yes')
+            ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, $list)
+            ->expectsChoice($what, 'status', $deactivated)
+            ->expectsOutputToContain(__('console.planer_user.deactivated_since'))
+            ->expectsChoice(__('console.planer_user.choose'), (string) $user->id, $list)
+            ->expectsChoice($what, 'reactivate', $deactivated)
+            ->expectsConfirmation(__('console.user_deactivate.confirm_reactivate', $names), 'yes')
+            ->expectsChoice(__('console.planer_user.choose'), 'quit', $list)
+            ->assertSuccessful();
+
+        $this->assertFalse($user->fresh()->isDeactivated());
     }
 
     public function test_the_email_change_runs_the_user_email_command(): void

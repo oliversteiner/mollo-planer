@@ -917,7 +917,7 @@ final class Import
             default => TaskStatus::OPEN,
         };
         $assigneeGiven = $this->present($entry, 'assigneeEmail');
-        $assignee = $assigneeGiven && ! isset($this->unassigned[$path]) ? $this->assigneeOf($entry, $path) : null;
+        $assignee = $assigneeGiven && ! isset($this->unassigned[$path]) ? $this->assigneeOf($entry, $path, $model instanceof Task ? $model->assigned_user_id : null) : null;
 
         // An assignee that is unknown or not a member is a warning, not "nobody": the task keeps what it has.
         if (isset($this->unassigned[$path]) || ($assigneeGiven && $assignee === null && ($entry['assigneeEmail'] ?? '') !== '')) {
@@ -1037,7 +1037,7 @@ final class Import
     /**
      * @param  array<string, mixed>  $entry
      */
-    private function assigneeOf(array $entry, string $path): ?User
+    private function assigneeOf(array $entry, string $path, ?int $current): ?User
     {
         $email = $entry['assigneeEmail'] ?? null;
 
@@ -1053,13 +1053,20 @@ final class Import
             return null;
         }
 
+        // A deactivated person keeps the tasks they have and gets no new one (Auftrag 111).
+        if ($user->isDeactivated() && (int) $user->getKey() !== $current) {
+            $this->warn($path, $email, 'planer.import.assignee_deactivated_warning');
+
+            return null;
+        }
+
         return $user;
     }
 
     /**
      * The assignment is left out and the import goes on. Once per task, however often it is asked.
      */
-    private function warn(string $path, string $email): void
+    private function warn(string $path, string $email, string $message = 'planer.import.assignee_unknown_warning'): void
     {
         if (in_array($path, array_column($this->warnings, 'path'), true)) {
             return;
@@ -1068,7 +1075,7 @@ final class Import
         $this->warnings[] = [
             'path' => $path,
             'email' => $email,
-            'message' => __('planer.import.assignee_unknown_warning', ['email' => $email]),
+            'message' => __($message, ['email' => $email]),
         ];
     }
 

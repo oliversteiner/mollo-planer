@@ -40,12 +40,12 @@ class AssignTask
                 throw new AuthorizationException;
             }
 
-            if ($assigneeId !== null) {
-                $this->membership->ensureMember($viewer, $task->owningProject(), $assigneeId, 'assigneeId');
-            }
-
             if ((string) $task->assigned_user_id === (string) $assigneeId) {
                 return $task;
+            }
+
+            if ($assigneeId !== null) {
+                $this->membership->ensureMember($viewer, $task->owningProject(), $assigneeId, 'assigneeId');
             }
 
             $task->assigned_user_id = $assigneeId;

@@ -105,6 +105,9 @@ class PlanerUser extends Command
 
         if ($user->isAgent()) {
             $actions['token'] = __('console.planer_user.actions.token');
+        } else {
+            $activation = $user->isDeactivated() ? 'reactivate' : 'deactivate';
+            $actions[$activation] = __('console.planer_user.actions.'.$activation);
         }
 
         $actions['back'] = __('console.planer_user.back');
@@ -125,6 +128,8 @@ class PlanerUser extends Command
             'project' => $this->project($user),
             'delete' => $this->callUserCommand('app:user-delete', $user),
             'token' => $this->token($user),
+            'deactivate' => $this->callUserCommand('app:user-deactivate', $user),
+            'reactivate' => $this->callUserCommand('app:user-deactivate', $user, ['--reactivate' => true]),
             default => null,
         };
     }
@@ -137,6 +142,10 @@ class PlanerUser extends Command
         $this->components->twoColumnDetail(__('console.planer_user.admin'), $this->yesNo($this->isAdmin($user)));
         $this->components->twoColumnDetail(__('console.planer_user.approved'), $this->yesNo($user->isApproved()));
         $this->components->twoColumnDetail(__('console.planer_user.agent'), $this->yesNo($user->isAgent()));
+
+        if ($user->isDeactivated()) {
+            $this->components->twoColumnDetail(__('console.planer_user.deactivated_since'), $user->deactivated_at->format('Y-m-d H:i'));
+        }
 
         $this->callUserCommand('app:user-2fa', $user, ['action' => 'status']);
     }

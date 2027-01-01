@@ -56,6 +56,7 @@ return [
         'invalid' => 'The file is not valid: :message',
         'commit_and_commits' => 'Both commit and commits are given. commits counts, commit is not read.',
         'assignee_unknown_warning' => ':email is not a member of the project or does not exist. The assignment is not taken over.',
+        'assignee_deactivated_warning' => ':email is deactivated. The assignment is not taken over.',
         'label_not_in_project' => '“:key” is not a label of the project. It has: :labels.',
         'excerpt' => 'The file is an excerpt of the plan (excerpt). In mode full, everything it lacks would be deleted. Import it in mode partial, or export the whole plan.',
         'revision' => 'The file has revision :file, the project is at :project. Export it again first.',

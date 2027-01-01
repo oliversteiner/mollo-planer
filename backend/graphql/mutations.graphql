@@ -29,6 +29,14 @@ type Mutation @guard {
     @can(ability: "delete", find: "id")
     @validator
     @delete
+  "Deaktiviert eine Person: Sitzungen, Zugänge und Reset-Links enden sofort, sie kommt nirgends mehr hinein. Daten, Mitgliedschaften, Passkeys und 2FA bleiben. Recht users.manage und frische Passwortbestätigung; nicht das eigene Konto (OWN_ACCOUNT), nicht die letzte aktive Person mit users.manage oder roles.manage (LAST_ADMIN), kein Agent (AGENT_ACCOUNT, dafür deactivateAgent)."
+  deactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@deactivate")
+  "Hebt die Sperre auf: Die Person meldet sich wieder mit Passwort und bestehendem zweitem Faktor an. Widerrufene Zugänge bleiben widerrufen. Recht users.manage und frische Passwortbestätigung."
+  reactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@reactivate")
   "Schaltet die E-Mail-Benachrichtigungen für dich selbst an oder aus"
   updateMyNotifications(notifyByEmail: Boolean!): User!
     @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyNotifications")

@@ -96,7 +96,7 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     }
 
     /**
-     * A deactivated account (Auftrag 76): its accesses are revoked and it gets in nowhere until it is reactivated.
+     * A deactivated account, an agent (Auftrag 76) or a person (Auftrag 111): its accesses are revoked and it gets in nowhere until it is reactivated.
      */
     public function isDeactivated(): bool
     {
@@ -155,7 +155,8 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     public function sendPasswordResetNotification($token): void
     {
         // An agent account has no web access: nothing to reset, and no mail to an address nobody reads for it.
-        if ($this->isAgent()) {
+        // A deactivated person gets in nowhere (Auftrag 111), so no link either.
+        if ($this->isAgent() || $this->isDeactivated()) {
             return;
         }
 
@@ -180,6 +181,16 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     protected function emailVerified(): Attribute
     {
         return Attribute::get(fn (): bool => $this->hasVerifiedEmail());
+    }
+
+    /**
+     * Exposed to GraphQL as User.isActive.
+     *
+     * @return Attribute<bool, never>
+     */
+    protected function active(): Attribute
+    {
+        return Attribute::get(fn (): bool => ! $this->isDeactivated());
     }
 
     /**

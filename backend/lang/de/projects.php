@@ -6,6 +6,7 @@ return [
     'list_and' => ' und ',
     'last_owner' => 'Das Projekt braucht mindestens einen Owner. Ernenne zuerst eine andere Person zum Owner.',
     'assignee_not_member' => 'Tasks können nur Mitgliedern des Projekts zugewiesen werden.',
+    'assignee_deactivated' => '«:name» ist deaktiviert und bekommt keine neuen Tasks.',
     'membership_refusal' => [
         'AGENT_ROLE_ONLY' => ':name ist ein Agent und hat in jedem Projekt die Rolle Agent, keine andere.',
         'AGENT_ROLE_RESERVED' => 'Die Rolle Agent ist Agent-Konten vorbehalten. Wähle für :name eine andere Rolle.',

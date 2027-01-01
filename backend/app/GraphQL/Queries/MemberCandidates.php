@@ -52,6 +52,7 @@ class MemberCandidates
 
         return User::query()
             ->whereNotNull('approved_at')
+            ->whereNull('deactivated_at')
             ->orderBy('name')
             ->get(['id', 'name', 'avatar_path', 'is_agent'])
             ->map(fn (User $user): array => [

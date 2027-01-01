@@ -260,7 +260,7 @@ final class Rights
     }
 
     /**
-     * How many approved people have this system right, not counting $except.
+     * How many approved, active people have this system right, not counting $except.
      * Used for the rule that somebody always keeps users.manage and
      * roles.manage (§7.1).
      */
@@ -269,6 +269,7 @@ final class Rights
         return User::query()
             ->whereIn('role_id', self::roleIdsWith($right))
             ->whereNotNull('approved_at')
+            ->whereNull('deactivated_at')
             ->when($except !== null, fn (Builder $users) => $users->whereKeyNot($except->getKey()))
             ->count();
     }
