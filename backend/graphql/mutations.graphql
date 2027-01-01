@@ -255,7 +255,7 @@ type Mutation @guard {
   unarchiveIdea(id: ID!): Idea!
     @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@unarchive")
-  "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee."
+  "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee. Einen offenen Vorschlag markiert nur, wer ihn erhalten hat."
   markIdeaImplemented(
     id: ID!
     "Womit: freier Verweis oder Adresse. Fehlt die Angabe, bleibt der bisherige."
@@ -264,7 +264,7 @@ type Mutation @guard {
     "Ein ToDo, das zur Idee gehören soll (Recht todo.update; keines einer anderen Idee)"
     todoId: ID
   ): Idea!
-    @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
+    @can(ability: "markImplemented", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@markImplemented")
   "Löscht eine eigene Idee in den Papierkorb (einen Vorschlag nur, solange er offen ist)"
   deleteIdea(id: ID!): Idea!

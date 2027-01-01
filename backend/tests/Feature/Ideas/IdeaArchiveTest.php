@@ -199,6 +199,37 @@ class IdeaArchiveTest extends GraphQLTestCase
             ->assertJsonPath('data.markIdeaImplemented', ['implementedRef' => 'Auftrag 90', 'implementedAt' => '2026-12-15']);
     }
 
+    public function test_an_open_proposal_is_marked_as_implemented_only_by_its_recipient(): void
+    {
+        $proposal = $this->idea('member', ['addressed_to_user_id' => $this->users['manager']->id, 'kind' => 'project', 'project_id' => $this->project->id, 'visible_to_project' => true]);
+        $mark = fn (string $as) => $this->as($as)->gql(self::MARK, ['id' => $proposal->id, 'ref' => 'Auftrag 90']);
+        $may = fn (string $as) => $this->as($as)->gql('query ($id: ID!) { idea(id: $id) { viewerCanMarkImplemented } }', ['id' => $proposal->id])->json('data.idea.viewerCanMarkImplemented');
+
+        // The author and an admin see it, with the reason; a member it is shown to and a stranger are refused as everywhere.
+        foreach (['member', 'admin'] as $as) {
+            $this->assertFalse($may($as), $as);
+            $mark($as)->assertJsonPath('errors.0.message', __('ideas.implemented_by_recipient'));
+        }
+        $this->assertFalse($may('owner'));
+        $this->assertUnauthorized($mark('owner'));
+        $this->assertUnauthorized($mark('stranger'));
+        $this->assertSame([IdeaState::OPEN, null, null], [$proposal->fresh()->status, $proposal->fresh()->archived_at, $proposal->fresh()->implemented_ref]);
+
+        // In the archive it is still open.
+        $this->archive('member', $proposal)->assertJsonMissingPath('errors');
+        $mark('member')->assertJsonPath('data.markIdeaImplemented', null);
+
+        $this->assertTrue($may('manager'));
+        $mark('manager')->assertJsonMissingPath('errors')->assertJsonPath('data.markIdeaImplemented.status', 'ADOPTED');
+
+        // Adopted: the author adds the reference later, as before.
+        foreach (['member', 'admin'] as $as) {
+            $this->assertTrue($may($as), $as);
+            $mark($as)->assertJsonMissingPath('errors');
+        }
+        $this->assertUnauthorized($mark('owner'));
+    }
+
     public function test_an_idea_is_marked_as_implemented_with_a_todo(): void
     {
         $idea = $this->idea('owner');

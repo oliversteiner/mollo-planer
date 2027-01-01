@@ -366,7 +366,7 @@ function mayDelete(idea: Idea): boolean {
 function menuItems(idea: Idea): ActionMenuItem[][] {
   const keep: ActionMenuItem[] = []
 
-  if (idea.viewerCanArchive && idea.status === 'OPEN') {
+  if (idea.viewerCanMarkImplemented && idea.status === 'OPEN') {
     keep.push({
       label: t('ideas.markImplemented'),
       icon: 'check',

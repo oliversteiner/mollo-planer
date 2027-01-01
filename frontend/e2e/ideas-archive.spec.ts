@@ -114,6 +114,32 @@ test('an idea goes to the archive and comes back, and says with what it was impl
   await expect(card(page, `Bühne ${mark}`)).toHaveClass(/idea-highlight/)
 })
 
+test('an open proposal is marked as implemented by its recipient, not by its author', async ({ page }) => {
+  artisan('tinker', `--execute=${[
+    `$admin = App\\Models\\User::where("email", "admin@e2e.test")->first();`,
+    `$other = App\\Models\\User::factory()->create(["name" => "Paula ${mark}"]);`,
+    `App\\Models\\Project::find(${ids.project})->members()->attach($other, ["role" => "member"]);`,
+    `foreach ([["Von mir", $admin, $other], ["An mich", $other, $admin]] as [$title, $from, $to]) { App\\Models\\Idea::factory()->create(["user_id" => $from->id, "addressed_to_user_id" => $to->id, "kind" => "plan", "project_id" => ${ids.project}, "title" => $title." ${mark}"]); }`
+  ].join(' ')}`)
+  await signIn(page)
+  await page.goto(`/projects/${ids.project}/ideas?filter=open`)
+
+  const entries = async (title: string): Promise<string[]> => {
+    await card(page, title).getByRole('button', { name: `Aktionen für «${title}»` }).click()
+    await expect(page.getByRole('menuitem', { name: 'Archivieren' })).toBeVisible()
+    await card(page, title).scrollIntoViewIfNeeded()
+    await screenshot(page, title.startsWith('Von') ? 'de-vorschlag-von-mir' : 'de-vorschlag-an-mich', false)
+    const names = (await page.getByRole('menuitem').allTextContents()).map(name => name.trim())
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menuitem', { name: 'Archivieren' })).toHaveCount(0)
+
+    return names
+  }
+
+  expect(await entries(`Von mir ${mark}`)).toEqual(['Archivieren', 'Löschen'])
+  expect(await entries(`An mich ${mark}`)).toEqual(['Als umgesetzt markieren', 'Archivieren'])
+})
+
 test('the archive in English', async ({ page }) => {
   await signIn(page)
   await page.context().addCookies([{ name: 'locale', value: 'en', url: page.url() }])

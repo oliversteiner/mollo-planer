@@ -5,6 +5,7 @@ namespace Tests\Feature\Mcp;
 use App\Models\Idea;
 use App\Models\Milestone;
 use App\Models\Todo;
+use App\Models\User;
 use App\Support\McpTokens;
 
 /**
@@ -115,6 +116,22 @@ class UpdateIdeaToolsTest extends McpTestCase
 
         $read = $this->data($this->callTool('get_idea', ['id' => (string) $idea->id]))['idea'];
         $this->assertSame(['PR #13', '2026-12-14', []], [$read['implemented_ref'], $read['implemented_at'], $read['todos']]);
+    }
+
+    public function test_the_author_does_not_mark_an_open_proposal_as_implemented(): void
+    {
+        $recipient = User::factory()->create();
+        $idea = $this->idea(['title' => 'Alt', 'addressed_to_user_id' => $recipient->id, 'kind' => 'project']);
+
+        foreach ([['implemented_by' => 'PR #12', 'title' => 'Neu'], ['implemented_by' => 'PR #12', 'implemented_at' => '2026-12-14']] as $change) {
+            $result = $this->callTool('update_idea', ['id' => (string) $idea->id, ...$change]);
+            $this->assertTrue($result['isError'] ?? false);
+            $this->assertStringContainsString(__('ideas.implemented_by_recipient'), $result['content'][0]['text']);
+        }
+        $this->assertSame(['Alt', 'open', null], [$idea->fresh()->title, $idea->fresh()->status->value, $idea->fresh()->implemented_ref]);
+
+        $idea->forceFill(['status' => 'adopted', 'adopted_at' => now()])->save();
+        $this->assertSame('PR #12', $this->data($this->callTool('update_idea', ['id' => (string) $idea->id, 'implemented_by' => 'PR #12']))['idea']['implemented_ref']);
     }
 
     public function test_one_call_is_all_or_nothing(): void

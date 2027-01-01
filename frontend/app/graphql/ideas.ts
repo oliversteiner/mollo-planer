@@ -18,6 +18,7 @@ export const ideasQuery = graphql(`
         implementedRef
         implementedAt
         viewerCanArchive
+        viewerCanMarkImplemented
         viewerCanUpdate
         viewerCanAdopt
         viewerCanDiscard

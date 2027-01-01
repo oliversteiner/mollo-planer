@@ -7,6 +7,7 @@ return [
     'visible_needs_project' => '«Visible to the project» only applies to an idea with a project.',
     'status_proposal' => 'A proposal is adopted or discarded; you do not set its status yourself.',
     'implemented_with_required' => 'Say what the idea was implemented with: a todo or a reference.',
+    'implemented_by_recipient' => 'While the proposal is open, only the person it is addressed to marks it as implemented.',
     'todo_unknown' => 'This todo does not exist, or you may not change it.',
     'todo_of_other_idea' => 'This todo already belongs to another idea.',
     'proposal' => [

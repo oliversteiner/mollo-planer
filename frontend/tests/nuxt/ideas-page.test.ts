@@ -160,7 +160,7 @@ describe('ideas page', () => {
   it('offers archive, restore and «Als umgesetzt markieren» only to those who may, before Delete', async () => {
     const author = { id: '1', name: 'Ich', isAgent: false }
     data.ideas = [
-      { ...base, id: '1', title: 'Offene', status: 'OPEN', viewerCanUpdate: true, viewerCanArchive: true, author },
+      { ...base, id: '1', title: 'Offene', status: 'OPEN', viewerCanUpdate: true, viewerCanArchive: true, viewerCanMarkImplemented: true, author },
       { ...base, id: '2', title: 'Erledigte', status: 'ADOPTED', archivedAt: '2026-12-14T10:00:00+00:00', viewerCanArchive: true, author },
       { ...base, id: '3', title: 'Fremde', status: 'OPEN', author }
     ]
@@ -174,9 +174,14 @@ describe('ideas page', () => {
     expect(page.find('#idea-1 [data-help="ideas.archive"]').exists()).toBe(true)
 
     // The recipient of a proposal may change it, but only its author deletes it.
-    data.ideas = [{ ...proposal, viewerCanUpdate: true, viewerCanArchive: true }]
+    data.ideas = [{ ...proposal, viewerCanUpdate: true, viewerCanArchive: true, viewerCanMarkImplemented: true }]
     const forMe = await mountSuspended(Ideas)
     expect(forMe.findAll('wa-dropdown-item').map(item => item.text())).toEqual(['Als umgesetzt markieren', 'Archivieren'])
+
+    // While it is open, its author archives and deletes it, but does not mark it as implemented.
+    data.ideas = [{ ...proposal, author, viewerCanAdopt: false, viewerCanUpdate: true, viewerCanArchive: true, viewerCanMarkImplemented: false }]
+    const byMe = await mountSuspended(Ideas)
+    expect(byMe.findAll('wa-dropdown-item').map(item => item.text())).toEqual(['Archivieren', 'Löschen'])
   })
 
   it('says when and with what an adopted idea was implemented', async () => {
