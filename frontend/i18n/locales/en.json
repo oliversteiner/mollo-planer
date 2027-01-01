@@ -1127,7 +1127,16 @@
       "twoFactorOn": "2FA is on.",
       "twoFactorOff": "2FA is off: the password is enough.",
       "notSwitchable": "On the production server 2FA is always required and cannot be switched off.",
-      "offWarning": "2FA is switched off. This is meant for testing only."
+      "offWarning": "2FA is switched off. This is meant for testing only.",
+      "iconsTitle": "Icons",
+      "iconsLabel": "Icons of the app",
+      "iconsHint": "Applies to everyone in this installation.",
+      "iconsFree": "Font Awesome Free",
+      "iconsPro": "Font Awesome Pro (Duotone Light)",
+      "iconsSaved": "Icons saved",
+      "iconsProMissing": "The Pro icons are not on this server.",
+      "iconsProGone": "The Pro icons are missing on this server. The app shows the free icons.",
+      "iconsProGuide": "How to add them is described in docs/deploy-template.md under “Font Awesome Pro”."
     },
     "oauthClients": {
       "title": "Login service",

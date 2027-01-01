@@ -3,7 +3,7 @@ import type { IconEntry } from '~/utils/icon-search'
 import { searchIcons } from '~/utils/icon-search'
 
 /**
- * Choose a Font Awesome icon (Duotone Light) by name, or none. The
+ * Choose a Font Awesome icon of the set the installation shows (useIconSet) by name, or none. The
  * catalogue is loaded once, when the picker is opened for the first time.
  * Few requests (Auftrag 36 B): the search waits 250 ms after the last key and starts at two characters, a tile loads its
  * icon only when it comes into view, and one tooltip serves all tiles.
@@ -19,8 +19,7 @@ defineProps<{
 const model = defineModel<string | null>({ default: null })
 
 const { t } = useI18n()
-const config = useRuntimeConfig()
-const iconBase = iconBaseUrl(config.app.baseURL, config.public.iconVersion)
+const { base: iconBase } = useIconSet()
 
 const catalog = useState<IconEntry[] | null>('iconCatalog', () => null)
 const open = ref(false)
@@ -43,7 +42,8 @@ const tipText = ref('')
 /** The tile the tooltip belongs to, while it is open. */
 const tipTile = ref<HTMLElement | null>(null)
 
-watch(open, async (isOpen) => {
+// Also when the set changes while the panel is open: the other set has another catalogue.
+watch([open, iconBase], async ([isOpen, base]) => {
   if (!isOpen) {
     hideTip()
     reset()
@@ -53,8 +53,11 @@ watch(open, async (isOpen) => {
   }
   loading.value = true
   try {
-    const data = await $fetch<{ icons: IconEntry[] }>(`${iconBase}catalog.json`)
-    catalog.value = data.icons
+    const data = await $fetch<{ icons: IconEntry[] }>(`${base}catalog.json`)
+
+    if (base === iconBase.value) {
+      catalog.value = data.icons
+    }
   } finally {
     loading.value = false
   }

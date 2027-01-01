@@ -43,14 +43,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline
 
-      # Font Awesome Pro icons: from the private repository mollo-pro-assets (secret PRO_ASSETS_TOKEN, read-only, that one
-      # repository), fetched on every run (about 2.5 MB). Without the secret (fork, pull request from a fork) nothing is
-      # fetched and the build uses Font Awesome Free (scripts/icon-source.mjs). Licensed files never go into the Actions
-      # cache or into an artifact: caches can be read from other branches and pull requests (docs/deploy-template.md).
-      - name: Font Awesome Pro icons (private repository)
-        if: env.PRO_ASSETS_TOKEN != ''
-        run: npm run icons:fetch
-
       - name: No Font Awesome Pro files in git
         run: npm run icons:check
 
@@ -78,6 +70,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: No Font Awesome Pro files in the build (Auftrag 160)
+        run: npm run icons:check-build
 
   # Auftrag 98 (k-265): keyboard, focus and contrast on every page, light and dark, in a real browser. Only this spec of
   # frontend/e2e runs here; the others stay local (docs/entwicklung.md, «Browser-Tests»). The backend of the tests is its
@@ -133,16 +128,12 @@ jobs:
         with:
           node-version: 24
 
-      # Web Awesome Pro and the Font Awesome Pro icons as in the job above (never in a cache or an artifact).
+      # Web Awesome Pro as in the job above (never in a cache or an artifact).
       - name: Web Awesome Pro (private repository)
         run: npm run webawesome:fetch
 
       - name: Install dependencies
         run: npm ci --prefer-offline
-
-      - name: Font Awesome Pro icons (private repository)
-        if: env.PRO_ASSETS_TOKEN != ''
-        run: npm run icons:fetch
 
       - name: Chromium for Playwright
         run: npx playwright install --with-deps chromium

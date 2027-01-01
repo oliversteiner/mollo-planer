@@ -1127,7 +1127,16 @@
       "twoFactorOn": "2FA ist eingeschaltet.",
       "twoFactorOff": "2FA ist ausgeschaltet: Das Passwort genügt.",
       "notSwitchable": "Auf dem Produktivserver ist die 2FA immer Pflicht und lässt sich nicht ausschalten.",
-      "offWarning": "Die 2FA ist ausgeschaltet. Das ist nur für Tests gedacht."
+      "offWarning": "Die 2FA ist ausgeschaltet. Das ist nur für Tests gedacht.",
+      "iconsTitle": "Symbole",
+      "iconsLabel": "Symbole der App",
+      "iconsHint": "Gilt für alle Personen dieser Installation.",
+      "iconsFree": "Font Awesome Free",
+      "iconsPro": "Font Awesome Pro (Duotone Light)",
+      "iconsSaved": "Symbole gespeichert",
+      "iconsProMissing": "Die Pro-Symbole sind auf diesem Server nicht abgelegt.",
+      "iconsProGone": "Die Pro-Symbole fehlen auf diesem Server. Die App zeigt die freien Symbole.",
+      "iconsProGuide": "Wie man sie ablegt, steht in docs/deploy-template.md unter «Font Awesome Pro»."
     },
     "oauthClients": {
       "title": "Anmeldedienst",

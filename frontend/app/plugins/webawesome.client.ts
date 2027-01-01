@@ -55,8 +55,10 @@ export default defineNuxtPlugin({
   name: 'webawesome',
   setup() {
     // Icons of the app and of the components: Font Awesome from our server.
-    const config = useRuntimeConfig()
-    registerAppIcons(iconBaseUrl(config.app.baseURL, config.public.iconVersion), config.public.iconStyle)
+    // First the set of the last visit, then the choice of the installation (the start does not wait for the answer).
+    const iconSet = useIconSet()
+    iconSet.register()
+    void iconSet.refresh()
 
     // The components read the language from <html lang> (set in app.vue).
     registerTranslation(de, en)

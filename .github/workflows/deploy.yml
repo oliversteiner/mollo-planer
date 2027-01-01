@@ -116,14 +116,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline
 
-      # Font Awesome Pro icons: from the private repository mollo-pro-assets (secret PRO_ASSETS_TOKEN, read-only, that one
-      # repository), fetched on every run (about 2.5 MB). Without the secret (fork, pull request from a fork) nothing is
-      # fetched and the build uses Font Awesome Free (scripts/icon-source.mjs). Licensed files never go into the Actions
-      # cache or into an artifact: caches can be read from other branches and pull requests (docs/deploy-template.md).
-      - name: Font Awesome Pro icons (private repository)
-        if: env.PRO_ASSETS_TOKEN != ''
-        run: npm run icons:fetch
-
       - name: No Font Awesome Pro files in git
         run: npm run icons:check
 
@@ -188,26 +180,20 @@ jobs:
         working-directory: frontend
         run: npm ci --prefer-offline
 
-      # A deployment never uses Font Awesome Free: without the Pro icons this step fails (no token, no access) and the
-      # build below stops as well (ICONS_REQUIRE_PRO). Fetched on every run, never cached (licensed files: no cache, no
-      # artifact, docs/deploy-template.md).
-      - name: Font Awesome Pro icons (private repository)
-        working-directory: frontend
-        run: npm run icons:fetch
-        env:
-          PRO_ASSETS_TOKEN: ${{ secrets.PRO_ASSETS_TOKEN }}
-
       - name: Build frontend
         working-directory: frontend
         run: npm run build
         env:
           NUXT_PUBLIC_API_BASE: ${{ vars.API_BASE }}
-          ICONS_REQUIRE_PRO: '1'
           # build.json (Auftrag 96 A, scripts/build-info.mjs): which state runs, «1.1 · Build 412 · a1b2c3d».
           BUILD_NUMBER: ${{ github.run_number }}
           BUILD_SHA: ${{ github.sha }}
           BUILD_REF: ${{ github.ref_name }}
           BUILD_ENVIRONMENT: ${{ needs.target.outputs.environment }}
+
+      - name: No Font Awesome Pro files in the build (Auftrag 160)
+        working-directory: frontend
+        run: npm run icons:check-build
 
       # The same file as BUILD.json at the root of the archive: deploy.sh checks it and sets the backend to exactly this
       # commit (Auftrag 96 B). It stays outside the docroot (deploy.sh removes it before publishing).

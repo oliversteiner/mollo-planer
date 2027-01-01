@@ -25,7 +25,8 @@ type Documents = {
     "\n  mutation CreateAgentToken($userId: ID!, $name: String!) {\n    createAgentToken(userId: $userId, name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": typeof types.CreateAgentTokenDocument,
     "\n  mutation RevokeAgentToken($userId: ID!, $tokenId: ID!) {\n    revokeAgentToken(userId: $userId, tokenId: $tokenId) { id }\n  }\n": typeof types.RevokeAgentTokenDocument,
     "\n  mutation DeleteUser($id: ID!) {\n    deleteUser(id: $id) { id }\n  }\n": typeof types.DeleteUserDocument,
-    "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } }\n  }\n": typeof types.AppSettingsDocument,
+    "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } icons }\n  }\n": typeof types.AppSettingsDocument,
+    "\n  mutation SetIconSet($icons: IconSet!) {\n    setIconSet(icons: $icons) { icons }\n  }\n": typeof types.SetIconSetDocument,
     "\n  mutation SetProjectCreatorRole($key: String!) {\n    setProjectCreatorRole(roleKey: $key) { projectCreatorRole { key names { de en } } }\n  }\n": typeof types.SetProjectCreatorRoleDocument,
     "\n  mutation UpdateAppSettings($twoFactorEnabled: Boolean!) {\n    updateAppSettings(twoFactorEnabled: $twoFactorEnabled) { twoFactorEnabled twoFactorSwitchable }\n  }\n": typeof types.UpdateAppSettingsDocument,
     "\n  query OAuthClients {\n    oauthClients { id name redirectUris confidential revoked selfRegistered createdAt }\n  }\n": typeof types.OAuthClientsDocument,
@@ -206,7 +207,8 @@ const documents: Documents = {
     "\n  mutation CreateAgentToken($userId: ID!, $name: String!) {\n    createAgentToken(userId: $userId, name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": types.CreateAgentTokenDocument,
     "\n  mutation RevokeAgentToken($userId: ID!, $tokenId: ID!) {\n    revokeAgentToken(userId: $userId, tokenId: $tokenId) { id }\n  }\n": types.RevokeAgentTokenDocument,
     "\n  mutation DeleteUser($id: ID!) {\n    deleteUser(id: $id) { id }\n  }\n": types.DeleteUserDocument,
-    "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } }\n  }\n": types.AppSettingsDocument,
+    "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } icons }\n  }\n": types.AppSettingsDocument,
+    "\n  mutation SetIconSet($icons: IconSet!) {\n    setIconSet(icons: $icons) { icons }\n  }\n": types.SetIconSetDocument,
     "\n  mutation SetProjectCreatorRole($key: String!) {\n    setProjectCreatorRole(roleKey: $key) { projectCreatorRole { key names { de en } } }\n  }\n": types.SetProjectCreatorRoleDocument,
     "\n  mutation UpdateAppSettings($twoFactorEnabled: Boolean!) {\n    updateAppSettings(twoFactorEnabled: $twoFactorEnabled) { twoFactorEnabled twoFactorSwitchable }\n  }\n": types.UpdateAppSettingsDocument,
     "\n  query OAuthClients {\n    oauthClients { id name redirectUris confidential revoked selfRegistered createdAt }\n  }\n": types.OAuthClientsDocument,
@@ -437,7 +439,11 @@ export function graphql(source: "\n  mutation DeleteUser($id: ID!) {\n    delete
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } }\n  }\n"): (typeof documents)["\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } }\n  }\n"];
+export function graphql(source: "\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } icons }\n  }\n"): (typeof documents)["\n  query AppSettings {\n    appSettings { twoFactorEnabled twoFactorSwitchable projectCreatorRole { key names { de en } } icons }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetIconSet($icons: IconSet!) {\n    setIconSet(icons: $icons) { icons }\n  }\n"): (typeof documents)["\n  mutation SetIconSet($icons: IconSet!) {\n    setIconSet(icons: $icons) { icons }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

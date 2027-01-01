@@ -3,13 +3,14 @@ import { registerIconLibrary } from '@web.awesome.me/webawesome-pro/dist/webawes
 /**
  * Icon libraries of Web Awesome: both `default` (icons of the app) and
  * `system` (icons inside the components: arrows, check mark, close, ...)
- * load Font Awesome Pro "Duotone Light" from our own server, the SVG files
- * that nitro serves under /icons/<version>/<style>/<name>.svg (nuxt.config.ts; Duotone Light from the private
- * repository of the Pro icons, else Font Awesome Free solid, see scripts/icon-source.mjs).
+ * load the SVG files from our own server: Font Awesome Free (solid) from
+ * /icons/<version>/, which is part of the build, or Font Awesome Pro
+ * (Duotone Light) from /icons-pro/<version>/, which the operator puts there.
+ * Which one: composables/useIconSet.ts.
  * Nothing comes from the Font Awesome CDN.
  */
 
-/** Names the components ask for in the system library that Duotone Light has under another name. */
+/** Names the components ask for in the system library that Font Awesome has under another name. */
 const systemAliases: Record<string, string> = {
   'indeterminate': 'minus',
   'play-circle': 'circle-play'
@@ -18,9 +19,9 @@ const systemAliases: Record<string, string> = {
 /** Same format as the server rule FontAwesomeIconRule. */
 export const iconNameFormat = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** Folder of the catalogue with the version: `${baseURL}icons/${iconVersion}/`; the SVGs are in its subfolder <style>. */
-export function iconBaseUrl(baseURL: string, iconVersion: string): string {
-  return `${baseURL}icons/${iconVersion}/`
+/** Folder of the catalogue with the version: `${baseURL}icons/${iconVersion}/` (or icons-pro); the SVGs are in its subfolder <style>. */
+export function iconBaseUrl(baseURL: string, iconVersion: string, folder: 'icons' | 'icons-pro' = 'icons'): string {
+  return `${baseURL}${folder}/${iconVersion}/`
 }
 
 export function iconUrl(iconBase: string, iconStyle: string, name: string): string {
@@ -52,14 +53,19 @@ export function prepareDuotoneSvg(svg: SVGElement): void {
   }
 }
 
-export function registerAppIcons(iconBase: string, iconStyle: string): void {
+/**
+ * @param names other names to ask for, for a set that lacks some icons (utils/icon-free-names.ts)
+ */
+export function registerAppIcons(iconBase: string, iconStyle: string, names: Readonly<Record<string, string>> = {}): void {
+  const url = (name: string) => iconUrl(iconBase, iconStyle, Object.hasOwn(names, name) ? names[name]! : name)
+
   registerIconLibrary('default', {
-    resolver: name => iconUrl(iconBase, iconStyle, name),
+    resolver: url,
     mutator: prepareDuotoneSvg
   })
 
   registerIconLibrary('system', {
-    resolver: name => iconUrl(iconBase, iconStyle, systemAliases[name] ?? name),
+    resolver: name => url(systemAliases[name] ?? name),
     mutator: prepareDuotoneSvg
   })
 }

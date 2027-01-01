@@ -9,9 +9,13 @@ describe('public/.htaccess', () => {
   it('caches the hashed build files for a year and the icons for 30 days, and never the pages', () => {
     expect(file).toContain('m#^/_nuxt/#')
     expect(file).toContain('public, max-age=31536000, immutable')
-    expect(file).toContain('m#^/icons/#')
+    expect(file).toContain('m#^/icons(-pro)?/#')
     expect(file).toContain('public, max-age=2592000"')
     expect(file).toContain('Header set Cache-Control "no-cache"')
+  })
+
+  it('answers a missing icon with a real 404, also in the folder of the Pro icons, not with the page of the app', () => {
+    expect(file).toMatch(/RewriteCond %\{REQUEST_URI\} !\^\/\([^)]*\bicons\|icons-pro\b[^)]*\)\//)
   })
 
   it('asks for every module it needs, so a server without one does not answer with an error 500', () => {

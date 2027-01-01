@@ -152,8 +152,7 @@ Es gibt zwei Ebenen, und der Fehler liegt meist in der Verwechslung:
 
 - `DEPLOY_SSH_KEY` (**je Umgebung**): der **private** Schlüssel, vollständig von `-----BEGIN OPENSSH PRIVATE KEY-----` bis `-----END OPENSSH PRIVATE KEY-----` (lokal: `pbcopy < ~/.ssh/<projekt>-<test|prod>-deploy`)
 - `DEPLOY_KNOWN_HOSTS`: Ausgabe des Host-Schlüssel-Befehls aus Abschnitt 6
-- `PRO_ASSETS_TOKEN`: nur bei Pro-Symbolen aus einem privaten Repo (Auftrag 38): fine-grained Token, nur Lesen, nur dieses eine Repository. Ein altes `FONTAWESOME_NPM_AUTH_TOKEN` kann gelöscht werden. Das Repo des Projekts darf öffentlich sein; lizenzierte Dateien gehören nie hinein.
-- `PRO_ASSETS_TOKEN`: nur bei Pro-Paketen aus dem privaten Repo (Font Awesome Pro, Web Awesome Pro als Tarball, `npm run webawesome:fetch` vor `npm ci`). Ein Registry-Token wie `WEBAWESOME_NPM_AUTH_TOKEN` braucht es nicht mehr (das Abo von Web Awesome Pro ist abgelaufen).
+- `PRO_ASSETS_TOKEN`: nur für das Tarball von Web Awesome Pro aus dem privaten Repo (`npm run webawesome:fetch` vor `npm ci`): fine-grained Token, nur Lesen, nur dieses eine Repository. Der Build braucht es nicht für die Symbole, er enthält nur Font Awesome Free (Auftrag 160). Ein altes `FONTAWESOME_NPM_AUTH_TOKEN` kann gelöscht werden. Das Repo des Projekts darf öffentlich sein; lizenzierte Dateien gehören nie hinein. Ein Registry-Token wie `WEBAWESOME_NPM_AUTH_TOKEN` braucht es nicht mehr (das Abo von Web Awesome Pro ist abgelaufen).
 
 ### Lizenzierte Dateien: nie in Cache oder Artefakte
 
@@ -162,12 +161,32 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
 
 - **Warum:** Ein Cache gehört dem Repository und kann von anderen Branches und von Pull Requests gelesen werden, die auf diesen Branch zielen; ein
   Artefakt lässt sich herunterladen. So käme lizenziertes Material an Stellen, die das Secret `PRO_ASSETS_TOKEN` nie hätten.
-- **Wie stattdessen:** Jeder Lauf holt die Symbole selbst, mit `npm run icons:fetch` aus dem privaten Repo (rund 2,5 MB). Das kostet bei Font Awesome nichts
-  (Download von GitHub, nicht aus dem npm-Register) und braucht kein Cache.
+- **Wie stattdessen:** Die Symbole von Font Awesome Pro gehören gar nicht in den Build. Sie liegen nur auf dem Server (nächster Abschnitt).
+  `npm run icons:check-build` prüft nach dem Build, dass keine Pro-Datei darin ist, in der CI und im Deploy (dort bricht er vor dem Hochladen ab).
 - **Der Wächter** (`npm run icons:check`, Test `no-pro-assets`) prüft das Repository, nicht den Cache: Beim Ändern eines Workflows darauf achten, dass
   `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt. Auch `setup-node` mit `cache: npm` speichert `~/.npm` und damit das Tarball von
   Web Awesome Pro (`npm run webawesome:fetch` legt es dort ab): in den Frontend-Jobs darum **kein** `cache: npm`.
 - **Aufräumen:** Gab es früher Caches mit dem Schlüssel `pro-icons-*`, löschen: `gh cache list --key pro-icons`, dann `gh cache delete <id>`.
+
+### Font Awesome Pro
+
+Jeder Build zeigt Font Awesome Free. Wer eine Lizenz für Font Awesome Pro hat, kopiert den Ordner mit den Symbolen **einmal je Umgebung von Hand** auf den Server und wählt Pro dann als Admin in den App-Einstellungen; bis dahin zeigt die App die freien Symbole. Einen Schritt im Deploy gibt es dafür nicht. Der Deploy fasst den Ordner nicht an (`deploy.sh` nimmt `/icons-pro/` von `rsync --delete` aus), er bleibt also bei jedem Deploy liegen.
+
+1. **Lokal**, im Ordner `frontend/`, die Symbole holen (mit deiner Anmeldung bei GitHub, das Skript prüft Commit und Version):
+   ```bash
+   npm run icons:fetch -- --target ~/Downloads/icons-pro
+   ```
+2. **Lokal** auf den Server kopieren, mit deinem persönlichen SSH-Schlüssel (der Schlüssel der CI darf nur `deploy.sh` starten):
+   ```bash
+   rsync -a ~/Downloads/icons-pro/ <benutzer>@<ssh-host>:www/<frontend-domain>/icons-pro/
+   ```
+3. **Lokal** prüfen, die Antwort beginnt mit `{"version":"7.3.1"`:
+   ```bash
+   curl -s https://<frontend-domain>/icons-pro/7.3.1/catalog.json | head -c 40
+   ```
+4. In der App unter **Administration › App-Einstellungen › Symbole** «Font Awesome Pro (Duotone Light)» auswählen.
+
+Fehlt der Ordner später (zum Beispiel nach einem Umzug), zeigt die App Free und in den Einstellungen eine Warnung. Eine neue Version von Font Awesome hat einen neuen Ordner: die Schritte wiederholen, den alten Ordner danach löschen.
 
 ### Variablen
 
@@ -294,8 +313,8 @@ Welcher Stand läuft, steht als **«1.1 · Build 412 · a1b2c3d»** in der Seite
   ```
   Prüfen (lokal oder auf dem Server) mit `curl -si https://<api-domain>/up | head -3` (erwartet `HTTP/2 200`); bei 500 hilft **auf dem Server** `tail -n 30 <App-Ordner>/backend/storage/logs/laravel.log`.
 - **`.htaccess` im API-Docroot nie von einer anderen Domain kopieren.** Der Block des Webhosters (der Block, den das Panel selbst einträgt) gehört zur Domain. Den eigenen Block behalten und die Laravel-Regeln aus `backend/public/.htaccess` darunter anhängen.
-- **`rsync --delete` leert den Frontend-Docroot bei jedem Deploy.** Alles, was dort liegt und nicht aus dem Build stammt, ist danach weg (auch eine `.htaccess`). Was bleiben muss, gehört in den Build (`frontend/public/`). Vor dem ersten Deploy **auf dem Server** ansehen: `ls -la ~/www/<frontend-domain>`.
-- **Cache-Köpfe des Frontends (Auftrag 36 A):** `frontend/public/.htaccess` kommt mit `nuxt generate` in den Docroot und setzt `/_nuxt/*` auf `public, max-age=31536000, immutable` (die Dateinamen tragen den Hash), `/icons/*` auf `public, max-age=2592000` (30 Tage; der Pfad trägt die Version von Font Awesome) und alle HTML-Seiten auf `no-cache` (ein Deployment greift sofort). Dazu Kompression für `.json` und `.svg`. Jede Anweisung steht in `<IfModule>`, ein Server ohne das Modul liefert wie vorher, nur ohne Köpfe. `deploy.sh` warnt, wenn die Datei nach dem Veröffentlichen im Docroot fehlt. **Prüfen nach dem Deployment** (**lokal**, im Terminal): `curl -sI https://planer-test.example.com/ | grep -i cache-control` (erwartet `no-cache`), dasselbe mit einer Datei aus `/_nuxt/` und `/icons/<version>/duotone-light/rocket.svg` (erwartet `public, max-age=…`). Kommen die Köpfe nicht an (nginx vor Apache schluckt sie), im Panel des Webhosters lösen und melden. Das Verhalten der Datei wurde mit einem lokalen Apache geprüft, nicht beim Webhoster.
+- **`rsync --delete` leert den Frontend-Docroot bei jedem Deploy.** Alles, was dort liegt und nicht aus dem Build stammt, ist danach weg (auch eine `.htaccess`). Ausgenommen ist nur `icons-pro/` (Font Awesome Pro, Abschnitt oben). Was sonst bleiben muss, gehört in den Build (`frontend/public/`). Vor dem ersten Deploy **auf dem Server** ansehen: `ls -la ~/www/<frontend-domain>`.
+- **Cache-Köpfe des Frontends (Auftrag 36 A):** `frontend/public/.htaccess` kommt mit `nuxt generate` in den Docroot und setzt `/_nuxt/*` auf `public, max-age=31536000, immutable` (die Dateinamen tragen den Hash), `/icons/*` und `/icons-pro/*` auf `public, max-age=2592000` (30 Tage; der Pfad trägt die Version von Font Awesome) und alle HTML-Seiten auf `no-cache` (ein Deployment greift sofort). Dazu Kompression für `.json` und `.svg`. Jede Anweisung steht in `<IfModule>`, ein Server ohne das Modul liefert wie vorher, nur ohne Köpfe. `deploy.sh` warnt, wenn die Datei nach dem Veröffentlichen im Docroot fehlt. **Prüfen nach dem Deployment** (**lokal**, im Terminal): `curl -sI https://planer-test.example.com/ | grep -i cache-control` (erwartet `no-cache`), dasselbe mit einer Datei aus `/_nuxt/` und `/icons/<version>-free/solid/rocket.svg` (erwartet `public, max-age=…`). Kommen die Köpfe nicht an (nginx vor Apache schluckt sie), im Panel des Webhosters lösen und melden. Das Verhalten der Datei wurde mit einem lokalen Apache geprüft, nicht beim Webhoster.
 - **Der Deploy bricht sicher ab.** `deploy.sh` liest und prüft `backend/.env` vor jeder Änderung; jede Meldung auf «… Nichts wurde geändert.» heisst, dass der Server unberührt ist. Lässt sich der Fehler nicht aus dem GitHub-Log lesen, das Skript **auf dem Server** von Hand ohne Archiv laufen lassen: `bash <App-Ordner>/deploy/deploy.sh </dev/null; echo "Exit: $?"`.
 - **Fehlerbilder des SSH-Schlüssels:** «Permission denied (publickey)» heisst, dass der Schlüssel im GitHub-Secret nicht zu `authorized_keys` passt (leer, falsche Umgebung, nur der öffentliche Teil, Zeile umgebrochen). Kein Fehler, aber auch keine Ausgabe, kann eine Zeile **ohne** `command=` sein: Dann öffnet sich eine normale Shell. Test (**lokal**): `ssh -i <Schlüssel> -o IdentitiesOnly=yes <benutzer>@<ssh-host> 'echo hallo' </dev/null` darf **kein** `hallo` ausgeben.
 - **Leere Datenbank beim ersten Mal:** `migrate --force` baut die Tabellen auf, danach `app:create-admin`. Enthält die Datenbank noch alte Daten, die weg sollen, vorher den Namen prüfen und nur dann `migrate:fresh` ausführen (beides **auf dem Server** im Ordner `<App-Ordner>/backend`: `php artisan config:show database.connections.mariadb.database`, dann `php artisan migrate:fresh --force`, das löscht alles). Auf `staging` fragt Laravel nicht nach (Abschnitt 15).

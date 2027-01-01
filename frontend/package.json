@@ -21,6 +21,7 @@
     "icons:fetch": "node scripts/icons-fetch.mjs",
     "webawesome:fetch": "node scripts/webawesome-fetch.mjs",
     "icons:check": "node scripts/check-no-pro-assets.mjs",
+    "icons:check-build": "node scripts/check-no-pro-assets.mjs --build",
     "pro:check": "node scripts/check-no-new-pro.mjs",
     "terms:check": "node scripts/check-no-private-terms.mjs",
     "knip": "knip",

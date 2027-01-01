@@ -6,7 +6,7 @@
 //
 // Writes <working copy>/fontawesome/<version>/ with only the style Duotone Light (svgs-full/duotone-light), the search
 // catalogue of the icon picker (from metadata/icon-families.json), the licence and a README. Then commit and tag
-// (fontawesome-<version>) in the private repository and set `version` and `ref` in frontend/pro-assets.json.
+// (fontawesome-<version>) in the private repository and set `version`, `ref` and `commit` in frontend/pro-assets.json.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -63,4 +63,4 @@ Made with \`npm run icons:update\` of the Mollo Planer (frontend/scripts/icons-u
 `)
 
 console.log(`Font Awesome Pro ${version}: ${names.length} icons written to ${target}`)
-console.log(`Next: commit and tag "fontawesome-${version}" in ${repoDir}, then set version and ref in frontend/pro-assets.json.`)
+console.log(`Next: commit and tag "fontawesome-${version}" in ${repoDir}, then set version, ref and commit in frontend/pro-assets.json.`)

@@ -124,6 +124,21 @@ check "gültiger SHA: storage/app/build.json mit deployedAt" 'grep -q "\"sha\": 
 run "$TIP" || true
 check "Spitze des Branches: reset auf die Spitze" '[ "$(git -C "$WORK/app" rev-parse HEAD)" = "$TIP" ]'
 
+# The stub app never gets as far as publishing, so the line of the script runs here by itself: the Pro icons of the operator
+# stay (Auftrag 160), everything else that is not in the build goes.
+STAGE="$WORK/publish/stage" WEB_ROOT="$WORK/publish/web"
+mkdir -p "$STAGE/icons" "$STAGE/icons-pro" "$WEB_ROOT/icons-pro/7.3.1" "$WEB_ROOT/icons/old" "$WEB_ROOT/sub/icons-pro"
+echo new > "$STAGE/index.html"
+echo build > "$STAGE/icons-pro/from-build.svg"
+echo pro > "$WEB_ROOT/icons-pro/7.3.1/catalog.json"
+echo old > "$WEB_ROOT/old.html"
+PUBLISH=$(grep -E '^rsync ' "$REPO/deploy/deploy.sh")
+check "veröffentlichen: genau eine Zeile mit rsync" '[ "$(printf "%s\n" "$PUBLISH" | wc -l | tr -d " ")" = 1 ]'
+eval "$PUBLISH"
+check "veröffentlichen: icons-pro/ bleibt" '[ "$(cat "$WEB_ROOT/icons-pro/7.3.1/catalog.json")" = pro ]'
+check "veröffentlichen: ein Build bringt nichts nach icons-pro/" '[ ! -e "$WEB_ROOT/icons-pro/from-build.svg" ]'
+check "veröffentlichen: alles andere wie im Build" '[ "$(cat "$WEB_ROOT/index.html")" = new ] && [ ! -e "$WEB_ROOT/old.html" ] && [ ! -e "$WEB_ROOT/icons/old" ] && [ ! -e "$WEB_ROOT/sub" ]'
+
 if [ "$failures" -gt 0 ]; then
     echo "$failures Prüfung(en) fehlgeschlagen. Letzte Ausgabe:"
     cat "$WORK/out.log"

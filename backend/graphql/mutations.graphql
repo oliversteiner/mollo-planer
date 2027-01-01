@@ -67,6 +67,10 @@ type Mutation @guard {
   setProjectCreatorRole(roleKey: String!): AppSettings!
     @can(ability: "updateAppSettings", model: "App\\Models\\User")
     @field(resolver: "App\\GraphQL\\Mutations\\SetProjectCreatorRole")
+  "Wählt die Symbole der ganzen Installation. Prüft nicht, ob die Pro-Dateien auf dem Server liegen."
+  setIconSet(icons: IconSet!): AppSettings!
+    @can(ability: "updateAppSettings", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\SetIconSet")
 
   # Rollen und Funktionen (Einstellungen, Recht roles.manage). Jede Änderung
   # wird gegen die Grundregeln geprüft (docs/rollen-funktionen-rechte.md, §7):

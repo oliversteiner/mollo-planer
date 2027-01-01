@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url'
 import { appPackages } from './scripts/app-packages.mjs'
-import { resolveIconSource } from './scripts/icon-source.mjs'
+import { proIcons, resolveIconSource } from './scripts/icon-source.mjs'
 
-// Icons: Font Awesome Pro "Duotone Light" from frontend/vendor (private repository, `npm run icons:fetch`), else
-// Font Awesome Free. The source and the style are decided in scripts/icon-source.mjs. A deployment sets
-// ICONS_REQUIRE_PRO=1 and stops here when the Pro icons are missing.
-const iconSource = resolveIconSource(fileURLToPath(new URL('.', import.meta.url)), { requirePro: process.env.ICONS_REQUIRE_PRO === '1' })
+// Icons: the build holds Font Awesome Free only; Font Awesome Pro is switched on at runtime when the operator has put the
+// files on the server (scripts/icon-source.mjs, app/composables/useIconSet.ts).
+const root = fileURLToPath(new URL('.', import.meta.url))
+const iconSource = resolveIconSource(root)
+const pro = proIcons(root)
 
 // The Markdown view of a planer file is the one of tools/planer (docs/auftrag-m4.md §7): only
 // modules without node: imports (render-planer, planer-words) are used in the browser.
@@ -22,6 +23,11 @@ export default defineNuxtConfig({
     '@nuxt/fonts',
     '@nuxtjs/i18n'
   ],
+
+  // Only `npm run dev`: the Pro icons of frontend/vendor, so the switch in the settings can be tried. Never part of a build.
+  $development: {
+    nitro: { publicAssets: pro.assets }
+  },
 
   // Single-page app: built with "nuxt generate" to static files, because
   // the hosting (a web host) runs PHP only. All data comes from the API.
@@ -72,9 +78,13 @@ export default defineNuxtConfig({
       apiBase: '',
       // Version and style of the icon files (part of the icon URLs, see scripts/icon-source.mjs).
       iconVersion: iconSource.version,
-      iconStyle: iconSource.style
+      iconStyle: iconSource.style,
+      // The Pro icons the app looks for on the server, under /icons-pro/<version>/<style>/.
+      iconProVersion: pro.version,
+      iconProStyle: pro.style
     }
   },
+
   alias: {
     '#planer-core': planerCore
   },

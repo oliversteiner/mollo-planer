@@ -8,6 +8,12 @@ enum Locale {
   EN @enum(value: "en")
 }
 
+"Symbole der ganzen Installation: Font Awesome Free (in jedem Build) oder Font Awesome Pro (Dateien, die der Betreiber auf den Server legt)."
+enum IconSet {
+  FREE @enum(value: "free")
+  PRO @enum(value: "pro")
+}
+
 "Status von Milestone und ToDo (wird automatisch berechnet)"
 enum ItemStatus {
   OPEN @enum(value: "open")
