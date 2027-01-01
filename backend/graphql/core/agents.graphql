@@ -40,8 +40,6 @@ type Agent {
   template: AgentTemplate @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@template")
   "Wann die Vorlage kopiert wurde"
   templateCopiedAt: DateTime @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@templateCopiedAt")
-  "Projekte des Agenten, soweit du sie sehen darfst; andere Mitgliedschaften bleiben unsichtbar"
-  projects: [Project!]! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@projects")
   "Zugänge für den Connector, neueste zuerst (nie der Wert)"
   apiTokens: [ApiToken!]! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@apiTokens")
   accessState: AgentAccessState! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@accessState")

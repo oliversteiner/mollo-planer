@@ -20,7 +20,7 @@ final class PlannerRights
             manageAllAreas: Right::PROJECTS_MANAGE_ANY,
             deleteArea: Right::PROJECT_DELETE,
             createArea: Right::PROJECTS_CREATE,
-            // The order of the GraphQL enum Right.
+            // The order of the settings page.
             coreBefore: [
                 CoreRight::MEMBERS_MANAGE->value => Right::MILESTONE_CREATE,
                 CoreRight::OWNER_MANAGE->value => Right::MILESTONE_CREATE,

@@ -1,0 +1,36 @@
+# Basis: Sprache, Einstellungen der App
+
+"Sprache eines Projekts. Bestimmt die Sprache der Mails."
+enum Locale {
+  DE @enum(value: "de")
+  EN @enum(value: "en")
+}
+
+"Einstellungen der ganzen App. Lesen alle Angemeldeten, ändern nur Admins."
+type AppSettings {
+  "Braucht die Anmeldung einen zweiten Faktor (2FA-App oder Passkey)? Ohne 2FA genügt das Passwort, und die App fragt nicht nach der Einrichtung."
+  twoFactorEnabled: Boolean!
+  "Darf twoFactorEnabled hier geändert werden? In Produktion nie, dort ist die 2FA immer Pflicht."
+  twoFactorSwitchable: Boolean!
+  "Läuft das Backend nicht als Produktion (Testumgebung oder Entwicklungsrechner)? Dann zeigt die App ein Band «Testumgebung»."
+  isTestEnvironment: Boolean!
+  "Projektrolle, die man im Projekt bekommt, das man selbst anlegt (Standard: Owner). Muss project.delete haben."
+  projectCreatorRole: Role!
+}
+
+extend type Query @guard {
+  "Einstellungen der App, zum Beispiel ob die 2FA verlangt wird"
+  appSettings: AppSettings! @field(resolver: "App\\GraphQL\\Queries\\AppSettings")
+}
+
+extend type Mutation @guard {
+  # Einstellungen der App: nur Admins.
+  "Schaltet die 2FA für alle an oder aus (aus: Passwort genügt, kein Code). Nur ausserhalb Produktion, sonst ein Validierungsfehler."
+  updateAppSettings(twoFactorEnabled: Boolean!): AppSettings!
+    @can(ability: "updateAppSettings", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateAppSettings")
+  "Legt fest, welche Projektrolle die Person bekommt, die ein Projekt anlegt. Die Rolle muss project.delete haben, sonst bleibt das Projekt ohne Löschrecht."
+  setProjectCreatorRole(roleKey: String!): AppSettings!
+    @can(ability: "updateAppSettings", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\SetProjectCreatorRole")
+}

@@ -1,0 +1,15 @@
+# Was der Planer zu einem Konto und zu einem Agenten der Basis ergänzt
+
+extend type User {
+  "Offene Vorschläge von Agenten an diese Person (Menü, Dashboard); nur für die angemeldete Person selbst, sonst null"
+  openProposalsForMe: Int @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@openForViewer")
+  "Projekte dieser Person, soweit du sie sehen darfst"
+  projects: [Project!]! @field(resolver: "App\\GraphQL\\Resolvers\\UserProjects")
+  "Zugewiesene Tasks, soweit du sie sehen darfst"
+  assignedTasks: [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\UserTasks")
+}
+
+extend type Agent {
+  "Projekte des Agenten, soweit du sie sehen darfst; andere Mitgliedschaften bleiben unsichtbar"
+  projects: [Project!]! @field(resolver: "App\\Core\\Agents\\GraphQL\\AgentFields@projects")
+}

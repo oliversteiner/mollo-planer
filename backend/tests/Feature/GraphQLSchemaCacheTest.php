@@ -28,7 +28,7 @@ class GraphQLSchemaCacheTest extends TestCase
     {
         $missing = [];
 
-        foreach (glob(base_path('graphql/*.graphql')) as $file) {
+        foreach (glob(base_path('graphql/{,core/,identity/}*.graphql'), GLOB_BRACE) as $file) {
             preg_match_all('/\b(resolver|builder|class): "([^"]+)"/', (string) file_get_contents($file), $found, PREG_SET_ORDER);
 
             foreach ($found as [, $argument, $reference]) {
