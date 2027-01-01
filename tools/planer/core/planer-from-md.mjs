@@ -146,13 +146,10 @@ function readLegend(reader, { lang, projectLang }) {
         names[code] = cells[column];
       }
     }
-    if (names[projectLang] === undefined) {
-      throw new MarkdownError(number, `Der Name in der Sprache des Projekts (${projectLang}) fehlt in der Legende.`);
-    }
     const [key, , , ...rest] = cells;
     const category = rest[rest.length - 2];
     const color = rest[rest.length - 1];
-    labels.push({ key, names, ...(category ? { category } : {}), color });
+    labels.push({ key, ...(Object.keys(names).length > 0 ? { names } : {}), ...(category ? { category } : {}), color });
   }
 
   reader.skipBlank();
@@ -173,7 +170,7 @@ function resolveTaskLabels(task, labels) {
     return;
   }
   const keys = task.labelNames.map((name) => {
-    const label = labels.find((candidate) => Object.values(candidate.names).includes(name));
+    const label = labels.find((candidate) => (candidate.key === name || Object.values(candidate.names ?? {}).includes(name)));
     if (!label) {
       throw new MarkdownError(task.labelNamesLine, `Label „${name}“ steht nicht in der Legende „## Labels“.`);
     }

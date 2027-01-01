@@ -23,7 +23,7 @@ return [
     'key_twice' => 'This label is in the list twice.',
     'name_invalid' => 'A name has 1 to 40 characters, in German or English.',
     'language_twice' => 'Each language may appear only once per label.',
-    'name_missing' => 'The name in :language is missing.',
+    'key_missing' => 'A label needs a key, or a name to make it from.',
     'template_name_taken' => 'A template with this name exists already.',
     'template_unknown' => 'This template does not exist.',
     'template_invalid' => 'The template is not valid at this point (:path): :problem',

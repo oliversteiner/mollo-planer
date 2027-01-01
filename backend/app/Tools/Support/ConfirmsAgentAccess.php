@@ -4,7 +4,7 @@ namespace App\Tools\Support;
 
 use App\Core\Agents\AgentDirectory;
 use App\Core\Agents\AgentLaunchConfig;
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Support\Facades\Hash;
@@ -23,7 +23,7 @@ trait ConfirmsAgentAccess
 
     public function offeredTo(?User $user): bool
     {
-        return $user !== null && Rights::allows($user, Right::AGENTS_MANAGE);
+        return $user !== null && Rights::allows($user, CoreRight::AGENTS_MANAGE);
     }
 
     public function personalTokenOnly(): bool

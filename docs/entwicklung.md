@@ -735,3 +735,16 @@ Der Lauf startet **sein eigenes** Backend (`php artisan serve` auf Port 8100) un
 - **Befunde:** Ein Szenario, das eine Abweichung der App zeigt, ist mit `test.fail()` und der Begründung markiert und geht in den Bericht an die Planung. Die Warnungen der Browser-Konsole (Web Awesome und Lit im Entwicklungsmodus) landen nach dem Lauf in `frontend/test-results/console-warnings.txt`, ungefiltert.
 - **Nicht im Umfang:** `app:create-admin` und `app:user-2fa` brauchen ein Terminal (Auftrag 18) und sind durch die Backend-Tests abgedeckt; «Passwort anzeigen»; Barrierefreiheit.
 
+### Tastatur, Fokus und Kontrast (Auftrag 98, 2026-12-11)
+
+`e2e/tastatur-fokus.spec.ts` geht jede Seite mit der Tastatur durch, hell und dunkel, als Admin und als Stichprobe als Mitglied (Messhilfe: `e2e/support/keyboard.ts`). Er läuft als **einziger Browser-Test auch in der CI** (Job «Frontend: Tastatur und Fokus», auf vier Runner verteilt mit `--shard`, Mailpit als Dienst).
+
+- **Je Seite (A, C):** jedes Ziel der Maus ist ein Tab-Stopp, kein `tabindex` > 0, nichts Unsichtbares bekommt den Fokus, Umschalt-Tab geht denselben Weg zurück, Tab bleibt nirgends hängen. Das fokussierte Element wird durch die Shadow Roots von Web Awesome bis ganz innen gesucht. Den Fokusring misst der Test am Bild, wie WCAG 2.4.13 es beschreibt: ein Ausschnitt mit Fokus, einer ohne. Verlangt sind auf jeder Seite des Rings 2 px, die sich um 3:1 von der Umgebung abheben. Dazu kommt axe-core (`@axe-core/playwright`, MPL-2.0) mit `color-contrast`, `button-name`, `link-name` und `label`; die übrigen Regeln stehen nur im Bericht.
+- **Dialoge und Menüs (B):** mit der Eingabetaste öffnen, Fokus im Dialog, Tab und Umschalt-Tab bleiben drin, Escape schliesst und gibt den Fokus an die Taste zurück. In Menüs bewegen die Pfeiltasten, die Eingabetaste wählt.
+- **Befunde** stehen in `FINDINGS` (T1 …) und warten als `test.fixme` auf die Korrektur; wer korrigiert, entfernt den Eintrag. **Messgrenzen** (M1 …) sind Stellen, an denen das Bild einen vollen Ring zeigt, die Messung ihn aber nicht sicher erkennt; jede ist benannt und begründet.
+- **Ausgaben** (nicht im Repo): `KEYBOARD_REPORT_DIR` je Seite ein JSON mit Tab-Reihenfolge, Messwerten und den übrigen axe-Regeln (sonst im Temp-Ordner); `KEYBOARD_SHOTS_DIR` Bildschirmfotos des Rings, hell und dunkel; `KEYBOARD_DEBUG_DIR` die beiden Bilder jeder Messung.
+
+```bash
+npx playwright test e2e/tastatur-fokus.spec.ts
+```
+

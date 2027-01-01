@@ -32,10 +32,41 @@ wa-toast {
   padding-block-start: max(var(--wa-space-m), env(safe-area-inset-top));
 }
 
+/* A message of one sentence: its button stands below, not glued to the last word. */
+wa-toast-item > strong + .toast-action {
+  display: block;
+  inline-size: fit-content;
+  margin-block-start: var(--wa-space-2xs);
+}
+
 /*
  * The native styles give some elements a display (for example the file
  * input), which would beat the browser's rule for the hidden attribute.
  */
 [hidden] {
   display: none !important;
+}
+
+/* The skip link of wa-page (utils/skip-link.ts): hidden by Web Awesome until it has the focus, then above everything. */
+wa-page::part(skip-to-content):focus {
+  position: fixed;
+  inset-block-start: var(--wa-space-xs);
+  inset-inline-start: var(--wa-space-xs);
+  z-index: 1000;
+  padding: var(--wa-space-xs) var(--wa-space-m);
+  border-radius: var(--wa-border-radius-m);
+  background-color: var(--wa-color-brand-fill-loud);
+  color: var(--wa-color-brand-on-loud);
+  outline: var(--wa-focus-ring);
+  outline-offset: var(--wa-focus-ring-width);
+}
+
+/*
+ * Every spinner of the app: the track of Web Awesome is hardly there on a grey surface, only the short arc was seen. The
+ * grey in the middle of the scale has 3:1 against the surfaces of both themes, the arc in the colour of the text stands
+ * out from it (Auftrag 153).
+ */
+wa-spinner {
+  --track-color: var(--wa-color-neutral-50);
+  --indicator-color: var(--wa-color-text-normal);
 }

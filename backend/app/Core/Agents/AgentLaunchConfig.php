@@ -2,7 +2,6 @@
 
 namespace App\Core\Agents;
 
-use App\Models\Project;
 use App\Models\User;
 
 /**
@@ -19,7 +18,9 @@ final class AgentLaunchConfig
     {
         $rules = AgentSharedRules::current();
 
-        $agents = AgentDirectory::all($viewer)->map(function (User $agent) use ($rules): array {
+        $areas = app(AgentAreas::class);
+
+        $agents = AgentDirectory::all($viewer)->map(function (User $agent) use ($rules, $areas): array {
             $profile = $agent->agentProfile;
 
             return [
@@ -35,7 +36,7 @@ final class AgentLaunchConfig
                 'tool' => $profile->tool ?? ShippedAgentTemplates::DEFAULT_TOOL,
                 'instructions' => AgentInstructions::toMarkdown($profile?->instructions),
                 'startPrompt' => AgentSharedRules::startPromptFor($agent->name, $profile?->start_prompt, $rules['startPrompt']),
-                'projects' => $agent->projects->map(fn (Project $project): array => ['id' => (string) $project->getKey(), 'name' => $project->name])->values()->all(),
+                'projects' => $areas->summaries($agent),
             ];
         })->values()->all();
 

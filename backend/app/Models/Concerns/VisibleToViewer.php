@@ -2,17 +2,17 @@
 
 namespace App\Models\Concerns;
 
-use App\Enums\Right;
 use App\Models\User;
 use App\Support\Rights;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Read filter for everything that lives in a project.
+ * Read filter for an area (App\Core\Rights\RightsScope, here a project) and
+ * everything that lives in one.
  *
- * The rule itself (who sees which project) is in App\Support\Rights.
- * This trait only follows the relations up to the project.
+ * The rule itself (who sees which area) is in App\Support\Rights.
+ * This trait only follows the relations up to the area.
  */
 trait VisibleToViewer
 {
@@ -43,7 +43,7 @@ trait VisibleToViewer
      */
     public function scopeVisibleTo(Builder $query, ?User $user): void
     {
-        if (Rights::allows($user, Right::PROJECTS_VIEW_ALL)) {
+        if (Rights::viewsAllAreas($user)) {
             return;
         }
 
@@ -74,6 +74,6 @@ trait VisibleToViewer
             return;
         }
 
-        $query->whereHas($path, fn (Builder $projects) => $projects->whereNull('projects.archived_at'));
+        $query->whereHas($path, fn (Builder $projects) => $projects->whereNull($projects->qualifyColumn('archived_at')));
     }
 }

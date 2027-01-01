@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isZenQuery, withFirst } from '../../app/utils/commands'
-import { FALLBACK_AREA, chooseZenArea, cleanPath, isContentArea, projectPageOf, rememberedArea } from '../../app/utils/zen-area'
+import { plannerZenAreas, projectPageOf } from '../../app/utils/zen-area'
+import { isZenQuery, withFirst } from '../../layers/core/app/utils/commands'
+import * as zen from '../../layers/core/app/utils/zen-areas'
+
+/** The rules of the kit with the areas of the planner. */
+const { cleanPath } = zen
+const FALLBACK_AREA = plannerZenAreas.fallback
+const isContentArea = (path: string) => zen.isContentArea(plannerZenAreas, path)
+const rememberedArea = (path: string) => zen.rememberedArea(plannerZenAreas, path)
+const chooseZenArea = (current: string, remembered: string | null | undefined, allowed: (path: string) => boolean) => zen.chooseZenArea(plannerZenAreas, current, remembered, allowed)
 
 const everything = () => true
 

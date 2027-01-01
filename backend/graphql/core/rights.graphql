@@ -1,0 +1,184 @@
+# Basis: Rechte, Rollen, Funktionen
+#
+# Die Rechte der App kommen mit `extend enum Right` dazu (im Planer: enums.graphql).
+
+"Rechte, die der Code prüft (docs/rollen-funktionen-rechte.md, §4). Projektrechte gelten in einem Projekt, Systemrechte in der ganzen App. Welche Rolle ein Recht hat, steht in den Einstellungen (Rollen und Funktionen)."
+enum Right {
+  MEMBERS_MANAGE @enum(value: "members.manage")
+  OWNER_MANAGE @enum(value: "owner.manage")
+  USERS_MANAGE @enum(value: "users.manage")
+  ROLES_MANAGE @enum(value: "roles.manage")
+  SETTINGS_MANAGE @enum(value: "settings.manage")
+  SYSTEM_VIEW @enum(value: "system.view")
+  DATABASE_VIEW @enum(value: "database.view")
+  "Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten."
+  AGENTS_MANAGE @enum(value: "agents.manage")
+}
+
+"Bereich einer Rolle: System (ganze App) oder Projekt (eine Mitgliedschaft)"
+enum RoleScope {
+  SYSTEM @enum(value: "system")
+  PROJECT @enum(value: "project")
+}
+
+"Berechnete Übersicht Rolle × Recht: Systemrechte und Projektrechte, je mit den Rollen, die sie haben."
+type PermissionMatrix {
+  system: [SystemRightRow!]!
+  project: [ProjectRightRow!]!
+}
+
+"Ein Systemrecht und die Systemrollen, die es haben."
+type SystemRightRow {
+  right: Right!
+  roles: [Role!]!
+}
+
+"Ein Projektrecht und die Projektrollen, die es haben. Wer das Systemrecht projects.manageAny hat, hat in jedem Projekt alle Projektrechte."
+type ProjectRightRow {
+  right: Right!
+  roles: [Role!]!
+}
+
+"Eine Rolle: ein benanntes Bündel von Funktionen. Systemrollen gelten für eine Person in der ganzen App, Projektrollen für eine Mitgliedschaft. Siehe docs/rollen-funktionen-rechte.md."
+type Role {
+  id: ID!
+  scope: RoleScope!
+  "Fester Schlüssel, zum Beispiel manager. Eingaben und die Planer-Datei (members[].role) nennen die Rolle damit."
+  key: String!
+  names: LocalizedName!
+  "Rolle für neue Personen (System) bzw. neue Mitglieder (Projekt)"
+  isDefault: Boolean! @rename(attribute: "is_default")
+  "Mit der App geliefert (zurücksetzbar), nicht in den Einstellungen angelegt"
+  isStandard: Boolean! @rename(attribute: "is_standard")
+  "Die Rechte, die die Rolle über ihre Funktionen gibt"
+  rights: [Right!]!
+  "Die Funktionen der Rolle"
+  functions: [RoleFunction!]! @belongsToMany
+  "Obergrenze einer Systemrolle: die Projektrechte, die für die Person überhaupt wirken dürfen. null: alle (auch bei Projektrollen). Leere Liste: keine, die Person liest nur."
+  projectCap: [Right!] @rename(attribute: "project_cap_rights")
+  "Wie oft die Rolle vergeben ist (Personen bzw. Mitgliedschaften). Eine vergebene Rolle lässt sich nicht löschen. Nur mit dem Recht roles.manage."
+  usageCount: Int! @rename(attribute: "usage_count") @can(ability: "manageRoles", model: "App\\Models\\User")
+}
+
+"Eine Funktion: ein benanntes Bündel von Rechten eines Bereichs. Rollen bestehen aus Funktionen. Siehe docs/rollen-funktionen-rechte.md."
+type RoleFunction {
+  id: ID!
+  scope: RoleScope!
+  "Fester Schlüssel, zum Beispiel manage-tasks"
+  key: String!
+  names: LocalizedName!
+  "Mit der App geliefert (zurücksetzbar), nicht in den Einstellungen angelegt"
+  isStandard: Boolean! @rename(attribute: "is_standard")
+  rights: [Right!]!
+  "Wie viele Rollen die Funktion verwenden. Eine verwendete Funktion lässt sich nicht löschen."
+  usageCount: Int! @rename(attribute: "usage_count")
+}
+
+"Ein Name in beiden Sprachen der Oberfläche"
+type LocalizedName {
+  de: String!
+  en: String!
+}
+
+"Ein Name in beiden Sprachen der Oberfläche"
+input LocalizedNameInput {
+  de: String! @rules(apply: ["min:1", "max:60"])
+  en: String! @rules(apply: ["min:1", "max:60"])
+}
+
+input CreateRoleInput {
+  scope: RoleScope!
+  names: LocalizedNameInput!
+  "Funktionen desselben Bereichs"
+  functionIds: [ID!]!
+  "Nur Systemrollen: die Projektrechte, die wirken dürfen. Ohne Angabe oder null: alle. Leere Liste: keine."
+  projectCap: [Right!]
+}
+
+"Nur was angegeben ist, ändert sich."
+input UpdateRoleInput {
+  names: LocalizedNameInput
+  functionIds: [ID!]
+  "Nur Systemrollen. null: alle Projektrechte. Leere Liste: keine. Ohne Angabe bleibt die Obergrenze."
+  projectCap: [Right!]
+}
+
+input CreateRoleFunctionInput {
+  scope: RoleScope!
+  names: LocalizedNameInput!
+  "Rechte desselben Bereichs"
+  rights: [Right!]!
+}
+
+"Nur was angegeben ist, ändert sich."
+input UpdateRoleFunctionInput {
+  names: LocalizedNameInput
+  rights: [Right!]
+}
+
+extend type Query @guard {
+  "Welche Systemrechte du hast. Das Frontend blendet danach Bereiche und Knöpfe ein oder aus."
+  viewerRights: [Right!]! @field(resolver: "App\\GraphQL\\Queries\\ViewerRights")
+  "Alle Rollen, auf Wunsch nur eines Bereichs. Für die Rollenauswahl bei Benutzern und Mitgliedern."
+  roles(scope: RoleScope): [Role!]! @field(resolver: "App\\GraphQL\\Queries\\Roles")
+  "Die Rechte eines Bereichs in fester Reihenfolge (die Liste gibt der Code vor). Für die Auswahl in den Einstellungen der Rollen."
+  rights(scope: RoleScope!): [Right!]! @field(resolver: "App\\GraphQL\\Queries\\RightsOfScope")
+  "Alle Funktionen (Bündel von Rechten), auf Wunsch nur eines Bereichs. Für die Einstellungen der Rollen (Recht roles.manage)."
+  roleFunctions(scope: RoleScope): [RoleFunction!]!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Queries\\RoleFunctions")
+  "Die Rechte-Übersicht: welche Rolle welches Recht hat. Nur für Benutzerverwaltung (Admin). Gelesen aus den Tabellen der Rechte, also genau die Regeln, die die App anwendet."
+  permissionMatrix: PermissionMatrix! @can(ability: "viewAny", model: "App\\Models\\User") @field(resolver: "App\\GraphQL\\Queries\\PermissionMatrixQuery")
+}
+
+extend type Mutation @guard {
+  # Rollen und Funktionen (Einstellungen, Recht roles.manage). Jede Änderung
+  # wird gegen die Grundregeln geprüft (docs/rollen-funktionen-rechte.md, §7):
+  # jemand behält users.manage und roles.manage, niemand nimmt sie sich
+  # selbst, kein Projekt verliert die letzte Person mit project.delete.
+  # Mitgeliefertes lässt sich ändern und zurücksetzen, aber nicht löschen.
+  "Legt eine eigene Rolle an. Der Schlüssel entsteht aus dem englischen Namen."
+  createRole(input: CreateRoleInput!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@create")
+  "Ändert Namen, Funktionen oder Obergrenze einer Rolle. Der Schlüssel bleibt."
+  updateRole(id: ID!, input: UpdateRoleInput!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@update")
+  "Kopiert eine Rolle mit ihren Funktionen als eigene Rolle."
+  duplicateRole(id: ID!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@duplicate")
+  "Löscht eine eigene Rolle, die niemand hat und die weder Standardrolle noch Ersteller-Rolle ist."
+  deleteRole(id: ID!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@delete")
+  "Macht die Rolle zur Standardrolle ihres Bereichs: für neue Personen (System) bzw. neue Mitglieder (Projekt)."
+  setDefaultRole(id: ID!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@setDefault")
+  "Standard wiederherstellen: Namen, Funktionen und Obergrenze einer mitgelieferten Rolle."
+  resetRole(id: ID!): Role!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@reset")
+  "Legt eine eigene Funktion an. Der Schlüssel entsteht aus dem englischen Namen."
+  createRoleFunction(input: CreateRoleFunctionInput!): RoleFunction!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@create")
+  "Ändert Namen oder Rechte einer Funktion. Wirkt sofort für alle Rollen, die sie verwenden."
+  updateRoleFunction(id: ID!, input: UpdateRoleFunctionInput!): RoleFunction!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@update")
+  "Kopiert eine Funktion mit ihren Rechten als eigene Funktion. Keine Rolle verwendet die Kopie."
+  duplicateRoleFunction(id: ID!): RoleFunction!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@duplicate")
+  "Löscht eine eigene Funktion, die keine Rolle mehr verwendet."
+  deleteRoleFunction(id: ID!): RoleFunction!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@delete")
+  "Standard wiederherstellen: Namen und Rechte einer mitgelieferten Funktion."
+  resetRoleFunction(id: ID!): RoleFunction!
+    @can(ability: "manageRoles", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@reset")
+}

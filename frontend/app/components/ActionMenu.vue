@@ -63,7 +63,7 @@ function onSelect(event: CustomEvent<{ item: { value: string } }>): void {
       :size="size"
       :disabled="disabled"
       :with-caret="text ? true : undefined"
-      :aria-label="label"
+      :aria-label="text ? label : undefined"
     >
       <template v-if="text">
         <wa-icon
@@ -76,6 +76,7 @@ function onSelect(event: CustomEvent<{ item: { value: string } }>): void {
       <wa-icon
         v-else
         name="ellipsis"
+        :label="label"
       ></wa-icon>
     </wa-button>
     <template

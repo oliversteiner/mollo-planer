@@ -120,6 +120,12 @@ describe('agent create dialog', () => {
     expect(dialog.emitted('created')).toHaveLength(1)
     expect(dialog.emitted('close')).toBeUndefined()
 
+    // Auftrag 145: the guide for storing the token, with the variable and the identifier, without the token.
+    const guide = dialog.find('[data-help="agent.storeToken"]')
+    expect(guide.text()).toContain('mollo-planer agent setup kim')
+    expect(guide.text()).toContain('pass insert MOLLOPLANER_KIM_TOKEN')
+    expect(guide.html()).not.toContain('7|geheim')
+
     await dialog.findAll('wa-button').find(button => button.text() === 'Abgelegt')!.trigger('click')
     expect(dialog.emitted('close')).toHaveLength(1)
   })

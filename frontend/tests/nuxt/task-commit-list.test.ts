@@ -1,6 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeAll, describe, expect, it } from 'vitest'
 import CommitList from '~/components/task/CommitList.vue'
+import { buttonsNamed } from './support/names'
 
 /** Auftrag 48: the commits of a task as a list, with adding and removing. */
 beforeAll(async () => {
@@ -19,12 +20,12 @@ describe('task commit list', () => {
     expect(items[0]!.attributes('title')).toBe('83258dd0aa11')
     expect(list.find('code a').exists()).toBe(false)
     // Without a repository there is no link button.
-    expect(list.find('wa-button[aria-label$="auf GitHub öffnen"]').exists()).toBe(false)
+    expect(buttonsNamed(list, /auf GitHub öffnen$/)).toHaveLength(0)
   })
 
   it('has a button that opens the commit on GitHub, in a new tab, when the project has a repository', async () => {
     const list = await mountSuspended(CommitList, { props: { ...props, repository: 'owner/name' } })
-    const link = list.find('wa-button[aria-label="Commit 9c45cb9 auf GitHub öffnen"]')
+    const link = buttonsNamed(list, 'Commit 9c45cb9 auf GitHub öffnen')[0]!
 
     // Web Awesome takes these as properties of the element.
     const element = link.element as unknown as { href: string, target: string, rel: string }

@@ -10,6 +10,8 @@ const pages = {
 }
 const llms = readFileSync(fileURLToPath(new URL('../../public/mcp/llms.txt', import.meta.url)), 'utf8')
 const defaultLayout = readFileSync(fileURLToPath(new URL('../../app/layouts/default.vue', import.meta.url)), 'utf8')
+const appShell = readFileSync(fileURLToPath(new URL('../../layers/core/app/components/AppShell.vue', import.meta.url)), 'utf8')
+const menu = readFileSync(fileURLToPath(new URL('../../app/plugins/menu.ts', import.meta.url)), 'utf8')
 const authLayout = readFileSync(fileURLToPath(new URL('../../app/layouts/auth.vue', import.meta.url)), 'utf8')
 
 describe('static MCP guide', () => {
@@ -29,7 +31,7 @@ describe('static MCP guide', () => {
     expect(pages.en).toContain('next_cursor')
     expect(pages.de).toContain('base_revision')
     expect(pages.en).toContain('base_revision')
-    for (const tool of ['list_projects', 'list_templates', 'list_users', 'export_plan', 'import_plan', 'update_tasks', 'add_comment', 'list_comments', 'create_idea', 'list_ideas', 'get_project_ai_context']) {
+    for (const tool of ['list_projects', 'list_templates', 'list_users', 'export_plan', 'import_plan', 'update_tasks', 'add_comment', 'list_comments', 'create_idea', 'list_ideas', 'list_documents', 'get_document', 'create_document', 'update_document', 'get_project_ai_context']) {
       expect(pages.de).toContain(tool)
       expect(pages.en).toContain(tool)
     }
@@ -78,15 +80,15 @@ describe('static MCP guide', () => {
   })
 
   it('offers the guide from both footer layouts without adding a navigation item', () => {
-    const mainItems = defaultLayout.match(/const mainItems = computed<NavItem\[]>\(\(\) => \[[\s\S]*?\.filter\(allowed\)\)/)?.[0]
-
     expect(defaultLayout).toContain('href="/mcp/"')
     expect(defaultLayout).toContain('class="app-mcp-link"')
-    expect(defaultLayout).toMatch(/slot="navigation-footer"[\s\S]*?class="app-mcp-link"/)
+    // The slot `meta` of the shell stands in the footer of the navigation.
+    expect(defaultLayout).toMatch(/<template #meta>[\s\S]*?class="app-mcp-link"/)
+    expect(appShell).toMatch(/slot="navigation-footer"[\s\S]*?<slot name="meta">/)
     expect(authLayout).toContain('<footer')
     expect(authLayout).toContain('<a href="/mcp/">MCP</a>')
-    expect(mainItems).toBeDefined()
-    expect(mainItems).not.toContain('MCP')
+    expect(menu).toContain('key: \'main\'')
+    expect(menu).not.toContain('MCP')
   })
 })
 
@@ -111,7 +113,7 @@ describe('MCP documentation for agents', () => {
   })
 
   it('says the right number of tools', () => {
-    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'], 16: ['sixteen', 'sechzehn'], 17: ['seventeen', 'siebzehn'], 18: ['eighteen', 'achtzehn'] }
+    const words: Record<number, [string, string]> = { 12: ['twelve', 'zwölf'], 13: ['thirteen', 'dreizehn'], 14: ['fourteen', 'vierzehn'], 15: ['fifteen', 'fünfzehn'], 16: ['sixteen', 'sechzehn'], 17: ['seventeen', 'siebzehn'], 18: ['eighteen', 'achtzehn'], 22: ['twenty-two', 'zweiundzwanzig'] }
     const [en, de] = words[toolNames.length] ?? ['', '']
 
     expect(en, 'extend the table of number words').not.toBe('')
@@ -122,7 +124,8 @@ describe('MCP documentation for agents', () => {
   })
 
   it('has a short Markdown file for agents that the pages point to', () => {
-    expect(llms.length).toBeLessThanOrEqual(4000)
+    // 4000 until Auftrag 124 A: the four tools for documents add about 380 characters.
+    expect(llms.length).toBeLessThanOrEqual(4400)
     expect(llms.startsWith('# Mollo Planer MCP')).toBe(true)
     expect(llms).toContain(`${PLACEHOLDER}/mcp`)
     expect(llms).toMatch(/## Work cheaply/)

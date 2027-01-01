@@ -4,12 +4,14 @@ import type { FormSelectItem } from '~/components/form/Select.vue'
 import { manageableProjectsQuery } from '~/graphql/agents'
 import type { AdoptIdeaMutation } from '~/graphql/generated/graphql'
 import { adoptIdeaMutation } from '~/graphql/ideas'
+import { templatesQuery } from '~/graphql/labels'
 import { countsText, newCounts, readPlan } from '~/utils/assistant'
 
 /**
  * Adopting a proposal of an agent (docs/ux-agenten.md 14.3): one dialog with the name of the new project (kind
  * PROJECT), the preview of what comes in and who becomes what. A proposal for a new project may go into an existing
- * project instead, where the person may import (Auftrag 121 I-1). On opening the server checks the draft once more (dry
+ * project instead, where the person may import (Auftrag 121 I-1). A new project whose draft has no labels can take those
+ * of a template (Auftrag 147). On opening the server checks the draft once more (dry
  * run): is it no longer valid the dialog says so and "Create project" stays locked, the way out is the assistant.
  */
 type Result = AdoptIdeaMutation['adoptIdea']
@@ -31,6 +33,7 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false })
 
 const NEW_PROJECT = 'new'
+const FROM_DRAFT = 'draft'
 
 const { t } = useI18n()
 const isProject = computed(() => props.idea.kind !== 'PLAN')
@@ -48,6 +51,21 @@ const intoProject = computed(() => (isProject.value && target.value !== NEW_PROJ
 const adds = computed(() => !isProject.value || intoProject.value !== null)
 const createsProject = computed(() => isProject.value && intoProject.value === null)
 const document = computed(() => readPlan(props.idea.draft))
+
+/** The labels of a new project: those of the draft, or of a template when the draft has none. */
+const labelSource = ref(FROM_DRAFT)
+const draftLabelCount = computed(() => document.value?.project.labels?.length ?? 0)
+const { result: templatesResult } = useQuery(templatesQuery, null, () => ({ enabled: open.value && createsProject.value && draftLabelCount.value === 0 }))
+const templates = computed(() => templatesResult.value?.templates ?? [])
+const labelItems = computed<FormSelectItem[]>(() => [
+  { label: t('ideas.adopt.labelsDraft'), value: FROM_DRAFT },
+  ...templates.value.map(entry => ({ label: entry.name, value: entry.id }))
+])
+const template = computed(() => (createsProject.value && draftLabelCount.value === 0 ? templates.value.find(entry => entry.id === labelSource.value) ?? null : null))
+/** The preview names the labels of the tasks as the new project will. */
+const shownDocument = computed(() => (document.value && template.value
+  ? { ...document.value, project: { ...document.value.project, labels: template.value.labels.map(label => ({ key: label.key, names: Object.fromEntries(label.names.map(entry => [entry.locale.toLowerCase(), entry.name])), color: label.color })) } }
+  : document.value))
 const counts = computed(() => (document.value ? countsText(newCounts(document.value), (kind, count) => t(`assistant.counts.${kind}`, { count }, count)) : null))
 
 /** Who becomes what: the adopting person owns a new project; the author joins it (an agent with the role Agent). */
@@ -65,31 +83,43 @@ const checking = ref(false)
 const failure = ref<string | null>(null)
 const { mutate, loading: adopting } = useMutation(adoptIdeaMutation, { context: { silentErrors: true } })
 
+/** Only the answer to the latest choice counts. */
+let latestCheck = 0
+
 async function check() {
+  const current = ++latestCheck
+
   preview.value = null
   failure.value = null
   checking.value = true
 
   try {
-    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() || null : null, dryRun: true })
+    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() || null : null, templateId: template.value?.id ?? null, dryRun: true })
 
-    preview.value = response?.data?.adoptIdea ?? null
+    if (current === latestCheck) {
+      preview.value = response?.data?.adoptIdea ?? null
+    }
   } catch {
-    failure.value = t('ideas.adopt.checkFailed')
+    if (current === latestCheck) {
+      failure.value = t('ideas.adopt.checkFailed')
+    }
   } finally {
-    checking.value = false
+    if (current === latestCheck) {
+      checking.value = false
+    }
   }
 }
 
 watch(open, (value) => {
   if (value) {
     target.value = NEW_PROJECT
+    labelSource.value = FROM_DRAFT
     name.value = document.value?.project.name?.trim() || props.idea.title
     void check()
   }
 }, { immediate: true })
 
-watch(target, () => {
+watch([target, labelSource], () => {
   if (open.value) {
     void check()
   }
@@ -102,7 +132,7 @@ async function adopt() {
   failure.value = null
 
   try {
-    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() : null, dryRun: false })
+    const response = await mutate({ id: props.idea.id, projectId: intoProject.value?.id ?? null, projectName: createsProject.value ? name.value.trim() : null, templateId: template.value?.id ?? null, dryRun: false })
     const result = response?.data?.adoptIdea
 
     if (result?.ok) {
@@ -144,6 +174,27 @@ async function adopt() {
       >
         {{ t('ideas.adopt.target', { project: intoProject?.name ?? idea.project?.name ?? '' }) }}
       </p>
+      <template v-if="createsProject">
+        <p
+          v-if="draftLabelCount"
+          class="adopt-quiet"
+        >
+          {{ t('ideas.adopt.labelsFromDraft', { count: draftLabelCount }) }}
+        </p>
+        <FormSelect
+          v-else-if="templates.length"
+          v-model="labelSource"
+          :items="labelItems"
+          :label="t('ideas.adopt.labelsLabel')"
+          :hint="t('ideas.adopt.labelsHint')"
+          data-help="idea.adoptLabels"
+          data-testid="adopt-labels"
+        />
+        <TaskLabels
+          v-if="template"
+          :labels="template.labels.map((label, position) => ({ id: label.key, name: label.name, color: label.color, position }))"
+        />
+      </template>
 
       <LoadingState
         v-if="checking"
@@ -182,7 +233,7 @@ async function adopt() {
         :description="failure"
       />
 
-      <template v-if="document && !errors.length">
+      <template v-if="shownDocument && !errors.length">
         <p
           v-if="counts"
           class="adopt-quiet"
@@ -191,7 +242,7 @@ async function adopt() {
         </p>
         <div class="adopt-preview">
           <PlanerTree
-            :document="document"
+            :document="shownDocument"
             :changes="preview?.changes ?? []"
           />
         </div>

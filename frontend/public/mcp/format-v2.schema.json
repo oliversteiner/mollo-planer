@@ -357,7 +357,6 @@
       "additionalProperties": false,
       "required": [
         "key",
-        "names",
         "color"
       ],
       "properties": {
@@ -366,9 +365,8 @@
         },
         "names": {
           "type": "object",
-          "minProperties": 1,
           "additionalProperties": false,
-          "description": "Namen je Sprache (de, en). Pflicht ist der Name in der Sprache des Projekts (§5.2).",
+          "description": "Namen je Sprache (de, en), alle freiwillig (§5.4). Ohne Namen erscheint der Schlüssel.",
           "properties": {
             "de": {
               "type": "string",

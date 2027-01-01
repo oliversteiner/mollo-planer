@@ -80,7 +80,12 @@ test.describe('Registrierung', () => {
     await fillField(page, 'email', email)
     await fillField(page, 'password', 'kurz1234567')
     await fillField(page, 'password_confirmation', 'kurz1234567')
+    // The hint of the field says «mindestens 12 Zeichen» as well: only the answer tells that the form is ready again.
+    const refused = () => page.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/register') && response.status() === 422)
+    let answer = refused()
     await page.getByRole('button', { name: 'Konto anlegen' }).click()
+    await answer
+    await expect(page.locator('wa-button[loading]')).toHaveCount(0)
     await expect(page).toHaveURL(/\/register$/)
     await expect(page.locator('wa-card')).toContainText(/mindestens 12 Zeichen/i)
 
@@ -88,7 +93,10 @@ test.describe('Registrierung', () => {
     for (const long of ['a'.repeat(73), 'ä'.repeat(40)]) {
       await fillField(page, 'password', long)
       await fillField(page, 'password_confirmation', long)
+      answer = refused()
       await page.getByRole('button', { name: 'Konto anlegen' }).click()
+      await answer
+      await expect(page.locator('wa-button[loading]')).toHaveCount(0)
       await expect(page.locator('wa-card')).toContainText('höchstens 72')
       await expect(page).toHaveURL(/\/register$/)
     }
@@ -293,6 +301,22 @@ test.describe('Konto absichern', () => {
     await page.getByRole('button', { name: 'Authenticator-App einrichten' }).last().click()
     await confirmPasswordIfAsked(page)
     const secret = (await page.locator('.two-factor-key').innerText()).trim()
+
+    // The key can be copied, also with the keyboard, and the form is not sent by it (Auftrag 133).
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    const confirmations: string[] = []
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().endsWith('/user/confirmed-two-factor-authentication')) {
+        confirmations.push(request.url())
+      }
+    })
+    const copyKey = page.getByRole('button', { name: 'Schlüssel kopieren' })
+    await copyKey.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Kopiert.').first()).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(secret)
+    expect(confirmations).toEqual([])
+
     await enterCode(page, await freshTotp(secret))
     await page.getByRole('button', { name: 'Bestätigen' }).click()
 

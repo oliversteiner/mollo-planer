@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Core\Agents\AgentProfile;
 use App\Enums\Locale;
 use App\Enums\UserActivity;
+use App\Models\Concerns\HasPlannerRelations;
 use App\Models\Concerns\HasRole;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyRegistrationEmail;
@@ -18,7 +19,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -28,6 +28,10 @@ use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * An account: who somebody is, how they sign in, their role and their tokens. What the app knows about a person beyond
+ * that comes from its trait (HasPlannerRelations, Auftrag 126, docs/kit-landkarte.md) and never into this class.
+ */
 #[Fillable(['name', 'email', 'password', 'role', 'activity'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 #[ObservedBy(UserObserver::class)]
@@ -37,6 +41,8 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
 
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
+    use HasPlannerRelations;
 
     /**
      * Same defaults as the database, so new instances never hold null.
@@ -105,20 +111,6 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     public function agentProfile(): HasOne
     {
         return $this->hasOne(AgentProfile::class);
-    }
-
-    /**
-     * Projects this user is a member of, with the role (pivot attribute "membership").
-     *
-     * @return BelongsToMany<Project, $this, ProjectMember, 'membership'>
-     */
-    public function projects(): BelongsToMany
-    {
-        return $this->belongsToMany(Project::class)
-            ->using(ProjectMember::class)
-            ->as('membership')
-            ->withPivot('id', 'role_id')
-            ->withTimestamps();
     }
 
     /**

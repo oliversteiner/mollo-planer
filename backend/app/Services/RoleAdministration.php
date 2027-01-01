@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Models\User;
 use App\Support\AppSettings;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +32,7 @@ use Illuminate\Validation\ValidationException;
 final class RoleAdministration
 {
     /** Rights that somebody must always keep, so the settings stay reachable. */
-    private const PROTECTED_RIGHTS = [Right::USERS_MANAGE, Right::ROLES_MANAGE];
+    private const PROTECTED_RIGHTS = [CoreRight::USERS_MANAGE, CoreRight::ROLES_MANAGE];
 
     private const KEY_LENGTH = 40;
 
@@ -235,7 +238,7 @@ final class RoleAdministration
                 'key' => $this->freeKey('functions', $source->scope, $names['en'], 'function'),
                 'names' => $names,
             ]);
-            $this->writeRights($function, array_map(fn (Right $right): string => $right->value, $source->rights));
+            $this->writeRights($function, array_map(fn (RegisteredRight $right): string => $right->value, $source->rights));
 
             return $function;
         });
@@ -330,7 +333,7 @@ final class RoleAdministration
     }
 
     /**
-     * @return array{own: list<Right>, counts: array<string, int>, held: list<int>}
+     * @return array{own: list<RegisteredRight>, counts: array<string, int>, held: list<int>}
      */
     private function protectedState(User $actor): array
     {
@@ -340,14 +343,14 @@ final class RoleAdministration
         }
 
         return [
-            'own' => array_values(array_filter(self::PROTECTED_RIGHTS, fn (Right $right): bool => Rights::allows($actor, $right))),
+            'own' => array_values(array_filter(self::PROTECTED_RIGHTS, fn (RegisteredRight $right): bool => Rights::allows($actor, $right))),
             'counts' => $counts,
-            'held' => Rights::projectIdsWithHolder(),
+            'held' => ProjectHolders::heldProjectIds(),
         ];
     }
 
     /**
-     * @param  array{own: list<Right>, counts: array<string, int>, held: list<int>}  $before
+     * @param  array{own: list<RegisteredRight>, counts: array<string, int>, held: list<int>}  $before
      *
      * @throws ValidationException
      */
@@ -363,7 +366,7 @@ final class RoleAdministration
             }
         }
 
-        $lost = count(array_diff($before['held'], Rights::projectIdsWithHolder()));
+        $lost = count(array_diff($before['held'], ProjectHolders::heldProjectIds()));
 
         if ($lost > 0) {
             throw ValidationException::withMessages(['rights' => __('roles.project_without_holder', ['count' => $lost])]);
@@ -428,7 +431,7 @@ final class RoleAdministration
             throw ValidationException::withMessages(['input.projectCap' => __('roles.cap_only_system')]);
         }
 
-        return $this->rightValues(Right::SCOPE_PROJECT, $cap, 'input.projectCap');
+        return $this->rightValues(RegisteredRight::SCOPE_PROJECT, $cap, 'input.projectCap');
     }
 
     /**
@@ -466,7 +469,7 @@ final class RoleAdministration
     /**
      * Known rights of the scope, without doubles, in the order of the enum.
      *
-     * @param  list<string|Right>  $rights
+     * @param  list<string|RegisteredRight>  $rights
      * @return list<string>
      *
      * @throws ValidationException
@@ -476,7 +479,7 @@ final class RoleAdministration
         $given = [];
 
         foreach ($rights as $right) {
-            $right = $right instanceof Right ? $right : Right::tryFrom((string) $right);
+            $right = $right instanceof RegisteredRight ? $right : Rights::catalog()->find((string) $right);
 
             if ($right === null || $right->scope() !== $scope) {
                 throw ValidationException::withMessages([$field => __('roles.right_other_scope')]);
@@ -486,7 +489,7 @@ final class RoleAdministration
         }
 
         return array_values(array_filter(
-            array_map(fn (Right $right): string => $right->value, Right::ofScope($scope)),
+            array_map(fn (RegisteredRight $right): string => $right->value, Rights::ofScope($scope)),
             fn (string $value): bool => in_array($value, $given, true),
         ));
     }

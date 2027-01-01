@@ -2,15 +2,15 @@
 
 namespace App\GraphQL\Queries;
 
-use App\Enums\Right;
+use App\Core\Rights\AreaDirectory;
+use App\Core\Rights\CoreRight;
 use App\GraphQL\Concerns\ResolvesViewer;
-use App\Models\Project;
 use App\Models\User;
 use App\Support\Rights;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
- * People who can be taken into a project (docs/fix-m1-mitglieder.md §1.1):
+ * People who can be taken into an area, in the planner a project (docs/fix-m1-mitglieder.md §1.1):
  * all approved people, by name, with whether they are a member already. Names
  * and avatars only, no e-mail address and no security status.
  *
@@ -18,10 +18,15 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
  * "new project"): for people who may create projects. Others get nothing.
  * All people at once is fine for the expected size; beyond about 500 people
  * this needs a search on the server.
+ *
+ * Belongs to the base (Auftrag 126, K3a): it knows the area only through AreaDirectory and the right to create one only
+ * through the RightsCatalog. The names projectId and MemberCandidates are those of the schema.
  */
 class MemberCandidates
 {
     use ResolvesViewer;
+
+    public function __construct(private readonly AreaDirectory $areas) {}
 
     /**
      * @param  array{projectId?: int|string|null}  $args
@@ -34,14 +39,14 @@ class MemberCandidates
         $memberIds = [];
 
         if ($projectId !== null) {
-            $project = Project::query()->find($projectId);
+            $area = $this->areas->find($projectId);
 
-            if ($project === null || ! Rights::allows($viewer, Right::MEMBERS_MANAGE, $project)) {
+            if ($area === null || ! Rights::allows($viewer, CoreRight::MEMBERS_MANAGE, $area)) {
                 return [];
             }
 
-            $memberIds = $project->members()->pluck('users.id')->map(fn ($id): int => (int) $id)->all();
-        } elseif (! Rights::allows($viewer, Right::PROJECTS_CREATE)) {
+            $memberIds = $this->areas->memberIds($area);
+        } elseif (! Rights::allows($viewer, Rights::catalog()->createArea)) {
             return [];
         }
 

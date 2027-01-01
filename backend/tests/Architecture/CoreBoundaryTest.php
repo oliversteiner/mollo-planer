@@ -2,6 +2,8 @@
 
 namespace Tests\Architecture;
 
+use App\Models\Concerns\HasPlannerRelations;
+use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
@@ -15,10 +17,10 @@ use Symfony\Component\Finder\Finder;
 class CoreBoundaryTest extends TestCase
 {
     /**
-     * Namespaces of the kit that are built new after the map (search, push, activity log, admin tools): they start
+     * Namespaces of the kit that are built new after the map (search, push, activity log, admin tools, MCP): they start
      * clean and get no exceptions. A namespace that does not exist yet is skipped.
      */
-    private const array CLEAN_NAMESPACES = ['Search', 'Push', 'Activity', 'Admin'];
+    private const array CLEAN_NAMESPACES = ['Search', 'Push', 'Activity', 'Admin', 'Mcp'];
 
     public function test_core_imports_nothing_of_the_planner_beyond_the_known_exceptions(): void
     {
@@ -86,6 +88,45 @@ class CoreBoundaryTest extends TestCase
                 "{$class} is not rated core or identity in docs/kit-landkarte.md.",
             );
         }
+    }
+
+    /**
+     * User moves into App\Core with K6. Until then it stays free of the planner (Auftrag 126, K3a): relations to the
+     * domain belong into the trait.
+     */
+    public function test_user_knows_the_planner_only_through_its_trait(): void
+    {
+        $allowed = [...$this->basis(), HasPlannerRelations::class];
+        $planner = array_filter(
+            ClassReferences::inFile($this->appPath('Models/User.php')),
+            fn (string $reference): bool => ! str_starts_with($reference, 'App\\Core\\') && ! in_array($reference, $allowed, true),
+        );
+
+        $this->assertSame([], array_values($planner), 'App\\Models\\User uses the planner. Put it into App\\Models\\Concerns\\HasPlannerRelations.');
+    }
+
+    /**
+     * Deleting an account is basis (Auftrag 126, K3b): the planner takes part only through Core\Accounts\AccountHoldings.
+     */
+    #[DataProvider('accountDeletion')]
+    public function test_deleting_an_account_knows_nothing_of_the_planner(string $file): void
+    {
+        // User is basis by its content, but rated mixed until it moves (K6).
+        $allowed = [...$this->basis(), User::class];
+        $planner = array_filter(
+            ClassReferences::inFile($this->appPath($file)),
+            fn (string $reference): bool => ! str_starts_with($reference, 'App\\Core\\') && ! in_array($reference, $allowed, true),
+        );
+
+        $this->assertSame([], array_values($planner), "{$file} uses the planner. Implement App\\Core\\Accounts\\AccountHoldings instead.");
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function accountDeletion(): array
+    {
+        return ['service' => ['Services/UserDeletion.php'], 'observer' => ['Observers/UserObserver.php'], 'command' => ['Console/Commands/UserDelete.php']];
     }
 
     /**

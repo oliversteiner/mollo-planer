@@ -51,14 +51,31 @@
 
 #  Aufbau     Dieses Schema ist in Dateien geteilt, Lighthouse fügt sie per
 #             #import zusammen (Reihenfolge egal):
-#             scalars.graphql    Skalare (Date, DateTime, RichText, Upload)
-#             enums.graphql      Enums (Rollen, Status, Rechte, Farben)
-#             types.graphql      Typen (Benutzer, Projekt, Milestone … Rechte-Tabelle)
+#             core/              Basis des Kits: kennt keinen Typ des Planers
+#               scalars, accounts (type Query und type Mutation), rights,
+#               settings, agents, search, pdf
+#             identity/          Anmeldung und Anmeldedienst, ergänzt User
+#             account.graphql    Was der Planer zu Konto und Agent ergänzt
+#             scalars.graphql    RichText
+#             enums.graphql      Enums des Planers, seine Rechte (extend enum Right)
+#             types.graphql      Typen (Projekt, Milestone, ToDo, Task …)
 #             inputs.graphql     Eingaben (CreateTaskInput …)
-#             queries.graphql    Abfragen (type Query)
-#             mutations.graphql  Änderungen (type Mutation)
+#             queries.graphql    Abfragen (extend type Query)
+#             mutations.graphql  Änderungen (extend type Mutation)
 #             plan.graphql       KI-Assistent: Plan per Chat
+#             billing.graphql    Abrechnung
+#             Was in core/ und identity/ stehen darf, prüft
+#             tests/Architecture/SchemaBoundaryTest.php.
 
+#import core/scalars.graphql
+#import core/accounts.graphql
+#import core/rights.graphql
+#import core/settings.graphql
+#import core/agents.graphql
+#import core/search.graphql
+#import core/pdf.graphql
+#import identity/identity.graphql
+#import account.graphql
 #import scalars.graphql
 #import enums.graphql
 #import types.graphql
@@ -66,6 +83,4 @@
 #import inputs.graphql
 #import queries.graphql
 #import mutations.graphql
-#import identity.graphql
 #import billing.graphql
-#import agents.graphql

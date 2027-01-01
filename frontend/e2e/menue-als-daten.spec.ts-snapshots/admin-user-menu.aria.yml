@@ -1,0 +1,8 @@
+- button "Vera Verwalterin Vera Verwalterin menu-admin@e2e.test Admin" [expanded]:
+  - img "Vera Verwalterin": VV
+  - text: Vera Verwalterin menu-admin@e2e.test Admin
+- menu:
+  - heading "menu-admin@e2e.test" [level=3]
+  - menuitem "Profil"
+  - menuitem "Hilfe"
+  - menuitem "Abmelden"

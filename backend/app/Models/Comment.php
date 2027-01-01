@@ -63,4 +63,9 @@ class Comment extends Model implements BelongsToProject
     {
         return $this->task->owningProject();
     }
+
+    public function rightsScope(): Project
+    {
+        return $this->owningProject();
+    }
 }

@@ -2,26 +2,18 @@
 
 # ─── Enums ──────────────────────────────────────────────────────
 
-"Sprache eines Projekts. Bestimmt die Sprache der Mails."
-enum Locale {
-  DE @enum(value: "de")
-  EN @enum(value: "en")
-}
-
 "Status von Milestone und ToDo (wird automatisch berechnet)"
 enum ItemStatus {
   OPEN @enum(value: "open")
   DONE @enum(value: "done")
 }
 
-"Rechte, die der Code prüft (docs/rollen-funktionen-rechte.md, §4). Projektrechte gelten in einem Projekt, Systemrechte in der ganzen App. Welche Rolle ein Recht hat, steht in den Einstellungen (Rollen und Funktionen)."
-enum Right {
+# Die Rechte des Planers (App\Enums\Right), dazu die der Basis (core/rights.graphql)
+extend enum Right {
   # Projekt
   PROJECT_UPDATE @enum(value: "project.update")
   PROJECT_DELETE @enum(value: "project.delete")
   PROJECT_ARCHIVE @enum(value: "project.archive")
-  MEMBERS_MANAGE @enum(value: "members.manage")
-  OWNER_MANAGE @enum(value: "owner.manage")
   MILESTONE_CREATE @enum(value: "milestone.create")
   MILESTONE_UPDATE @enum(value: "milestone.update")
   MILESTONE_DELETE @enum(value: "milestone.delete")
@@ -49,36 +41,13 @@ enum Right {
   PROJECTS_CREATE @enum(value: "projects.create")
   PROJECTS_VIEW_ALL @enum(value: "projects.viewAll")
   PROJECTS_MANAGE_ANY @enum(value: "projects.manageAny")
-  USERS_MANAGE @enum(value: "users.manage")
-  ROLES_MANAGE @enum(value: "roles.manage")
   TEMPLATES_MANAGE @enum(value: "templates.manage")
   TEMPLATES_MANAGE_ANY @enum(value: "templates.manageAny")
   ASSISTANT_USE @enum(value: "assistant.use")
   IDEAS_CREATE @enum(value: "ideas.create")
   IDEAS_VIEW_ANY @enum(value: "ideas.viewAny")
-  SETTINGS_MANAGE @enum(value: "settings.manage")
-  SYSTEM_VIEW @enum(value: "system.view")
-  DATABASE_VIEW @enum(value: "database.view")
   "Abrechnung: Kunden, Preise der Meilensteine, Rechnungen, Absender und Briefpapier. Nie für Agent-Konten."
   BILLING_MANAGE @enum(value: "billing.manage")
-  "Agenten: anlegen, Persona, Projekte, Zugänge, deaktivieren; Vorlagen und Gemeinsame Regeln. Braucht users.manage nicht. Nie für Agent-Konten."
-  AGENTS_MANAGE @enum(value: "agents.manage")
-}
-
-"Bereich einer Rolle: System (ganze App) oder Projekt (eine Mitgliedschaft)"
-enum RoleScope {
-  SYSTEM @enum(value: "system")
-  PROJECT @enum(value: "project")
-}
-
-"Tätigkeit eines Benutzers (zum Beispiel Designer). Nur zur Anzeige, sie gibt keine Rechte."
-enum UserActivity {
-  DESIGNER @enum(value: "designer")
-  ENTWICKLUNG @enum(value: "entwicklung")
-  TESTER @enum(value: "tester")
-  CONTENT @enum(value: "content")
-  TECHNIK @enum(value: "technik")
-  VOLUNTEER @enum(value: "volunteer")
 }
 
 "Farbe eines Labels: ein Farbton der Palette des Themes (hell und dunkel passend)"
@@ -120,6 +89,21 @@ enum TaskStatus {
   IN_PROGRESS @enum(value: "in_progress")
   REVIEW @enum(value: "review")
   DONE @enum(value: "done")
+}
+
+"Which milestones the board shows"
+enum KanbanScope {
+  "Not released yet, or without a version"
+  UNRELEASED @enum(value: "unreleased")
+  ALL @enum(value: "all")
+}
+
+"Whose tasks the board shows"
+enum KanbanPerson {
+  "The logged-in person"
+  ME @enum(value: "me")
+  "Tasks without an assignee"
+  NONE @enum(value: "none")
 }
 
 "Wie die Labels einer Vorlage in ein bestehendes Projekt kommen"

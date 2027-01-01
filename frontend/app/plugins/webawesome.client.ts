@@ -34,7 +34,6 @@ import '@web.awesome.me/webawesome-pro/dist/components/progress-ring/progress-ri
 import '@web.awesome.me/webawesome-pro/dist/components/radio/radio.js'
 import '@web.awesome.me/webawesome-pro/dist/components/radio-group/radio-group.js'
 import '@web.awesome.me/webawesome-pro/dist/components/select/select.js'
-import '@web.awesome.me/webawesome-pro/dist/components/skeleton/skeleton.js'
 import '@web.awesome.me/webawesome-pro/dist/components/slider/slider.js'
 import '@web.awesome.me/webawesome-pro/dist/components/spinner/spinner.js'
 import '@web.awesome.me/webawesome-pro/dist/components/split-panel/split-panel.js'

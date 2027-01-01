@@ -4,6 +4,7 @@ namespace Tests\Feature\Tools;
 
 use App\Assistant\ToolBridge;
 use App\Enums\ProjectRole;
+use App\Mcp\PlannerMcp;
 use App\Mcp\ToolAdapter;
 use App\Models\User;
 use App\Support\McpTokens;
@@ -26,15 +27,15 @@ class ToolLayerTest extends McpTestCase
         $names = array_map(fn (Tool $tool): string => $tool->name(), ToolRegistry::all());
 
         $this->assertSame(array_values(array_unique($names)), $names, 'a name twice in the registry');
-        $this->assertSame(array_values(array_unique(ToolRegistry::TOOLS)), ToolRegistry::TOOLS, 'a class twice in the registry');
-        $this->assertCount(21, $names);
+        $this->assertSame(array_values(array_unique(PlannerMcp::TOOLS)), PlannerMcp::TOOLS, 'a class twice in the registry');
+        $this->assertCount(25, $names);
 
         // Everything under App\Tools that is a tool is in the registry: a tool written but not entered would be offered nowhere.
         $classes = collect(glob(app_path('Tools/*.php')))
             ->map(fn (string $file): string => 'App\\Tools\\'.basename($file, '.php'))
             ->filter(fn (string $class): bool => is_subclass_of($class, Tool::class) && ! (new \ReflectionClass($class))->isAbstract())
             ->sort()->values()->all();
-        $registered = ToolRegistry::TOOLS;
+        $registered = PlannerMcp::TOOLS;
         sort($registered);
 
         $this->assertSame($classes, $registered);

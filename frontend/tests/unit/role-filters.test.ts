@@ -1,4 +1,4 @@
-import { matchesSearch } from '../../app/utils/text-search'
+import { matchesSearch } from '../../layers/core/app/utils/text-search'
 import { describe, expect, it } from 'vitest'
 import {
   EMPTY_ROLE_FILTER,

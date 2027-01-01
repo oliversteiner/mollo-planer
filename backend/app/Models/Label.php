@@ -34,20 +34,20 @@ class Label extends Model
 
     /**
      * The name in the language of the request, else in the language of the
-     * project (when it is loaded), else German, English or any.
+     * project (when it is loaded), else English, else the key.
      */
     public function displayName(): string
     {
         $names = (array) $this->names;
         $projectLocale = $this->relationLoaded('project') ? $this->project?->locale->value : null;
 
-        foreach ([app()->getLocale(), $projectLocale, 'de', 'en'] as $locale) {
+        foreach ([app()->getLocale(), $projectLocale, 'en'] as $locale) {
             if ($locale !== null && ($names[$locale] ?? '') !== '') {
                 return (string) $names[$locale];
             }
         }
 
-        return (string) (array_values(array_filter($names, 'is_string'))[0] ?? $this->key);
+        return $this->key;
     }
 
     /**

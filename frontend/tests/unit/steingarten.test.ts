@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BRIGHTNESS, DEFAULT_CONTRAST, MOODS, cleanValue, conformance, contrastRatio, palette, ramp, toneKey } from '../../app/utils/steingarten'
+import { DEFAULT_BRIGHTNESS, DEFAULT_CONTRAST, MOODS, cleanValue, conformance, contrastRatio, palette, ramp, toneKey } from '../../layers/core/app/utils/steingarten'
 
 describe('Steingarten ramp', () => {
   it('has the five colours at 0, 25, 50, 75 and 100', () => {

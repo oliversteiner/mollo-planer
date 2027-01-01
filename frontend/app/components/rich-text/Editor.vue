@@ -170,12 +170,14 @@ const groups = computed<Tool[][]>(() => {
           variant="neutral"
           size="s"
           :title="tool.label"
-          :aria-label="tool.label"
           :aria-pressed="tool.active === undefined ? undefined : tool.active"
           :disabled="tool.disabled"
           @click="tool.run"
         >
-          <wa-icon :name="tool.icon"></wa-icon>
+          <wa-icon
+            :name="tool.icon"
+            :label="tool.label"
+          ></wa-icon>
         </wa-button>
       </div>
       <div class="rich-text-group">

@@ -605,7 +605,7 @@ type ImportResult {
  ok: Boolean!
  "Das Projekt (bei einem neuen erst nach dem Eintragen, nicht im Trockenlauf)"
  projectId: ID
- "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person); der Import läuft trotzdem weiter"
+ "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person), und eine Vorlage ohne Wirkung (adoptIdea); der Import läuft trotzdem weiter"
  warnings: [ImportWarning!]!
 }
 type ImportWarning {
@@ -713,10 +713,93 @@ enum ItemStatus {
  DONE
  OPEN
 }
+"The board for the chosen milestones and filter"
+type KanbanBoard {
+ "All six columns, in the order of the board"
+ columns: [KanbanBoardColumn!]!
+ "People who are no longer members but still have tasks in the project, for the filter by person"
+ formerMembers: [User!]!
+ "false when grouping is off or the scope has only one todo: the columns are flat lists"
+ grouped: Boolean!
+ "Milestones in scope, also those without a task"
+ milestoneCount: Int!
+ "Tasks in scope without person and label"
+ scopeTotal: Int!
+ "Tasks in scope that match the filter, over all columns"
+ total: Int!
+}
+type KanbanBoardColumn {
+ "Tasks in scope without person and label"
+ scopeTotal: Int!
+ status: TaskStatus!
+ "The first cards of a flat column (DONE, or not grouped). null: closed or grouped."
+ tasks: [Task!]
+ "Todos with a task in this column, not only the listed rows"
+ todoTotal: Int!
+ "The rows of a grouped column, milestones and todos in the order of the project; todos without a matching task are left out"
+ todos: [KanbanTodoRow!]!
+ "Tasks that match scope and filter, not only the loaded ones"
+ total: Int!
+}
+"A page of cards"
+type KanbanCards {
+ "Cards after this page"
+ remaining: Int!
+ tasks: [Task!]!
+ "All cards of the list"
+ total: Int!
+}
 "Eine Spalte im Kanban-Board mit ihren Tasks"
 type KanbanColumn {
  status: TaskStatus!
  tasks: [Task!]!
+}
+"What the page shows of a column of the board"
+input KanbanColumnInput {
+ "Only the numbers, no cards and no rows"
+ closed: Boolean = false
+ "Flat column: how many cards. Default: 20 in DONE, 30 in the others."
+ first: Int
+ status: TaskStatus!
+ "Grouped column: how many todo rows. Default: 50."
+ todoRows: Int
+ "Grouped column: the opened todos. The first one always brings its cards."
+ todos: [KanbanOpenTodoInput!]
+}
+"What the board is about. Person and label must both match."
+input KanbanFilterInput {
+ "Only tasks of this person (when person is not given)"
+ assigneeId: ID
+ labelId: ID
+ "Only this milestone (then scope does not count). One of another project gives an empty board, like an unknown one."
+ milestoneId: ID
+ person: KanbanPerson
+ scope: KanbanScope = UNRELEASED
+}
+input KanbanOpenTodoInput {
+ "Default: 30"
+ first: Int
+ id: ID!
+}
+"Whose tasks the board shows"
+enum KanbanPerson {
+ "The logged-in person"
+ ME
+ "Tasks without an assignee"
+ NONE
+}
+"Which milestones the board shows"
+enum KanbanScope {
+ ALL
+ "Not released yet, or without a version"
+ UNRELEASED
+}
+type KanbanTodoRow {
+ "The first cards. null: not asked for (kanbanCards brings them)."
+ tasks: [Task!]
+ todo: Todo!
+ "Tasks of the todo in this column that match the filter"
+ total: Int!
 }
 "Ein Label eines Projekts. Jedes Projekt hat eigene Labels."
 type Label {
@@ -728,7 +811,7 @@ type Label {
  id: ID!
  "Stabiler Schlüssel (a-z, 0-9, _ und -, höchstens 40 Zeichen, eindeutig im Projekt), ändert sich nie"
  key: String!
- "Name in der Sprache der Oberfläche, sonst in der des Projekts"
+ "Name in der Sprache der Oberfläche, sonst in der des Projekts, sonst englisch, sonst der Schlüssel"
  name: String!
  "Die Namen in allen Sprachen, die das Label hat"
  names: [LabelName!]!
@@ -754,9 +837,9 @@ enum LabelColor {
 input LabelInput {
  category: String
  color: LabelColor!
- "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie"
+ "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache oder einem anderen) und ändert sich nie; ohne Schlüssel und ohne Namen ist es ein Fehler"
  key: String
- "Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig"
+ "Namen je Sprache, alle freiwillig (ohne Namen erscheint der Schlüssel); einmal je Sprache, je Sprache eindeutig"
  names: [LabelNameInput!]!
 }
 "Der Name eines Labels in einer Sprache"
@@ -866,6 +949,8 @@ type Mutation {
  projectId: ID
  "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
  projectName: String
+ "Vorlage, deren Labels ein neues Projekt bekommt, wenn der Entwurf keine `labels` hat. Nur für ein neues Projekt; hat der Entwurf eigene Labels, gelten diese (Hinweis in warnings)."
+ templateId: ID
  ): ImportResult!
  "Übernimmt die Labels einer Vorlage in ein bestehendes Projekt (project.update): ersetzen oder ergänzen. Zählt als eine Änderung der Planer-Datei."
  applyTemplateLabels(mode: TemplateLabelMode!, projectId: ID!, templateId: ID!): Project!
@@ -992,8 +1077,17 @@ type Mutation {
  markInvoicePaid(id: ID!, paidAt: Date!): Invoice!
  "Verschiebt einen Milestone an eine andere Stelle im Projekt. Die übrigen rücken nach; ihre Titel und Inhalte bleiben."
  moveMilestone(id: ID!, position: Int!): Milestone!
- "Verschiebt einen Task im Kanban"
- moveTask(id: ID!, position: Int!, status: TaskStatus!): Task!
+ "Moves a task on the board. Its place: exactly one of position, afterTaskId and beforeTaskId. The todo of the task never changes; boardPosition of the answer is the real place."
+ moveTask(
+ "Directly after this task of the column. One that is not there (moved, deleted, unknown) is no error: the task goes first in its own todo in the column, or first in the column."
+ afterTaskId: ID
+ "Directly before this task of the column; the same rule when it is not there"
+ beforeTaskId: ID
+ id: ID!
+ "Absolute place in the whole column, from 0 (pages that know every card)"
+ position: Int
+ status: TaskStatus!
+ ): Task!
  "Verschiebt einen Task an eine andere Stelle in seinem ToDo (Zeitachse). Die übrigen rücken nach; Status und Kanban-Platz bleiben."
  moveTaskInTodo(id: ID!, position: Int!): Task!
  "Verschiebt einen Task in ein anderes ToDo desselben Projekts (Zeitstrahl). Status von ToDos und Milestones rechnet der Observer nach."
@@ -1547,6 +1641,27 @@ type Query {
  invoices(customerId: ID, status: InvoiceStatus, year: Int): [Invoice!]!
  "Das Board eines Projekts, Tasks je Spalte nach position sortiert (Seite Kanban)"
  kanban(projectId: ID!): [KanbanColumn!]!
+ "The board of a large project: the numbers of every column for milestones and filter, and only the cards the page shows. null: no such project, or not visible to you."
+ kanbanBoard(
+ "What the page shows of a column (closed, more loaded, todos opened), so that a reload brings the same again. A column that is not named has the defaults."
+ columns: [KanbanColumnInput!]
+ filter: KanbanFilterInput
+ "One row per todo in every column except DONE; only the first todo brings its cards"
+ grouped: Boolean! = true
+ projectId: ID!
+ ): KanbanBoard
+ "More cards of one column of the board, or of one todo in it. The order is that of the board: DONE by the time of finishing, newest first, the others by their place."
+ kanbanCards(
+ filter: KanbanFilterInput
+ "Default: 20 in DONE, 30 in the others"
+ first: Int
+ "How many cards of the list the page has already"
+ offset: Int! = 0
+ projectId: ID!
+ status: TaskStatus!
+ "Only the cards of this todo"
+ todoId: ID
+ ): KanbanCards
  "Ist ein Briefpapier hochgeladen? Für die Option beim PDF-Export der Dokumente, ohne Recht der Abrechnung."
  letterheadAvailable: Boolean!
  "Der angemeldete Benutzer"
@@ -1835,7 +1950,7 @@ input TemplateInput {
  description: String
  "Mindestens ein, höchstens 30 Labels"
  labels: [LabelInput!]!
- "Sprache der Vorlage; die Labels brauchen einen Namen in dieser Sprache"
+ "Sprache der Vorlage"
  locale: Locale!
  name: String!
 }
@@ -1845,7 +1960,7 @@ type TemplateLabel {
  categoryLabel: String
  color: LabelColor!
  key: String!
- "Name in der Sprache der Oberfläche, sonst in der der Vorlage"
+ "Name in der Sprache der Oberfläche, sonst in der der Vorlage, sonst englisch, sonst der Schlüssel"
  name: String!
  names: [LabelName!]!
 }

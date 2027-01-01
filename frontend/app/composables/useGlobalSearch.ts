@@ -37,7 +37,7 @@ export function useGlobalSearch(query: Ref<string>, projectId: Ref<string | null
   let timer: ReturnType<typeof setTimeout> | undefined
   let pause: ReturnType<typeof setTimeout> | undefined
 
-  const recognised = computed(() => parseRefs(query.value, projectId.value !== null))
+  const recognised = computed(() => parseRefs(query.value))
 
   async function ask(text: string): Promise<void> {
     const current = ++sequence

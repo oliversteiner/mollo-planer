@@ -2,10 +2,11 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Chat from '~/components/assistant/Chat.vue'
 import PlanPreview from '~/components/assistant/PlanPreview.vue'
+import InfoHint from '~/components/InfoHint.vue'
 
-/** The hint of a wa-select: Vue sets it as a property of the element. */
-function hintOf(element: Element): string {
-  return String((element as unknown as { hint?: string }).hint ?? element.getAttribute('hint') ?? '')
+/** The explanation behind the «i» next to a field (Auftrag 152). */
+function hintOf(view: { findAllComponents: (component: typeof InfoHint) => { props: () => { about: string, text: string } }[] }, about: string): string {
+  return view.findAllComponents(InfoHint).map(hint => hint.props()).find(hint => hint.about === about)?.text ?? ''
 }
 
 beforeAll(async () => {
@@ -169,23 +170,26 @@ describe('AssistantChat choices', () => {
     const select = view.find('[data-testid="assistant-project"]')
 
     expect(select.findAll('wa-option').map(option => option.text())).toEqual(['Automatisch', 'Sommerfest'])
-    expect(hintOf(select.element)).toContain('nennst')
+    expect(hintOf(view, 'Projekt')).toContain('nennst')
 
     Object.defineProperty(select.element, 'value', { value: '7', writable: true, configurable: true })
     select.element.dispatchEvent(new Event('change'))
     expect(view.emitted('update:projectId')).toEqual([['7']])
 
     await view.setProps({ projectId: '7', projectNamed: true, messages: [{ role: 'USER', content: 'Sommerfest' }], targetKindLocked: true })
-    expect(hintOf(view.find('[data-testid="assistant-project"]').element)).toContain('Aus deiner Nachricht übernommen.')
+    expect(hintOf(view, 'Projekt')).toBe('Aus deiner Nachricht übernommen.')
+    // Why the fields are locked stands in the open, once for both.
+    expect(view.find('.chat-locked').text()).toBe('Gilt, bis du neu beginnst.')
     expect((view.find('[data-testid="assistant-project"]').element as unknown as { disabled: boolean }).disabled).toBe(true)
   })
 
   it('describes the current target choice (A-11) and has no "Anderes Projekt" without a chat', async () => {
     const view = await mountSuspended(Chat, { props: { messages: [], projectId: '7', projects: [{ label: 'Sommerfest', value: '7' }] } })
 
-    expect(hintOf(view.find('[data-testid="assistant-target"]').element)).toContain('passende Milestones')
+    expect(hintOf(view, 'Was möchtest du planen?')).toContain('passende Milestones')
     await view.setProps({ targetKind: 'TODO' })
-    expect(hintOf(view.find('[data-testid="assistant-target"]').element)).toContain('neue ToDos in einem bestehenden Milestone')
+    expect(hintOf(view, 'Was möchtest du planen?')).toContain('neue ToDos in einem bestehenden Milestone')
+    expect(view.find('.chat-locked').exists()).toBe(false)
     expect(view.text()).not.toContain('Anderes Projekt')
     expect(view.text()).not.toContain('Neu beginnen')
   })

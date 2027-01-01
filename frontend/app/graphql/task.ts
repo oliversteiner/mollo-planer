@@ -1,29 +1,5 @@
 import { graphql } from '~/graphql/generated'
 
-export const kanbanQuery = graphql(`
-  query Kanban($projectId: ID!) {
-    kanban(projectId: $projectId) {
-      status
-      tasks {
-        id
-        title
-        icon
-        status
-        boardPosition
-        dueDate
-        commit
-        userStory { role goal benefit }
-        commentCount
-        labels { id name color position }
-        assignee { id name avatarUrl isAgent }
-        todo { id title }
-        viewerCanUpdate
-        viewerCanDelete
-      }
-    }
-  }
-`)
-
 export const moveTaskToTodoMutation = graphql(`
   mutation MoveTaskToTodo($id: ID!, $todoId: ID!) {
     moveTaskToTodo(id: $id, todoId: $todoId) { id }
@@ -114,9 +90,10 @@ export const removeTaskCommitMutation = graphql(`
   }
 `)
 
+/** The place: a number, or beside a visible task (exactly one of the three). */
 export const moveTaskMutation = graphql(`
-  mutation MoveTask($id: ID!, $status: TaskStatus!, $position: Int!) {
-    moveTask(id: $id, status: $status, position: $position) { id status boardPosition }
+  mutation MoveTask($id: ID!, $status: TaskStatus!, $position: Int, $afterTaskId: ID, $beforeTaskId: ID) {
+    moveTask(id: $id, status: $status, position: $position, afterTaskId: $afterTaskId, beforeTaskId: $beforeTaskId) { id status boardPosition }
   }
 `)
 

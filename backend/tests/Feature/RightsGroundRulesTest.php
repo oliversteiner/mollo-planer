@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Core\Rights\CoreRight;
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
 use App\Enums\UserRole;
@@ -11,6 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\ProjectMembership;
 use App\Support\AppSettings;
+use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\Job;
@@ -78,7 +81,7 @@ class RightsGroundRulesTest extends TestCase
         $this->membership->set($this->owner, $this->project, $this->owner, Role::resolveOrFail(Role::SCOPE_PROJECT, ProjectRole::MEMBER));
 
         $this->assertSame(ProjectRole::MEMBER->value, $this->project->fresh()->roleOf($this->owner)?->key);
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
     }
 
     public function test_the_owner_role_without_project_delete_holds_nothing(): void
@@ -98,7 +101,7 @@ class RightsGroundRulesTest extends TestCase
         $readOnly = User::factory()->role(UserRole::LESEND)->create();
         $this->project->members()->attach($readOnly, ['role_id' => Role::idOf(Role::SCOPE_PROJECT, ProjectRole::OWNER)]);
 
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
 
         $this->expectException(ValidationException::class);
         $this->membership->remove($this->owner, $this->project, $this->owner);
@@ -112,7 +115,7 @@ class RightsGroundRulesTest extends TestCase
             $this->membership->remove($admin, $this->project, $this->owner);
             $this->fail('The last holder was removed.');
         } catch (ValidationException) {
-            $this->assertSame(1, Rights::countHolders($this->project));
+            $this->assertSame(1, ProjectHolders::count($this->project));
         }
     }
 
@@ -177,10 +180,10 @@ class RightsGroundRulesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $userManager = User::factory()->role(UserRole::KOORDINATION)->create();
-        $this->grantRights('system', 'koordination', 'users-only', [Right::USERS_MANAGE]);
+        $this->grantRights('system', 'koordination', 'users-only', [CoreRight::USERS_MANAGE]);
 
-        $this->assertTrue(Rights::allows($userManager, Right::USERS_MANAGE));
-        $this->assertFalse(Rights::allows($userManager, Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($userManager, CoreRight::USERS_MANAGE));
+        $this->assertFalse(Rights::allows($userManager, CoreRight::ROLES_MANAGE));
 
         $this->assertFalse($userManager->can('update', [$admin, ['role' => UserRole::MITGLIED->value]]));
         $this->assertFalse($userManager->can('delete', $admin));
@@ -197,12 +200,12 @@ class RightsGroundRulesTest extends TestCase
         $other = User::factory()->admin()->create();
         User::factory()->admin()->create(['approved_at' => null]);
 
-        $this->assertSame(1, Rights::countUsersWith(Right::ROLES_MANAGE, $admin));
+        $this->assertSame(1, Rights::countUsersWith(CoreRight::ROLES_MANAGE, $admin));
         $this->assertTrue($admin->can('delete', $other));
 
         $other->delete();
 
-        $this->assertSame(0, Rights::countUsersWith(Right::ROLES_MANAGE, $admin));
+        $this->assertSame(0, Rights::countUsersWith(CoreRight::ROLES_MANAGE, $admin));
     }
 
     // Roles of one's own (made in the settings)
@@ -215,11 +218,11 @@ class RightsGroundRulesTest extends TestCase
         $this->assertSame('steward', $this->project->fresh()->roleOf($this->member)?->key);
         $this->assertTrue(Rights::allows($this->member, Right::PROJECT_DELETE, $this->project));
         $this->assertFalse(Rights::allows($this->member, Right::TASK_UPDATE, $this->project));
-        $this->assertSame(2, Rights::countHolders($this->project));
+        $this->assertSame(2, ProjectHolders::count($this->project));
 
         // The owner may leave now, the steward keeps the project alive.
         $this->membership->remove($this->owner, $this->project, $this->owner);
-        $this->assertSame(1, Rights::countHolders($this->project));
+        $this->assertSame(1, ProjectHolders::count($this->project));
 
         $this->expectException(ValidationException::class);
         $this->membership->remove($this->member, $this->project, $this->member);
@@ -239,7 +242,7 @@ class RightsGroundRulesTest extends TestCase
         $admin = User::factory()->admin()->create();
         $clerk = User::factory()->role($office)->create();
 
-        $this->assertTrue(Rights::allows($clerk, Right::ROLES_MANAGE));
+        $this->assertTrue(Rights::allows($clerk, CoreRight::ROLES_MANAGE));
         $this->assertFalse(Rights::allows($clerk, Right::PROJECTS_CREATE));
 
         // Changing to the role of one's own keeps both rights: allowed.
@@ -312,7 +315,7 @@ class RightsGroundRulesTest extends TestCase
     /**
      * A function of its own (as made in the settings) for one role.
      *
-     * @param  list<Right>  $rights
+     * @param  list<RegisteredRight>  $rights
      */
     private function grantRights(string $scope, string $role, string $function, array $rights): void
     {

@@ -34,7 +34,7 @@ test('help: overview, chapter, copy a prompt, switch the pictures', async ({ pag
 
   // Copy the first prompt.
   await page.locator('[data-copy-prompt]').first().click()
-  await expect(page.getByText('Prompt kopiert.')).toBeVisible()
+  await expect(page.locator('wa-toast-item', { hasText: 'Prompt kopiert.' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   await expect(page.locator('.help-prompt-text').first()).toHaveText(copied)
 
@@ -44,11 +44,11 @@ test('help: overview, chapter, copy a prompt, switch the pictures', async ({ pag
   await page.reload()
   await expect(page.getByRole('heading', { name: 'So geht\'s' })).toBeVisible()
   await expect(pictures).toHaveCount(0)
-  await page.goto('/help/agent-anlegen')
-  await expect(page.getByRole('heading', { name: 'Agent anlegen und Zugang einrichten' })).toBeVisible()
+  await page.goto('/help/agenten')
+  await expect(page.getByRole('heading', { name: 'Agent einsetzen' })).toBeVisible()
   await expect(pictures).toHaveCount(0)
   await page.locator('wa-switch').click()
-  await expect(pictures).toHaveCount(2)
+  await expect(pictures).toHaveCount(3)
 
   expect(unexpected(watched)).toEqual([])
 })

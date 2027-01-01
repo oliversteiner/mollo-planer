@@ -2,7 +2,7 @@
 
 Stand: 2026-11-20 · Stuart · Status: Vorschlag, Entscheide offen (Abschnitt 6)
 
-> **Vorgezogen (Auftrag 140 B, 2026-12-21):** Die Auflösung von Kennungen und «M13» in der Nachricht ist schon gebaut, ohne Tool Use: `AssistantPrompt::references()` liest die Kennungen der letzten Nachricht, löst sie über `GlobalSearch` mit den Rechten der Person und dem gewählten Projekt auf und hängt sie als Datenblock `<references>` an den Prompt. «M13» ohne Projekt wird nicht geraten, der Prompt sagt, nach dem Projekt zu fragen. Tool Use (Phase 1) und Titelsuche bleiben offen.
+> **Vorgezogen (Auftrag 140 B, 2026-12-21):** Die Auflösung von Kennungen und «M13» in der Nachricht ist schon gebaut, ohne Tool Use: `AssistantPrompt::references()` liest die Kennungen der letzten Nachricht, löst sie über `GlobalSearch` mit den Rechten der Person und dem gewählten Projekt auf und hängt sie als Datenblock `<references>` an den Prompt. «M13» ohne Projekt zeigt den 13. Milestone jedes Projekts, das die Person sieht (Auftrag 140 C). Tool Use (Phase 1) und Titelsuche bleiben offen.
 
 ## 1. Ausgangslage
 

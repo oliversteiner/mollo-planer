@@ -199,7 +199,7 @@ Optionales Feld `userStory` am Task. Es ist ein Objekt aus drei Teilen. Zusammen
 ### 5.4 Labels und Mitglieder
 
 - `assigneeEmail` verweist auf ein Mitglied. Der Validator prüft das (P2), Groß- und Kleinschreibung spielen keine Rolle.
-- `project.labels` steht in der Datei: je Label `key` (`a-z`, `0-9`, `_`, `-`, 1 bis 40 Zeichen), `names` (Namen je Sprache, `de` und `en`, je 1 bis 40 Zeichen, Pflicht ist der Name in der Sprache des Projekts), optional `category` und `color` (einer der zehn Töne der App). Reihenfolge = Array-Reihenfolge.
+- `project.labels` steht in der Datei: je Label `key` (`a-z`, `0-9`, `_`, `-`, 1 bis 40 Zeichen), optional `names` (Namen je Sprache, `de` und `en`, je 1 bis 40 Zeichen, alle freiwillig; angezeigt wird der Name in der Sprache der Person, sonst des Projekts, sonst der englische, sonst der Schlüssel), optional `category` und `color` (einer der zehn Töne der App). Reihenfolge = Array-Reihenfolge.
 - Der Validator prüft: Schlüssel und Namen sind je Datei eindeutig. Jeder Schlüssel in `labels` eines Tasks ist in `project.labels` vorhanden.
 
 ### 5.5 Kanonische Form
@@ -270,7 +270,7 @@ Das Schema prüft nur die Länge der Beschreibung. Die Struktur prüft der Valid
 
 ### 6.1 Kanonische Markdown-Form
 
-Der Konverter in `tools/planer/core/richtext.mjs` liest eine Beschreibung in einen Baum (wie die App) und schreibt sie wieder. `json` und die kanonische Form der Datei schreiben jede Beschreibung so:
+Der Konverter in `tools/planer/core/richtext.mjs` (Quelle: `frontend/scripts/manual/markdown.mjs`) liest eine Beschreibung in einen Baum (wie die App) und schreibt sie wieder. `json` und die kanonische Form der Datei schreiben jede Beschreibung so:
 
 - Absätze durch eine Leerzeile getrennt. Weiche Zeilenumbrüche innerhalb eines Absatzes werden zu einem Leerzeichen.
 - Harter Umbruch als `\` am Zeilenende (nicht zwei Leerzeichen).
@@ -292,7 +292,7 @@ Testfälle: `spec/fixtures/richtext/`. Paare `*.in.md` und `*.out.md` prüfen di
 
 ### 6.2 Das Profil «Dokument»
 
-Dokumente der Dokumentenverwaltung (`docs/dokumentenverwaltung.md` §5) speichern Markdown in einer eigenen kanonischen Form, die auf §6.1 aufbaut. **Die Planer-Datei und `tools/planer` kennen dieses Profil nicht**: Die Datei enthält keine Dokumente, und die Beschreibungen bleiben nach §6.1. Das Backend (`App\Planer\RichText\MarkdownToTiptap` und `TiptapToMarkdown` mit `Profile::Document`, `App\Support\DocumentContent`) wandelt streng um: Was das Profil nicht erlaubt, ist ein Fehler, nie stilles Verwerfen.
+Dokumente der Dokumentenverwaltung (`docs/dokumentenverwaltung.md` §5) speichern Markdown in einer eigenen kanonischen Form, die auf §6.1 aufbaut. **Die Planer-Datei und `tools/planer` kennen dieses Profil nicht**: Die Datei enthält keine Dokumente (weder im Export noch im Import; erlaubt wäre höchstens ihre Anzahl in der Ansicht `outline`), und die Beschreibungen bleiben nach §6.1. Agenten lesen und schreiben Dokumente mit eigenen Werkzeugen des Connectors (`list_documents`, `get_document`, `create_document`, `update_document`). Das Backend (`App\Planer\RichText\MarkdownToTiptap` und `TiptapToMarkdown` mit `Profile::Document`, `App\Support\DocumentContent`) wandelt streng um: Was das Profil nicht erlaubt, ist ein Fehler, nie stilles Verwerfen.
 
 Zusätzlich zu §6.1:
 

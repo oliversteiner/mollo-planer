@@ -3,7 +3,13 @@
 namespace App\Providers;
 
 use App\Console\ConsoleLocale;
+use App\Core\Accounts\AccountHoldings;
+use App\Core\Agents\AgentAreas;
+use App\Core\Mcp\McpRegistry;
+use App\Core\Rights\AreaDirectory;
+use App\Core\Rights\RightsCatalog;
 use App\Core\Search\SearchServiceProvider;
+use App\Mcp\PlannerMcp;
 use App\Planer\PlanerRevision;
 use App\Search\DocumentSearchKind;
 use App\Search\IdeaSearchKind;
@@ -15,9 +21,13 @@ use App\Search\TrashVisibility;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoicePdfRenderer;
 use App\Services\DocumentAccessService;
+use App\Services\PlannerAccountHoldings;
+use App\Services\ProjectAgentAreas;
+use App\Services\ProjectAreaDirectory;
 use App\Services\TaskNotifier;
 use App\Support\DeploymentEnvironment;
 use App\Support\PasswordPolicy;
+use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
@@ -40,6 +50,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The rights of the planner, registered with the base (Auftrag 125, K2b).
+        $this->app->singleton(RightsCatalog::class, fn (): RightsCatalog => PlannerRights::catalog());
+
+        // The MCP server of the planner: name, instructions and tools (Auftrag 154 A).
+        $this->app->singleton(McpRegistry::class, fn (): McpRegistry => PlannerMcp::registry());
+
+        // The areas agents work in are the projects (Auftrag 125, K2c).
+        $this->app->bind(AgentAreas::class, ProjectAgentAreas::class);
+
+        // The areas of the planner, found by id (Auftrag 126, K3a).
+        $this->app->bind(AreaDirectory::class, ProjectAreaDirectory::class);
+
+        // What the planner holds for an account that is to be deleted (Auftrag 126, K3b).
+        $this->app->tag([PlannerAccountHoldings::class], AccountHoldings::TAG);
+
         // The kinds of the search by reference (Auftrag 127); the base (App\Core\Search) knows none of them.
         $this->app->scoped(TrashVisibility::class);
         $this->app->tag([TaskSearchKind::class, TodoSearchKind::class, MilestoneSearchKind::class, ProjectSearchKind::class, IdeaSearchKind::class, DocumentSearchKind::class], SearchServiceProvider::TAG);

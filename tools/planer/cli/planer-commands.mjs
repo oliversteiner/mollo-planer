@@ -225,7 +225,7 @@ function elementFromFlags(kind, flags) {
 function resolveLabelNames(plan, values) {
   const labels = plan.project.labels ?? [];
   return values.map((value) => {
-    const label = labels.find((candidate) => candidate.key === value || Object.values(candidate.names).includes(value));
+    const label = labels.find((candidate) => candidate.key === value || Object.values(candidate.names ?? {}).includes(value));
     if (!label) {
       const known = labels.map((candidate) => candidate.key).join(', ') || 'keine';
       throw new CommandError(`Label „${value}“ gibt es im Projekt nicht. Vorhanden: ${known}.`, 2);

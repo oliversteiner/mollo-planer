@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
 use App\Support\Rights;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,9 +29,9 @@ use Illuminate\Validation\ValidationException;
 #[Fillable(['scope', 'key', 'names', 'project_cap', 'is_default'])]
 class Role extends Model
 {
-    public const SCOPE_SYSTEM = Right::SCOPE_SYSTEM;
+    public const SCOPE_SYSTEM = RegisteredRight::SCOPE_SYSTEM;
 
-    public const SCOPE_PROJECT = Right::SCOPE_PROJECT;
+    public const SCOPE_PROJECT = RegisteredRight::SCOPE_PROJECT;
 
     /** @var array<int, self>|null */
     private static ?array $registry = null;
@@ -144,7 +144,7 @@ class Role extends Model
     /**
      * The rights the role grants, in the order of the enum.
      *
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
     public function getRightsAttribute(): array
     {
@@ -163,7 +163,7 @@ class Role extends Model
      * The project rights a system role lets through (null = all). Rights
      * the app does not know any more are left out.
      *
-     * @return list<Right>|null
+     * @return list<RegisteredRight>|null
      */
     public function getProjectCapRightsAttribute(): ?array
     {
@@ -172,8 +172,8 @@ class Role extends Model
         }
 
         return array_values(array_filter(
-            Right::ofScope(Right::SCOPE_PROJECT),
-            fn (Right $right): bool => in_array($right->value, $this->project_cap, true),
+            Rights::ofScope(RegisteredRight::SCOPE_PROJECT),
+            fn (RegisteredRight $right): bool => in_array($right->value, $this->project_cap, true),
         ));
     }
 

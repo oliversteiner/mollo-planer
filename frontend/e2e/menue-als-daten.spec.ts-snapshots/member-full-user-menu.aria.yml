@@ -1,0 +1,8 @@
+- button "Milena Mitglied Milena Mitglied menu-member-full@e2e.test Mitglied" [expanded]:
+  - img "Milena Mitglied": MM
+  - text: Milena Mitglied menu-member-full@e2e.test Mitglied
+- menu:
+  - heading "menu-member-full@e2e.test" [level=3]
+  - menuitem "Profil"
+  - menuitem "Hilfe"
+  - menuitem "Abmelden"

@@ -3,6 +3,7 @@ import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
 import Timeline from '~/components/project/Timeline.vue'
+import { buttonsNamed, iconLabel } from './support/names'
 
 const project = {
   id: '1',
@@ -489,7 +490,7 @@ describe('ProjectTimeline', () => {
 
   it('shows the actions menu of milestones and todos only with entries', async () => {
     const timeline = await mountSuspended(Timeline, { props: { projectId: '1' } })
-    const menus = () => timeline.findAll('wa-button[aria-label^="Aktionen für"]').map(button => button.attributes('aria-label'))
+    const menus = () => buttonsNamed(timeline, /^Aktionen für/).map(iconLabel)
 
     await toolbarButton(timeline, 'Alle aufklappen').trigger('click')
 

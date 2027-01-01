@@ -5,9 +5,9 @@ namespace App\Core\Agents\GraphQL;
 use App\Core\Agents\AgentDirectory;
 use App\Core\Agents\AgentLaunchConfig;
 use App\Core\Agents\AgentTemplate;
-use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\PersonalAccessToken;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -95,7 +95,7 @@ class AgentFields
     }
 
     /**
-     * @return Collection<int, Project>
+     * @return Collection<int, covariant Model>
      */
     public function projects(User $agent): Collection
     {

@@ -284,6 +284,7 @@
     "loading": "Wird geladen …",
     "loadError": "Das Laden hat nicht geklappt.",
     "retry": "Erneut versuchen",
+    "moreAbout": "Mehr zu: {name}",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "edit": "Ändern",
@@ -485,18 +486,67 @@
     "close": "Schliessen"
   },
   "kanban": {
-    "showIdeas": "Ideen und Geplantes anzeigen",
-    "showIdeasHint": "Aus, bleibt das Board für die tägliche Arbeit schlank. Gespeichert im Browser.",
     "moveMenu": "Aktionen für «{title}»",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
     "moveTo": "Verschieben nach «{column}»",
     "comments": "Kommentare",
-    "hiddenShow": "Anzeigen",
-    "hiddenIdeasCount": "{count} Idee | {count} Ideen",
-    "hiddenPlannedCount": "{count} geplanter Task | {count} geplante Tasks",
-    "hiddenJoin": "{ideas} und {planned}",
-    "hiddenSentence": "{list} ausgeblendet."
+    "scope": {
+      "label": "Milestones",
+      "unreleased": "Nicht veröffentlichte Milestones",
+      "all": "Alle Milestones",
+      "groupUnreleased": "Nicht veröffentlicht",
+      "groupReleased": "Veröffentlicht"
+    },
+    "line": {
+      "tasks": "{count} Task aus {scope}. | {count} Tasks aus {scope}.",
+      "filtered": "Gefiltert nach {names}: {count} von {total} Task aus {scope}. | Gefiltert nach {names}: {count} von {total} Tasks aus {scope}.",
+      "scopeUnreleased": "{count} nicht veröffentlichten Milestone | {count} nicht veröffentlichten Milestones",
+      "scopeAll": "{count} Milestone | {count} Milestones",
+      "scopeOne": "«{title}»",
+      "reset": "Filter zurücksetzen"
+    },
+    "newestFirst": "Neueste zuerst",
+    "tasksWord": "Task | Tasks",
+    "showMore": "Weitere anzeigen ({count})",
+    "showOlder": "Ältere anzeigen ({count})",
+    "loaded": "{count} weiterer Task geladen. | {count} weitere Tasks geladen.",
+    "loadMoreError": "Diese Tasks konnten nicht geladen werden.",
+    "empty": "Kein Task",
+    "emptyFiltered": "Kein Task passt zum Filter.",
+    "emptyMilestone": "In diesem Milestone gibt es noch keine Tasks.",
+    "emptyProject": "Tasks gehören zu einem ToDo. Beginne mit einem Milestone.",
+    "hintByDate": "Hier gilt das Datum: Neueste zuerst.",
+    "movedTo": "«{title}» ist jetzt in «{column}».",
+    "show": "Zeigen",
+    "closeColumn": "Spalte «{column}» schliessen",
+    "openColumn": "Spalte «{column}» öffnen, {count} Task | Spalte «{column}» öffnen, {count} Tasks",
+    "command": "Kanban: {action}",
+    "person": {
+      "label": "Person",
+      "everyone": "Alle Personen",
+      "me": "Meine Tasks",
+      "none": "Nicht zugewiesen",
+      "members": "Mitglieder"
+    },
+    "leftFilter": "«{title}» ist nicht mehr in diesem Filter.",
+    "created": "Task «{title}» angelegt.",
+    "commandMine": "nur meine Tasks",
+    "commandEveryone": "alle Personen",
+    "commandAll": "alle Milestones",
+    "commandUnreleased": "nicht veröffentlichte Milestones",
+    "view": {
+      "label": "Ansicht",
+      "group": "Nach ToDo gruppieren",
+      "expandAll": "Alle ToDos aufklappen",
+      "collapseAll": "Alle ToDos zuklappen"
+    },
+    "showMoreTodos": "Weitere ToDos anzeigen ({count})",
+    "hintOtherTodo": "Verschieben ändert das ToDo nicht. Wähle dafür «Bearbeiten».",
+    "commandGroup": "nach ToDo gruppieren",
+    "commandUngroup": "nicht nach ToDo gruppieren",
+    "loadedTodos": "{count} weiteres ToDo geladen. | {count} weitere ToDos geladen.",
+    "toMilestones": "Zu den Milestones"
   },
   "task": {
     "create": "Task anlegen",
@@ -821,6 +871,34 @@
       "launch": "Agent einsetzen",
       "copyLaunch": "Startbefehl kopieren",
       "createToken": "Zugang erzeugen"
+    },
+    "tokenStore": {
+      "title": "Token im Schlüsselbund ablegen",
+      "easier": "Der einfachere Weg: Auf macOS und Linux erledigt dieser Befehl alles selbst.",
+      "launchTab": "Reiter «Agent einsetzen» öffnen",
+      "byHand": "Von Hand: Das Token kommt in die Variable {name}. Das ist der Name des Zugangs; taugt er nicht als Name einer Variable, ist es der Vorschlag für den Agenten. Deine .mcp.json muss denselben Namen verwenden.",
+      "systemsLabel": "System",
+      "systems": {
+        "macos": "macOS",
+        "linux-desktop": "Linux (Desktop)",
+        "linux-terminal": "Linux (nur Terminal) / WSL 2"
+      },
+      "steps": {
+        "macStore": "Speichert das Token im Schlüsselbund und ersetzt einen vorhandenen Eintrag; gib das Token auf Nachfrage zweimal ein, es bleibt verdeckt.",
+        "desktopInstall": "Einmal: installiert das Werkzeug für den Schlüsselbund (GNOME Keyring, KWallet). Der zweite Befehl ist der für Fedora.",
+        "desktopStore": "Speichert das Token im Schlüsselbund; gib es auf Nachfrage ein, es bleibt verdeckt.",
+        "passInstall": "Einmal: installiert den Passwortspeicher pass.",
+        "passInit": "Einmal: erzeugt einen Schlüssel und den Speicher. Die erste Zeile lässt gpg in diesem Terminal fragen; danach fragt gpg nach Schlüsselart, Ablauf, Name, E-Mail-Adresse und einer Passphrase, die alle Einträge schützt. Ersetze die Beispieladresse durch die E-Mail-Adresse deines Schlüssels.",
+        "passStore": "Speichert das Token; gib es auf Nachfrage zweimal ein, es bleibt verdeckt.",
+        "load": "Lädt das Token in die Variable.",
+        "loadPass": "Lädt das Token in die Variable; fragt nach der Passphrase."
+      },
+      "check": "Prüfen, ohne das Token anzuzeigen:",
+      "keep": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Die Zeile mit export darf in ~/.zshrc oder ~/.bashrc stehen, sie enthält kein Geheimnis.",
+      "keepPass": "Die Variable gilt nur in diesem Terminal; starte den Agenten darin. Schreibe die Zeile mit export nicht in ~/.bashrc, sonst fragt jedes neue Terminal nach der Passphrase.",
+      "neverType": "Gib nie export {name}= mit dem Token ein: Es würde im Shell-Verlauf landen.",
+      "desktopApp": "Claude Desktop liest keinen Schlüsselbund; dort gilt die Anleitung unter /mcp/.",
+      "windows": "Für Windows gibt es noch keinen eigenen Befehl. Wenn du WSL 2 nutzt, folge dort den Reitern für Linux."
     }
   },
   "agent": {
@@ -894,6 +972,7 @@
       "scan": "Scanne den QR-Code mit deiner App und gib dann den angezeigten Code ein.",
       "qrAlt": "QR-Code für die Authenticator-App",
       "manual": "Ohne Kamera: Gib in der App diesen Schlüssel ein:",
+      "copyKey": "Schlüssel kopieren",
       "confirm": "Bestätigen",
       "enabled": "Die Authenticator-App ist eingerichtet.",
       "remove": "App entfernen",
@@ -1191,7 +1270,8 @@
       "notifyHint": "Wer einen Task zugewiesen bekommt, erhält eine Mail.",
       "importNow": "Jetzt eintragen",
       "toIdeas": "In Ideen ablegen",
-      "discard": "Verwerfen"
+      "discard": "Verwerfen",
+      "newLabelCategory": "Kategorie: {name}"
     },
     "addWith": "Mit dem Assistenten ergänzen",
     "ideaProject": "Gehört zum Projekt «{name}».",
@@ -1233,11 +1313,9 @@
     "moveUp": "«{name}» nach oben",
     "moveDown": "«{name}» nach unten",
     "removeLabel": "«{name}» entfernen",
-    "editorHint": "Der Name in {language} ist Pflicht, weitere Sprachen sind frei. Der Schlüssel ist der Name des Labels in Dateien und für Agenten: a–z, 0–9, _ und -. Er entsteht aus dem englischen Namen, wenn du keinen eingibst, und ändert sich nie, sobald das Label gespeichert ist.",
+    "editorHint": "Der Schlüssel ist Pflicht: a–z, 0–9, _ und -. Er ist der Name des Labels in Dateien und für Agenten, entsteht sonst aus dem englischen Namen und ändert sich nie, sobald das Label gespeichert ist. Die Namen sind freiwillig; ohne Namen erscheint der Schlüssel. Die Kategorie ist freiwillig. Sie gruppiert die Labels in der Auswahl am Task, zum Beispiel nach Typ oder Phase.",
     "key": "Schlüssel",
     "keyFixed": "Der Schlüssel ändert sich nie.",
-    "requiredNote": "Der Name in {language} fehlt.",
-    "fallbackNote": "Ohne Namen in {language} erscheint das Label dort mit dem Namen in {shown}.",
     "maxReached": "Höchstens {max} Labels.",
     "cardTitle": "Labels",
     "cardIntro": "Jedes Projekt hat eigene Labels für seine Tasks. Änderungen betreffen kein anderes Projekt und keine Vorlage.",
@@ -1272,7 +1350,14 @@
     "headColor": "Farbe",
     "removeNone": "Keine Labels werden gelöscht.",
     "removeLabels": "1 Label wird gelöscht | {count} Labels werden gelöscht",
-    "removeFromTasks": "und von 1 Task entfernt | und von {count} Tasks entfernt"
+    "removeFromTasks": "und von 1 Task entfernt | und von {count} Tasks entfernt",
+    "problems": {
+      "keyMissing": "Label {number}: Gib einen Schlüssel oder einen Namen ein.",
+      "keyInvalid": "Label {number}: Der Schlüssel «{value}» ist nicht gültig. Erlaubt sind Kleinbuchstaben a–z, Ziffern 0–9, _ und -.",
+      "keyTwice": "Der Schlüssel «{value}» steht doppelt in der Liste.",
+      "nameTwice": "Der Name «{value}» steht doppelt in der Liste.",
+      "server": "Label {number}: {message}"
+    }
   },
   "templates": {
     "pageTitle": "Vorlagen",
@@ -2708,6 +2793,10 @@
       "name": "Projektname",
       "nameHint": "Du kannst ihn später ändern.",
       "target": "Der Vorschlag ergänzt das Projekt {project}.",
+      "labelsLabel": "Labels",
+      "labelsDraft": "Aus dem Entwurf",
+      "labelsHint": "Der Entwurf hat keine eigenen Labels. Wähle eine Vorlage aus, um ihre Labels zum Projekt hinzuzufügen.",
+      "labelsFromDraft": "Labels aus dem Entwurf ({count})",
       "invalid": "Der Entwurf geht nicht hinein",
       "invalidHint": "Passe den Entwurf im Assistenten an.",
       "checkFailed": "Der Entwurf konnte nicht geprüft werden. Versuche es später noch einmal.",

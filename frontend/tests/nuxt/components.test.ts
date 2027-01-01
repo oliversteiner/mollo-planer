@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import DueDate from '~/components/DueDate.vue'
-import ItemIcon from '~/components/ItemIcon.vue'
+import ItemIcon from '../../layers/core/app/components/ItemIcon.vue'
 import StatusBadge from '~/components/StatusBadge.vue'
 import TaskCard from '~/components/task/Card.vue'
 

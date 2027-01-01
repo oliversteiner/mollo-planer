@@ -58,11 +58,47 @@ class SearchToolTest extends GraphQLTestCase
         $this->assertContains('k-999999', $json['missing']);
     }
 
-    public function test_m13_needs_a_project_and_is_not_read_as_the_id_m_13(): void
+    public function test_m19_without_a_project_gives_every_project_the_person_sees_and_not_the_id_m_19(): void
     {
-        $response = MolloPlanerServer::actingAs($this->users['owner'])->tool(McpTools::of('search'), ['query' => 'was ist M13?']);
+        $owner = $this->users['owner'];
+        $mine = Project::factory()->withMember($owner, ProjectRole::OWNER)->create();
+        $other = Project::factory()->withMember($owner, ProjectRole::OWNER)->create();
+        $foreign = Project::factory()->create();
+        $expected = [];
 
-        $response->assertHasErrors()->assertSee('give project_id');
+        foreach ([$mine, $other, $foreign] as $project) {
+            $first = Milestone::factory()->create(['project_id' => $project->id, 'position' => 1, 'title' => 'Eins']);
+            $second = Milestone::factory()->create(['project_id' => $project->id, 'position' => 2, 'title' => "Zwei {$project->id}"]);
+            Milestone::factory()->create(['project_id' => $project->id, 'position' => 3, 'title' => 'Drei'])->delete();
+
+            if ($project->isNot($foreign)) {
+                $expected[] = "m-{$second->id}";
+            }
+        }
+
+        $json = $this->searchAs('owner', ['query' => 'was ist M2?']);
+
+        $this->assertEqualsCanonicalizing($expected, array_column($json['hits'], 'ref'));
+        $this->assertSame([], $json['missing']);
+        $this->assertNotContains('Drei', array_column($json['hits'], 'title'));
+
+        // A number nobody has, and with a project the answer stays in that project.
+        $this->assertSame(['M9999'], $this->searchAs('owner', ['query' => 'M9999'])['missing']);
+        $inProject = $this->searchAs('owner', ['query' => 'M2', 'project_id' => (string) $mine->id]);
+        $this->assertCount(1, $inProject['hits']);
+        $this->assertSame((string) $mine->id, $inProject['hits'][0]['project_id']);
+    }
+
+    public function test_m19_without_a_project_is_cut_to_twenty_hits(): void
+    {
+        $owner = $this->users['owner'];
+
+        foreach (range(1, 22) as $n) {
+            $project = Project::factory()->withMember($owner, ProjectRole::OWNER)->create();
+            Milestone::factory()->create(['project_id' => $project->id, 'position' => 1]);
+        }
+
+        $this->assertCount(20, $this->searchAs('owner', ['query' => 'M1'])['hits']);
     }
 
     public function test_a_small_m_without_a_project_stays_an_id(): void

@@ -11,6 +11,11 @@ export const DATABASE = join(tmpdir(), 'mollo-planer-e2e.sqlite')
  * PDF of a real local invoice of the same number (Auftrag 39, R2). Made fresh by global-setup.
  */
 export const STORAGE = join(tmpdir(), 'mollo-planer-e2e-storage')
+/**
+ * The last code of the second factor each secret was used with. A file, because Playwright starts a new process after every
+ * failed test; what a process remembers is gone then. In STORAGE, so every run starts without it.
+ */
+export const LAST_CODES = join(STORAGE, 'last-codes.json')
 /** The compiled GraphQL schema of the tests, a file of its own (never bootstrap/cache of the development machine). */
 export const SCHEMA_CACHE = join(tmpdir(), 'mollo-planer-e2e-lighthouse-schema.php')
 
@@ -40,6 +45,8 @@ export const backendEnv: Record<string, string> = {
   FRONTEND_URL,
   DB_CONNECTION: 'sqlite',
   DB_DATABASE: DATABASE,
+  // A url wins over the two lines above; empty here, so the one of backend/.env cannot reach the tests.
+  DB_URL: '',
   SESSION_DRIVER: 'database',
   CACHE_STORE: 'database',
   QUEUE_CONNECTION: 'sync',

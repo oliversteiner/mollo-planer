@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * The loading state of a place (Auftrag 114): a centred spinner with a quiet text for screen readers (`spinner`), or
- * grey placeholders in the shape of the Kanban cards (`cards`). No big grey block any more. The spinner takes only
- * the room it needs; `inline` keeps it small, in the place of a line of text, without a jump of the layout.
+ * The loading state of a place (Auftrag 114): a centred spinner with a quiet text for screen readers (`spinner`).
+ * No grey placeholders anywhere. The spinner takes only the room it needs; `inline` keeps it small, in the place
+ * of a line of text, without a jump of the layout.
  */
 withDefaults(defineProps<{
-  variant?: 'spinner' | 'inline' | 'cards'
+  variant?: 'spinner' | 'inline'
 }>(), {
   variant: 'spinner'
 })
@@ -15,26 +15,6 @@ const { t } = useI18n()
 
 <template>
   <div
-    v-if="variant === 'cards'"
-    class="loading-cards"
-    role="status"
-    :aria-label="t('common.loading')"
-  >
-    <div
-      v-for="column in 3"
-      :key="column"
-      class="loading-cards-column"
-    >
-      <wa-skeleton
-        v-for="card in 3"
-        :key="card"
-        effect="sheen"
-        class="loading-card"
-      ></wa-skeleton>
-    </div>
-  </div>
-  <div
-    v-else
     class="loading-state"
     :data-variant="variant"
     role="status"
@@ -68,37 +48,5 @@ const { t } = useI18n()
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.loading-cards {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--wa-space-m);
-}
-
-.loading-cards-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-xs);
-  border-radius: var(--wa-border-radius-l);
-  background-color: var(--wa-color-surface-raised);
-}
-
-.loading-card {
-  block-size: 5rem;
-}
-
-.loading-card::part(indicator) {
-  border-radius: var(--wa-border-radius-m);
-}
-
-/* No moving sheen for people who asked for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  .loading-card::part(indicator) {
-    background: var(--wa-color-neutral-fill-normal);
-    animation: none;
-  }
 }
 </style>

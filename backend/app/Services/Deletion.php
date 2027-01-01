@@ -13,7 +13,7 @@ use App\Models\User;
 use App\Planer\PlanerLimits;
 use App\Planer\PlanerRevision;
 use App\Support\AppSettings;
-use App\Support\Rights;
+use App\Support\ProjectHolders;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -344,7 +344,7 @@ final class Deletion
 
     private function keepHolder(Project $project, User $actor): void
     {
-        if (Rights::countHolders($project) > 0) {
+        if (ProjectHolders::count($project) > 0) {
             return;
         }
 

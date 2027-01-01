@@ -1,0 +1,29 @@
+- navigation "Administration":
+  - list:
+    - listitem:
+      - link "Datenbank":
+        - /url: /system/db
+    - listitem:
+      - link "Status":
+        - /url: /system/status
+    - listitem:
+      - link "Version":
+        - /url: /system/version
+    - listitem:
+      - link "Benutzer":
+        - /url: /admin/users
+    - listitem:
+      - link "Rollen":
+        - /url: /admin/roles
+    - listitem:
+      - link "Vorlagen":
+        - /url: /templates
+    - listitem:
+      - link "Papierkorb":
+        - /url: /trash
+    - listitem:
+      - link "App-Einstellungen":
+        - /url: /admin/settings
+    - listitem:
+      - link "Anmeldedienst":
+        - /url: /admin/oauth-clients

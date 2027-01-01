@@ -30,6 +30,7 @@ use App\Services\TaskNotifier;
 use App\Support\AppSettings;
 use App\Support\CommitValue;
 use App\Support\Rights;
+use App\Support\TaskAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -465,14 +466,17 @@ final class Import
             return;
         }
 
+        $current = $this->project->labels()->get();
+        // In an excerpt a missing field stays as it is; an empty list of names takes the names away.
+        $kept = $this->mode === ImportMode::Partial ? $current->keyBy('key') : collect();
+
         $wanted = array_map(fn (array $label): array => [
             'key' => $label['key'],
-            'names' => $label['names'],
+            'names' => $label['names'] ?? (array) $kept->get($label['key'])?->names,
             'category' => $label['category'] ?? null,
             'color' => $label['color'],
         ], $data['labels'] ?? []);
 
-        $current = $this->project->labels()->get();
         $differs = $this->labelsDiffer($current, $wanted, $this->mode === ImportMode::Partial);
 
         if (! $differs) {
@@ -979,7 +983,7 @@ final class Import
             return;
         }
 
-        if ($assigneeChanged && ! Rights::mayAssignTask($this->actor, $this->project, $assignee?->getKey(), $task->assigned_user_id)) {
+        if ($assigneeChanged && ! TaskAssignment::allows($this->actor, $this->project, $assignee?->getKey(), $task->assigned_user_id)) {
             $this->error($path, 'denied', __('planer.import.denied', ['what' => __('planer.import.what.assign')]));
 
             return;
@@ -1070,7 +1074,7 @@ final class Import
 
     private function assign(Task $task, User $assignee, string $path, ?int $current): void
     {
-        if (! Rights::mayAssignTask($this->actor, $this->project, $assignee->getKey(), $current)) {
+        if (! TaskAssignment::allows($this->actor, $this->project, $assignee->getKey(), $current)) {
             $this->error($path, 'denied', __('planer.import.denied', ['what' => __('planer.import.what.assign')]));
 
             return;

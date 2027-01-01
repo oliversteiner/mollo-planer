@@ -217,6 +217,7 @@ function downloadSample(): void {
             accept=".pdf,application/pdf"
             class="wa-visually-hidden"
             tabindex="-1"
+            aria-hidden="true"
             data-letterhead-file
             @change="onFile"
           >

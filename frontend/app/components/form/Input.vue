@@ -15,6 +15,8 @@ const props = defineProps<{
   hint?: string
   /** Validation message (for example from useServerForm). */
   error?: string
+  /** Marked as wrong while the message stands somewhere else (a list of a whole table). */
+  invalid?: boolean
 }>()
 
 const model = defineModel<string>({ default: '' })
@@ -27,8 +29,8 @@ const model = defineModel<string>({ default: '' })
 const DATE_TYPES = ['date', 'time', 'datetime-local', 'month', 'week']
 const attrs = useAttrs()
 function forwardedAttrs() {
-  // The placeholder goes on as an attribute (below), not as a property.
-  const { type: _type, placeholder: _placeholder, ...rest } = attrs
+  // Placeholder and autofocus go on as attributes (below), not as properties.
+  const { type: _type, placeholder: _placeholder, autofocus: _autofocus, ...rest } = attrs
   return rest
 }
 function keepsLabelAbove() {
@@ -45,6 +47,13 @@ function placeholderAttr(): string | undefined {
   }
 
   return typeof attrs.placeholder === 'string' ? attrs.placeholder : undefined
+}
+/**
+ * wa-dialog looks for [autofocus] once it is open. As a property, which Vue would set, it leaves no attribute, and the focus
+ * stayed on the dialog instead of the first field (Auftrag 151, T8).
+ */
+function autofocusAttr(): string | undefined {
+  return attrs.autofocus === undefined || attrs.autofocus === false ? undefined : ''
 }
 const shownError = computed(() => props.error || (incomplete.value ? t('form.dateIncomplete') : ''))
 const showsPassword = ref(false)
@@ -109,10 +118,11 @@ function togglePasswordVisibility(): void {
     :type="inputType()"
     :label="label"
     :placeholder.attr="placeholderAttr()"
+    :autofocus.attr="autofocusAttr()"
     :class="{ 'wa-visually-hidden-label': hideLabel }"
     :hint="shownError ? undefined : hint"
-    :aria-invalid="shownError ? 'true' : undefined"
-    :data-invalid="shownError ? '' : undefined"
+    :aria-invalid="shownError || invalid ? 'true' : undefined"
+    :data-invalid="shownError || invalid ? '' : undefined"
     v-bind="forwardedAttrs()"
     @input="onInput"
     @change="onCheck"
@@ -127,11 +137,13 @@ function togglePasswordVisibility(): void {
       appearance="plain"
       variant="neutral"
       size="small"
-      :aria-label="showsPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
       :title="showsPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
       @click.prevent.stop="togglePasswordVisibility"
     >
-      <wa-icon :name="showsPassword ? 'eye-slash' : 'eye'"></wa-icon>
+      <wa-icon
+        :name="showsPassword ? 'eye-slash' : 'eye'"
+        :label="showsPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
+      ></wa-icon>
     </wa-button>
     <span
       v-if="shownError"

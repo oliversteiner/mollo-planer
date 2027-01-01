@@ -76,7 +76,7 @@ test.describe('Anmeldedienst: Anwendung anlegen und widerrufen', () => {
 
     // Revoke: the question is one dialog, the password is a field of it.
     const row = page.locator('.clients-row', { hasText: name })
-    await row.locator(`wa-button[aria-label="Aktionen für ${name}"]`).click()
+    await row.locator(`wa-button:has(wa-icon[aria-label="Aktionen für ${name}"])`).click()
     await row.locator('wa-dropdown-item', { hasText: 'Widerrufen' }).click()
     const question = dialogOf(page, `${name} widerrufen?`)
     await expectDialogShown(page, `${name} widerrufen?`)
@@ -88,7 +88,7 @@ test.describe('Anmeldedienst: Anwendung anlegen und widerrufen', () => {
     await expect(row).not.toContainText('widerrufen')
 
     expirePasswordConfirmation()
-    await row.locator(`wa-button[aria-label="Aktionen für ${name}"]`).click()
+    await row.locator(`wa-button:has(wa-icon[aria-label="Aktionen für ${name}"])`).click()
     await row.locator('wa-dropdown-item', { hasText: 'Widerrufen' }).click()
     await question.getByRole('button', { name: 'Ja, widerrufen' }).click()
     const revokeField = question.locator('.password-confirm')
@@ -99,7 +99,7 @@ test.describe('Anmeldedienst: Anwendung anlegen und widerrufen', () => {
     await revokeField.locator('wa-input input').fill(PASSWORD)
     await revokeField.getByRole('button', { name: 'Bestätigen' }).click()
 
-    await expect(row.locator('wa-dropdown-item, wa-button[aria-label^="Aktionen"]')).toHaveCount(0)
+    await expect(row.locator('wa-dropdown-item, wa-button:has(wa-icon[aria-label^="Aktionen"])')).toHaveCount(0)
     await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
   })
 })
@@ -116,7 +116,7 @@ test.describe('Labels eines Projekts: die Rückfrage ist ein Schritt des Dialogs
 
     const dialog = dialogOf(page, 'Labels des Projekts')
     await expectDialogShown(page, 'Labels des Projekts')
-    await dialog.locator('wa-button[aria-label="«Label zwei» entfernen"]').click()
+    await dialog.locator('wa-button:has(wa-icon[aria-label="«Label zwei» entfernen"])').click()
     await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
 
     // The question is a step of this dialog.
@@ -125,7 +125,7 @@ test.describe('Labels eines Projekts: die Rückfrage ist ein Schritt des Dialogs
     await screenshot(page, 'labels-1-question-step')
     await dialog.getByRole('button', { name: 'Zurück' }).click()
     await expect(dialog.getByText('Labels löschen?')).toBeHidden()
-    await expect(dialog.locator('wa-button[aria-label="«Label eins» entfernen"]')).toBeVisible()
+    await expect(dialog.locator('wa-button:has(wa-icon[aria-label="«Label eins» entfernen"])')).toBeVisible()
 
     await dialog.getByRole('button', { name: 'Speichern', exact: true }).click()
     await expect(dialog.getByText('Labels löschen?')).toBeVisible()

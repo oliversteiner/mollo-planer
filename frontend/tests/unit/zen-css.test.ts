@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('../../app/assets/css/zen.css', import.meta.url)), 'utf8')
+/** The rules of the kit and those of the planner, in the order they are loaded. */
+const css = ['../../layers/core/app/assets/css/zen.css', '../../app/assets/css/zen-planner.css']
+  .map(path => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')).join('\n')
 
 /** The mapping of the mood to the tokens (docs/zen-modus.md §4.6): what must stay in zen.css. */
 describe('zen.css mapping', () => {
@@ -22,9 +24,9 @@ describe('zen.css mapping', () => {
   })
 
   it('colours the status badges: done moss, in progress and review ochre, the rest neutral', () => {
-    expect(css).toMatch(/\.status-badge\[data-status='DONE'\][\s\S]*--zen-accent/)
+    expect(css).toMatch(/\.status-colors\[data-status='DONE'\][\s\S]*--zen-accent/)
     expect(css).toMatch(/\[data-status='IN_PROGRESS'\][\s\S]*\[data-status='REVIEW'\][\s\S]*--zen-warn/)
-    expect(css).toMatch(/\.status-badge,[\s\S]*--zen-text\) 12%/)
+    expect(css).toMatch(/\.status-colors,[\s\S]*--zen-text\) 12%/)
   })
 
   it('colours the scroll bars and keeps the drawer at 96 % without dimming or blur', () => {

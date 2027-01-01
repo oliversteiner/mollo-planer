@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class ToolArguments
 {
-    private const KINDS = ['m' => 'milestone', 't' => 'todo', 'k' => 'task', 'c' => 'comment'];
+    private const KINDS = ['m' => 'milestone', 't' => 'todo', 'k' => 'task', 'c' => 'comment', 'd' => 'document'];
 
     /** Parameters people try that a tool does not have, and what to do instead. */
     private const HINTS = [
@@ -112,7 +112,7 @@ final class ToolArguments
      * The number of an ID of one kind: "k-12" or "12" for a task. A todo, a milestone or a comment where a task is
      * meant, a new ID of a document and anything that is no ID are errors that say so.
      *
-     * @param  'm'|'t'|'k'|'c'  $kind
+     * @param  'm'|'t'|'k'|'c'|'d'  $kind
      *
      * @throws ValidationException
      */
@@ -126,9 +126,9 @@ final class ToolArguments
 
         $expected = self::KINDS[$kind];
 
-        if (preg_match('/^([mtkc])-new-\d+$/', $text) === 1) {
+        if (preg_match('/^([mtkcd])-new-\d+$/', $text) === 1) {
             $message = "{$text} is a new item of a document, it has no ID yet. {$parameter} takes the ID of an existing {$expected} ({$kind}-<number>).";
-        } elseif (preg_match('/^([mtkc])-\d+$/', $text, $other) === 1) {
+        } elseif (preg_match('/^([mtkcd])-\d+$/', $text, $other) === 1) {
             $message = "{$text} is a ".self::KINDS[$other[1]].", not a {$expected}. {$parameter} takes {$expected} IDs ({$kind}-<number>).".self::where($kind);
         } else {
             $message = "\"{$text}\" is not an ID. {$parameter} takes {$expected} IDs ({$kind}-<number>, or just the number).";
@@ -139,7 +139,7 @@ final class ToolArguments
 
     /**
      * @param  iterable<mixed>  $values
-     * @param  'm'|'t'|'k'|'c'  $kind
+     * @param  'm'|'t'|'k'|'c'|'d'  $kind
      * @return list<int>
      *
      * @throws ValidationException

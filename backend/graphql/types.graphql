@@ -2,67 +2,6 @@
 
 # ─── Typen ──────────────────────────────────────────────────────
 
-"Eine Person mit Zugang. Anlegen und Löschen nur durch Admins."
-type User {
-  id: ID!
-  name: String!
-  email: String!
-  "Globale Berechtigungsrolle, unabhängig von Projekten"
-  role: Role!
-  "Tätigkeit, zum Beispiel Designer. Nur zur Anzeige."
-  activity: UserActivity
-  "Will diese Person E-Mail-Benachrichtigungen? Standard: ja. Ändern nur sie selbst."
-  notifyByEmail: Boolean! @rename(attribute: "notify_by_email")
-  "Offene Vorschläge von Agenten an diese Person (Menü, Dashboard); nur für die angemeldete Person selbst, sonst null"
-  openProposalsForMe: Int @field(resolver: "App\\GraphQL\\Resolvers\\IdeaProposalFields@openForViewer")
-  "Adresse des Avatarbilds (500 x 500 Pixel, WebP). null = kein Bild, das Frontend zeigt dann zum Beispiel die Initialen."
-  avatarUrl: String @rename(attribute: "avatar_url")
-  "Hat die Person eine bestätigte 2FA-App? Nur für dich selbst und für Admins, sonst null."
-  twoFactorConfirmed: Boolean @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@twoFactorConfirmed")
-  "Hat die Person mindestens einen Passkey? Nur für dich selbst und für Admins, sonst null."
-  hasPasskey: Boolean @with(relation: "passkeys") @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@hasPasskey")
-  "Deine Passkeys, neueste zuerst. Nur für dich selbst, sonst null. Hinzufügen und Entfernen über die Passkey-Routen (REST)."
-  passkeys: [Passkey!] @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@passkeys")
-  "Zugänge für Claude (MCP), neueste zuerst. Nur für dich selbst; bei einem Agent-Konto auch für Admins (users.manage), sonst null. Nie der Wert."
-  apiTokens: [ApiToken!] @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@apiTokens")
-  "Projekte dieser Person, soweit du sie sehen darfst"
-  projects: [Project!]! @field(resolver: "App\\GraphQL\\Resolvers\\UserProjects")
-  "Zugewiesene Tasks, soweit du sie sehen darfst"
-  assignedTasks: [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\UserTasks")
-  createdAt: DateTime! @rename(attribute: "created_at")
-  "Hat ein Admin das Konto freigegeben? Selbst registrierte Konten warten, bis ein Admin es freigibt."
-  approved: Boolean!
-  "Ist die E-Mail-Adresse bestätigt? Selbst registrierte Konten bestätigen sie zuerst."
-  emailVerified: Boolean!
-  "Konto eines Agenten (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors (Befehl app:user-token)."
-  isAgent: Boolean! @rename(attribute: "is_agent")
-}
-
-"Ein Passkey zum Anmelden, zum Beispiel auf dem Laptop oder im Passwortmanager"
-type Passkey {
-  id: ID!
-  name: String!
-  createdAt: DateTime! @rename(attribute: "created_at")
-  "null, solange der Passkey noch nie benutzt wurde"
-  lastUsedAt: DateTime @rename(attribute: "last_used_at")
-}
-
-"Ein persönlicher Zugang für Claude (MCP-Server unter /mcp). Er handelt mit deinen Rechten."
-type ApiToken {
-  id: ID!
-  name: String!
-  createdAt: DateTime! @rename(attribute: "created_at")
-  "null, solange er noch nie benutzt wurde"
-  lastUsedAt: DateTime @rename(attribute: "last_used_at")
-  expiresAt: DateTime @rename(attribute: "expires_at")
-}
-
-"Ein neu erzeugter Zugang. Den Klartext gibt es nur in dieser Antwort."
-type NewApiToken {
-  token: ApiToken!
-  plainTextToken: String!
-}
-
 "Ein Projekt mit Mitgliedern und Milestones"
 type Project {
   id: ID!
@@ -112,17 +51,6 @@ type Project {
 type ProjectMember {
   user: User!
   role: Role!
-}
-
-"Eine Person für die Auswahl von Mitgliedern: nur Name und Bild, ohne E-Mail und Sicherheitsstatus."
-type MemberCandidate {
-  id: ID!
-  name: String!
-  avatarUrl: String
-  "Schon Mitglied des Projekts (nur mit projectId, sonst false)"
-  isMember: Boolean!
-  "Konto eines Agenten (Claude): in der Auswahl mit dem Kennzeichen «Agent»"
-  isAgent: Boolean!
 }
 
 "Version eines Milestones und ihre Freigabe"
@@ -240,7 +168,7 @@ type Label {
   id: ID!
   "Stabiler Schlüssel (a-z, 0-9, _ und -, höchstens 40 Zeichen, eindeutig im Projekt), ändert sich nie"
   key: String!
-  "Name in der Sprache der Oberfläche, sonst in der des Projekts"
+  "Name in der Sprache der Oberfläche, sonst in der des Projekts, sonst englisch, sonst der Schlüssel"
   name: String! @with(relation: "project") @field(resolver: "App\\GraphQL\\Resolvers\\LabelText@labelName")
   "Die Namen in allen Sprachen, die das Label hat"
   names: [LabelName!]! @field(resolver: "App\\GraphQL\\Resolvers\\LabelText@labelNames")
@@ -283,7 +211,7 @@ type Template {
 "Ein Label einer Vorlage"
 type TemplateLabel {
   key: String!
-  "Name in der Sprache der Oberfläche, sonst in der der Vorlage"
+  "Name in der Sprache der Oberfläche, sonst in der der Vorlage, sonst englisch, sonst der Schlüssel"
   name: String!
   names: [LabelName!]!
   category: String
@@ -327,18 +255,6 @@ type Comment {
   updatedAt: DateTime! @rename(attribute: "updated_at")
   "Wann der Text zuletzt geändert wurde; null, solange er unverändert ist. Löschen und Wiederherstellen zählen nicht."
   editedAt: DateTime @rename(attribute: "edited_at")
-}
-
-"Einstellungen der ganzen App. Lesen alle Angemeldeten, ändern nur Admins."
-type AppSettings {
-  "Braucht die Anmeldung einen zweiten Faktor (2FA-App oder Passkey)? Ohne 2FA genügt das Passwort, und die App fragt nicht nach der Einrichtung."
-  twoFactorEnabled: Boolean!
-  "Darf twoFactorEnabled hier geändert werden? In Produktion nie, dort ist die 2FA immer Pflicht."
-  twoFactorSwitchable: Boolean!
-  "Läuft das Backend nicht als Produktion (Testumgebung oder Entwicklungsrechner)? Dann zeigt die App ein Band «Testumgebung»."
-  isTestEnvironment: Boolean!
-  "Projektrolle, die man im Projekt bekommt, das man selbst anlegt (Standard: Owner). Muss project.delete haben."
-  projectCreatorRole: Role!
 }
 
 "Anzahl Milestones, ToDos und Tasks eines Projekts"
@@ -435,6 +351,53 @@ type KanbanColumn {
   tasks: [Task!]!
 }
 
+"The board for the chosen milestones and filter"
+type KanbanBoard {
+  "Milestones in scope, also those without a task"
+  milestoneCount: Int!
+  "Tasks in scope that match the filter, over all columns"
+  total: Int!
+  "Tasks in scope without person and label"
+  scopeTotal: Int!
+  "false when grouping is off or the scope has only one todo: the columns are flat lists"
+  grouped: Boolean!
+  "People who are no longer members but still have tasks in the project, for the filter by person"
+  formerMembers: [User!]!
+  "All six columns, in the order of the board"
+  columns: [KanbanBoardColumn!]!
+}
+
+type KanbanBoardColumn {
+  status: TaskStatus!
+  "Tasks that match scope and filter, not only the loaded ones"
+  total: Int!
+  "Tasks in scope without person and label"
+  scopeTotal: Int!
+  "The first cards of a flat column (DONE, or not grouped). null: closed or grouped."
+  tasks: [Task!]
+  "Todos with a task in this column, not only the listed rows"
+  todoTotal: Int!
+  "The rows of a grouped column, milestones and todos in the order of the project; todos without a matching task are left out"
+  todos: [KanbanTodoRow!]!
+}
+
+type KanbanTodoRow {
+  todo: Todo!
+  "Tasks of the todo in this column that match the filter"
+  total: Int!
+  "The first cards. null: not asked for (kanbanCards brings them)."
+  tasks: [Task!]
+}
+
+"A page of cards"
+type KanbanCards {
+  "All cards of the list"
+  total: Int!
+  "Cards after this page"
+  remaining: Int!
+  tasks: [Task!]!
+}
+
 "Alles für die Startseite in einem Aufruf"
 type Dashboard {
   "Offene ToDos, nach Fälligkeit sortiert"
@@ -442,65 +405,6 @@ type Dashboard {
   "Deine Tasks, die noch nicht erledigt sind, nach Fälligkeit sortiert"
   myOpenTasks: [Task!]! @field(resolver: "App\\GraphQL\\Queries\\Dashboard@myOpenTasks")
   projects: [Project!]! @all(scopes: ["visibleToViewer", "notArchived"])
-}
-
-"Berechnete Übersicht Rolle × Recht: Systemrechte und Projektrechte, je mit den Rollen, die sie haben."
-type PermissionMatrix {
-  system: [SystemRightRow!]!
-  project: [ProjectRightRow!]!
-}
-
-"Ein Systemrecht und die Systemrollen, die es haben."
-type SystemRightRow {
-  right: Right!
-  roles: [Role!]!
-}
-
-"Ein Projektrecht und die Projektrollen, die es haben. Wer das Systemrecht projects.manageAny hat, hat in jedem Projekt alle Projektrechte."
-type ProjectRightRow {
-  right: Right!
-  roles: [Role!]!
-}
-
-"Eine Rolle: ein benanntes Bündel von Funktionen. Systemrollen gelten für eine Person in der ganzen App, Projektrollen für eine Mitgliedschaft. Siehe docs/rollen-funktionen-rechte.md."
-type Role {
-  id: ID!
-  scope: RoleScope!
-  "Fester Schlüssel, zum Beispiel manager. Eingaben und die Planer-Datei (members[].role) nennen die Rolle damit."
-  key: String!
-  names: LocalizedName!
-  "Rolle für neue Personen (System) bzw. neue Mitglieder (Projekt)"
-  isDefault: Boolean! @rename(attribute: "is_default")
-  "Mit der App geliefert (zurücksetzbar), nicht in den Einstellungen angelegt"
-  isStandard: Boolean! @rename(attribute: "is_standard")
-  "Die Rechte, die die Rolle über ihre Funktionen gibt"
-  rights: [Right!]!
-  "Die Funktionen der Rolle"
-  functions: [RoleFunction!]! @belongsToMany
-  "Obergrenze einer Systemrolle: die Projektrechte, die für die Person überhaupt wirken dürfen. null: alle (auch bei Projektrollen). Leere Liste: keine, die Person liest nur."
-  projectCap: [Right!] @rename(attribute: "project_cap_rights")
-  "Wie oft die Rolle vergeben ist (Personen bzw. Mitgliedschaften). Eine vergebene Rolle lässt sich nicht löschen. Nur mit dem Recht roles.manage."
-  usageCount: Int! @rename(attribute: "usage_count") @can(ability: "manageRoles", model: "App\\Models\\User")
-}
-
-"Eine Funktion: ein benanntes Bündel von Rechten eines Bereichs. Rollen bestehen aus Funktionen. Siehe docs/rollen-funktionen-rechte.md."
-type RoleFunction {
-  id: ID!
-  scope: RoleScope!
-  "Fester Schlüssel, zum Beispiel manage-tasks"
-  key: String!
-  names: LocalizedName!
-  "Mit der App geliefert (zurücksetzbar), nicht in den Einstellungen angelegt"
-  isStandard: Boolean! @rename(attribute: "is_standard")
-  rights: [Right!]!
-  "Wie viele Rollen die Funktion verwenden. Eine verwendete Funktion lässt sich nicht löschen."
-  usageCount: Int! @rename(attribute: "usage_count")
-}
-
-"Ein Name in beiden Sprachen der Oberfläche"
-type LocalizedName {
-  de: String!
-  en: String!
 }
 
 "Ein Vorgang im Papierkorb: das Element, mit dem das Löschen begann. Die anderen Elemente gingen mit (childCount)."
@@ -540,7 +444,7 @@ type ImportResult {
   changes: [ImportChange!]!
   "Bei Fehlern wurde nichts geschrieben"
   errors: [ImportError!]!
-  "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person); der Import läuft trotzdem weiter"
+  "Zuweisungen, die wegfallen (unbekannte oder nicht zugehörige Person), und eine Vorlage ohne Wirkung (adoptIdea); der Import läuft trotzdem weiter"
   warnings: [ImportWarning!]!
   "Die „-new-“-IDs der Datei und die IDs, die die App ihnen gab (leer im Trockenlauf)"
   idMap: [ImportId!]!
@@ -778,32 +682,4 @@ type OrderPlanRow {
   "Stelle nach dem Ordnen (ab 0)"
   to: Int!
   moved: Boolean!
-}
-
-
-"What the search by reference found: the hits in the order of the text, and the references that gave nothing."
-type GlobalSearchResult {
-  "One hit per reference found, in the order of the text."
-  refs: [SearchHit!]!
-  "References that were read but not found, as written canonically (k-1460, M13). Unknown and not allowed look the same."
-  missing: [String!]!
-}
-
-"One thing found by its reference."
-type SearchHit {
-  "task, todo, milestone, project, idea or document"
-  kind: String!
-  id: ID!
-  "Canonical reference, for example k-1460"
-  ref: String!
-  title: String!
-  "Where it lives, for example project › milestone › todo; empty if there is nothing to add"
-  context: String!
-  projectId: ID
-  "Status of the thing, if it has one"
-  status: String
-  "In the trash (only for people who see the trash)"
-  trashed: Boolean!
-  "Lives in an archived project"
-  archived: Boolean!
 }

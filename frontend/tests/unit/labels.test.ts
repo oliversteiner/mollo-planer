@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freeColor, labelInputs, lacksName, nameFallbacks, newRow, removedLabels, rowFromLabel, shownKey, slugKey, suggestedKey, templateLabelsPlan } from '../../app/utils/labels'
+import { freeColor, labelInputs, labelProblems, nameFallbacks, newRow, removedLabels, rowFromLabel, shownKey, slugKey, suggestedKey, templateLabelsPlan } from '../../app/utils/labels'
 
 const label = (key: string, de: string, en?: string, extra: Record<string, unknown> = {}) => ({
   key,
@@ -34,9 +34,16 @@ describe('label rows', () => {
     expect(newRow(rows)).toMatchObject({ category: 'Phase', color: 'ORANGE', names: { DE: '', EN: '' } })
   })
 
-  it('finds a row without the name the project needs', () => {
-    expect(lacksName(rowFromLabel(label('a', 'A')), 'EN')).toBe(true)
-    expect(lacksName(rowFromLabel(label('a', 'A', 'A')), 'EN')).toBe(false)
+  it('asks only for a key or a name, and finds what stands twice', () => {
+    const fresh = (keyDraft: string, name = '') => ({ ...label('', name), key: undefined, keyDraft })
+    const problems = (rows: Parameters<typeof labelProblems>[0]) => labelProblems(rows, 'EN').map(problem => `${problem.kind} ${problem.uids.length}`)
+    const rows = (...items: ReturnType<typeof fresh>[]) => items.map(item => ({ ...rowFromLabel(item), key: item.key, keyDraft: item.keyDraft }))
+
+    expect(problems(rows(fresh('solo')))).toEqual([])
+    expect(problems(rows(fresh('', 'Nur Deutsch')))).toEqual([])
+    expect(problems(rows(fresh('')))).toEqual(['keyMissing 1'])
+    expect(problems(rows(fresh('Spons!')))).toEqual(['keyInvalid 1'])
+    expect(problems(rows(fresh('a', 'Same'), fresh('a', 'same')))).toEqual(['keyTwice 2', 'nameTwice 2'])
   })
 
   it('counts the labels and tasks that go when a label is taken out', () => {

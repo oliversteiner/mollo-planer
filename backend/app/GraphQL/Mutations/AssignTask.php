@@ -6,7 +6,7 @@ use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Task;
 use App\Services\ProjectMembership;
 use App\Services\TaskNotifier;
-use App\Support\Rights;
+use App\Support\TaskAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
@@ -36,7 +36,7 @@ class AssignTask
             $task = Task::findOrFail($args['id']);
             $assigneeId = $args['assigneeId'] ?? null;
 
-            if (! Rights::mayAssignTask($viewer, $task->owningProject(), $assigneeId, $task->assigned_user_id)) {
+            if (! TaskAssignment::allows($viewer, $task->owningProject(), $assigneeId, $task->assigned_user_id)) {
                 throw new AuthorizationException;
             }
 

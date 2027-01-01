@@ -2,8 +2,10 @@
 
 namespace Tests\Unit;
 
+use App\Core\Rights\RegisteredRight;
 use App\Enums\ProjectRole;
 use App\Enums\Right;
+use App\Support\PlannerRights;
 use App\Support\Rights;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,7 +51,7 @@ class RightsProjectTableTest extends TestCase
     ];
 
     /**
-     * @return iterable<string, array{Right, ProjectRole, bool}>
+     * @return iterable<string, array{RegisteredRight|null, ProjectRole, bool}>
      */
     public static function matrix(): iterable
     {
@@ -57,13 +59,13 @@ class RightsProjectTableTest extends TestCase
 
         foreach (self::CONFIRMED_MATRIX as $ability => $allowed) {
             foreach ($roles as $i => $role) {
-                yield "{$ability} as {$role->value}" => [Right::from($ability), $role, $allowed[$i]];
+                yield "{$ability} as {$role->value}" => [PlannerRights::catalog()->find($ability), $role, $allowed[$i]];
             }
         }
     }
 
     #[DataProvider('matrix')]
-    public function test_role_has_exactly_the_confirmed_abilities(Right $ability, ProjectRole $role, bool $expected): void
+    public function test_role_has_exactly_the_confirmed_abilities(RegisteredRight $ability, ProjectRole $role, bool $expected): void
     {
         $this->assertSame($expected, Rights::projectRoleAllows($this->projectRole($role), $ability));
     }
@@ -72,13 +74,13 @@ class RightsProjectTableTest extends TestCase
     {
         $this->assertEqualsCanonicalizing(
             array_keys(self::CONFIRMED_MATRIX),
-            array_map(fn (Right $a) => $a->value, Right::ofScope(Right::SCOPE_PROJECT)),
+            array_map(fn (RegisteredRight $a) => $a->value, Rights::ofScope(RegisteredRight::SCOPE_PROJECT)),
         );
     }
 
     public function test_without_role_nothing_is_allowed(): void
     {
-        foreach (Right::ofScope(Right::SCOPE_PROJECT) as $ability) {
+        foreach (Rights::ofScope(RegisteredRight::SCOPE_PROJECT) as $ability) {
             $this->assertFalse(Rights::projectRoleAllows(null, $ability));
         }
 

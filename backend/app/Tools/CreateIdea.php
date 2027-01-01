@@ -25,7 +25,7 @@ class CreateIdea extends Tool
         }
         GRAPHQL;
 
-    private const MISSING_DRAFT = 'A proposal (for) needs a draft, else the person cannot adopt it. Smallest valid draft for kind "project": {"format":"planer-v2","revision":0,"project":{"name":"Name","locale":"de","members":[]},"milestones":[{"id":"m-new-1","title":"Start","todos":[{"id":"t-new-1","title":"First","tasks":[{"id":"k-new-1","title":"Task","status":"planned"}]}]}]}. The same shape works for kind "plan" (with project_id); its project part is ignored.';
+    private const MISSING_DRAFT = 'A proposal (for) needs a draft, else the person cannot adopt it. Smallest valid draft for kind "project": {"format":"planer-v2","revision":0,"project":{"name":"Name","locale":"de","members":[]},"milestones":[{"id":"m-new-1","title":"Start","todos":[{"id":"t-new-1","title":"First","tasks":[{"id":"k-new-1","title":"Task","status":"planned"}]}]}]}. The same shape works for kind "plan" (with project_id); its project part is ignored. The draft brings the labels of the project: "labels":[{"key":"feature","color":"blue"}] in "project" (key lowercase, color one of gray, red, orange, yellow, green, cyan, blue, indigo, purple, pink); tasks refer to the keys. Without labels the project starts with none.';
 
     public function schema(): array
     {

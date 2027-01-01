@@ -2,14 +2,14 @@
 
 namespace App\GraphQL\Resolvers;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
+use App\Core\Rights\RightsScope;
 use App\GraphQL\Concerns\ResolvesViewer;
-use App\Models\Project;
 use App\Support\Rights;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
- * Project.viewerRights: what the viewer may do in this project.
+ * Project.viewerRights: what the viewer may do in this area (a project).
  */
 class ProjectViewerRights
 {
@@ -17,10 +17,10 @@ class ProjectViewerRights
 
     /**
      * @param  array<string, mixed>  $args
-     * @return list<Right>
+     * @return list<RegisteredRight>
      */
-    public function __invoke(Project $project, array $args, GraphQLContext $context): array
+    public function __invoke(RightsScope $scope, array $args, GraphQLContext $context): array
     {
-        return Rights::rightsOf($this->viewer($context), $project);
+        return Rights::rightsOf($this->viewer($context), $scope);
     }
 }

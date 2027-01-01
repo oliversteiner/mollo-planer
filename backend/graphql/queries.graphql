@@ -2,15 +2,7 @@
 
 # ─── Abfragen ───────────────────────────────────────────────────
 
-type Query @guard {
-  "Der angemeldete Benutzer"
-  me: User! @auth
-
-  "Alle Benutzer. Nur für Benutzerverwaltung (Rolle Admin)."
-  users: [User!]! @can(ability: "viewAny", model: "App\\Models\\User") @all
-  "Personen, die in ein Projekt aufgenommen werden können (alle freigegebenen, nach Name). Mit projectId: Recht members.manage in diesem Projekt; ohne: Recht projects.create. Sonst leer."
-  memberCandidates(projectId: ID): [MemberCandidate!]! @field(resolver: "App\\GraphQL\\Queries\\MemberCandidates")
-
+extend type Query @guard {
   "Deine Projekte. Admins sehen alle. Ohne Angabe die nicht archivierten, mit archived: true nur die archivierten."
   projects(archived: Boolean = false @scope(name: "archived")): [Project!]! @all(scopes: ["visibleToViewer"])
   project(id: ID! @eq): Project @find(scopes: ["visibleToViewer"])
@@ -53,6 +45,27 @@ type Query @guard {
 
   "Das Board eines Projekts, Tasks je Spalte nach position sortiert (Seite Kanban)"
   kanban(projectId: ID!): [KanbanColumn!]! @field(resolver: "App\\GraphQL\\Queries\\Kanban")
+  "The board of a large project: the numbers of every column for milestones and filter, and only the cards the page shows. null: no such project, or not visible to you."
+  kanbanBoard(
+    projectId: ID!
+    filter: KanbanFilterInput
+    "One row per todo in every column except DONE; only the first todo brings its cards"
+    grouped: Boolean! = true
+    "What the page shows of a column (closed, more loaded, todos opened), so that a reload brings the same again. A column that is not named has the defaults."
+    columns: [KanbanColumnInput!]
+  ): KanbanBoard @field(resolver: "App\\GraphQL\\Queries\\KanbanBoard")
+  "More cards of one column of the board, or of one todo in it. The order is that of the board: DONE by the time of finishing, newest first, the others by their place."
+  kanbanCards(
+    projectId: ID!
+    filter: KanbanFilterInput
+    status: TaskStatus!
+    "Only the cards of this todo"
+    todoId: ID
+    "How many cards of the list the page has already"
+    offset: Int! = 0 @rules(apply: ["min:0"])
+    "Default: 20 in DONE, 30 in the others"
+    first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  ): KanbanCards @field(resolver: "App\\GraphQL\\Queries\\KanbanBoard@cards")
 
   "Tasks, die dir zugewiesen sind (ohne archivierte Projekte)"
   myTasks(status: TaskStatus @filter): [Task!]! @all(scopes: ["assignedToViewer", "visibleToViewer", "inActiveProjects"])
@@ -63,18 +76,6 @@ type Query @guard {
   templates: [Template!]! @field(resolver: "App\\GraphQL\\Queries\\Templates")
   "Eine Vorlage"
   template(id: ID! @eq): Template @find
-  "Welche Systemrechte du hast. Das Frontend blendet danach Bereiche und Knöpfe ein oder aus."
-  viewerRights: [Right!]! @field(resolver: "App\\GraphQL\\Queries\\ViewerRights")
-  "Alle Rollen, auf Wunsch nur eines Bereichs. Für die Rollenauswahl bei Benutzern und Mitgliedern."
-  roles(scope: RoleScope): [Role!]! @field(resolver: "App\\GraphQL\\Queries\\Roles")
-  "Die Rechte eines Bereichs in fester Reihenfolge (die Liste gibt der Code vor). Für die Auswahl in den Einstellungen der Rollen."
-  rights(scope: RoleScope!): [Right!]! @field(resolver: "App\\GraphQL\\Queries\\RightsOfScope")
-  "Alle Funktionen (Bündel von Rechten), auf Wunsch nur eines Bereichs. Für die Einstellungen der Rollen (Recht roles.manage)."
-  roleFunctions(scope: RoleScope): [RoleFunction!]!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Queries\\RoleFunctions")
-  "Die Rechte-Übersicht: welche Rolle welches Recht hat. Nur für Benutzerverwaltung (Admin). Gelesen aus den Tabellen der Rechte, also genau die Regeln, die die App anwendet."
-  permissionMatrix: PermissionMatrix! @can(ability: "viewAny", model: "App\\Models\\User") @field(resolver: "App\\GraphQL\\Queries\\PermissionMatrixQuery")
   "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
   ideas(status: IdeaStatus, projectId: ID, "Nur Ideen dieser Projekte (Filter der Ideen-Ansicht)" projectIds: [ID!], "Auch (oder nur) Ideen ohne Projekt" withoutProject: Boolean, authorId: ID, forMe: Boolean): [Idea!]!
     @paginate(builder: "App\\GraphQL\\Builders\\IdeaBuilder@visible", defaultCount: 20, maxCount: 100)
@@ -83,11 +84,6 @@ type Query @guard {
 
   "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
   ideaFilterOptions(status: IdeaStatus, forMe: Boolean): IdeaFilterOptions! @field(resolver: "App\\GraphQL\\Queries\\IdeaFilterOptions")
-  "Einstellungen der App, zum Beispiel ob die 2FA verlangt wird"
-  appSettings: AppSettings! @field(resolver: "App\\GraphQL\\Queries\\AppSettings")
-
-  "Search by reference: finds what a text names, like k-1460, t123, t 123 or k-2966..k-2970 (prefixes k task, t todo, m milestone, p project, i idea, d document; at most 10). With projectId, M13 finds the 13th milestone of that project. Only what the viewer may see; unknown and not allowed look the same."
-  globalSearch(query: String! @rules(apply: ["max:200"]), projectId: ID): GlobalSearchResult! @field(resolver: "App\\GraphQL\\Queries\\GlobalSearch")
 
   "Papierkorb. Mit projectId: die Vorgänge des Projekts (mit trash.restore oder trash.purge, sonst leer), neueste zuerst. Ohne: gelöschte Projekte, die du wiederherstellen darfst, und deine gelöschten Ideen."
   trash(projectId: ID): [TrashItem!]! @field(resolver: "App\\GraphQL\\Queries\\Trash")

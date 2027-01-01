@@ -59,10 +59,12 @@ test('Legende ohne Übersetzungen: die Projektsprache bleibt als Spalte erhalten
   assert.equal(canonicalText(planerFromMarkdown(markdown)), canonicalText(plan));
 });
 
-test('Labels: der Name in der Sprache des Projekts ist Pflicht', () => {
+test('Labels: die Namen sind freiwillig, auch alle', () => {
   const plan = fixture('planer-valid.planer.json');
   plan.project.labels[0].names = { en: 'Backend' };
-  assert.ok(errors(plan).some((issue) => issue.path === 'project.labels[0].names'));
+  assert.deepEqual(errors(plan), []);
+  delete plan.project.labels[0].names;
+  assert.deepEqual(errors(plan), []);
 });
 
 test('Labels: doppelte Namen je Sprache werden abgelehnt', () => {

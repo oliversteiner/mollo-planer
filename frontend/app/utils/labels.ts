@@ -80,9 +80,9 @@ export function slugKey(name: string): string {
     .slice(0, MAX_KEY_LENGTH)
 }
 
-/** The key a new label gets without a typed one: from the English name, else from the name in the required language. */
+/** The key a new label gets without a typed one: from the English name, else from the name in the required language, else from any. */
 export function suggestedKey(row: LabelRow, required: LabelLocale): string {
-  return slugKey(row.names.EN.trim() || row.names[required].trim())
+  return slugKey(row.names.EN.trim() || row.names[required].trim() || row.names.DE.trim())
 }
 
 /** The key the editor shows: the fixed one, the typed one, or the suggestion. */
@@ -100,9 +100,71 @@ export function labelInputs(rows: readonly LabelRow[]): LabelInput[] {
   }))
 }
 
-/** The name in the language the project or template needs is missing. */
-export function lacksName(row: LabelRow, required: LabelLocale): boolean {
-  return row.names[required].trim() === ''
+/** What a key may look like (like the server). */
+const KEY_PATTERN = /^[a-z0-9_-]{1,40}$/
+
+export type LabelField = 'key' | LabelLocale
+
+export interface LabelProblem {
+  kind: 'keyMissing' | 'keyInvalid' | 'keyTwice' | 'nameTwice'
+  /** The rows (uid) and the field that are marked. */
+  uids: number[]
+  field: LabelField
+  /** Row number of the first one, from 1. */
+  number: number
+  value: string
+}
+
+/**
+ * What the editor can tell before saving (Auftrag 129): a label needs a key or a name to make one from, a typed
+ * key has the right characters, and neither a key nor a name of one language stands twice. A suggested key that
+ * is taken is no problem: the server numbers it.
+ */
+export function labelProblems(rows: readonly LabelRow[], required: LabelLocale): LabelProblem[] {
+  const problems: LabelProblem[] = []
+  const seen = new Map<string, LabelProblem>()
+
+  function once(kind: 'keyTwice' | 'nameTwice', field: LabelField, value: string, row: LabelRow, number: number): void {
+    const id = `${field}:${value.toLowerCase()}`
+    const first = seen.get(id)
+
+    if (!first) {
+      seen.set(id, { kind, field, value, number, uids: [row.uid] })
+      return
+    }
+    if (first.uids.length === 1) {
+      problems.push(first)
+    }
+    first.uids.push(row.uid)
+  }
+
+  rows.forEach((row, index) => {
+    const number = index + 1
+    const typed = row.key ?? row.keyDraft?.trim()
+
+    if (!row.key) {
+      const key = typed || suggestedKey(row, required)
+      const named = LABEL_LOCALES.some(locale => row.names[locale].trim() !== '')
+
+      if (typed && !KEY_PATTERN.test(typed)) {
+        problems.push({ kind: 'keyInvalid', field: 'key', value: typed, number, uids: [row.uid] })
+      } else if (!key && !named) {
+        problems.push({ kind: 'keyMissing', field: 'key', value: '', number, uids: [row.uid] })
+      }
+    }
+    if (typed) {
+      once('keyTwice', 'key', typed, row, number)
+    }
+    for (const locale of LABEL_LOCALES) {
+      const name = row.names[locale].trim()
+
+      if (name) {
+        once('nameTwice', locale, name, row, number)
+      }
+    }
+  })
+
+  return problems
 }
 
 /** The labels that exist and are no longer in the list, and the tasks that lose them. */
@@ -159,5 +221,5 @@ export function outlineSize(outline: readonly { todos: readonly { tasks: readonl
 
 /** The name of a label of a template in the language of the project, else in the language of the template. */
 export function nameFallbacks(labels: readonly { names: readonly { locale: string }[] }[], projectLocale: string): number {
-  return labels.filter(label => !label.names.some(entry => entry.locale === projectLocale)).length
+  return labels.filter(label => label.names.length > 0 && !label.names.some(entry => entry.locale === projectLocale)).length
 }

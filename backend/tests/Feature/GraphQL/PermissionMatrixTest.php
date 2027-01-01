@@ -2,7 +2,8 @@
 
 namespace Tests\Feature\GraphQL;
 
-use App\Enums\Right;
+use App\Core\Rights\RegisteredRight;
+use App\Support\Rights;
 
 /**
  * The rights table: only for users who manage users, and it shows the roles
@@ -45,7 +46,7 @@ class PermissionMatrixTest extends GraphQLTestCase
     {
         $matrix = $this->as('admin')->gql(self::QUERY)->json('data.permissionMatrix');
 
-        $this->assertCount(count(Right::ofScope(Right::SCOPE_SYSTEM)), $matrix['system']);
-        $this->assertCount(count(Right::ofScope(Right::SCOPE_PROJECT)), $matrix['project']);
+        $this->assertCount(count(Rights::ofScope(RegisteredRight::SCOPE_SYSTEM)), $matrix['system']);
+        $this->assertCount(count(Rights::ofScope(RegisteredRight::SCOPE_PROJECT)), $matrix['project']);
     }
 }

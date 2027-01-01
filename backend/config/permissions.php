@@ -1,12 +1,15 @@
 <?php
 
+use App\Core\Rights\CoreRightsDefaults;
+
 /*
  * Standard rights (docs/rollen-funktionen-rechte.md, §5). This file is the
  * seed for the tables roles, functions, function_rights and role_functions.
  * App\Support\RightsDefaults writes it; App\Support\Rights reads the tables.
  *
- * A right is a value of App\Enums\Right. A function is a named set of rights
- * of one scope. A role is a named set of functions of one scope.
+ * A right is a value of App\Core\Rights\CoreRight (base) or App\Enums\Right
+ * (planner). A function is a named set of rights of one scope; the functions
+ * made only of rights of the base come from there (CoreRightsDefaults). A role is a named set of functions of one scope.
  * 'project_cap' limits the project rights of a system role (null = all, [] =
  * none). projects.manageAny overrides the cap.
  */
@@ -21,10 +24,7 @@ return [
                 'names' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
                 'rights' => ['projects.viewAll', 'projects.manageAny'],
             ],
-            'users-and-roles' => [
-                'names' => ['de' => 'Benutzer und Rollen', 'en' => 'Users and roles'],
-                'rights' => ['users.manage', 'roles.manage'],
-            ],
+            'users-and-roles' => CoreRightsDefaults::SYSTEM_FUNCTIONS['users-and-roles'],
             'templates' => [
                 'names' => ['de' => 'Vorlagen', 'en' => 'Templates'],
                 'rights' => ['templates.manage'],
@@ -41,22 +41,13 @@ return [
                 'names' => ['de' => 'Alle Ideen', 'en' => 'All ideas'],
                 'rights' => ['ideas.viewAny'],
             ],
-            'operations' => [
-                'names' => ['de' => 'Betrieb', 'en' => 'Operations'],
-                'rights' => ['settings.manage', 'database.view'],
-            ],
-            'status' => [
-                'names' => ['de' => 'Status', 'en' => 'Status'],
-                'rights' => ['system.view'],
-            ],
+            'operations' => CoreRightsDefaults::SYSTEM_FUNCTIONS['operations'],
+            'status' => CoreRightsDefaults::SYSTEM_FUNCTIONS['status'],
             'billing' => [
                 'names' => ['de' => 'Abrechnung', 'en' => 'Billing'],
                 'rights' => ['billing.manage'],
             ],
-            'agents' => [
-                'names' => ['de' => 'Agenten', 'en' => 'Agents'],
-                'rights' => ['agents.manage'],
-            ],
+            'agents' => CoreRightsDefaults::SYSTEM_FUNCTIONS['agents'],
         ],
 
         'project' => [

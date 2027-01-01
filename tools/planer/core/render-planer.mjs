@@ -23,7 +23,7 @@ export function renderPlaner(plan, { lang = plan.project.locale, legendTranslati
   const names = new Map(labels.map((label) => [label.key, labelName(label, lang, projectLang)]));
 
   for (const label of labels) {
-    for (const text of [...Object.values(label.names), label.category ?? '']) {
+    for (const text of [...Object.values(label.names ?? {}), label.category ?? '']) {
       if (/[|,]/.test(text)) {
         throw new Error(`Label „${label.key}“: Namen und Kategorien dürfen weder „|“ noch „,“ enthalten, sonst bricht die Ansicht.`);
       }
@@ -62,7 +62,7 @@ export function renderPlaner(plan, { lang = plan.project.locale, legendTranslati
 
 /** Name eines Labels in der gewünschten Sprache, sonst in der Sprache des Projekts. */
 export function labelName(label, lang, projectLang) {
-  return label.names[lang] ?? label.names[projectLang];
+  return label.names?.[lang] ?? label.names?.[projectLang] ?? label.names?.en ?? label.key;
 }
 
 function milestoneChunks(milestone, { words, names, lang }) {
@@ -158,8 +158,8 @@ function legendChunk(labels, { words, lang, projectLang, legendTranslations }) {
   const header = [words.legendKey, words.legendName, ...others, words.legendCategory, words.legendColor];
   const rows = labels.map((label) => [
     label.key,
-    labelName(label, lang, projectLang),
-    ...others.map((code) => label.names[code] ?? '–'),
+    label.names?.[lang] ?? label.names?.[projectLang] ?? '–',
+    ...others.map((code) => label.names?.[code] ?? '–'),
     label.category ?? '',
     label.color,
   ]);

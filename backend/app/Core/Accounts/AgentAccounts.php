@@ -2,7 +2,7 @@
 
 namespace App\Core\Accounts;
 
-use App\Enums\Right;
+use App\Core\Rights\CoreRight;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Rights;
@@ -116,6 +116,6 @@ class AgentAccounts
      */
     public static function recipientRoleIds(): array
     {
-        return array_values(array_unique([...Rights::roleIdsWith(Right::USERS_MANAGE), ...Rights::roleIdsWith(Right::AGENTS_MANAGE)]));
+        return array_values(array_unique([...Rights::roleIdsWith(CoreRight::USERS_MANAGE), ...Rights::roleIdsWith(CoreRight::AGENTS_MANAGE)]));
     }
 }

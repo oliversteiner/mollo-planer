@@ -1,0 +1,8 @@
+- button "Milo Mitglied Milo Mitglied menu-member@e2e.test Mitglied" [expanded]:
+  - img "Milo Mitglied": MM
+  - text: Milo Mitglied menu-member@e2e.test Mitglied
+- menu:
+  - heading "menu-member@e2e.test" [level=3]
+  - menuitem "Profil"
+  - menuitem "Hilfe"
+  - menuitem "Abmelden"

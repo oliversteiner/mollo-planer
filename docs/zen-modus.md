@@ -2,6 +2,8 @@
 
 Stand: 2026-11-18, Fassung 2 (Fassung 1 vom 2026-11-17 an den Stand nach M6 angepasst). Rolle: Plan der Planung (Stuart), Umsetzung Bob. Auftrag in `next-work/11-zen-modus.md`.
 
+**Wo die Teile liegen (Auftrag 155, 27.12.2026):** Rahmen, Stimmung, Suche und Kürzel sind im Kit-Layer `frontend/layers/core/app/` (gleiche Unterordner wie unten genannt). Was nur der Planer kennt, meldet er an: Einträge und Suche nach Kennung in `app/plugins/commands.ts` (`utils/commands.ts`, `composables/useReferenceCommands.ts`), Inhaltsbereiche und Fokus-Ziele in `app/plugins/zen.ts` (`utils/zen-area.ts`), den Titel im Rahmen in `composables/useZenTitle.ts`, die Zen-Regeln für Task, Status und Kanban in `assets/css/zen-planner.css`.
+
 ## 1. Entscheidungen (Oliver)
 
 **2026-11-17:**
@@ -70,7 +72,7 @@ Zen ist eine Darstellungsschicht, keine zweite App.
 - **Baustein:** `components/command/CommandPalette.vue` auf Basis `AppDialog`/`wa-dialog`, für die Person „Suche“ genannt (Titel „Suche“, Platzhalter „Seite, Projekt, Aktion oder ‚Zen‘ …“), mit Suchfeld und Ergebnisliste. Bedienung mit Pfeilen, Enter und Esc. Die Suche ignoriert Akzente (`utils/text-search.ts`).
 - **Quellen:**
   - Seiten aus `utils/route-rights.ts` und dem Menü (RF5)
-  - Projekte (`SidebarProjectList`)
+  - Projekte (wie in der Seitenleiste, `plugins/menu.ts`)
   - Aktionen der aktuellen Seite
 - **Aktionen:** Seiten melden sie über `useCommands([{ id, label, icon, right, run }])` an. Einträge ohne Recht erscheinen nicht. Beim Verlassen der Seite verschwinden sie.
 - Die Palette gibt es auch im Normalmodus.

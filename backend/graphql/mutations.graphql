@@ -2,122 +2,7 @@
 
 # ─── Änderungen ─────────────────────────────────────────────────
 
-type Mutation @guard {
-  # Benutzer: nur Admins. Neue Benutzer bekommen eine Einladungsmail
-  # mit Link zum Setzen des Passworts.
-  createUser(input: CreateUserInput! @spread): User!
-    @can(ability: "create", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\CreateUser")
-  "Ein Admin kann sich die Admin-Rolle nicht selbst entziehen. Eine geänderte E-Mail darf noch nicht vergeben sein."
-  updateUser(id: ID!, input: UpdateUserInput! @spread): User!
-    @can(ability: "update", find: "id", injectArgs: true)
-    @validator
-    @update
-  "Entfernt 2FA-Gerät und Passkeys (zum Beispiel bei verlorenem Gerät). Beim nächsten Login wird ein neuer zweiter Faktor eingerichtet."
-  resetUserTwoFactor(id: ID!): User!
-    @can(ability: "update", find: "id")
-    @field(resolver: "App\\GraphQL\\Mutations\\ResetUserTwoFactor")
-  "Gibt ein selbst registriertes Konto frei, nachdem die E-Mail bestätigt ist. Nur Admins."
-  approveUser(id: ID!): User!
-    @can(ability: "approve", find: "id")
-    @field(resolver: "App\\GraphQL\\Mutations\\ApproveUser")
-  "Lehnt ein wartendes Konto ab und löscht es. Gibt wie deleteUser die Person zurück (vor dem Löschen gelesen). Freigegebene Konten löscht deleteUser."
-  rejectUser(id: ID!): User!
-    @can(ability: "reject", find: "id", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\RejectUser")
-  deleteUser(id: ID! @whereKey): User!
-    @can(ability: "delete", find: "id")
-    @validator
-    @delete
-  "Schaltet die E-Mail-Benachrichtigungen für dich selbst an oder aus"
-  updateMyNotifications(notifyByEmail: Boolean!): User!
-    @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyNotifications")
-
-  "Setzt dein Avatarbild: JPG oder PNG, höchstens 5 MB. Es wird quadratisch auf 500 x 500 Pixel zugeschnitten."
-  updateMyAvatar(avatar: Upload!): User!
-    @validator
-    @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyAvatar")
-  "Entfernt ein Avatarbild: dein eigenes, als Admin auch das einer anderen Person."
-  deleteUserAvatar(id: ID!): User!
-    @can(ability: "deleteAvatar", find: "id")
-    @field(resolver: "App\\GraphQL\\Mutations\\DeleteUserAvatar")
-
-  "Erzeugt einen Zugang für Claude (MCP), 90 Tage gültig. Den Klartext gibt es nur in der Antwort."
-  createApiToken(name: String! @rules(apply: ["min:2", "max:60"])): NewApiToken!
-    @field(resolver: "App\\GraphQL\\Mutations\\CreateApiToken")
-  "Widerruft einen eigenen Zugang für Claude. null, wenn es ihn nicht (mehr) gibt."
-  deleteApiToken(id: ID!): ApiToken
-    @field(resolver: "App\\GraphQL\\Mutations\\DeleteApiToken")
-
-  "Erzeugt einen Zugang für ein Agent-Konto (nur Konten mit isAgent), 90 Tage gültig. Nur mit dem Recht users.manage oder agents.manage und frischer Passwortbestätigung; nicht für deaktivierte Agenten (AGENT_DEACTIVATED). Den Klartext gibt es nur in der Antwort; Protokolleintrag und Mail an die Admins."
-  createAgentToken(userId: ID!, name: String! @rules(apply: ["min:2", "max:60"])): NewApiToken!
-    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\CreateAgentToken")
-  "Widerruft einen Zugang eines Agent-Kontos. null, wenn er nicht zu diesem Agenten gehört. Gleiche Voraussetzungen wie createAgentToken."
-  revokeAgentToken(userId: ID!, tokenId: ID!): ApiToken
-    @can(ability: "manageAgentAccess", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\RevokeAgentToken")
-
-  # Einstellungen der App: nur Admins.
-  "Schaltet die 2FA für alle an oder aus (aus: Passwort genügt, kein Code). Nur ausserhalb Produktion, sonst ein Validierungsfehler."
-  updateAppSettings(twoFactorEnabled: Boolean!): AppSettings!
-    @can(ability: "updateAppSettings", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\UpdateAppSettings")
-  "Legt fest, welche Projektrolle die Person bekommt, die ein Projekt anlegt. Die Rolle muss project.delete haben, sonst bleibt das Projekt ohne Löschrecht."
-  setProjectCreatorRole(roleKey: String!): AppSettings!
-    @can(ability: "updateAppSettings", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\SetProjectCreatorRole")
-
-  # Rollen und Funktionen (Einstellungen, Recht roles.manage). Jede Änderung
-  # wird gegen die Grundregeln geprüft (docs/rollen-funktionen-rechte.md, §7):
-  # jemand behält users.manage und roles.manage, niemand nimmt sie sich
-  # selbst, kein Projekt verliert die letzte Person mit project.delete.
-  # Mitgeliefertes lässt sich ändern und zurücksetzen, aber nicht löschen.
-  "Legt eine eigene Rolle an. Der Schlüssel entsteht aus dem englischen Namen."
-  createRole(input: CreateRoleInput!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@create")
-  "Ändert Namen, Funktionen oder Obergrenze einer Rolle. Der Schlüssel bleibt."
-  updateRole(id: ID!, input: UpdateRoleInput!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@update")
-  "Kopiert eine Rolle mit ihren Funktionen als eigene Rolle."
-  duplicateRole(id: ID!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@duplicate")
-  "Löscht eine eigene Rolle, die niemand hat und die weder Standardrolle noch Ersteller-Rolle ist."
-  deleteRole(id: ID!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@delete")
-  "Macht die Rolle zur Standardrolle ihres Bereichs: für neue Personen (System) bzw. neue Mitglieder (Projekt)."
-  setDefaultRole(id: ID!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@setDefault")
-  "Standard wiederherstellen: Namen, Funktionen und Obergrenze einer mitgelieferten Rolle."
-  resetRole(id: ID!): Role!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoles@reset")
-  "Legt eine eigene Funktion an. Der Schlüssel entsteht aus dem englischen Namen."
-  createRoleFunction(input: CreateRoleFunctionInput!): RoleFunction!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@create")
-  "Ändert Namen oder Rechte einer Funktion. Wirkt sofort für alle Rollen, die sie verwenden."
-  updateRoleFunction(id: ID!, input: UpdateRoleFunctionInput!): RoleFunction!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@update")
-  "Kopiert eine Funktion mit ihren Rechten als eigene Funktion. Keine Rolle verwendet die Kopie."
-  duplicateRoleFunction(id: ID!): RoleFunction!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@duplicate")
-  "Löscht eine eigene Funktion, die keine Rolle mehr verwendet."
-  deleteRoleFunction(id: ID!): RoleFunction!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@delete")
-  "Standard wiederherstellen: Namen und Rechte einer mitgelieferten Funktion."
-  resetRoleFunction(id: ID!): RoleFunction!
-    @can(ability: "manageRoles", model: "App\\Models\\User")
-    @field(resolver: "App\\GraphQL\\Mutations\\ManageRoleFunctions@reset")
-
+extend type Mutation @guard {
   # Vorlagen: app-weit, alle Angemeldeten lesen sie. Anlegen und Duplizieren mit
   # templates.manage (Rolle); eigene ändert und löscht der Ersteller mit dieser
   # Fähigkeit, fremde mit templates.manageAny (Admin), mitgelieferte niemand.
@@ -237,6 +122,8 @@ type Mutation @guard {
     projectId: ID
     "Name des neuen Projekts (nur PROJECT); leer: aus dem Entwurf, sonst der Titel der Idee"
     projectName: String @rules(apply: ["nullable", "max:200"])
+    "Vorlage, deren Labels ein neues Projekt bekommt, wenn der Entwurf keine `labels` hat. Nur für ein neues Projekt; hat der Entwurf eigene Labels, gelten diese (Hinweis in warnings)."
+    templateId: ID
     dryRun: Boolean = false
   ): ImportResult!
     @can(ability: "adopt", find: "id", model: "App\\Models\\Idea")
@@ -327,8 +214,17 @@ type Mutation @guard {
   assignTask(id: ID!, assigneeId: ID): Task!
     @can(ability: "assign", find: "id")
     @field(resolver: "App\\GraphQL\\Mutations\\AssignTask")
-  "Verschiebt einen Task im Kanban"
-  moveTask(id: ID!, status: TaskStatus!, position: Int! @rules(apply: ["integer", "min:0"])): Task!
+  "Moves a task on the board. Its place: exactly one of position, afterTaskId and beforeTaskId. The todo of the task never changes; boardPosition of the answer is the real place."
+  moveTask(
+    id: ID!
+    status: TaskStatus!
+    "Absolute place in the whole column, from 0 (pages that know every card)"
+    position: Int @rules(apply: ["nullable", "integer", "min:0"])
+    "Directly after this task of the column. One that is not there (moved, deleted, unknown) is no error: the task goes first in its own todo in the column, or first in the column."
+    afterTaskId: ID
+    "Directly before this task of the column; the same rule when it is not there"
+    beforeTaskId: ID
+  ): Task!
     @can(ability: "move", find: "id")
     @field(resolver: "App\\GraphQL\\Mutations\\MoveTask")
   "Verschiebt einen Task an eine andere Stelle in seinem ToDo (Zeitachse). Die übrigen rücken nach; Status und Kanban-Platz bleiben."

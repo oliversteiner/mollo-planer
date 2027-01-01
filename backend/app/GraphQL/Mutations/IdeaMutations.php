@@ -7,6 +7,7 @@ use App\Enums\IdeaState;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Idea;
 use App\Models\Project;
+use App\Models\Template;
 use App\Models\User;
 use App\Planer\IdeaDraft;
 use App\Services\Deletion;
@@ -163,10 +164,13 @@ class IdeaMutations
     /**
      * adoptIdea: the policy (adopt) has let the recipient through. With dryRun the preview of the dialog. With
      * projectId a proposal for a new project goes into that existing project instead (Auftrag 121 I-1); the project
-     * must be one the viewer sees.
+     * must be one the viewer sees. With templateId a new project gets the labels of that template when the draft has
+     * none (Auftrag 147); everyone signed in sees all templates.
      *
-     * @param  array{id: int|string, projectId?: int|string|null, projectName?: string|null, dryRun?: bool|null}  $args
+     * @param  array{id: int|string, projectId?: int|string|null, projectName?: string|null, templateId?: int|string|null, dryRun?: bool|null}  $args
      * @return array<string, mixed>
+     *
+     * @throws ValidationException
      */
     public function adopt(mixed $root, array $args, GraphQLContext $context): array
     {
@@ -176,7 +180,13 @@ class IdeaMutations
             ? Project::query()->visibleTo($viewer)->find($args['projectId']) ?? throw new AuthorizationException
             : null;
 
-        return $this->proposals->adopt($idea, $viewer, $args['projectName'] ?? null, (bool) ($args['dryRun'] ?? false), $into)->forGraphQL();
+        if (isset($args['templateId']) && ($into !== null || $idea->kind === IdeaKind::PLAN)) {
+            throw ValidationException::withMessages(['templateId' => __('ideas.proposal.template_new_project')]);
+        }
+
+        $template = isset($args['templateId']) ? Template::query()->findOrFail($args['templateId']) : null;
+
+        return $this->proposals->adopt($idea, $viewer, $args['projectName'] ?? null, (bool) ($args['dryRun'] ?? false), $into, $template)->forGraphQL();
     }
 
     /**

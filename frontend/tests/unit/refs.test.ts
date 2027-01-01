@@ -5,12 +5,12 @@ import { parseRefs, searchHitRoute } from '../../app/utils/refs'
 
 /** The same cases as the backend parser (backend/tests/Fixtures/refs.json): the two must not drift apart. */
 const file = JSON.parse(readFileSync(resolve(__dirname, '../../../backend/tests/Fixtures/refs.json'), 'utf8')) as {
-  cases: { name: string, input: string, withProject: boolean, refs: [string, number][] }[]
+  cases: { name: string, input: string, refs: [string, number][] }[]
 }
 
 describe('parseRefs', () => {
   it.each(file.cases.map(entry => [entry.name, entry] as const))('%s', (_name, entry) => {
-    expect(parseRefs(entry.input, entry.withProject).map(ref => [ref.prefix, ref.number])).toEqual(entry.refs)
+    expect(parseRefs(entry.input).map(ref => [ref.prefix, ref.number])).toEqual(entry.refs)
   })
 })
 

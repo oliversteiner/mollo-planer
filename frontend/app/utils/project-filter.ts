@@ -3,6 +3,11 @@ export interface ProjectOption {
   name: string
 }
 
+/** The order of every list of projects: by name, as the sidebar shows it. */
+export function sortByName<T extends { name: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** Keeps the items of the chosen project. No project chosen (null or empty) keeps all. */
 export function filterByProject<T>(items: readonly T[], projectId: string | null, projectIdOf: (item: T) => string): T[] {
   return projectId ? items.filter(item => projectIdOf(item) === projectId) : [...items]
@@ -17,5 +22,5 @@ export function projectOptions<T>(items: readonly T[], projectOf: (item: T) => P
     byId.set(project.id, { id: project.id, name: project.name })
   }
 
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name))
+  return sortByName([...byId.values()])
 }

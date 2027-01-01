@@ -75,7 +75,7 @@ final class Canonical
                 'members' => fn (array $members): array => array_map(fn (array $member): array => self::order($member, self::ORDER['member']), $members),
                 'labels' => fn (array $labels): ?array => $labels === [] ? null : array_map(
                     fn (array $label): array => self::order($label, self::ORDER['label'], [
-                        'names' => fn (array $names): array => self::order($names, ['de', 'en']),
+                        'names' => fn (array $names): ?array => $names === [] ? null : self::order($names, ['de', 'en']),
                     ]),
                     $labels,
                 ),

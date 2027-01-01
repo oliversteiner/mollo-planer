@@ -3,7 +3,8 @@
  * Dialog (wa-dialog) with v-model:open. Closing by the close button, the
  * Escape key or a click outside (light dismiss) sets `open` to false; the
  * parent only has to keep the state. Footer buttons go into the `footer`
- * slot and are laid out to the right.
+ * slot and are laid out to the right. An element with `data-dialog-problems` in
+ * that slot takes a row of its own above the buttons, for messages of a form.
  */
 defineProps<{
   /** Title of the dialog (needed for screen readers). */
@@ -22,10 +23,22 @@ function onHide(event: Event) {
     open.value = false
   }
 }
+
+/** wa-dialog puts the focus into the field with `autofocus` when it opens, but not when it is open from the start. */
+type Rendered = HTMLElement & { updateComplete?: Promise<unknown> }
+const dialog = useTemplateRef<Rendered>('dialog')
+onMounted(async () => {
+  const field = open.value ? dialog.value?.querySelector<Rendered>('[autofocus]') : null
+
+  await dialog.value?.updateComplete
+  await field?.updateComplete
+  field?.focus()
+})
 </script>
 
 <template>
   <wa-dialog
+    ref="dialog"
     :open="open"
     :label="label"
     :light-dismiss="lightDismiss"
@@ -60,5 +73,14 @@ function onHide(event: Event) {
   justify-content: flex-end;
   gap: var(--wa-space-s);
   inline-size: 100%;
+}
+
+:slotted([data-dialog-problems]) {
+  inline-size: 100%;
+}
+
+/* Without a message it takes no row, so no gap above the buttons. */
+:slotted([data-dialog-problems]:empty) {
+  display: none;
 }
 </style>

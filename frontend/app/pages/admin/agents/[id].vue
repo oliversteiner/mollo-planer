@@ -257,10 +257,12 @@ const originId = useId()
             appearance="plain"
             variant="neutral"
             size="s"
-            :aria-label="t('agents.origin.copyIdentifier')"
             @click="copy(agent.identifier, t('agents.id.copied'))"
           >
-            <wa-icon name="copy"></wa-icon>
+            <wa-icon
+              name="copy"
+              :label="t('agents.origin.copyIdentifier')"
+            ></wa-icon>
           </wa-button>
           ·
           <span
@@ -290,10 +292,12 @@ const originId = useId()
             <wa-button
               appearance="outlined"
               variant="neutral"
-              :aria-label="t('agents.launch.copy')"
               @click="copy(launchCommand(agent.slug), t('agents.launchCopied'))"
             >
-              <wa-icon name="copy"></wa-icon>
+              <wa-icon
+                name="copy"
+                :label="t('agents.launch.copy')"
+              ></wa-icon>
             </wa-button>
           </div>
         </div>

@@ -2,22 +2,6 @@
 
 # ─── Eingaben ───────────────────────────────────────────────────
 
-input CreateUserInput {
-  name: String! @rules(apply: ["min:2", "max:120"])
-  email: String! @rules(apply: ["email", "unique:users,email", "App\\Rules\\NoAgentIdentifier"])
-  "Schlüssel einer Systemrolle (siehe roles). Ohne Angabe: die Standardrolle."
-  role: String @rules(apply: ["max:64"])
-  activity: UserActivity
-}
-
-input UpdateUserInput {
-  name: String @rules(apply: ["min:2", "max:120"])
-  email: String @rules(apply: ["email"])
-  "Schlüssel einer Systemrolle (siehe roles)"
-  role: String @rules(apply: ["max:64"])
-  activity: UserActivity
-}
-
 input CreateProjectInput {
   name: String! @rules(apply: ["min:2", "max:120"])
   description: RichText @rules(apply: ["App\\Rules\\DescriptionRule"])
@@ -97,10 +81,10 @@ input LabelNameInput {
 
 "Ein Label eines Projekts oder einer Vorlage"
 input LabelInput {
-  "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache) und ändert sich nie"
+  "Schlüssel: bei einem bestehenden Label dessen Schlüssel; ein anderer Schlüssel (a-z, 0-9, _ und -) legt ein neues Label an; fehlt er, entsteht er aus dem englischen Namen (sonst aus dem Namen der Projektsprache oder einem anderen) und ändert sich nie; ohne Schlüssel und ohne Namen ist es ein Fehler"
   key: String @rules(apply: ["max:40"])
-  "Namen je Sprache; der Name in der Sprache des Projekts bzw. der Vorlage ist Pflicht, einmal je Sprache, je Sprache eindeutig"
-  names: [LabelNameInput!]! @rulesForArray(apply: ["min:1", "max:2"])
+  "Namen je Sprache, alle freiwillig (ohne Namen erscheint der Schlüssel); einmal je Sprache, je Sprache eindeutig"
+  names: [LabelNameInput!]! @rulesForArray(apply: ["max:2"])
   category: String @rules(apply: ["max:40"])
   color: LabelColor!
 }
@@ -109,7 +93,7 @@ input LabelInput {
 input TemplateInput {
   name: String! @rules(apply: ["min:2", "max:60"])
   description: String @rules(apply: ["max:500"])
-  "Sprache der Vorlage; die Labels brauchen einen Namen in dieser Sprache"
+  "Sprache der Vorlage"
   locale: Locale!
   "Mindestens ein, höchstens 30 Labels"
   labels: [LabelInput!]! @rulesForArray(apply: ["min:1"])
@@ -161,42 +145,6 @@ input AddCommentInput {
 
 input UpdateCommentInput {
   body: RichText! @rules(apply: ["App\\Rules\\RichTextRule", "required"])
-}
-
-"Ein Name in beiden Sprachen der Oberfläche"
-input LocalizedNameInput {
-  de: String! @rules(apply: ["min:1", "max:60"])
-  en: String! @rules(apply: ["min:1", "max:60"])
-}
-
-input CreateRoleInput {
-  scope: RoleScope!
-  names: LocalizedNameInput!
-  "Funktionen desselben Bereichs"
-  functionIds: [ID!]!
-  "Nur Systemrollen: die Projektrechte, die wirken dürfen. Ohne Angabe oder null: alle. Leere Liste: keine."
-  projectCap: [Right!]
-}
-
-"Nur was angegeben ist, ändert sich."
-input UpdateRoleInput {
-  names: LocalizedNameInput
-  functionIds: [ID!]
-  "Nur Systemrollen. null: alle Projektrechte. Leere Liste: keine. Ohne Angabe bleibt die Obergrenze."
-  projectCap: [Right!]
-}
-
-input CreateRoleFunctionInput {
-  scope: RoleScope!
-  names: LocalizedNameInput!
-  "Rechte desselben Bereichs"
-  rights: [Right!]!
-}
-
-"Nur was angegeben ist, ändert sich."
-input UpdateRoleFunctionInput {
-  names: LocalizedNameInput
-  rights: [Right!]
 }
 
 "Benachrichtigung bei Änderungen. Das Geheimnis ist beim Anlegen und beim Wechsel der Art Pflicht, sonst optional (fehlt es, bleibt das gespeicherte)."
@@ -269,4 +217,34 @@ input DocumentShareInput {
   "Muss Mitglied des Projekts sein"
   userId: ID!
   access: DocumentShareAccess!
+}
+
+"What the board is about. Person and label must both match."
+input KanbanFilterInput {
+  scope: KanbanScope = UNRELEASED
+  "Only this milestone (then scope does not count). One of another project gives an empty board, like an unknown one."
+  milestoneId: ID
+  person: KanbanPerson
+  "Only tasks of this person (when person is not given)"
+  assigneeId: ID
+  labelId: ID
+}
+
+"What the page shows of a column of the board"
+input KanbanColumnInput {
+  status: TaskStatus!
+  "Only the numbers, no cards and no rows"
+  closed: Boolean = false
+  "Flat column: how many cards. Default: 20 in DONE, 30 in the others."
+  first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  "Grouped column: how many todo rows. Default: 50."
+  todoRows: Int @rules(apply: ["nullable", "min:1", "max:1000"])
+  "Grouped column: the opened todos. The first one always brings its cards."
+  todos: [KanbanOpenTodoInput!]
+}
+
+input KanbanOpenTodoInput {
+  id: ID!
+  "Default: 30"
+  first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
 }

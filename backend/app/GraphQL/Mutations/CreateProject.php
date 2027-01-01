@@ -96,7 +96,11 @@ class CreateProject
         $document['project']['members'] = [];
 
         foreach ($document['project']['labels'] ?? [] as $index => $label) {
-            $document['project']['labels'][$index]['names'][$locale] ??= $label['names'][$template->locale] ?? (string) reset($label['names']);
+            $name = $label['names'][$template->locale] ?? $label['names']['en'] ?? null;
+
+            if ($name !== null) {
+                $document['project']['labels'][$index]['names'][$locale] ??= $name;
+            }
         }
 
         if ($hasOwnDescription) {

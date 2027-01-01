@@ -1,0 +1,17 @@
+- navigation "Hauptnavigation":
+  - list:
+    - listitem:
+      - link "Dashboard":
+        - /url: /
+    - listitem:
+      - link "Projekte":
+        - /url: /projects
+    - listitem:
+      - link "Meine Tasks":
+        - /url: /my-tasks
+    - listitem:
+      - link "KI-Assistent":
+        - /url: /assistant
+    - listitem:
+      - link "Ideen":
+        - /url: /ideas

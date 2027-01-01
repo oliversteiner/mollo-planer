@@ -23,6 +23,7 @@ use App\Console\Concerns\AsksBeforeWriting;
 use App\Console\Concerns\ManagesUserAccounts;
 use App\Console\ConsoleLocale;
 use App\Enums\Locale;
+use App\Enums\ProjectRole;
 use App\Enums\TwoFactorAction;
 use App\Enums\UserActivity;
 use App\Enums\UserRole;
@@ -41,8 +42,13 @@ use App\GraphQL\Mutations\ResetUserTwoFactor;
 use App\GraphQL\Mutations\UpdateAppSettings;
 use App\GraphQL\Mutations\UpdateMyAvatar;
 use App\GraphQL\Mutations\UpdateMyNotifications;
+use App\GraphQL\Queries\MemberCandidates;
+use App\GraphQL\Queries\PermissionMatrixQuery;
+use App\GraphQL\Queries\RightsOfScope;
 use App\GraphQL\Queries\RoleFunctions;
 use App\GraphQL\Queries\Roles;
+use App\GraphQL\Queries\ViewerRights;
+use App\GraphQL\Resolvers\ProjectViewerRights;
 use App\GraphQL\Resolvers\ViewerRole;
 use App\GraphQL\Scalars\DateTime;
 use App\GraphQL\Validators\Mutation\DeleteUserValidator;
@@ -71,11 +77,13 @@ use App\Listeners\NotifyOfSecurityChange;
 use App\Listeners\RefuseAgentLogin;
 use App\Listeners\RevokeStrongSessionWithoutFactor;
 use App\Listeners\SkipMailForAgents;
+use App\Mcp\ServerInstructions;
 use App\Mcp\ToolAdapter;
 use App\Mcp\ToolUsage;
 use App\Models\AppSetting;
 use App\Models\Concerns\HasRole;
 use App\Models\Concerns\RecordsCreator;
+use App\Models\Concerns\VisibleToViewer;
 use App\Models\Role;
 use App\Models\RoleFunction;
 use App\Notifications\AccountApproved;
@@ -87,6 +95,8 @@ use App\Notifications\SecurityChange;
 use App\Notifications\UserAwaitingApproval;
 use App\Notifications\UserInvited;
 use App\Notifications\VerifyRegistrationEmail;
+use App\Observers\UserObserver;
+use App\Policies\Concerns\ChecksProjectAbilities;
 use App\Policies\UserPolicy;
 use App\Providers\FortifyServiceProvider;
 use App\Rules\FontAwesomeIconRule;
@@ -94,6 +104,7 @@ use App\Rules\NoAgentIdentifier;
 use App\Services\AgentAccess;
 use App\Services\RoleAdministration;
 use App\Services\UserAvatar;
+use App\Services\UserDeletion;
 use App\Services\UserInvitation;
 use App\Services\UserSecurity;
 use App\Support\AccountReadiness;
@@ -104,6 +115,9 @@ use App\Support\DeploymentEnvironment;
 use App\Support\McpScopes;
 use App\Support\McpTokens;
 use App\Support\PasswordPolicy;
+use App\Support\PermissionMatrix;
+use App\Support\Rights;
+use App\Support\RightsDefaults;
 use App\Support\StrongAuthentication;
 use App\Support\TextSearch;
 use App\Tools\CreateAgentToken;
@@ -118,6 +132,7 @@ use App\Tools\Support\McpCursor;
 use App\Tools\Support\McpText;
 use App\Tools\Support\ToolArguments;
 use App\Tools\Tool;
+use App\Tools\ToolRegistry;
 use App\Tools\ToolResult;
 use App\Tools\WhoAmI;
 
@@ -155,6 +170,7 @@ return [
     TwoFactorAction::class,
     UserActivity::class,
     UserRole::class,
+    ProjectRole::class,
     ConfirmsPassword::class,
     ResolvesViewer::class,
     FilterDirective::class,
@@ -174,9 +190,14 @@ return [
     UpdateMyAvatar::class,
     UpdateMyNotifications::class,
     App\GraphQL\Queries\AppSettings::class,
+    MemberCandidates::class,
+    PermissionMatrixQuery::class,
+    RightsOfScope::class,
     RoleFunctions::class,
     Roles::class,
+    ViewerRights::class,
     App\GraphQL\Resolvers\UserSecurity::class,
+    ProjectViewerRights::class,
     ViewerRole::class,
     DateTime::class,
     DeleteUserValidator::class,
@@ -205,11 +226,13 @@ return [
     RefuseAgentLogin::class,
     RevokeStrongSessionWithoutFactor::class,
     SkipMailForAgents::class,
+    ServerInstructions::class,
     ToolAdapter::class,
     ToolUsage::class,
     AppSetting::class,
     HasRole::class,
     RecordsCreator::class,
+    VisibleToViewer::class,
     Role::class,
     RoleFunction::class,
     AccountApproved::class,
@@ -221,6 +244,7 @@ return [
     UserAwaitingApproval::class,
     UserInvited::class,
     VerifyRegistrationEmail::class,
+    ChecksProjectAbilities::class,
     UserPolicy::class,
     FortifyServiceProvider::class,
     FontAwesomeIconRule::class,
@@ -228,6 +252,8 @@ return [
     AgentAccess::class,
     RoleAdministration::class,
     UserAvatar::class,
+    UserDeletion::class,
+    UserObserver::class,
     UserInvitation::class,
     UserSecurity::class,
     AccountReadiness::class,
@@ -238,6 +264,9 @@ return [
     McpScopes::class,
     McpTokens::class,
     PasswordPolicy::class,
+    PermissionMatrix::class,
+    Rights::class,
+    RightsDefaults::class,
     StrongAuthentication::class,
     TextSearch::class,
     CreateAgentToken::class,
@@ -252,6 +281,7 @@ return [
     McpText::class,
     ToolArguments::class,
     Tool::class,
+    ToolRegistry::class,
     ToolResult::class,
     WhoAmI::class,
 ];

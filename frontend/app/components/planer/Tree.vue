@@ -31,7 +31,7 @@ const labels = computed(() => new Map((props.document.project.labels ?? []).map(
 function labelName(key: string): string {
   const label: PlanerLabel | undefined = labels.value.get(key)
 
-  return label?.names[locale.value] ?? label?.names[props.document.project.locale] ?? key
+  return label?.names?.[locale.value] ?? label?.names?.[props.document.project.locale] ?? key
 }
 
 /** The mark of a place: moved wins over changed only when nothing else changed. */

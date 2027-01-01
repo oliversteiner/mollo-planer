@@ -1,0 +1,23 @@
+$kind: http-request
+description: "More cards of one column of the board, or of one todo in it (todoId). offset: how many the page has already."
+url: "{{baseUrl}}/api"
+method: POST
+body:
+  type: graphql
+  content:
+    query: |
+      query KanbanCards($projectId: ID!, $filter: KanbanFilterInput, $status: TaskStatus!, $todoId: ID, $offset: Int!) {
+        kanbanCards(projectId: $projectId, filter: $filter, status: $status, todoId: $todoId, offset: $offset) {
+          total remaining
+          tasks { id title }
+        }
+      }
+    variables: |-
+      {
+        "projectId": "{{projectId}}",
+        "filter": { "scope": "ALL" },
+        "status": "OPEN",
+        "todoId": null,
+        "offset": 0
+      }
+order: 6200

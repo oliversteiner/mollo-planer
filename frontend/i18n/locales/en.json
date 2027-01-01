@@ -284,6 +284,7 @@
     "loading": "Loading …",
     "loadError": "Loading did not work.",
     "retry": "Try again",
+    "moreAbout": "More about: {name}",
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
@@ -485,18 +486,67 @@
     "close": "Close"
   },
   "kanban": {
-    "showIdeas": "Show ideas and planned tasks",
-    "showIdeasHint": "Off keeps the board lean for daily work. Stored in the browser.",
     "moveMenu": "Actions for “{title}”",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "moveTo": "Move to “{column}”",
     "comments": "comments",
-    "hiddenShow": "Show",
-    "hiddenIdeasCount": "{count} idea | {count} ideas",
-    "hiddenPlannedCount": "{count} planned task | {count} planned tasks",
-    "hiddenJoin": "{ideas} and {planned}",
-    "hiddenSentence": "{list} hidden."
+    "scope": {
+      "label": "Milestones",
+      "unreleased": "Unreleased milestones",
+      "all": "All milestones",
+      "groupUnreleased": "Unreleased",
+      "groupReleased": "Released"
+    },
+    "line": {
+      "tasks": "{count} task from {scope}. | {count} tasks from {scope}.",
+      "filtered": "Filtered by {names}: {count} of {total} task from {scope}. | Filtered by {names}: {count} of {total} tasks from {scope}.",
+      "scopeUnreleased": "{count} unreleased milestone | {count} unreleased milestones",
+      "scopeAll": "{count} milestone | {count} milestones",
+      "scopeOne": "“{title}”",
+      "reset": "Reset filters"
+    },
+    "newestFirst": "Newest first",
+    "tasksWord": "task | tasks",
+    "showMore": "Show more ({count})",
+    "showOlder": "Show older ({count})",
+    "loaded": "{count} more task loaded. | {count} more tasks loaded.",
+    "loadMoreError": "These tasks could not be loaded.",
+    "empty": "No tasks",
+    "emptyFiltered": "No task matches the filter.",
+    "emptyMilestone": "There are no tasks in this milestone yet.",
+    "emptyProject": "Tasks belong to a todo. Start with a milestone.",
+    "hintByDate": "Sorted by date: newest first.",
+    "movedTo": "“{title}” is now in “{column}”.",
+    "show": "Show",
+    "closeColumn": "Close column “{column}”",
+    "openColumn": "Open column “{column}”, {count} task | Open column “{column}”, {count} tasks",
+    "command": "Kanban: {action}",
+    "person": {
+      "label": "Person",
+      "everyone": "Everyone",
+      "me": "My tasks",
+      "none": "Unassigned",
+      "members": "Members"
+    },
+    "leftFilter": "“{title}” is no longer in this filter.",
+    "created": "Task “{title}” created.",
+    "commandMine": "only my tasks",
+    "commandEveryone": "everyone",
+    "commandAll": "all milestones",
+    "commandUnreleased": "unreleased milestones",
+    "view": {
+      "label": "View",
+      "group": "Group by todo",
+      "expandAll": "Expand all todos",
+      "collapseAll": "Collapse all todos"
+    },
+    "showMoreTodos": "Show more todos ({count})",
+    "hintOtherTodo": "Moving does not change the todo. Select “Edit” for that.",
+    "commandGroup": "group by todo",
+    "commandUngroup": "do not group by todo",
+    "loadedTodos": "{count} more todo loaded. | {count} more todos loaded.",
+    "toMilestones": "Go to the milestones"
   },
   "task": {
     "create": "New task",
@@ -821,6 +871,34 @@
       "launch": "Use an agent",
       "copyLaunch": "Copy launch command",
       "createToken": "Create access"
+    },
+    "tokenStore": {
+      "title": "Store this token in your keychain",
+      "easier": "The easier way: on macOS and Linux this command does all of it itself.",
+      "launchTab": "Open the tab “Use an agent”",
+      "byHand": "By hand: the token goes into the variable {name}. It is the name of the access; if that cannot be a variable name, it is the suggested one for the agent. Your .mcp.json must use the same name.",
+      "systemsLabel": "System",
+      "systems": {
+        "macos": "macOS",
+        "linux-desktop": "Linux (desktop)",
+        "linux-terminal": "Linux (terminal only) / WSL 2"
+      },
+      "steps": {
+        "macStore": "Stores the token in the keychain and replaces an existing entry; enter the token twice when asked, it stays hidden.",
+        "desktopInstall": "Once: installs the tool for the keyring (GNOME Keyring, KWallet). The second command is the one for Fedora.",
+        "desktopStore": "Stores the token in the keyring; enter it when asked, it stays hidden.",
+        "passInstall": "Once: installs the password store pass.",
+        "passInit": "Once: creates a key and the store. The first line lets gpg ask in this terminal; gpg then asks for key type, expiry, name, e-mail address and a passphrase, which protects all entries. Replace the example address with the e-mail address of your key.",
+        "passStore": "Stores the token; enter it twice when asked, it stays hidden.",
+        "load": "Loads the token into the variable.",
+        "loadPass": "Loads the token into the variable; asks for the passphrase."
+      },
+      "check": "Check without showing the token:",
+      "keep": "The variable only applies to this terminal; start the agent in it. The export line may go into ~/.zshrc or ~/.bashrc, it contains no secret.",
+      "keepPass": "The variable only applies to this terminal; start the agent in it. Do not put the export line into ~/.bashrc, otherwise every new terminal asks for the passphrase.",
+      "neverType": "Never enter export {name}= followed by the token: it would end up in the shell history.",
+      "desktopApp": "Claude Desktop does not read a keychain; the guide under /mcp/ applies there.",
+      "windows": "There is no command for Windows itself yet. If you already use WSL 2, follow the tabs for Linux there."
     }
   },
   "agent": {
@@ -894,6 +972,7 @@
       "scan": "Scan the QR code with your app, then enter the code it shows.",
       "qrAlt": "QR code for the authenticator app",
       "manual": "Without a camera: enter this key in the app:",
+      "copyKey": "Copy key",
       "confirm": "Confirm",
       "enabled": "The authenticator app is set up.",
       "remove": "Remove app",
@@ -1191,7 +1270,8 @@
       "notifyHint": "Whoever is assigned a task gets an e-mail.",
       "importNow": "Add now",
       "toIdeas": "Keep as idea",
-      "discard": "Discard"
+      "discard": "Discard",
+      "newLabelCategory": "Category: {name}"
     },
     "addWith": "Add with the assistant",
     "ideaProject": "Belongs to the project “{name}”.",
@@ -1233,11 +1313,9 @@
     "moveUp": "Move “{name}” up",
     "moveDown": "Move “{name}” down",
     "removeLabel": "Remove “{name}”",
-    "editorHint": "The name in {language} is required, other languages are optional. The key is how files and agents name the label: a–z, 0–9, _ and -. It comes from the English name unless you type one, and it never changes once the label is saved.",
+    "editorHint": "The key is required: a–z, 0–9, _ and -. It is how files and agents name the label, otherwise comes from the English name and never changes once the label is saved. Names are optional; without a name the key is shown. The category is optional. It groups the labels when you choose them on a task, for example by type or phase.",
     "key": "Key",
     "keyFixed": "The key never changes.",
-    "requiredNote": "The name in {language} is missing.",
-    "fallbackNote": "Without a name in {language} the label shows the name in {shown} there.",
     "maxReached": "At most {max} labels.",
     "cardTitle": "Labels",
     "cardIntro": "Each project has labels of its own for its tasks. Changes affect no other project and no template.",
@@ -1272,7 +1350,14 @@
     "headColor": "Colour",
     "removeNone": "No labels are deleted.",
     "removeLabels": "1 label is deleted | {count} labels are deleted",
-    "removeFromTasks": "and removed from 1 task | and removed from {count} tasks"
+    "removeFromTasks": "and removed from 1 task | and removed from {count} tasks",
+    "problems": {
+      "keyMissing": "Label {number}: enter a key or a name.",
+      "keyInvalid": "Label {number}: the key “{value}” is not valid. Use lower case letters a–z, digits 0–9, _ and -.",
+      "keyTwice": "The key “{value}” is in the list twice.",
+      "nameTwice": "The name “{value}” is in the list twice.",
+      "server": "Label {number}: {message}"
+    }
   },
   "templates": {
     "pageTitle": "Templates",
@@ -2708,6 +2793,10 @@
       "name": "Project name",
       "nameHint": "You can change it later.",
       "target": "The proposal adds to the project {project}.",
+      "labelsLabel": "Labels",
+      "labelsDraft": "From the draft",
+      "labelsHint": "The draft has no labels of its own. Choose a template to add its labels to the project.",
+      "labelsFromDraft": "Labels from the draft ({count})",
       "invalid": "The draft does not fit",
       "invalidHint": "Adjust the draft in the assistant.",
       "checkFailed": "The draft could not be checked. Try again later.",

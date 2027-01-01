@@ -5,7 +5,7 @@
  *
  * Prefixes k task, t todo, m milestone, p project, i idea, d document; three spellings each (t-123, t123, t 123),
  * capitals do not matter. A bare number is no reference. A capital M glued to digits («M13») is the number of a
- * milestone in the current project, but only when there is one. A range «k-1..k-5» gives the single references.
+ * milestone: in the current project, or without one in every project the person sees. A range «k-1..k-5» gives the single references.
  * At most 10, each once, in the order of the text; «k-new-1» (a dry run id) is none.
  */
 export type RefPrefix = 'k' | 't' | 'm' | 'p' | 'i' | 'd' | 'M'
@@ -19,13 +19,13 @@ export const MAX_REFS = 10
 
 const PATTERN = /(?<![A-Za-z0-9_])([ktmpid])(?:-|\s)?(\d{1,9})(?:\.\.(?:\1-?)?(\d{1,9}))?(?![A-Za-z0-9_])/gi
 
-export function parseRefs(input: string, milestoneNumbers = false): ParsedRef[] {
+export function parseRefs(input: string): ParsedRef[] {
   const found = new Map<string, ParsedRef>()
 
   for (const match of input.matchAll(PATTERN)) {
     const first = Number(match[2])
     const last = match[3] !== undefined ? Number(match[3]) : first
-    const isNumber = milestoneNumbers && match[1] === 'M' && /^M\d/.test(match[0]) && last === first
+    const isNumber = match[1] === 'M' && /^M\d/.test(match[0]) && last === first
     const prefix = (isNumber ? 'M' : match[1]!.toLowerCase()) as RefPrefix
 
     for (let n = first; n <= last && found.size < MAX_REFS * 4; n++) {

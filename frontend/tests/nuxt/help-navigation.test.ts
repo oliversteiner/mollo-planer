@@ -28,7 +28,7 @@ describe('order of the chapters', () => {
   })
 
   it('keeps a chapter the person lacks the right for', () => {
-    expect(ids()).toContain('agent-anlegen')
+    expect(ids()).toContain('agenten')
   })
 })
 

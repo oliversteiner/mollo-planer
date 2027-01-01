@@ -173,7 +173,7 @@ test.describe('assistant inputs', () => {
         await page.getByRole('button', { name: text.send }).click()
 
         await expect(page.getByRole('heading', { name: text.heading })).toBeVisible()
-        await expect(page.locator('.plan-list', { hasText: key })).toContainText(`Foto ${stamp}`)
+        await expect(page.locator('.plan-labels', { hasText: key })).toContainText(`Foto ${stamp}`)
         await screenshot(page, `${language}-assistent-neue-labels`)
 
         await page.getByRole('button', { name: text.now }).click()
@@ -183,6 +183,170 @@ test.describe('assistant inputs', () => {
       }
     })
   }
+
+  // Auftrag 152: side by side where the chat has room, five lines of text with a handle, the explanations behind an «i».
+  const lines = (page: Page) => page.locator('.chat-text textarea').evaluate((area) => {
+    const style = getComputedStyle(area)
+
+    return Math.round((area.clientHeight - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd)) / parseFloat(style.lineHeight))
+  })
+  const fields = async (page: Page) => {
+    const project = (await page.locator('[data-testid="assistant-project"]').boundingBox())!
+    const target = (await page.locator('[data-testid="assistant-target"]').boundingBox())!
+
+    return { sideBySide: Math.abs(project.y - target.y) < 2 && project.x + project.width < target.x, below: target.y >= project.y + project.height && Math.abs(project.x - target.x) < 2 }
+  }
+  const setLanguage = (page: Page, value: 'de' | 'en') => page.context().addCookies([{ name: 'locale', value, url: page.url() }])
+
+  test('wide: both fields in one row, the text has five lines, grows, can be dragged and leaves room', async ({ page }) => {
+    test.setTimeout(120_000)
+    const { id, milestone } = project(`Breit ${Date.now().toString(36)}`)
+
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await signIn(page)
+    await fakeClaude(page, milestone)
+
+    for (const language of ['de', 'en'] as const) {
+      for (const scheme of ['light', 'dark'] as const) {
+        await setLanguage(page, language)
+        await page.emulateMedia({ colorScheme: scheme })
+        await page.goto(`/assistant?project=${id}`)
+        await expect(page.locator('[data-testid="assistant-project"]')).toHaveJSProperty('value', id)
+        expect((await fields(page)).sideBySide).toBe(true)
+        expect(await lines(page)).toBe(5)
+        await screenshot(page, `${language === 'de' && scheme === 'dark' ? 'dunkel' : `${language}${scheme === 'dark' ? '-dunkel' : ''}`}-breit-1280`)
+      }
+    }
+
+    await setLanguage(page, 'de')
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto(`/assistant?project=${id}`)
+    const area = page.locator('.chat-text textarea')
+    const height = () => area.evaluate(element => element.getBoundingClientRect().height)
+    const start = await height()
+
+    // It grows with the text, up to 40 % of the window; then it scrolls inside.
+    await area.fill(Array.from({ length: 8 }, (_, index) => `Zeile ${index + 1}`).join('\n'))
+    const grown = await height()
+    expect(grown).toBeGreaterThan(start + 40)
+    await screenshot(page, 'de-breit-gewachsen')
+    await area.fill(Array.from({ length: 60 }, (_, index) => `Zeile ${index + 1}`).join('\n'))
+    expect(await height()).toBeLessThanOrEqual(900 * 0.4 + 1)
+    await area.fill('Kurz')
+    expect(Math.abs(await height() - start)).toBeLessThan(2)
+
+    // The handle at the bottom right: taller, never beyond the limit; the buttons and the chat stay in view.
+    const drag = async (by: number) => {
+      const box = (await area.boundingBox())!
+      await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5 + by, { steps: 8 })
+      await page.mouse.up()
+    }
+    await drag(60)
+    expect(await height()).toBeGreaterThan(start + 40)
+    await drag(600)
+    expect(await height()).toBeLessThanOrEqual(900 * 0.4 + 1)
+    await expect(page.getByRole('button', { name: 'Senden' })).toBeInViewport({ ratio: 1 })
+    expect((await page.locator('.chat-log').boundingBox())!.height).toBeGreaterThan(128)
+    await screenshot(page, 'de-breit-gezogen')
+
+    // Sent: the usual height again; why the fields are locked stands in the open.
+    await page.getByRole('button', { name: 'Senden' }).click()
+    await expect(page.locator('.chat-choices wa-button').first()).toBeVisible()
+    // The preview may have opened beside the chat and taken room from it: five lines or three, not the dragged height.
+    expect(await lines(page)).toBe((await fields(page)).sideBySide ? 5 : 3)
+    await expect(page.getByText('Gilt, bis du neu beginnst.')).toBeVisible()
+    await screenshot(page, 'de-breit-gesperrt')
+  })
+
+  test('the room of the chat decides, a low window has two lines, the phone three', async ({ page }) => {
+    const { id } = project(`Schwelle ${Date.now().toString(36)}`)
+
+    await signIn(page)
+    await page.goto(`/assistant?project=${id}`)
+    const width = () => page.locator('.chat-input').evaluate(element => element.clientWidth - parseFloat(getComputedStyle(element).paddingInlineStart) * 2)
+
+    // The narrow layout of the app has no sidebar: the window minus a fixed rest is the chat.
+    await page.setViewportSize({ width: 700, height: 900 })
+    const rest = 700 - await width()
+
+    for (const [room, wide] of [[570, false], [582, true]] as const) {
+      await page.setViewportSize({ width: room + rest, height: 900 })
+      await expect.poll(width).toBe(room)
+      expect((await fields(page))[wide ? 'sideBySide' : 'below'], `${room} px`).toBe(true)
+      expect(await lines(page)).toBe(wide ? 5 : 3)
+
+      for (const language of ['de', 'en'] as const) {
+        await setLanguage(page, language)
+        await page.reload()
+        await expect(page.locator('[data-testid="assistant-project"]')).toBeVisible()
+        await screenshot(page, `${language}-schwelle-${room}`)
+      }
+    }
+
+    await page.setViewportSize({ width: 1280, height: 640 })
+    expect((await fields(page)).sideBySide).toBe(true)
+    expect(await lines(page)).toBe(2)
+    await setLanguage(page, 'de')
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Senden' })).toBeInViewport({ ratio: 1 })
+    await screenshot(page, 'de-niedrig-1280-640')
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect((await fields(page)).below).toBe(true)
+    expect(await lines(page)).toBe(3)
+    await screenshot(page, 'de-schmal-390')
+  })
+
+  test('the «i» opens with the keyboard and closes with Escape, the focus comes back', async ({ page }) => {
+    const { id } = project(`Info ${Date.now().toString(36)}`)
+
+    await signIn(page)
+    await page.goto(`/assistant?project=${id}`)
+    const info = page.getByRole('button', { name: 'Mehr zu: Projekt' })
+    const text = page.getByText('Der Assistent ergänzt dieses Projekt.')
+
+    for (const key of ['Enter', 'Space']) {
+      await info.focus()
+      await expect(info).toHaveAttribute('aria-expanded', 'false')
+      await page.keyboard.press(key)
+      await expect(text).toBeVisible()
+      await expect(text).toBeFocused()
+      await expect(info).toHaveAttribute('aria-expanded', 'true')
+      await page.keyboard.press('Escape')
+      await expect(text).toBeHidden()
+      await expect(info).toBeFocused()
+    }
+
+    await info.click()
+    await expect(text).toBeVisible()
+    await screenshot(page, 'de-breit-info-offen')
+    await page.locator('.chat-log').click({ position: { x: 20, y: 20 } })
+    await expect(text).toBeHidden()
+  })
+
+  test('the «i» opens with a touch, on the phone the text is not cut', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'de-CH', hasTouch: true, viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+
+    try {
+      await signIn(page)
+      await page.goto('/assistant')
+
+      for (const name of ['Projekt', 'Was möchtest du planen?']) {
+        await page.getByRole('button', { name: `Mehr zu: ${name}` }).tap()
+        const text = page.locator('wa-popover[open] .info-hint-text')
+
+        await expect(text).toBeInViewport({ ratio: 1 })
+        await screenshot(page, `de-schmal-390-info-${name === 'Projekt' ? 'projekt' : 'art'}`)
+        await page.locator('.chat-log').tap({ position: { x: 20, y: 20 } })
+        await expect(page.locator('wa-popover[open]')).toHaveCount(0)
+      }
+    } finally {
+      await context.close()
+    }
+  })
 
   test('narrow screen: the inputs stay compact', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })

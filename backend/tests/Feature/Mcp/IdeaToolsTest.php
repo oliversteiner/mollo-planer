@@ -135,7 +135,7 @@ class IdeaToolsTest extends McpTestCase
         User::factory()->role(UserRole::PROJEKTLEITUNG)->create(['email' => 'paula@example.ch']);
 
         MolloPlanerServer::actingAs($agent)->tool(McpTools::of('create_idea'), ['title' => 'Ohne', 'for' => 'paula@example.ch', 'kind' => 'project'])
-            ->assertHasErrors(['needs a draft', '"format":"planer-v2"']);
+            ->assertHasErrors(['needs a draft', '"format":"planer-v2"', '"labels":[{"key":"feature","color":"blue"}]', 'starts with none']);
         $this->assertSame(0, Idea::query()->count());
 
         // The smallest draft named in the message is accepted for a project and, as an excerpt, for a plan.

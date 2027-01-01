@@ -112,10 +112,7 @@ function semantics(plan) {
       add(`${lp}.key`, `Schlüssel ${label.key} ist doppelt`);
     }
     labelKeys.add(label.key);
-    if (label.names[plan.project.locale] === undefined) {
-      add(`${lp}.names`, `Name in der Sprache des Projekts (${plan.project.locale}) fehlt`);
-    }
-    for (const [lang, name] of Object.entries(label.names)) {
+    for (const [lang, name] of Object.entries(label.names ?? {})) {
       const seen = `${lang}:${name}`;
       if (labelNames.has(seen)) {
         add(`${lp}.names.${lang}`, `Name ${name} ist in ${lang} doppelt`);

@@ -19,8 +19,10 @@ defineProps<{
     labels?: readonly TaskLabelItem[]
   }
   menuItems: ActionMenuItem[]
-  /** May the viewer edit it (double-click)? */
-  editable?: boolean
+  /** Can it be dragged? */
+  movable?: boolean
+  /** The name of the todo, where no row above says it. */
+  withTodo?: boolean
 }>()
 
 const emit = defineEmits<{ open: [], edit: [] }>()
@@ -55,9 +57,10 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
 
 <template>
   <article
-    class="task-card"
+    class="task-card status-colors"
     :data-id="task.id"
     :data-status="task.status"
+    :data-movable="movable ? '' : undefined"
     data-zen-row
     @dblclick="onDoubleClick"
   >
@@ -67,27 +70,31 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
         fallback="list-check"
         class="task-card-icon"
       />
-      <button
-        type="button"
-        class="task-card-title plain-button"
-        @click="onTitleClick"
-      >
-        {{ task.title }}
-      </button>
+      <ItemRef
+        :id="task.id"
+        kind="task"
+        data-zen="hide"
+      />
       <ActionMenu
         v-if="menuItems.length"
         :items="menuItems"
         :label="t('kanban.moveMenu', { title: task.title })"
         size="s"
+        class="task-card-menu"
       />
     </div>
-    <p class="task-card-todo">
-      <ItemRef
-        :id="task.id"
-        kind="task"
-        class="task-card-ref"
-        data-zen="hide"
-      />{{ task.todo.title }}
+    <button
+      type="button"
+      class="task-card-title plain-button"
+      @click="onTitleClick"
+    >
+      {{ task.title }}
+    </button>
+    <p
+      v-if="withTodo"
+      class="task-card-todo"
+    >
+      {{ task.todo.title }}
     </p>
     <TaskLabels
       v-if="task.labels?.length"
@@ -122,65 +129,57 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
 </template>
 
 <style scoped>
-/* The left edge shows the status: grey open, blue in progress, orange review, green done. */
+/* The left edge shows the status, in the colour of its column. */
 .task-card {
-  --status-color: var(--wa-color-gray-60);
-
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wa-space-xs);
   padding: var(--wa-space-s);
   border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
-  border-inline-start: var(--wa-border-width-l) solid var(--status-color);
+  border-inline-start: var(--wa-border-width-l) solid var(--status-edge);
   border-radius: var(--wa-border-radius-m);
   background-color: var(--wa-color-surface-default);
   box-shadow: var(--wa-shadow-s);
+}
+
+.task-card[data-movable] {
   cursor: grab;
-}
-
-.task-card[data-status='IDEA'] {
-  --status-color: var(--wa-color-purple-50);
-}
-
-.task-card[data-status='PLANNED'] {
-  --status-color: var(--wa-color-gray-50);
-}
-
-.task-card[data-status='IN_PROGRESS'] {
-  --status-color: var(--wa-color-blue-50);
-}
-
-.task-card[data-status='REVIEW'] {
-  --status-color: var(--wa-color-orange-60);
-}
-
-.task-card[data-status='DONE'] {
-  --status-color: var(--wa-color-green-60);
 }
 
 .task-card:hover {
   border-color: var(--wa-color-brand-border-loud);
-  border-inline-start-color: var(--status-color);
+  border-inline-start-color: var(--status-edge);
 }
 
-.task-card:active {
+.task-card[data-movable]:active {
   cursor: grabbing;
 }
 
 .task-card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--wa-space-xs);
 }
 
 .task-card-icon {
-  margin-block-start: var(--wa-space-3xs);
-  font-size: var(--wa-font-size-l);
   color: var(--wa-color-brand-on-quiet);
 }
 
+/* Lower than a small button, so the row is no higher than its text; still 24 px and more to hit. */
+.task-card-menu {
+  /* wa-dropdown is display: contents, a margin would do nothing. */
+  display: block;
+  margin-block: calc(-1 * var(--wa-space-3xs));
+  margin-inline-start: auto;
+}
+
+.task-card-menu :deep(wa-button)::part(base) {
+  block-size: 1.75rem;
+  padding-inline: var(--wa-space-xs);
+}
+
 .task-card-title {
-  flex: 1;
   min-inline-size: 0;
   padding: 0;
   border: none;
@@ -189,6 +188,7 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
   font: inherit;
   font-weight: var(--wa-font-weight-semibold);
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: inherit;
 }
 
@@ -201,17 +201,23 @@ onBeforeUnmount(() => clearTimeout(clickTimer))
   outline-offset: var(--wa-focus-ring-offset);
 }
 
-.task-card-ref {
-  margin-inline-end: var(--wa-space-xs);
-}
-
 .task-card-todo {
-  overflow: hidden;
   margin: 0;
   color: var(--wa-color-text-quiet);
   font-size: var(--wa-font-size-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+/* In a narrow column of the board (kanban/Column.vue) every pixel is for the title. */
+@container (width <= 15.5rem) {
+  .task-card {
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+
+  .task-card-icon {
+    display: none;
+  }
 }
 
 .task-card-foot {

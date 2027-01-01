@@ -146,7 +146,7 @@ class ProjectLabelsTest extends GraphQLTestCase
         $set([$this->input('Gleich', 'Gleich')])->assertJsonMissingPath('errors');
         // The key of a label of another project is just a free key here: the label is new, the foreign one stays.
         $set([$this->input('Fremd', null, 'RED', $foreign->key)])->assertJsonMissingPath('errors');
-        $set([['names' => [['locale' => 'EN', 'name' => 'Only English']], 'color' => 'RED']])->assertGraphQLValidationKeys(['labels.0.names.de']);
+        $set([['names' => [], 'color' => 'RED']])->assertGraphQLValidationKeys(['labels.0.key']);
         $set(array_map(fn (int $i) => $this->input("L{$i}"), range(1, 31)))->assertGraphQLValidationError('labels', 'At most 30 labels.');
 
         $this->assertSame(['fremd'], $this->keys());
@@ -154,13 +154,29 @@ class ProjectLabelsTest extends GraphQLTestCase
         $this->assertModelExists($foreign);
     }
 
-    public function test_the_language_of_the_project_decides_which_name_is_needed(): void
+    public function test_only_the_key_is_needed_and_every_name_is_optional(): void
     {
         $this->project->forceFill(['locale' => 'en'])->save();
 
-        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [$this->input('Nur Deutsch')]])->assertGraphQLValidationKeys(['labels.0.names.en']);
-        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [$this->input('Deutsch', 'English')]])->assertJsonMissingPath('errors');
-        $this->assertSame(['english'], $this->keys());
+        // A name in another language is enough; the key is made from it.
+        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [$this->input('Nur Deutsch')]])->assertJsonMissingPath('errors');
+        $this->assertSame(['nur_deutsch'], $this->keys());
+
+        // A key alone is enough; it is shown as the name.
+        $this->as('manager')->gql(self::SET, ['p' => $this->project->id, 'l' => [['key' => 'solo', 'names' => [], 'color' => 'RED']]])->assertJsonMissingPath('errors');
+        $this->assertSame(['solo'], $this->keys());
+        $label = Label::query()->where('project_id', $this->project->id)->sole();
+        $this->assertSame([], $label->names);
+        $this->assertSame('solo', $label->displayName());
+    }
+
+    public function test_the_name_in_the_language_of_the_project_is_shown_when_the_language_of_the_person_is_missing(): void
+    {
+        $this->label('eins', 'Eins');
+
+        $this->as('manager')->withHeader('Accept-Language', 'en')
+            ->gql('query ($p: ID!) { project(id: $p) { labels { name } } }', ['p' => $this->project->id])
+            ->assertJsonPath('data.project.labels.0.name', 'Eins');
     }
 
     public function test_setting_the_labels_changes_no_other_project_and_no_template(): void
@@ -325,6 +341,17 @@ class ProjectLabelsTest extends GraphQLTestCase
         $this->as('manager')->gql(self::APPLY, ['p' => $this->project->id, 't' => $template->id, 'm' => 'APPEND'])->assertJsonMissingPath('errors');
 
         $this->assertSame(['de' => 'Eins', 'en' => 'Eins'], Label::query()->where('key', 'eins')->firstOrFail()->names);
+    }
+
+    public function test_a_template_label_without_names_stays_without_names(): void
+    {
+        $template = Template::factory()->create(['content' => TemplateContent::blank('Ohne Namen', null, 'de', [
+            ['key' => 'solo', 'category' => null, 'color' => 'blue'],
+        ])]);
+
+        $this->as('manager')->gql(self::APPLY, ['p' => $this->project->id, 't' => $template->id, 'm' => 'APPEND'])->assertJsonMissingPath('errors');
+
+        $this->assertSame([], Label::query()->where('key', 'solo')->firstOrFail()->names);
     }
 
     public function test_the_labels_of_a_project_stay_at_most_30_when_a_template_is_taken_over(): void

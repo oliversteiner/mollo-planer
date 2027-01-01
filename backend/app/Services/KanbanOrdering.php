@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TaskStatus;
 use App\Models\Task;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -14,7 +15,10 @@ use Illuminate\Database\Eloquent\Builder;
  * nowhere).
  *
  * Call inside a transaction: changes lock the project row, so two moves
- * or new tasks in the same project run one after the other.
+ * or new tasks in the same project run one after the other. Read nothing in
+ * that transaction before the lock: MariaDB (repeatable read) fixes what a
+ * transaction sees at its first plain read, so a move that waited for the lock
+ * would otherwise still see the board from before it.
  */
 class KanbanOrdering
 {
@@ -37,11 +41,52 @@ class KanbanOrdering
      */
     public function move(Task $task, TaskStatus $status, int $position): Task
     {
-        $projectId = $task->owningProject()->getKey();
+        return $this->place($task, $status, fn (): int => $position);
+    }
+
+    /**
+     * Move a task to a column, directly after or before a neighbour that stands there. What lies between the two on the
+     * board but is hidden on the page (filter, scope, not loaded) keeps its order.
+     *
+     * The neighbour is looked up under the lock. One that is not in the column (moved, deleted, of another project, or
+     * the task itself) counts as missing: the task then goes to the first place of its own todo in the column, or to the
+     * first place of the column when its todo has no task there. The todo of the task never changes.
+     */
+    public function moveBeside(Task $task, TaskStatus $status, int|string $neighbourId, bool $after): Task
+    {
+        return $this->place($task, $status, function () use ($task, $status, $neighbourId, $after): int {
+            $others = $this->column($task->project_id, $status)
+                ->whereKeyNot($task->getKey())
+                ->orderBy(self::COLUMN)
+                ->orderBy('id')
+                ->toBase()
+                ->get(['id', 'todo_id']);
+
+            $neighbour = $others->search(fn (object $row): bool => (string) $row->id === (string) $neighbourId);
+
+            if ($neighbour !== false) {
+                return $after ? $neighbour + 1 : $neighbour;
+            }
+
+            $firstOfTodo = $others->search(fn (object $row): bool => (int) $row->todo_id === (int) $task->todo_id);
+
+            return $firstOfTodo === false ? 0 : $firstOfTodo;
+        });
+    }
+
+    /**
+     * Locks the project, then asks for the place: whatever decides it is read after other moves are done.
+     *
+     * @param  Closure(): int  $position
+     */
+    private function place(Task $task, TaskStatus $status, Closure $position): Task
+    {
+        $projectId = $task->project_id;
         $this->ordering->lockProject($projectId);
         // Read the status again: another move may have changed it before the lock.
         $task->refresh();
         $oldStatus = $task->status;
+        $place = $position();
 
         $task->status = $status;
 
@@ -49,7 +94,7 @@ class KanbanOrdering
             $task,
             $projectId,
             $this->column($projectId, $status),
-            $position,
+            $place,
             $oldStatus !== $status ? $this->column($projectId, $oldStatus) : null,
             self::COLUMN,
         );
