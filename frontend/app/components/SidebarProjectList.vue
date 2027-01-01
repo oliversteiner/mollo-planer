@@ -58,12 +58,6 @@ const items = computed<NavItem[]>(() => sortByName(result.value?.projects ?? [])
   text-transform: uppercase;
 }
 
-/* Many projects scroll inside the sidebar. */
-.sidebar-project-list {
-  max-block-size: 40vh;
-  overflow-y: auto;
-}
-
 .sidebar-empty {
   margin: 0;
   padding-inline: var(--wa-space-s);
