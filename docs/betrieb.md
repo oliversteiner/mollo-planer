@@ -81,7 +81,7 @@ php artisan up
 
 ## All commands at a glance
 
-All custom Artisan commands defined by Mollo Planer (`backend/app/Console/Commands/`). Run them via SSH in `backend/` (PHP 8.5 is the default in the SSH session).
+All custom Artisan commands defined by Mollo Planer (`backend/app/Console/Commands/`). Run them via SSH in `backend/` (`php` is 8.5 there only with the line for `PATH` in `~/.bash_profile`, see `deploy-template.md`, section 12).
 
 | Command | Purpose | Changes data |
 |---|---|---|
