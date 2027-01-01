@@ -185,10 +185,10 @@ class IdeaProposals
         return $idea;
     }
 
-    /** Open proposals addressed to the person. */
+    /** Open proposals addressed to the person; archived ones no longer wait for an answer. */
     public static function openFor(User $user): int
     {
-        return Idea::query()->where('addressed_to_user_id', $user->getKey())->where('status', IdeaState::OPEN->value)->count();
+        return Idea::query()->archived(false)->where('addressed_to_user_id', $user->getKey())->where('status', IdeaState::OPEN->value)->count();
     }
 
     /**

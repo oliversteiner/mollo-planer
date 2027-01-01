@@ -41,7 +41,7 @@ class IdeaProposalFields
     /** Project.openIdeasCount: the open ideas of the project that the viewer reads (Auftrag 90). */
     public function openInProject(Project $project, array $args, GraphQLContext $context): int
     {
-        return Idea::query()->visibleTo($this->viewer($context))->where('project_id', $project->getKey())->where('status', 'open')->count();
+        return Idea::query()->visibleTo($this->viewer($context))->archived(false)->where('project_id', $project->getKey())->where('status', 'open')->count();
     }
 
     /** Project.ideaTasksCount: tasks with the status idea (the viewer sees the project, so the tasks). */

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { useApolloClient, useMutation, useQuery } from '@vue/apollo-composable'
 import type { IdeasQuery } from '~/graphql/generated/graphql'
-import { createIdeaMutation, deleteIdeaMutation, discardIdeaMutation, ideaCountsQuery, ideaFilterOptionsQuery, ideasQuery, setIdeaStatusMutation, updateIdeaMutation } from '~/graphql/ideas'
+import { archiveIdeaMutation, createIdeaMutation, deleteIdeaMutation, discardIdeaMutation, ideaCountsQuery, ideaFilterOptionsQuery, ideaPlaceQuery, ideasQuery, setIdeaStatusMutation, unarchiveIdeaMutation, updateIdeaMutation } from '~/graphql/ideas'
 import { sidebarProjectsQuery } from '~/graphql/projects'
 import type { ProposalToAdopt } from '~/components/idea/AdoptDialog.vue'
-import { formatDateTime, formatRelative } from '~/utils/dates'
+import type { ActionMenuItem } from '~/components/ActionMenu.vue'
+import { formatDate, formatDateTime, formatRelative } from '~/utils/dates'
+import { helpDone } from '~/utils/help-done'
+import { implementedDay, isImplemented, referenceUrl } from '~/utils/idea-implemented'
 import { countsText, newCounts, readPlan } from '~/utils/assistant'
 
 /**
@@ -19,13 +22,19 @@ import { countsText, newCounts, readPlan } from '~/utils/assistant'
  * Proposals of agents (Auftrag 83/84, docs/ux-agenten.md 14): an idea with an addressee. The filter «Für mich» shows
  * the ones for the viewer, who adopts them (dialog with preview), adjusts them in the assistant or discards them with
  * an optional reason. The numbers of the filters come with the list in one request (UX rule 6).
+ *
+ * The archive (Auftrag 110) is a filter of its own and apart from the status; adopted ideas go there by themselves. The
+ * other filters leave it out. An adopted idea says with what and when it was implemented.
  */
 type Idea = IdeasQuery['ideas']['data'][number]
 const props = defineProps<{
   /** The project whose ideas are shown; without it all ideas the person reads, with the project filter. */
   projectId?: string
 }>()
-type Filter = 'FOR_ME' | 'ALL' | 'OPEN' | 'ADOPTED' | 'DISCARDED'
+type IdeaStatus = 'OPEN' | 'ADOPTED' | 'DISCARDED'
+type Filter = 'FOR_ME' | 'ALL' | 'OPEN' | 'ADOPTED' | 'DISCARDED' | 'ARCHIVE'
+/** The filters that are a status; the others ask in their own way. */
+const STATUS_FILTERS: readonly Filter[] = ['OPEN', 'ADOPTED', 'DISCARDED']
 
 const { t, localeProperties } = useI18n()
 const toast = useToast()
@@ -37,10 +46,17 @@ const canCreate = computed(() => can('IDEAS_CREATE'))
 const language = computed(() => localeProperties.value.language ?? 'de-CH')
 
 /** The filter in the address (for a link and for Back): ?filter=for-me. Without it «Für mich» when proposals wait, else «Offen». */
-const filterKeys: Record<string, Filter> = { 'for-me': 'FOR_ME', 'all': 'ALL', 'open': 'OPEN', 'adopted': 'ADOPTED', 'discarded': 'DISCARDED' }
+const filterKeys: Record<string, Filter> = { 'for-me': 'FOR_ME', 'all': 'ALL', 'open': 'OPEN', 'adopted': 'ADOPTED', 'discarded': 'DISCARDED', 'archive': 'ARCHIVE' }
 // A link to ?idea=<id> (the palette, Auftrag 127) shows the idea wherever it is: all ideas, the card marked.
 const ideaLink = typeof route.query.idea === 'string' ? route.query.idea : null
 const filter = ref<Filter>(ideaLink ? 'ALL' : filterKeys[String(route.query.filter)] ?? ((viewer.value?.openProposalsForMe ?? 0) > 0 ? 'FOR_ME' : 'OPEN'))
+
+/** What the chosen filter asks the API for; the list and the numbers of the project filter use the same. */
+const filterVariables = () => ({
+  status: STATUS_FILTERS.includes(filter.value) ? filter.value as IdeaStatus : null,
+  forMe: filter.value === 'FOR_ME',
+  archived: filter.value === 'ARCHIVE'
+})
 
 /**
  * The project filter (Auftrag 90), kept in the address so that reloading and sharing work: ?projects=1,4&none=1.
@@ -83,10 +99,7 @@ const scope = computed(() => props.projectId
   : { projectIds: selectedProjects.value.length ? selectedProjects.value : null, withoutProject: withoutProject.value || null })
 
 // The numbers of the project filter follow the chosen status, so they add up to the number of that pill (121 D1).
-const { result: optionsResult } = useQuery(ideaFilterOptionsQuery, () => ({
-  status: filter.value === 'ALL' || filter.value === 'FOR_ME' ? null : filter.value,
-  forMe: filter.value === 'FOR_ME'
-}), { fetchPolicy: 'cache-and-network', enabled: !props.projectId })
+const { result: optionsResult } = useQuery(ideaFilterOptionsQuery, filterVariables, { fetchPolicy: 'cache-and-network', enabled: !props.projectId })
 const projectOptions = computed(() => optionsResult.value?.ideaFilterOptions.projects ?? [])
 const withoutCount = computed(() => optionsResult.value?.ideaFilterOptions.withoutProjectCount ?? 0)
 const useDropdown = computed(() => projectOptions.value.length >= DROPDOWN_FROM)
@@ -124,8 +137,7 @@ const LIST_SIZE = 8
 const { $apollo } = useNuxtApp()
 const { resolveClient } = useApolloClient()
 const listVariables = (page: number | null = null) => ({
-  status: filter.value === 'ALL' || filter.value === 'FOR_ME' ? null : filter.value,
-  forMe: filter.value === 'FOR_ME',
+  ...filterVariables(),
   ...scope.value,
   first: LIST_SIZE,
   page
@@ -178,7 +190,8 @@ const counts = computed<Record<Filter, number | null>>(() => ({
   ALL: numbers.value?.countAll.paginatorInfo.total ?? null,
   OPEN: numbers.value?.countOpen.paginatorInfo.total ?? null,
   ADOPTED: numbers.value?.countAdopted.paginatorInfo.total ?? null,
-  DISCARDED: numbers.value?.countDiscarded.paginatorInfo.total ?? null
+  DISCARDED: numbers.value?.countDiscarded.paginatorInfo.total ?? null,
+  ARCHIVE: numbers.value?.countArchive.paginatorInfo.total ?? null
 }))
 
 /** The number of the chosen filter is the total of the list: the list query carries no paginator (complexity limit). */
@@ -186,15 +199,19 @@ const total = computed(() => filter.value === 'FOR_ME' ? (numbers.value?.forMeAn
 const hasMore = computed(() => ideas.value.length < total.value)
 
 /** A status filter without hits while other ideas exist: say so and offer «Alle zeigen» (121 D4). */
-const filteredEmpty = computed(() => ['OPEN', 'ADOPTED', 'DISCARDED'].includes(filter.value) && (counts.value.ALL ?? 0) > 0)
+const filteredEmpty = computed(() => STATUS_FILTERS.includes(filter.value) && ((counts.value.ALL ?? 0) > 0 || adoptedInArchive.value))
 
-/** «Für mich» shows once the person has been sent a proposal, or while it is the chosen filter. */
+/** No adopted ideas here, but an archive: that is where they go (Auftrag 110). */
+const adoptedInArchive = computed(() => filter.value === 'ADOPTED' && (counts.value.ARCHIVE ?? 0) > 0)
+
+/** «Für mich» shows while a proposal to the person is outside the archive, or while it is the chosen filter. */
 const filters = computed<Filter[]>(() => [
   ...((numbers.value?.forMeAny.paginatorInfo.total ?? 0) > 0 || filter.value === 'FOR_ME' ? ['FOR_ME' as const] : []),
   'OPEN',
   'ADOPTED',
   'DISCARDED',
-  'ALL'
+  'ALL',
+  'ARCHIVE'
 ])
 
 const silent = { context: { silentErrors: true }, refetchQueries: ['Ideas', 'IdeaCounts', 'IdeaFilterOptions', 'ProposalsForMe', 'ProjectHeader'] }
@@ -202,6 +219,8 @@ const { mutate: createIdea } = useMutation(createIdeaMutation, silent)
 const { mutate: updateIdea } = useMutation(updateIdeaMutation, silent)
 const { mutate: setStatus } = useMutation(setIdeaStatusMutation, silent)
 const { mutate: deleteIdea } = useMutation(deleteIdeaMutation, silent)
+const { mutate: archiveIdea } = useMutation(archiveIdeaMutation, silent)
+const { mutate: unarchiveIdea } = useMutation(unarchiveIdeaMutation, silent)
 const { mutate: discardProposal } = useMutation(discardIdeaMutation, silent)
 const deletion = useDelete<string>(id => deleteIdea({ id }))
 const { errors, pending, run } = useGraphqlForm()
@@ -213,7 +232,6 @@ const title = ref('')
 const description = ref<Record<string, unknown> | null>(null)
 const projectField = ref('')
 const shared = ref(false)
-type IdeaStatus = 'OPEN' | 'ADOPTED' | 'DISCARDED'
 const statusField = ref<IdeaStatus>('OPEN')
 /** The state of the idea when the dialog opened (updatedAt): somebody else's change in between is noticed. */
 const baseline = ref<string | null>(null)
@@ -278,12 +296,17 @@ async function save() {
     return
   }
 
-  if (target && statusEditable.value && statusField.value !== target.status) {
-    await run(() => setStatus({ id: target.id, status: statusField.value }))
-  }
+  const changed = target && statusEditable.value && statusField.value !== target.status
+    ? await run(() => setStatus({ id: target.id, status: statusField.value }))
+    : null
 
   dialogOpen.value = false
-  toast.add({ title: t(target ? 'ideas.saved' : 'ideas.created'), color: 'success' })
+
+  if (target && changed && statusField.value === 'ADOPTED' && !target.archivedAt) {
+    toArchive('ideas.adoptedArchived', target)
+  } else {
+    toast.add({ title: t(target ? 'ideas.saved' : 'ideas.created'), color: 'success' })
+  }
 }
 
 /**
@@ -298,9 +321,68 @@ async function changeStatus(idea: Idea, status: 'OPEN' | 'DISCARDED', why: strin
     toast.add({
       title: t(status === 'OPEN' ? 'ideas.reopened' : 'ideas.discardedIdea', { title: idea.title }),
       color: 'success',
-      ...(filter.value !== 'ALL' ? { action: { label: t('ideas.show'), run: () => show(idea.id, status) } } : {})
+      // An archived idea stays in the archive, whatever its status becomes.
+      ...(filter.value !== 'ALL' && !idea.archivedAt ? { action: { label: t('ideas.show'), run: () => show(idea.id, status) } } : {})
     })
   }
+}
+
+/** An idea left the list for the archive: the message says so and leads there. */
+function toArchive(message: string, idea: { id: string, title: string }) {
+  toast.add({
+    title: t(message, { title: idea.title }),
+    color: 'success',
+    action: { label: t('ideas.show'), run: () => show(idea.id, 'ARCHIVE') }
+  })
+}
+
+async function archive(idea: Idea) {
+  if (await run(() => archiveIdea({ id: idea.id }))) {
+    helpDone('ideas.archive')
+    toArchive('ideas.archived', idea)
+  }
+}
+
+async function restore(idea: Idea) {
+  if (await run(() => unarchiveIdea({ id: idea.id }))) {
+    toast.add({
+      title: t('ideas.unarchived', { title: idea.title }),
+      color: 'success',
+      action: { label: t('ideas.show'), run: () => show(idea.id, idea.status) }
+    })
+  }
+}
+
+// Marking an open idea as implemented: one dialog for the whole list.
+const implementing = ref<Idea | null>(null)
+const implementOpen = ref(false)
+
+/** Only the author deletes; the recipient of a proposal and admins may change an idea, not delete it. */
+function mayDelete(idea: Idea): boolean {
+  return idea.viewerCanUpdate && idea.author.id === viewer.value?.id
+}
+
+/** The rarer actions of an idea behind "…": what keeps it comes before Delete. Restore is a button: in the archive it is the main one. */
+function menuItems(idea: Idea): ActionMenuItem[][] {
+  const keep: ActionMenuItem[] = []
+
+  if (idea.viewerCanArchive && idea.status === 'OPEN') {
+    keep.push({
+      label: t('ideas.markImplemented'),
+      icon: 'check',
+      help: 'ideas.markImplemented',
+      onSelect: () => {
+        implementing.value = idea
+        implementOpen.value = true
+      }
+    })
+  }
+  if (idea.viewerCanArchive && !idea.archivedAt) {
+    keep.push({ label: t('ideas.archive'), icon: 'box-archive', help: 'ideas.archive', onSelect: () => void archive(idea) })
+  }
+
+  return [keep, mayDelete(idea) ? [{ label: t('ideas.delete'), icon: 'trash', color: 'error' as const, onSelect: () => void deletion.remove(idea.id) }] : []]
+    .filter(group => group.length > 0)
 }
 
 /** Shows an idea in the list: the filter of its status, the card marked and scrolled into view. */
@@ -313,14 +395,30 @@ function show(id: string, status: Filter) {
   }
 }
 
+/** A link names only the idea: an archived one is under «Archiv», every other one under «Alle». */
+async function openLinked(id: string) {
+  const { data } = await resolveClient().query({ query: ideaPlaceQuery, variables: { id }, fetchPolicy: 'network-only', context: { silentErrors: true } })
+
+  if (data?.idea?.archivedAt) {
+    filter.value = 'ARCHIVE'
+  }
+}
+
+if (highlighted.value) {
+  void openLinked(highlighted.value).catch(() => {})
+}
 watch(() => route.query.idea, (value) => {
   if (typeof value === 'string') {
     highlighted.value = value
     filter.value = 'ALL'
+    void openLinked(value).catch(() => {})
   }
 })
 watch(() => route.query.highlight, (value) => {
   highlighted.value = typeof value === 'string' ? value : null
+  if (highlighted.value) {
+    void openLinked(highlighted.value).catch(() => {})
+  }
 })
 watch([highlighted, ideas], async ([id]) => {
   if (!id || !ideas.value.some(idea => idea.id === id)) {
@@ -335,6 +433,18 @@ watch([highlighted, ideas], async ([id]) => {
     }
   }, 4000)
 })
+
+/** The words before the todos or the reference of an idea. */
+function originText(idea: Idea): string {
+  if (!isImplemented(idea)) {
+    return t('ideas.todos')
+  }
+
+  const day = implementedDay(idea)
+  const date = day ? formatDate(day, language.value) : ''
+
+  return idea.todos.length ? t('ideas.implementedIn', { date }, idea.todos.length) : t('ideas.implementedWith', { date })
+}
 
 function planWith(idea: Idea) {
   return navigateTo({ path: '/assistant', query: { idea: idea.id, ...(idea.project ? { project: idea.project.id } : {}) } })
@@ -422,7 +532,7 @@ function recipientText(idea: Idea): string {
 // The new-idea button and the filters are hidden in the calm view: the palette keeps them reachable.
 useCommands(() => [
   { id: 'ideas-new', label: t('ideas.new'), icon: 'plus', group: 'action' as const, run: () => openDialog() },
-  ...(['FOR_ME', 'OPEN', 'ADOPTED', 'DISCARDED', 'ALL'] as Filter[]).map(value => ({
+  ...(['FOR_ME', 'OPEN', 'ADOPTED', 'DISCARDED', 'ALL', 'ARCHIVE'] as Filter[]).map(value => ({
     id: `ideas-filter-${value}`,
     label: value === 'FOR_ME' ? t('ideas.forMeCommand') : `${t('ideas.title')}: ${t(`ideas.status.${value}`)}`,
     icon: value === 'FOR_ME' ? 'lightbulb' : 'filter',
@@ -512,6 +622,13 @@ defineExpose({ openDialog, filter })
         </fieldset>
       </div>
 
+      <p
+        v-if="filter === 'ARCHIVE'"
+        class="idea-meta"
+      >
+        {{ t('ideas.archiveIntro') }}
+      </p>
+
       <LoadingState
         v-if="loading && !result"
       />
@@ -519,8 +636,18 @@ defineExpose({ openDialog, filter })
         v-else-if="!ideas.length && filteredEmpty"
         icon="lightbulb"
         :title="t(`ideas.emptyFiltered.${filter}`)"
+        :description="adoptedInArchive ? t('ideas.adoptedInArchive') : undefined"
       >
         <wa-button
+          v-if="adoptedInArchive"
+          variant="neutral"
+          appearance="outlined"
+          @click="choose('ARCHIVE')"
+        >
+          {{ t('ideas.showArchive') }}
+        </wa-button>
+        <wa-button
+          v-else
           variant="neutral"
           appearance="outlined"
           @click="choose('ALL')"
@@ -531,11 +658,11 @@ defineExpose({ openDialog, filter })
       <EmptyState
         v-else-if="!ideas.length"
         icon="lightbulb"
-        :title="filter === 'FOR_ME' ? t('ideas.forMeEmpty') : t('ideas.empty')"
-        :description="filter === 'FOR_ME' ? undefined : `${t('ideas.emptyExplain')} ${t('ideas.emptyDescription')}`"
+        :title="filter === 'FOR_ME' ? t('ideas.forMeEmpty') : filter === 'ARCHIVE' ? t('ideas.archiveEmpty') : t('ideas.empty')"
+        :description="filter === 'FOR_ME' || filter === 'ARCHIVE' ? undefined : `${t('ideas.emptyExplain')} ${t('ideas.emptyDescription')}`"
       >
         <wa-button
-          v-if="filter !== 'FOR_ME' && canCreate"
+          v-if="filter !== 'FOR_ME' && filter !== 'ARCHIVE' && canCreate"
           variant="brand"
           @click="openDialog()"
         >
@@ -687,17 +814,27 @@ defineExpose({ openDialog, filter })
           <RichTextView :content="descriptionOf(idea)" />
 
           <p
-            v-if="idea.todos.length"
-            class="idea-meta"
+            v-if="isImplemented(idea) || idea.todos.length"
+            :class="isImplemented(idea) ? 'idea-implemented' : 'idea-meta'"
           >
-            {{ t('ideas.todos') }}
+            {{ originText(idea) }}
             <template
               v-for="(todo, index) in idea.todos"
               :key="todo.id"
             >
-              <NuxtLink :to="`/projects/${todo.project.id}`">
-                {{ todo.title }}
-              </NuxtLink>{{ index < idea.todos.length - 1 ? ', ' : '' }}
+              <NuxtLink :to="`/projects/${todo.project.id}?todo=${todo.id}&focus=1`">t-{{ todo.id }} {{ todo.title }}</NuxtLink>{{ index < idea.todos.length - 1 ? ', ' : '' }}
+            </template>
+            <template v-if="isImplemented(idea) && idea.implementedRef">
+              <span v-if="idea.todos.length"> · </span>
+              <a
+                v-if="referenceUrl(idea.implementedRef)"
+                :href="referenceUrl(idea.implementedRef)!"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ idea.implementedRef }}</a>
+              <template v-else>
+                {{ idea.implementedRef }}
+              </template>
             </template>
           </p>
         </div>
@@ -771,6 +908,20 @@ defineExpose({ openDialog, filter })
             >
               {{ t('ideas.discard') }}
             </wa-button>
+            <wa-button
+              v-if="idea.viewerCanArchive && idea.archivedAt"
+              size="small"
+              appearance="plain"
+              variant="neutral"
+              @click="restore(idea)"
+            >
+              {{ t('ideas.unarchive') }}
+            </wa-button>
+            <ActionMenu
+              v-if="menuItems(idea).length"
+              :items="menuItems(idea)"
+              :label="t('ideas.actions', { title: idea.title })"
+            />
           </div>
           <p
             v-if="idea.isDraftValid === false"
@@ -812,12 +963,12 @@ defineExpose({ openDialog, filter })
           </div>
         </div>
         <div
-          v-else-if="idea.viewerCanUpdate"
+          v-else-if="idea.viewerCanUpdate || idea.viewerCanArchive"
           slot="footer"
           class="wa-cluster wa-gap-xs"
         >
           <wa-button
-            v-if="idea.status === 'OPEN'"
+            v-if="idea.viewerCanUpdate && idea.status === 'OPEN'"
             size="small"
             variant="brand"
             appearance="outlined"
@@ -830,6 +981,7 @@ defineExpose({ openDialog, filter })
             {{ t('ideas.plan') }}
           </wa-button>
           <wa-button
+            v-if="idea.viewerCanUpdate"
             size="small"
             appearance="plain"
             variant="neutral"
@@ -838,7 +990,7 @@ defineExpose({ openDialog, filter })
             {{ t('ideas.edit') }}
           </wa-button>
           <wa-button
-            v-if="idea.status === 'OPEN'"
+            v-if="idea.viewerCanUpdate && idea.status === 'OPEN'"
             size="small"
             appearance="plain"
             variant="neutral"
@@ -847,7 +999,7 @@ defineExpose({ openDialog, filter })
             {{ t('ideas.discard') }}
           </wa-button>
           <wa-button
-            v-else-if="idea.status === 'DISCARDED'"
+            v-else-if="idea.viewerCanUpdate && idea.status === 'DISCARDED'"
             size="small"
             appearance="plain"
             variant="neutral"
@@ -856,13 +1008,19 @@ defineExpose({ openDialog, filter })
             {{ t('ideas.reopen') }}
           </wa-button>
           <wa-button
+            v-if="idea.viewerCanArchive && idea.archivedAt"
             size="small"
             appearance="plain"
-            variant="danger"
-            @click="deletion.remove(idea.id)"
+            variant="neutral"
+            @click="restore(idea)"
           >
-            {{ t('ideas.delete') }}
+            {{ t('ideas.unarchive') }}
           </wa-button>
+          <ActionMenu
+            v-if="menuItems(idea).length"
+            :items="menuItems(idea)"
+            :label="t('ideas.actions', { title: idea.title })"
+          />
         </div>
       </wa-card>
 
@@ -906,6 +1064,14 @@ defineExpose({ openDialog, filter })
       :idea="proposalTarget(adopting)"
       @adopted="adopted"
       @assistant="planWith(adopting)"
+    />
+
+    <IdeaImplementedDialog
+      v-if="implementing"
+      :key="implementing.id"
+      v-model:open="implementOpen"
+      :idea="implementing"
+      @done="toArchive('ideas.implementedArchived', implementing)"
     />
 
     <AppDialog
@@ -1019,6 +1185,10 @@ defineExpose({ openDialog, filter })
 .idea-problems {
   margin: 0;
   padding-inline-start: var(--wa-space-l);
+}
+
+.idea-implemented {
+  margin: 0;
 }
 
 .idea-meta {

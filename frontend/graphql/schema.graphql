@@ -494,6 +494,8 @@ type Idea {
  adoptedBy: User
  "Das Projekt, in das der Vorschlag ging (nur, wenn die angemeldete Person es sieht)"
  adoptedProject: Project
+ "Seit wann die Idee im Archiv ist, oder null. Unabhängig vom Status; angenommene Ideen kommen von selbst dorthin."
+ archivedAt: DateTime
  author: User!
  createdAt: DateTime!
  "Vorgang im Papierkorb (nach dem Löschen gesetzt, sonst null). „Rückgängig“ gibt ihn an restoreFromTrash."
@@ -508,6 +510,10 @@ type Idea {
  "Die Meldungen dieses Trockenlaufs; leer, wenn der Entwurf hineinginge oder es kein offener Vorschlag ist"
  draftProblems: [String!]!
  id: ID!
+ "Wann die Idee umgesetzt wurde, wenn jemand es angab; sonst gilt adoptedAt"
+ implementedAt: Date
+ "Womit die Idee umgesetzt wurde, wenn es kein ToDo ist: freier Verweis oder Adresse"
+ implementedRef: String
  "Offener Vorschlag: ginge der Entwurf jetzt noch hinein (Trockenlauf beim Lesen, im Namen des Empfängers)? Sonst null."
  isDraftValid: Boolean
  "Vorschlag: neues Projekt oder Ergänzung; null bei einer privaten Idee"
@@ -521,6 +527,8 @@ type Idea {
  updatedAt: DateTime!
  "Darf die angemeldete Person den Vorschlag annehmen (nur die Person, an die er geht, solange er offen ist)?"
  viewerCanAdopt: Boolean!
+ "Darf die angemeldete Person die Idee archivieren, wiederherstellen und als umgesetzt markieren?"
+ viewerCanArchive: Boolean!
  "Darf die angemeldete Person den Vorschlag verwerfen (Empfänger oder Autorin, solange er offen ist)?"
  viewerCanDiscard: Boolean!
  "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
@@ -958,6 +966,8 @@ type Mutation {
  approveUser(id: ID!): User!
  "Archiviert einen Kunden oder holt ihn zurück. Kunden werden nicht gelöscht."
  archiveCustomer(archived: Boolean!, id: ID!): Customer!
+ "Legt eine Idee ins Archiv; der Status bleibt (Autorin, Empfänger eines Vorschlags, ideas.viewAny)"
+ archiveIdea(id: ID!): Idea!
  "Archiviert ein Projekt: danach nur lesbar, außer Zurückholen und Wiederherstellen aus dem Papierkorb. Fehlt in Dashboard, Seitenleiste und „Meine Tasks“."
  archiveProject(id: ID!): Project!
  "Weist einen Task zu. Ohne assigneeId wird die Zuweisung aufgehoben."
@@ -1073,6 +1083,15 @@ type Mutation {
  ): ImportResult!
  "Stellt aus: Nummer, Einfrieren, PDF speichern. Endgültig. Ohne issueDate gilt heute. Fehlercodes: SENDER_INCOMPLETE (missingFields), MILESTONE_NOT_BILLABLE, INVOICE_WRONG_STATUS."
  issueInvoice(id: ID!, issueDate: Date): Invoice!
+ "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee."
+ markIdeaImplemented(
+ id: ID!
+ implementedAt: Date
+ "Womit: freier Verweis oder Adresse. Fehlt die Angabe, bleibt der bisherige."
+ implementedRef: String
+ "Ein ToDo, das zur Idee gehören soll (Recht todo.update; keines einer anderen Idee)"
+ todoId: ID
+ ): Idea!
  "Ausgestellte Rechnung als bezahlt markieren"
  markInvoicePaid(id: ID!, paidAt: Date!): Invoice!
  "Verschiebt einen Milestone an eine andere Stelle im Projekt. Die übrigen rücken nach; ihre Titel und Inhalte bleiben."
@@ -1160,6 +1179,8 @@ type Mutation {
  testProjectWebhook(projectId: ID!): WebhookTestResult!
  "Übergibt das Dokument an ein anderes Projektmitglied (Stufe MANAGE)"
  transferDocument(id: ID!, ownerId: ID!): Document!
+ "Holt eine Idee aus dem Archiv zurück; der Status bleibt"
+ unarchiveIdea(id: ID!): Idea!
  "Holt ein archiviertes Projekt zurück."
  unarchiveProject(id: ID!): Project!
  "Ändert die Persona; ein Agent ohne Persona bekommt eine"
@@ -1618,10 +1639,12 @@ type Query {
  globalSearch(projectId: ID, query: String!): GlobalSearchResult!
  "Eine Idee, oder null, wenn es sie nicht gibt oder du sie nicht lesen darfst"
  idea(id: ID!): Idea
- "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status und forMe zählt sie nur, was die Liste mit diesem Filter zeigt."
- ideaFilterOptions(forMe: Boolean, status: IdeaStatus): IdeaFilterOptions!
+ "Die Auswahl für den Projektfilter der Ideen: nur Projekte, in denen du sichtbare Ideen hast, mit der Zahl; dazu die Zahl der Ideen ohne Projekt. Mit status, forMe und archived zählt sie nur, was die Liste mit diesem Filter zeigt."
+ ideaFilterOptions(archived: Boolean = false, forMe: Boolean, status: IdeaStatus): IdeaFilterOptions!
  "Deine Ideen und die Vorschläge an dich, neueste zuerst. Mit ideas.viewAny alle, oder die einer Autorin mit authorId (nur mit diesem Recht). forMe: nur Vorschläge an dich."
  ideas(
+ "Nur archivierte Ideen; ohne Angabe nur die anderen"
+ archived: Boolean = false
  authorId: ID
  "Limits number of fetched items. Maximum allowed value: 100."
  first: Int! = 20

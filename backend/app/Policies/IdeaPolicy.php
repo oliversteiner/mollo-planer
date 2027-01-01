@@ -47,6 +47,15 @@ class IdeaPolicy
         return ! $idea->isProposal() || $idea->isOpen() ? Response::allow() : Response::deny();
     }
 
+    /**
+     * Archive, bring back and mark as implemented (Auftrag 110): the people who may change the idea while it is open,
+     * whatever its status is now. Archiving is no editing.
+     */
+    public function archive(User $user, Idea $idea): bool
+    {
+        return $this->isAuthor($user, $idea) || $this->isRecipient($user, $idea) || Rights::allows($user, Right::IDEAS_VIEW_ANY);
+    }
+
     /** setIdeaStatus: a private idea only, by its author or an admin; a proposal is adopted or discarded. */
     public function setStatus(User $user, Idea $idea): bool
     {

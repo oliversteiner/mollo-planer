@@ -6,6 +6,9 @@ return [
     'conflict' => 'Die Idee hat sich seit deiner Ansicht geändert (Stand :at). Lade neu, oder speichere noch einmal, um zu überschreiben.',
     'visible_needs_project' => '«Für das Projekt sichtbar» gibt es nur bei einer Idee mit Projekt.',
     'status_proposal' => 'Einen Vorschlag nimmst du an oder verwirfst du; den Status setzt du nicht selbst.',
+    'implemented_with_required' => 'Nenne, womit die Idee umgesetzt ist: ein ToDo oder einen Verweis.',
+    'todo_unknown' => 'Dieses ToDo gibt es nicht, oder du darfst es nicht ändern.',
+    'todo_of_other_idea' => 'Dieses ToDo gehört schon zu einer anderen Idee.',
     'proposal' => [
         'kind_required' => 'Gib an, was der Vorschlag ist: ein neues Projekt (project) oder eine Ergänzung (plan).',
         'kind_without_recipient' => 'Die Art gibt es nur bei einem Vorschlag an eine Person.',

@@ -3,6 +3,8 @@
 namespace Tests\Feature\Mcp;
 
 use App\Models\Idea;
+use App\Models\Milestone;
+use App\Models\Todo;
 use App\Support\McpTokens;
 
 /**
@@ -96,5 +98,76 @@ class UpdateIdeaToolsTest extends McpTestCase
     public function test_update_idea_needs_something_to_change(): void
     {
         $this->assertTrue($this->callTool('update_idea', ['id' => (string) $this->idea()->id])['isError'] ?? false);
+    }
+
+    // ─── Archive and implementation (Auftrag 110) ────────────────────
+
+    public function test_implemented_by_adopts_and_archives_also_an_adopted_idea_later(): void
+    {
+        $idea = $this->idea();
+
+        $data = $this->data($this->callTool('update_idea', ['id' => (string) $idea->id, 'title' => 'Neu', 'implemented_by' => 'PR #12', 'implemented_at' => '2026-12-14']))['idea'];
+        $this->assertSame(['Neu', 'adopted', 'PR #12', '2026-12-14'], [$data['title'], $data['status'], $data['implemented_ref'], $data['implemented_at']]);
+        $this->assertNotEmpty($data['archived_at']);
+
+        $this->assertSame('PR #13', $this->data($this->callTool('update_idea', ['id' => (string) $idea->id, 'implemented_by' => 'PR #13']))['idea']['implemented_ref']);
+        $this->assertTrue($this->callTool('update_idea', ['id' => (string) $idea->id, 'title' => 'Gesperrt'])['isError'] ?? false);
+
+        $read = $this->data($this->callTool('get_idea', ['id' => (string) $idea->id]))['idea'];
+        $this->assertSame(['PR #13', '2026-12-14', []], [$read['implemented_ref'], $read['implemented_at'], $read['todos']]);
+    }
+
+    public function test_one_call_is_all_or_nothing(): void
+    {
+        $idea = $this->idea(['title' => 'Alt']);
+
+        $this->assertTrue($this->callTool('update_idea', ['id' => (string) $idea->id, 'title' => 'Neu', 'implemented_at' => '2026-12-14'])['isError'] ?? false, 'A date alone does not say with what.');
+        $this->assertSame('Alt', $idea->fresh()->title);
+    }
+
+    public function test_if_updated_at_also_guards_the_archive(): void
+    {
+        $idea = $this->idea();
+
+        $this->assertTrue($this->callTool('update_idea', ['id' => (string) $idea->id, 'archived' => true, 'if_updated_at' => '2020-01-01T00:00:00Z'])['isError'] ?? false);
+        $this->assertNull($idea->fresh()->archived_at);
+    }
+
+    public function test_archived_moves_to_the_archive_and_back_only_for_those_who_may(): void
+    {
+        $idea = $this->idea();
+        $foreign = Idea::factory()->create();
+
+        $this->callTool('update_idea', ['id' => (string) $idea->id, 'archived' => true]);
+        $this->assertNotNull($idea->fresh()->archived_at);
+        $this->assertSame('open', $idea->fresh()->status->value);
+        $this->callTool('update_idea', ['id' => (string) $idea->id, 'archived' => false]);
+        $this->assertNull($idea->fresh()->archived_at);
+
+        foreach ([['archived' => true], ['implemented_by' => 'x']] as $change) {
+            $this->assertTrue($this->callTool('update_idea', ['id' => (string) $foreign->id, ...$change])['isError'] ?? false);
+        }
+        $this->assertNull($foreign->fresh()->archived_at);
+    }
+
+    public function test_list_ideas_shows_the_archive_only_when_asked(): void
+    {
+        $this->idea(['title' => 'Offen']);
+        $this->idea(['title' => 'Weg', 'archived_at' => now()]);
+        $done = $this->idea(['title' => 'Fertig', 'status' => 'adopted', 'archived_at' => now(), 'implemented_ref' => 'Auftrag 90', 'implemented_at' => '2026-12-14']);
+        $todo = Todo::factory()->for(Milestone::factory()->for($this->project))->create(['idea_id' => $done->id]);
+        Todo::factory()->create(['idea_id' => $done->id]); // of a project the person does not see: not listed
+        $titles = fn (array $arguments): array => array_column($this->data($this->callTool('list_ideas', $arguments))['ideas'], 'title');
+
+        $this->assertSame(['Offen'], $titles([]));
+        $this->assertSame(['Offen'], $titles(['archived' => false]));
+        $this->assertEqualsCanonicalizing(['Weg', 'Fertig'], $titles(['archived' => true]));
+        $this->assertSame(['Weg'], $titles(['archived' => true, 'status' => 'open']));
+        $this->assertSame(['Fertig'], $titles(['status' => 'adopted']), 'Adopted ideas are archived: asking for them finds them.');
+        $this->assertSame(['Fertig'], $titles(['idea_id' => (string) $done->id]));
+
+        $item = $this->data($this->callTool('list_ideas', ['status' => 'adopted']))['ideas'][0];
+        $this->assertSame(['Auftrag 90', '2026-12-14', ['t-'.$todo->id]], [$item['implemented_ref'], $item['implemented_at'], $item['todos']]);
+        $this->assertArrayNotHasKey('archived_at', $this->data($this->callTool('list_ideas', []))['ideas'][0], 'Only what is set.');
     }
 }

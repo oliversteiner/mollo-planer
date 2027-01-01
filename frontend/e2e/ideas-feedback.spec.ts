@@ -74,7 +74,8 @@ test.describe('ideas feedback', () => {
     ideas([title], name)
     await signIn(page)
     await page.goto('/ideas?filter=open')
-    await page.locator('wa-card', { hasText: title }).getByRole('button', { name: 'Löschen' }).click()
+    await page.locator('wa-card', { hasText: title }).getByRole('button', { name: `Aktionen für «${title}»` }).click()
+    await page.getByRole('menuitem', { name: 'Löschen' }).click()
     await page.goto('/trash')
     const entry = page.locator('li', { hasText: title })
 

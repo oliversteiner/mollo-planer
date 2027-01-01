@@ -247,6 +247,25 @@ type Mutation @guard {
   discardIdea(id: ID!, reason: String @rules(apply: ["nullable", "max:500"])): Idea!
     @can(ability: "discard", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@discard")
+  "Legt eine Idee ins Archiv; der Status bleibt (Autorin, Empfänger eines Vorschlags, ideas.viewAny)"
+  archiveIdea(id: ID!): Idea!
+    @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
+    @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@archive")
+  "Holt eine Idee aus dem Archiv zurück; der Status bleibt"
+  unarchiveIdea(id: ID!): Idea!
+    @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
+    @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@unarchive")
+  "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee."
+  markIdeaImplemented(
+    id: ID!
+    "Womit: freier Verweis oder Adresse. Fehlt die Angabe, bleibt der bisherige."
+    implementedRef: String @rules(apply: ["nullable", "max:255"])
+    implementedAt: Date
+    "Ein ToDo, das zur Idee gehören soll (Recht todo.update; keines einer anderen Idee)"
+    todoId: ID
+  ): Idea!
+    @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
+    @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@markImplemented")
   "Löscht eine eigene Idee in den Papierkorb (einen Vorschlag nur, solange er offen ist)"
   deleteIdea(id: ID!): Idea!
     @can(ability: "delete", find: "id", model: "App\\Models\\Idea")

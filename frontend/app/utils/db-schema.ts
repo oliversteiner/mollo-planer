@@ -323,6 +323,9 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'discard_reason', type: 'varchar', nullable: true },
       { name: 'discarded_at', type: 'timestamp', nullable: true },
       { name: 'discarded_by_user_id', type: 'bigint', nullable: true, references: 'users' },
+      { name: 'archived_at', type: 'timestamp', nullable: true },
+      { name: 'implemented_ref', type: 'varchar', nullable: true },
+      { name: 'implemented_at', type: 'date', nullable: true },
       { name: 'created_at', type: 'timestamp', nullable: true },
       { name: 'updated_at', type: 'timestamp', nullable: true },
       { name: 'deleted_at', type: 'timestamp', nullable: true },
@@ -332,7 +335,8 @@ const TABLES: Record<DbTableName, DbTable> = {
     indexes: [
       { kind: 'index', columns: ['deletion_id'] },
       { kind: 'index', columns: ['user_id', 'status'] },
-      { kind: 'index', columns: ['addressed_to_user_id', 'status'] }
+      { kind: 'index', columns: ['addressed_to_user_id', 'status'] },
+      { kind: 'index', columns: ['archived_at'] }
     ]
   },
   label_task: {

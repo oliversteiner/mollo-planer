@@ -11,6 +11,8 @@ export interface ActionMenuItem {
   icon?: string
   color?: 'error'
   disabled?: boolean
+  /** Id of the function for the help (data-help). */
+  help?: string
   onSelect?: () => void
 }
 
@@ -90,6 +92,7 @@ function onSelect(event: CustomEvent<{ item: { value: string } }>): void {
         :value="String(entry.index)"
         :variant="entry.item.color === 'error' ? 'danger' : 'default'"
         :disabled="entry.item.disabled"
+        :data-help="entry.item.help"
       >
         <wa-icon
           v-if="entry.item.icon"

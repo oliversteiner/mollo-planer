@@ -2355,6 +2355,18 @@
         "visible_to_project": {
           "label": "Fürs Projekt sichtbar",
           "description": "Ob alle Mitglieder des Projekts die Idee sehen. Nur mit Projekt, sonst bleibt sie privat."
+        },
+        "archived_at": {
+          "label": "Archiviert am",
+          "description": "Seit wann die Idee im Archiv ist; unabhängig vom Status."
+        },
+        "implemented_ref": {
+          "label": "Umgesetzt mit",
+          "description": "Freier Verweis, womit die Idee umgesetzt wurde, zum Beispiel ein Auftrag oder eine Adresse."
+        },
+        "implemented_at": {
+          "label": "Umgesetzt am",
+          "description": "Tag der Umsetzung; leer gilt der Zeitpunkt der Annahme."
         }
       }
     }
@@ -2737,7 +2749,8 @@
       "ALL": "Alle",
       "OPEN": "Offen",
       "ADOPTED": "Angenommen",
-      "DISCARDED": "Verworfen"
+      "DISCARDED": "Verworfen",
+      "ARCHIVE": "Archiv"
     },
     "empty": "Keine Ideen",
     "emptyDescription": "Lege eine Idee an oder bewahre einen Entwurf des Assistenten hier auf.",
@@ -2829,6 +2842,29 @@
       "OPEN": "Keine offenen Ideen",
       "ADOPTED": "Keine angenommenen Ideen",
       "DISCARDED": "Keine verworfenen Ideen"
+    },
+    "archive": "Archivieren",
+    "unarchive": "Wiederherstellen",
+    "markImplemented": "Als umgesetzt markieren",
+    "actions": "Aktionen für «{title}»",
+    "archiveIntro": "Angenommene Ideen kommen automatisch hierher. Wiederherstellen holt eine Idee zurück.",
+    "archiveEmpty": "Keine Ideen im Archiv",
+    "adoptedInArchive": "Angenommene Ideen kommen automatisch ins Archiv.",
+    "showArchive": "Archiv zeigen",
+    "archived": "Idee «{title}» archiviert.",
+    "unarchived": "Idee «{title}» wiederhergestellt.",
+    "adoptedArchived": "Idee «{title}» angenommen und archiviert.",
+    "implementedArchived": "Idee «{title}» als umgesetzt markiert und archiviert.",
+    "implementedIn": "Umgesetzt am {date} in ToDo | Umgesetzt am {date} in den ToDos",
+    "implementedWith": "Umgesetzt am {date} mit",
+    "implemented": {
+      "todo": "Umgesetzt mit ToDo",
+      "todoHint": "Wähle das ToDo aus, oder gib unten einen Verweis ein.",
+      "todoNoProject": "Wähle zuerst das Projekt aus, oder gib unten einen Verweis ein.",
+      "reference": "Verweis",
+      "referenceHint": "Zum Beispiel «Auftrag 90» oder die Adresse eines Pull Requests.",
+      "day": "Umgesetzt am",
+      "effect": "Die Idee wird angenommen und archiviert."
     }
   },
   "aiContext": {

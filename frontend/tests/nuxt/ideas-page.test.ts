@@ -7,7 +7,7 @@ import IdeaList from '~/components/idea/List.vue'
 const queryVariables = vi.hoisted(() => [] as unknown[])
 const data = vi.hoisted(() => ({ options: { projects: [] as { project: { id: string, name: string }, count: number }[], withoutProjectCount: 0 }, ideas: [] as Record<string, unknown>[], forMeAny: 0, total: null as number | null, secondPage: [] as Record<string, unknown>[], pageCalls: [] as unknown[] }))
 
-const base = { updatedAt: '2026-11-18T10:00:00+00:00', visibleToProject: false, description: null, draft: null, createdAt: '2026-11-18T10:00:00+00:00', adoptedAt: null, viewerCanUpdate: false, viewerCanAdopt: false, viewerCanDiscard: false, kind: null, discardReason: null, discardedAt: null, isDraftValid: null, draftProblems: [], project: null, addressedTo: null, adoptedBy: null, adoptedProject: null, discardedBy: null, todos: [] }
+const base = { updatedAt: '2026-11-18T10:00:00+00:00', visibleToProject: false, description: null, draft: null, createdAt: '2026-11-18T10:00:00+00:00', adoptedAt: null, archivedAt: null, implementedRef: null, implementedAt: null, viewerCanArchive: false, viewerCanUpdate: false, viewerCanAdopt: false, viewerCanDiscard: false, kind: null, discardReason: null, discardedAt: null, isDraftValid: null, draftProblems: [], project: null, addressedTo: null, adoptedBy: null, adoptedProject: null, discardedBy: null, todos: [] }
 /** The variables of the list query (the one with `first`), not of the counts or other queries. */
 const listVariables = () => (queryVariables as (() => Record<string, unknown>)[]).filter(entry => typeof entry === 'function' && 'first' in entry()).at(-1)!
 const total = (value: number) => ({ paginatorInfo: { total: value } })
@@ -30,6 +30,7 @@ vi.mock('@vue/apollo-composable', async (original) => {
           countOpen: total(data.total ?? 3),
           countAdopted: total(data.total ?? 1),
           countDiscarded: total(1),
+          countArchive: total(4),
           forMeOpen: total(2),
           forMeAny: total(data.forMeAny),
           ideaFilterOptions: data.options,
@@ -133,6 +134,70 @@ describe('ideas page', () => {
 
     expect(open.find('wa-badge').text()).toBe('3')
     expect(open.text()).toBe('Offen, 3')
+  })
+
+  it('asks for the archive only with its filter, which stands last and explains itself (Auftrag 110)', async () => {
+    const page = await mountSuspended(Ideas)
+    const pills = page.findAll('[role="group"] wa-button')
+
+    expect(listVariables()()).toMatchObject({ status: 'OPEN', archived: false })
+    expect(pills.at(-1)!.text()).toContain('Archiv')
+    expect(pills.at(-1)!.text()).toContain('4')
+    await pills.at(-1)!.trigger('click')
+    expect(listVariables()()).toMatchObject({ status: null, forMe: false, archived: true })
+    expect(page.text()).toContain('Angenommene Ideen kommen automatisch hierher.')
+  })
+
+  it('leads from the empty «Angenommen» to the archive', async () => {
+    data.ideas = []
+    const page = await mountSuspended(Ideas)
+
+    await page.findAll('[role="group"] wa-button').find(button => button.text().includes('Angenommen'))!.trigger('click')
+    await page.findAll('wa-button').find(button => button.text() === 'Archiv zeigen')!.trigger('click')
+    expect(listVariables()()).toMatchObject({ archived: true })
+  })
+
+  it('offers archive, restore and «Als umgesetzt markieren» only to those who may, before Delete', async () => {
+    const author = { id: '1', name: 'Ich', isAgent: false }
+    data.ideas = [
+      { ...base, id: '1', title: 'Offene', status: 'OPEN', viewerCanUpdate: true, viewerCanArchive: true, author },
+      { ...base, id: '2', title: 'Erledigte', status: 'ADOPTED', archivedAt: '2026-12-14T10:00:00+00:00', viewerCanArchive: true, author },
+      { ...base, id: '3', title: 'Fremde', status: 'OPEN', author }
+    ]
+    const page = await mountSuspended(Ideas)
+    const menu = (id: string) => page.find(`#idea-${id}`).findAll('wa-dropdown-item').map(item => item.text())
+
+    expect(menu('1')).toEqual(['Als umgesetzt markieren', 'Archivieren', 'Löschen'])
+    expect(menu('2')).toEqual([])
+    expect(page.find('#idea-2').findAll('wa-button').map(button => button.text())).toEqual(['Wiederherstellen'])
+    expect(menu('3')).toEqual([])
+    expect(page.find('#idea-1 [data-help="ideas.archive"]').exists()).toBe(true)
+
+    // The recipient of a proposal may change it, but only its author deletes it.
+    data.ideas = [{ ...proposal, viewerCanUpdate: true, viewerCanArchive: true }]
+    const forMe = await mountSuspended(Ideas)
+    expect(forMe.findAll('wa-dropdown-item').map(item => item.text())).toEqual(['Als umgesetzt markieren', 'Archivieren'])
+  })
+
+  it('says when and with what an adopted idea was implemented', async () => {
+    const author = { id: '1', name: 'Ich', isAgent: false }
+    const done = { ...base, status: 'ADOPTED', adoptedAt: '2026-12-14T10:00:00+00:00', author }
+    data.ideas = [
+      { ...done, id: '1', title: 'Mit ToDo', todos: [{ id: '1107', title: 'Archiv', project: { id: '9' } }] },
+      { ...done, id: '2', title: 'Mit Verweis', implementedRef: 'Auftrag 90', implementedAt: '2026-12-15' },
+      { ...done, id: '3', title: 'Mit Adresse', implementedRef: 'https://example.org/pull/7' },
+      { ...done, id: '4', title: 'Mit Skript', implementedRef: 'javascript:alert(1)' },
+      { ...done, id: '5', title: 'Mit beidem', implementedRef: 'PR 7', todos: [{ id: '8', title: 'Eins', project: { id: '9' } }, { id: '9', title: 'Zwei', project: { id: '9' } }] }
+    ]
+    const page = await mountSuspended(Ideas)
+    const line = (id: string) => page.find(`#idea-${id} .idea-implemented`)
+
+    expect(line('1').text()).toBe('Umgesetzt am 14.12.2026 in ToDo t-1107 Archiv')
+    expect(line('1').find('a').attributes('href')).toBe('/projects/9?todo=1107&focus=1')
+    expect(line('2').text()).toBe('Umgesetzt am 15.12.2026 mit Auftrag 90')
+    expect(line('3').find('a').attributes('href')).toBe('https://example.org/pull/7')
+    expect(line('4').find('a').exists()).toBe(false)
+    expect(line('5').text()).toBe('Umgesetzt am 14.12.2026 in den ToDos t-8 Eins, t-9 Zwei · PR 7')
   })
 
   it('hides «Für mich» until the person was sent a proposal, then offers it with the number of open ones', async () => {

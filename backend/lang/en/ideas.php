@@ -6,6 +6,9 @@ return [
     'conflict' => 'The idea has changed since you opened it (state :at). Reload, or save again to overwrite.',
     'visible_needs_project' => '«Visible to the project» only applies to an idea with a project.',
     'status_proposal' => 'A proposal is adopted or discarded; you do not set its status yourself.',
+    'implemented_with_required' => 'Say what the idea was implemented with: a todo or a reference.',
+    'todo_unknown' => 'This todo does not exist, or you may not change it.',
+    'todo_of_other_idea' => 'This todo already belongs to another idea.',
     'proposal' => [
         'kind_required' => 'Say what the proposal is: a new project (project) or an addition (plan).',
         'kind_without_recipient' => 'Only a proposal to a person has a kind.',
