@@ -45,6 +45,8 @@ export const backendEnv: Record<string, string> = {
   FRONTEND_URL,
   DB_CONNECTION: 'sqlite',
   DB_DATABASE: DATABASE,
+  // A url wins over the two lines above; empty here, so the one of backend/.env cannot reach the tests.
+  DB_URL: '',
   SESSION_DRIVER: 'database',
   CACHE_STORE: 'database',
   QUEUE_CONNECTION: 'sync',
