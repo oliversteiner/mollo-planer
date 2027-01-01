@@ -33,6 +33,26 @@ type Mutation @guard {
   updateMyNotifications(notifyByEmail: Boolean!): User!
     @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyNotifications")
 
+  "Legt einen eigenen Ordner am Ende an (höchstens 30, Name 2 bis 60 Zeichen, je Person eindeutig), mit projectId gleich mit diesem Projekt darin"
+  createProjectFolder(
+    name: String!
+    icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
+    projectId: ID
+  ): ProjectFolder!
+    @can(ability: "create", model: "App\\Models\\ProjectFolder")
+    @field(resolver: "App\\GraphQL\\Mutations\\ProjectFolderMutations@create")
+  "Speichert Namen, Symbole und Reihenfolge deiner Ordner und löscht die in deleteIds, alles oder nichts. Ohne id entsteht ein neuer Ordner; nicht genannte Ordner bleiben am Ende. Projekte bleiben immer."
+  saveProjectFolders(folders: [ProjectFolderInput!]!, deleteIds: [ID!]): [ProjectFolder!]!
+    @can(ability: "create", model: "App\\Models\\ProjectFolder")
+    @field(resolver: "App\\GraphQL\\Mutations\\ProjectFolderMutations@save")
+  "Löscht einen eigenen Ordner. Die Projekte darin bleiben, ohne Ordner."
+  deleteProjectFolder(id: ID! @whereKey): ProjectFolder
+    @can(ability: "delete", find: "id", model: "App\\Models\\ProjectFolder")
+    @delete
+  "Legt ein Projekt, das du siehst, in einen deiner Ordner; folderId null: in keinen"
+  assignProjectToFolder(projectId: ID!, folderId: ID): Project!
+    @can(ability: "create", model: "App\\Models\\ProjectFolder")
+    @field(resolver: "App\\GraphQL\\Mutations\\ProjectFolderMutations@assign")
   "Setzt dein Avatarbild: JPG oder PNG, höchstens 5 MB. Es wird quadratisch auf 500 x 500 Pixel zugeschnitten."
   updateMyAvatar(avatar: Upload!): User!
     @validator

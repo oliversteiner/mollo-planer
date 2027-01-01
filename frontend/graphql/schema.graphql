@@ -960,6 +960,8 @@ type Mutation {
  archiveCustomer(archived: Boolean!, id: ID!): Customer!
  "Archiviert ein Projekt: danach nur lesbar, außer Zurückholen und Wiederherstellen aus dem Papierkorb. Fehlt in Dashboard, Seitenleiste und „Meine Tasks“."
  archiveProject(id: ID!): Project!
+ "Legt ein Projekt, das du siehst, in einen deiner Ordner; folderId null: in keinen"
+ assignProjectToFolder(folderId: ID, projectId: ID!): Project!
  "Weist einen Task zu. Ohne assigneeId wird die Zuweisung aufgehoben."
  assignTask(assigneeId: ID, id: ID!): Task!
  "Storniert eine ausgestellte Rechnung mit Grund. Die Nummer bleibt belegt, die Meilensteine werden wieder verrechenbar."
@@ -983,6 +985,8 @@ type Mutation {
  "Legt einen Client an. Redirect-Adressen exakt: https, http nur für localhost, ein eigenes URL-Schema nur für öffentliche Clients (Apps). Recht settings.manage und frische Passwortbestätigung; das Geheimnis gibt es nur in der Antwort."
  createOAuthClient(confidential: Boolean!, name: String!, redirectUris: [String!]!): NewOAuthClient!
  createProject(input: CreateProjectInput!): Project!
+ "Legt einen eigenen Ordner am Ende an (höchstens 30, Name 2 bis 60 Zeichen, je Person eindeutig), mit projectId gleich mit diesem Projekt darin"
+ createProjectFolder(icon: String, name: String!, projectId: ID): ProjectFolder!
  "Legt eine eigene Rolle an. Der Schlüssel entsteht aus dem englischen Namen."
  createRole(input: CreateRoleInput!): Role!
  "Legt eine eigene Funktion an. Der Schlüssel entsteht aus dem englischen Namen."
@@ -1012,6 +1016,8 @@ type Mutation {
  deleteInvoiceDraft(id: ID!): ID!
  deleteMilestone(id: ID!): Milestone!
  deleteProject(id: ID!): Project!
+ "Löscht einen eigenen Ordner. Die Projekte darin bleiben, ohne Ordner."
+ deleteProjectFolder(id: ID!): ProjectFolder
  "Löscht eine eigene Rolle, die niemand hat und die weder Standardrolle noch Ersteller-Rolle ist."
  deleteRole(id: ID!): Role!
  "Löscht eine eigene Funktion, die keine Rolle mehr verwendet."
@@ -1130,6 +1136,8 @@ type Mutation {
  revokeOAuthClient(id: ID!): OAuthClient
  "Musterrechnung mit Testdaten, mit Briefpapier, Satzspiegel und Schrift von jetzt"
  sampleInvoicePdf(locale: Locale): DocumentFile!
+ "Speichert Namen, Symbole und Reihenfolge deiner Ordner und löscht die in deleteIds, alles oder nichts. Ohne id entsteht ein neuer Ordner; nicht genannte Ordner bleiben am Ende. Projekte bleiben immer."
+ saveProjectFolders(deleteIds: [ID!], folders: [ProjectFolderInput!]!): [ProjectFolder!]!
  "Nimmt den Agenten in Projekte auf und aus Projekten heraus, je Projekt einzeln; die Antwort nennt je Projekt Erfolg oder Grund"
  setAgentProjects(add: [ID!]! = [], agentId: ID!, remove: [ID!]! = []): SetAgentProjectsResult!
  "Macht die Rolle zur Standardrolle ihres Bereichs: für neue Personen (System) bzw. neue Mitglieder (Projekt)."
@@ -1453,6 +1461,8 @@ type Project {
  deletionId: ID
  "Formatierter Text, gleiche Regeln wie bei Milestones"
  description: RichText
+ "In welchem deiner Ordner das Projekt liegt (nur für dich), oder null"
+ folderId: ID
  "Name eines Font-Awesome-Icons (Stil fest im Frontend), z. B. `rocket`. Wird in der Seitenleiste gezeigt."
  icon: String
  id: ID!
@@ -1509,6 +1519,19 @@ type ProjectCounts {
  milestones: Int!
  tasks: Int!
  todos: Int!
+}
+"Ein persönlicher Ordner für Projekte in der Seitenleiste. Nur du siehst ihn; er gehört nicht zum Projekt und nicht zur Planer-Datei."
+type ProjectFolder {
+ "Name eines Font-Awesome-Icons, oder null"
+ icon: String
+ id: ID!
+ name: String!
+}
+"Ein eigener Ordner für Projekte; ohne id ein neuer"
+input ProjectFolderInput {
+ icon: String
+ id: ID
+ name: String!
 }
 "Mitgliedschaft einer Person in einem Projekt"
 type ProjectMember {
@@ -1682,6 +1705,8 @@ type Query {
  "Die Rechte-Übersicht: welche Rolle welches Recht hat. Nur für Benutzerverwaltung (Admin). Gelesen aus den Tabellen der Rechte, also genau die Regeln, die die App anwendet."
  permissionMatrix: PermissionMatrix!
  project(id: ID!): Project
+ "Deine Ordner für Projekte, in deiner Reihenfolge"
+ projectFolders: [ProjectFolder!]!
  "Die Zahlen der Seite Statistik eines Projekts. Gezählt wird in der Datenbank; Elemente im Papierkorb zählen nicht. Wer das Projekt sehen darf, sieht sie (auch archiviert); sonst eine Ablehnung."
  projectStatistics(projectId: ID!): ProjectStatistics!
  "Deine Projekte. Admins sehen alle. Ohne Angabe die nicht archivierten, mit archived: true nur die archivierten."

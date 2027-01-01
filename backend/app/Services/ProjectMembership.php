@@ -94,6 +94,7 @@ class ProjectMembership
 
         $project->members()->detach($user);
         app(PlanerRevision::class)->touch($project->getKey());
+        ProjectFolders::forget($user, $project);
 
         // Ground rule for documents (§4.3 rule 2): shares of the person end, a document of theirs has no owner then
         // (who has document.manageAny manages it). Versions keep the person.

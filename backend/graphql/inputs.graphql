@@ -300,3 +300,10 @@ input KanbanOpenTodoInput {
   "Default: 30"
   first: Int @rules(apply: ["nullable", "min:1", "max:1000"])
 }
+
+"Ein eigener Ordner für Projekte; ohne id ein neuer"
+input ProjectFolderInput {
+  id: ID
+  name: String!
+  icon: String @rules(apply: ["App\\Rules\\FontAwesomeIconRule"])
+}

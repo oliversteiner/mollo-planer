@@ -462,6 +462,8 @@ class MutationTest extends GraphQLTestCase
             'createApiToken' => ['member', 'mutation { createApiToken(name: "Claude") { plainTextToken } }', fn (self $test) => []],
             'updateAppSettings' => ['admin', 'mutation { updateAppSettings(twoFactorEnabled: false) { twoFactorEnabled } }', fn (self $test) => []],
             'deleteUserAvatar' => ['admin', 'mutation ($id: ID!) { deleteUserAvatar(id: $id) { id } }', fn (self $test) => ['id' => $test->users['member']->id]],
+            'createProjectFolder' => ['member', 'mutation { createProjectFolder(name: "Kunden") { id } }', fn (self $test) => []],
+            'saveProjectFolders' => ['member', 'mutation { saveProjectFolders(folders: [{name: "Kunden"}]) { id } }', fn (self $test) => []],
             'updateMyNotifications' => ['member', 'mutation { updateMyNotifications(notifyByEmail: false) { id } }', fn (self $test) => []],
             'setProjectMember' => ['owner', 'mutation ($p: ID!, $u: ID!) { setProjectMember(projectId: $p, userId: $u, role: "member") { id } }', fn (self $test) => ['p' => $test->project->id, 'u' => $test->users['stranger']->id]],
             'removeProjectMember' => ['owner', 'mutation ($p: ID!, $u: ID!) { removeProjectMember(projectId: $p, userId: $u) { id } }', fn (self $test) => ['p' => $test->project->id, 'u' => $test->users['member']->id]],

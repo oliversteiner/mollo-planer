@@ -112,6 +112,12 @@ final class AccountReferences
         'project_ai_contexts' => [
             'updated_by' => self::FOREIGN,
         ],
+        'project_folder_items' => [
+            'user_id' => self::FOREIGN,
+        ],
+        'project_folders' => [
+            'user_id' => self::FOREIGN,
+        ],
         'project_user' => [
             'user_id' => self::FOREIGN,
         ],

@@ -75,6 +75,8 @@ type Project {
   description: RichText
   "Name eines Font-Awesome-Icons (Stil fest im Frontend), z. B. `rocket`. Wird in der Seitenleiste gezeigt."
   icon: String
+  "In welchem deiner Ordner das Projekt liegt (nur für dich), oder null"
+  folderId: ID @field(resolver: "App\\GraphQL\\Resolvers\\ProjectFolderId")
   "Sprache der Benachrichtigungsmails dieses Projekts"
   locale: Locale!
   "GitHub-Repository des Projekts als `besitzer/name` (null: keines). Mit ihm öffnet die Commit-Liste einen Commit auf GitHub."
@@ -106,6 +108,14 @@ type Project {
   "Was du in diesem Projekt tun darfst. Das Frontend zeigt danach Knöpfe an oder aus."
   viewerRights: [Right!]! @with(relation: "members") @field(resolver: "App\\GraphQL\\Resolvers\\ProjectViewerRights")
   createdAt: DateTime! @rename(attribute: "created_at")
+}
+
+"Ein persönlicher Ordner für Projekte in der Seitenleiste. Nur du siehst ihn; er gehört nicht zum Projekt und nicht zur Planer-Datei."
+type ProjectFolder {
+  id: ID!
+  name: String!
+  "Name eines Font-Awesome-Icons, oder null"
+  icon: String
 }
 
 "Mitgliedschaft einer Person in einem Projekt"
