@@ -27,7 +27,7 @@ body = ParagraphStyle('b', fontName='Sans', fontSize=9.5, leading=13.5, textColo
 small = ParagraphStyle('s', parent=body, fontSize=8, leading=11, textColor=MUTED)
 h1 = ParagraphStyle('h1', fontName='Sans-Bold', fontSize=20, leading=24, textColor=INK, spaceAfter=4)
 sub = ParagraphStyle('sub', parent=body, fontSize=10.5, textColor=MUTED, spaceAfter=14)
-h2 = ParagraphStyle('h2', fontName='Sans-Bold', fontSize=12, leading=16, textColor=ACCENT, spaceBefore=10, spaceAfter=5)
+h2 = ParagraphStyle('h2', fontName='Sans-Bold', fontSize=12, leading=16, textColor=ACCENT, spaceBefore=10, spaceAfter=5, keepWithNext=1)
 bul = ParagraphStyle('bul', parent=body, bulletFontName='Sans', leftIndent=12, bulletIndent=2, spaceAfter=3)
 cell = ParagraphStyle('c', parent=body, fontSize=8.5, leading=11.5, spaceAfter=0)
 cellb = ParagraphStyle('cb', parent=cell, fontName='Sans-Bold')
@@ -58,14 +58,19 @@ def table(rows, widths, head=True):
 # The values the planer offers as defaults are in values.json next to this script (the backend test
 # PageLayoutDefaultsTest compares them with App\Core\Pdf\PageLayout::DEFAULTS), so they cannot drift apart.
 import json
-P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'values.json'), encoding='utf-8'))
+VALUES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'values.json'), encoding='utf-8'))
 V = dict(
-    head_s1=30, text_top_s1=P['topFirst'], head_f=25, text_top_f=P['topFollowing'], bottom=P['bottom'], foot=20,
-    left=P['left'], right=P['right'], safe=5, fold=148.5,
+    head_s1=30, text_top_s1=VALUES['topFirst'], head_f=25, text_top_f=VALUES['topFollowing'], bottom=VALUES['bottom'], foot=20,
+    left=VALUES['left'], right=VALUES['right'], safe=5, fold=148.5,
     winL=(15, 33, 99, 62), winL_vis=(15, 47, 80, 34),  # x, y(from top), w, h
 )
 V['winR'] = (W / mm - V['winL'][0] - V['winL'][2], 33, 99, 62)
 V['winR_vis'] = (W / mm - 15 - 80, 47, 80, 34)
+
+
+PN = dict(w=VALUES['pageNumberWidth'], h=VALUES['pageNumberHeight'], bottom=VALUES['pageNumberBottom'])
+PN['x'] = 210 - V['right'] - PN['w']
+PN['y'] = 297 - PN['bottom'] - PN['h']
 
 
 # ---------- drawing helpers (y measured from top, in mm) ----------
@@ -151,6 +156,14 @@ def title_box(c, t1, t2, y=240):
     label(c, 25, y + 9.6, t2, 6.5, MUTED)
 
 
+def page_number_area(c):
+    ink = colors.HexColor('#a3246b')
+    rect(c, PN['x'], PN['y'], PN['w'], PN['h'], colors.HexColor('#fbe9f2'), ink, lw=0.8)
+    label(c, PN['x'] + PN['w'] / 2, PN['y'] + 2.6, 'Reserviert: Seitenzahl', 6, ink, bold=True, anchor='c')
+    label(c, PN['x'] + PN['w'] / 2, PN['y'] + 5, f'{PN["w"]} × {PN["h"]} mm, nichts gestalten', 4.8, ink, anchor='c')
+    label(c, PN['x'] + PN['w'], PN['y'] - 1.2, f'{V["right"]} mm vom rechten, {PN["bottom"]} mm vom unteren Rand', 5.5, ink, anchor='r')
+
+
 def page_sheet1(c, doc):
     v = V
     c.saveState()
@@ -184,8 +197,9 @@ def page_sheet1(c, doc):
     c.line(3 * mm, H - v['fold'] * mm, 7 * mm, H - v['fold'] * mm)
     c.restoreState()
     rect(c, 0, 297 - v['foot'], 210, v['foot'], colors.HexColor('#efeaf9'), colors.HexColor('#efeaf9'))
-    label(c, 105, 297 - v['foot'] + 8, f'FUSSZEILE (unterste {v["foot"]} mm): Adresse, Telefon, E-Mail, Web, IBAN', 7.5, ACCENT, bold=True, anchor='c')
-    label(c, 105, 297 - v['foot'] + 12.5, f'Textbereich endet {v["bottom"]} mm über dem unteren Rand', 6.8, MUTED, anchor='c')
+    label(c, 88, 297 - v['foot'] + 8, f'FUSSZEILE (unterste {v["foot"]} mm): Adresse, Telefon, E-Mail, Web, IBAN', 7.5, ACCENT, bold=True, anchor='c')
+    label(c, 88, 297 - v['foot'] + 12.5, f'Textbereich endet {v["bottom"]} mm über dem unteren Rand', 6.8, MUTED, anchor='c')
+    page_number_area(c)
     safe_border(c)
     label(c, 6, 296, 'rot gepunktet: 5 mm Rand, den Bürodrucker oft nicht drucken', 5.8, colors.HexColor('#c0392b'))
     rulers(c)
@@ -205,7 +219,8 @@ def page_sheetF(c, doc):
     label(c, 105, 156, f'ab {v["text_top_f"]} mm: weitere Positionen, Total', 7.5, MUTED, anchor='c')
     label(c, 105, 160.5, 'Kein Adressfenster, kein grosser Briefkopf', 7, MUTED, anchor='c')
     rect(c, 0, 297 - v['foot'], 210, v['foot'], colors.HexColor('#efeaf9'), colors.HexColor('#efeaf9'))
-    label(c, 105, 297 - v['foot'] + 8, 'FUSSZEILE wie Seite 1 (oder leer)', 7.5, ACCENT, bold=True, anchor='c')
+    label(c, 88, 297 - v['foot'] + 8, 'FUSSZEILE wie Seite 1 (oder leer)', 7.5, ACCENT, bold=True, anchor='c')
+    page_number_area(c)
     safe_border(c)
     rulers(c)
     title_box(c, 'Massblatt Folgeseiten · Massstab 1:1 · A4',
@@ -244,7 +259,7 @@ def footer(c, doc):
     c.saveState()
     c.setFont('Sans', 7)
     c.setFillColor(MUTED)
-    c.drawString(20 * mm, 12 * mm, 'Mollo Planer · Anleitung Briefpapier (Auftrag 39 F) · Stand 23.11.2026')
+    c.drawString(20 * mm, 12 * mm, 'Mollo Planer · Anleitung Briefpapier (Auftrag 39 F) · Stand 01.01.2027')
     c.drawRightString(190 * mm, 12 * mm, f'Seite {doc.page}')
     c.restoreState()
 
@@ -268,7 +283,7 @@ s += [P('Briefpapier gestalten', h1),
 
 s += [P('So funktioniert es', h2),
       P('Du gestaltest das Briefpapier in deinem Grafikprogramm und lädst es als <b>PDF</b> im Planer hoch '
-        '(Systemverwaltung → Firmendaten). Der Planer legt es als <b>Hintergrund</b> unter jede Rechnung und – wenn du es beim Export wählst – '
+        '(Abrechnung → Einstellungen → Briefpapier und Satzspiegel). Der Planer legt es als <b>Hintergrund</b> unter jede Rechnung und – wenn du es beim Export wählst – '
         'unter Dokumente. Den Text (Adresse, Positionen, Beträge) setzt der Planer darüber, in den Bereich, den du mit Rändern in mm festlegst.'),
       B('<b>Seite 1:</b> Briefkopf voll, mit freiem Adressfeld.'),
       B('<b>Folgeseiten (optional):</b> schlichter, z. B. nur kleines Logo und Fusszeile.'),
@@ -287,7 +302,9 @@ s += [P('Masse auf einen Blick (Vorschläge)', h2),
           ['Textbeginn Folgeseiten', f'{V["text_top_f"]} mm von oben', ''],
           ['Ränder links / rechts', f'{V["left"]} mm / {V["right"]} mm', 'Text läuft nie näher an den Rand.'],
           ['Fusszeile', f'unterste {V["foot"]} mm', 'Adresse, Telefon, E-Mail, Web, IBAN.'],
-          ['Textende unten', f'{V["bottom"]} mm über dem unteren Rand', 'Muss über deiner Fusszeile liegen.'],
+          ['Reserviert: Seitenzahl', f'{PN["w"]} × {PN["h"]} mm, unten rechts: {PN["x"]}–{PN["x"] + PN["w"]} mm von links, {PN["y"]}–{PN["y"] + PN["h"]} mm von oben',
+           'Hier nichts gestalten: Ab zwei Seiten druckt der Planer «Seite x von y». Der Bereich endet am rechten Rand; änderst du diesen im Planer, wandert er mit.'],
+          ['Textende unten', f'{V["bottom"]} mm über dem unteren Rand', f'Muss über deiner Fusszeile liegen. Im Planer mindestens {PN["bottom"] + PN["h"]} mm, solange die Seitenzahl gedruckt wird.'],
           ['Druckfreier Rand', f'{V["safe"]} mm rundum', 'Bürodrucker drucken dort oft nicht. Nichts Wichtiges hineinlegen.'],
           ['Falzmarke (optional)', '148,5 mm von oben, links, 4 mm lang', 'A4 einmal gefaltet in ein C5-Couvert.'],
       ], [38 * mm, 50 * mm, 82 * mm])]
@@ -303,6 +320,8 @@ s += [P('Fenster nachmessen (2 Minuten)', h2),
 s += [P('Gestaltungsregeln', h2),
       B('<b>Adressfeld weiss lassen</b>, auch im Bereich, in den das Blatt im Couvert verrutschen kann.'),
       B('<b>Textbereich ruhig halten:</b> keine kräftigen Flächen oder Bilder hinter Positionen und Beträgen. Ein dezentes Wasserzeichen geht.'),
+      B('<b>Bereich der Seitenzahl frei lassen</b> (unten rechts, auf Seite 1 und Folgeseiten). Brauchst du den Platz für deine Fusszeile, '
+        'schalte im Planer <b>Seitenzahl drucken</b> aus (Abrechnung → Einstellungen → Briefpapier und Satzspiegel).'),
       B('<b>Keine Daten ins Briefpapier, die sich ändern</b> (Datum, Rechnungsnummer, Kunde). Das setzt der Planer.'),
       B('<b>IBAN in der Fusszeile</b> ist erlaubt, muss aber mit den Firmendaten im Planer übereinstimmen – der Zahlteil nimmt die IBAN aus dem Planer.'),
       B('Farben: RGB genügt (Bildschirm und Bürodrucker). Für Druckerei-Papier vorher klären.'),
@@ -310,7 +329,7 @@ s += [P('Gestaltungsregeln', h2),
       B('Datei klein halten: höchstens <b>5 MB</b>.')]
 
 s += [P('Export als PDF – wichtig', h2),
-      P('Der Planer liest dein PDF mit mPDF (FPDI). Diese Bibliothek kann neuere, stark komprimierte PDFs oft <b>nicht</b> lesen. Darum:'),
+      P('Der Planer liest dein PDF mit FPDI. Diese Bibliothek kann neuere, stark komprimierte PDFs oft <b>nicht</b> lesen. Darum:'),
       table([
           ['Einstellung', 'Wert'],
           ['PDF-Version / Standard', '<b>PDF 1.4</b> (Acrobat 5) oder <b>PDF/X-1a</b>'],
@@ -338,6 +357,7 @@ for item in ['A4 hochkant, genau 210 × 297 mm, ohne Beschnitt',
              'Adressfeld (mit Verrutsch-Bereich) ist weiss',
              'Textbereich ist ruhig, keine wechselnden Daten im Briefpapier',
              'Fusszeile liegt unterhalb des Textendes',
+             'Bereich der Seitenzahl unten rechts ist frei (oder die Seitenzahl im Planer ausgeschaltet)',
              'Nichts Wichtiges in den äussersten 5 mm',
              'PDF 1.4 oder PDF/X-1a, Schriften eingebettet oder in Pfaden, Hilfsebene ausgeblendet',
              'Datei ≤ 5 MB',
@@ -345,7 +365,7 @@ for item in ['A4 hochkant, genau 210 × 297 mm, ohne Beschnitt',
     s.append(Paragraph(item, bul, bulletText='☐'))
 
 s += [P('Werte für den Planer notieren', h2),
-      P('Diese Felder stellst du nach dem Upload unter Firmendaten ein. Dann «Musterrechnung als PDF» drücken und prüfen.'),
+      P('Diese Felder stellst du nach dem Hochladen unter Abrechnung → Einstellungen ein. Wähle dann <b>Musterrechnung (PDF)</b> und prüfe das Ergebnis.'),
       table([
           ['Feld im Planer', 'Vorschlag', 'Mein Wert'],
           ['Rand oben Seite 1', f'{V["text_top_s1"]} mm', ''],
@@ -353,8 +373,8 @@ s += [P('Werte für den Planer notieren', h2),
           ['Rand unten', f'{V["bottom"]} mm', ''],
           ['Rand links / rechts', f'{V["left"]} / {V["right"]} mm', ''],
           ['Adressfeld: Fenster', 'links oder rechts', ''],
-          ['Adressfeld: von links / von oben', f'{P["addressLeft"]} / {P["addressTop"]} mm (links)', ''],
-          ['Adressfeld: Breite / Höhe', f'{P["addressWidth"]} / {P["addressHeight"]} mm', ''],
+          ['Adressfeld: von links / von oben', f'{VALUES["addressLeft"]} / {VALUES["addressTop"]} mm (links)', ''],
+          ['Adressfeld: Breite / Höhe', f'{VALUES["addressWidth"]} / {VALUES["addressHeight"]} mm', ''],
           ['Schrift', 'Auswahl im Planer', ''],
       ], [60 * mm, 50 * mm, 60 * mm])]
 

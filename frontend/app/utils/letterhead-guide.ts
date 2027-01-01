@@ -3,4 +3,4 @@
  * The name carries the date, so a cached old copy is never served (Auftrag 36). Source: docs/briefpapier/;
  * tests/unit/letterhead-guide.test.ts keeps the copy in public/downloads/ the same.
  */
-export const LETTERHEAD_GUIDE_URL = '/downloads/briefpapier-anleitung-2026-11-23.pdf'
+export const LETTERHEAD_GUIDE_URL = '/downloads/briefpapier-anleitung-2027-01-01.pdf'

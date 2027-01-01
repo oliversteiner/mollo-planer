@@ -35,6 +35,7 @@ type LayoutKey = typeof keys[number]
 const layout = reactive<Record<LayoutKey, string>>(Object.fromEntries(keys.map(key => [key, ''])) as Record<LayoutKey, string>)
 const font = ref('dejavusans')
 const addressWindow = ref('left')
+const printPageNumber = ref(true)
 
 watch(frame, (current) => {
   if (current) {
@@ -43,6 +44,7 @@ watch(frame, (current) => {
     }
     font.value = current.font
     addressWindow.value = current.addressWindow
+    printPageNumber.value = current.printPageNumber
   }
 }, { immediate: true })
 
@@ -108,7 +110,8 @@ async function submitLayout(): Promise<void> {
       input: {
         layout: Object.fromEntries(keys.map(key => [key, Number(layout[key])])) as Record<LayoutKey, number>,
         font: font.value,
-        addressWindow: addressWindow.value
+        addressWindow: addressWindow.value,
+        printPageNumber: printPageNumber.value
       }
     }))
 
@@ -122,8 +125,23 @@ async function submitLayout(): Promise<void> {
   })
 }
 
+/**
+ * With a page number the text ends above its area (Auftrag 88). A saved margin from before that is too small is not
+ * changed, the field says so; while a new value is entered only the hint shows, the API checks when saving.
+ */
+const savedBottomTooSmall = computed(() => printPageNumber.value && frame.value !== null
+  && Number(layout.bottom) === frame.value.layout.bottom && frame.value.layout.bottom < frame.value.minBottomWithPageNumber)
+
 function layoutError(key: LayoutKey): string | undefined {
-  return errors.value[`layout.${key}`]
+  const error = errors.value[`layout.${key}`]
+
+  return error || key !== 'bottom' || !savedBottomTooSmall.value
+    ? error
+    : t('billing.letterhead.bottomTooSmall', { min: frame.value?.minBottomWithPageNumber })
+}
+
+function layoutHint(key: LayoutKey): string | undefined {
+  return key === 'bottom' && printPageNumber.value ? t('billing.letterhead.bottomHint', { min: frame.value?.minBottomWithPageNumber }) : undefined
 }
 
 function downloadSample(): void {
@@ -256,6 +274,7 @@ function downloadSample(): void {
             min="0"
             :name="key"
             :label="t(`billing.letterhead.fields.${key}`)"
+            :hint="layoutHint(key)"
             :error="layoutError(key)"
             required
           />
@@ -274,6 +293,12 @@ function downloadSample(): void {
           :items="fontItems"
           :label="t('billing.letterhead.font')"
           :error="errors.font"
+        />
+        <FormSwitch
+          v-model="printPageNumber"
+          name="printPageNumber"
+          :label="t('billing.letterhead.printPageNumber')"
+          :hint="t('billing.letterhead.printPageNumberHint')"
         />
         <PasswordConfirmField :step="layoutStep" />
         <div class="wa-cluster wa-gap-s">

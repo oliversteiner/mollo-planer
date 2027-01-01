@@ -3,6 +3,7 @@
 namespace Tests\Feature\GraphQL;
 
 use App\Core\Pdf\LetterheadRejected;
+use App\Core\Pdf\PageLayout;
 use App\Core\Pdf\PdfFonts;
 use App\Core\Pdf\PdfFrameSettings;
 use App\Models\BillingSetting;
@@ -10,6 +11,7 @@ use App\Models\Document;
 use App\Services\Billing\InvoicePdf;
 use App\Services\Billing\InvoiceSheet;
 use App\Services\DocumentPdf;
+use Dompdf\Dompdf;
 use Fpdf\Fpdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -304,6 +306,146 @@ class BillingLetterheadTest extends GraphQLTestCase
             ->assertJsonPath('errors.0.extensions.validation', fn (array $errors) => count($errors) === 1);
         $this->as('admin')->withSession(['auth.password_confirmed_at' => 0])->gql($mutation, ['input' => ['layout' => $layout, 'font' => 'dejavusans', 'addressWindow' => 'left']])
             ->assertJsonPath('errors.0.extensions.validation.password.0', __('graphql.password_confirmation_required'));
+    }
+
+    /**
+     * The page numbers of a PDF of the frame with their place: per page [text, left, right, baseline], in mm from the left
+     * and from the top. dompdf writes each text as "x y Td /F1 8.0 Tf [(UTF-16)] TJ".
+     *
+     * @return list<array{string, float, float, float}|null>
+     */
+    private static function pageNumbers(string $pdf): array
+    {
+        $metrics = (new Dompdf)->getFontMetrics();
+        $font = (string) $metrics->getFont('DejaVu Sans');
+        preg_match_all('/\n\d+ 0 obj\s*<<((?:(?!endobj).)*?)>>\s*stream\n(.*?)\nendstream/s', $pdf, $objects, PREG_SET_ORDER);
+        $pages = [];
+
+        foreach ($objects as [, $dictionary, $data]) {
+            if (! str_contains($dictionary, '/Subtype /Form')) {
+                continue;
+            }
+
+            $content = str_contains($dictionary, 'FlateDecode') ? (string) gzuncompress($data) : $data;
+            preg_match_all('/BT ([\d.]+) ([\d.]+) Td \/F\d+ 8\.0+ Tf\s+\[\((.*?)\)\] TJ ET/s', $content, $texts, PREG_SET_ORDER);
+            $found = null;
+
+            foreach ($texts as [, $x, $y, $raw]) {
+                $text = mb_convert_encoding(stripslashes($raw), 'UTF-8', 'UTF-16BE');
+
+                if (preg_match('/^(Seite|Page) \d+ (von|of) \d+$/', $text) === 1) {
+                    self::assertNull($found, 'A page has one page number, not two.');
+                    $left = (float) $x * 25.4 / 72;
+                    $found = [$text, $left, $left + $metrics->getTextWidth($text, $font, 8) * 25.4 / 72, 297 - (float) $y * 25.4 / 72];
+                }
+            }
+
+            $pages[] = $found;
+        }
+
+        return $pages;
+    }
+
+    public function test_the_page_number_lies_in_its_area_and_ends_at_the_right_margin(): void
+    {
+        $area = PageLayout::PAGE_NUMBER;
+
+        foreach ([20, 32.5] as $margin) {
+            (new PdfFrameSettings(layout: PageLayout::fromArray(['right' => $margin])))->save();
+            $numbers = self::pageNumbers(app(InvoicePdf::class)->renderSheet(InvoiceSheet::sample('de', 60, 3)));
+
+            $this->assertNull(array_pop($numbers), 'The payment part has none and does not count.');
+            $total = count($numbers);
+            $this->assertGreaterThanOrEqual(3, $total);
+
+            foreach ($numbers as $index => $number) {
+                $this->assertNotNull($number);
+                [$text, $left, $right, $baseline] = $number;
+                $this->assertSame('Seite '.($index + 1).' von '.$total, $text);
+                $this->assertEqualsWithDelta(210 - $margin, $right, 0.05, 'Flush right.');
+                $this->assertGreaterThanOrEqual(210 - $margin - $area['pageNumberWidth'], $left);
+                // 8 pt high capitals are 2.06 mm: half of them below the middle of the area.
+                $this->assertEqualsWithDelta(297 - $area['pageNumberBottom'] - $area['pageNumberHeight'] / 2 + 1.03, $baseline, 0.2);
+            }
+        }
+    }
+
+    public function test_the_area_is_wide_enough_in_every_font(): void
+    {
+        $metrics = (new Dompdf)->getFontMetrics();
+
+        foreach (PdfFonts::ALL as $name) {
+            $this->assertLessThan(PageLayout::PAGE_NUMBER['pageNumberWidth'], $metrics->getTextWidth('Seite 99 von 99', (string) $metrics->getFont($name), 8) * 25.4 / 72, $name);
+        }
+    }
+
+    public function test_one_letter_page_or_the_setting_off_means_no_page_number(): void
+    {
+        $this->upload($this->letterhead());
+        $document = Document::factory()->for($this->project)->create(['content' => str_repeat("Ein Absatz.\n\n", 150)]);
+        $short = Document::factory()->for($this->project)->create(['content' => 'Text']);
+        $invoice = fn (int $items): array => array_filter(self::pageNumbers(app(InvoicePdf::class)->renderSheet(InvoiceSheet::sample('de', $items, 1))));
+        $pdf = fn (Document $of): array => array_filter(self::pageNumbers(app(DocumentPdf::class)->render($of->fresh(), withLetterhead: true)));
+
+        $this->assertSame([], $invoice(2), 'No «Seite 1 von 1».');
+        $this->assertSame([], $pdf($short));
+        $this->assertNotSame([], $invoice(60));
+        $this->assertGreaterThanOrEqual(2, count($pdf($document)));
+        $this->assertEqualsWithDelta(190, array_values($pdf($document))[0][2], 0.05, 'In a document flush right too.');
+
+        PdfFrameSettings::load()->with(printPageNumber: false)->save();
+        $this->assertSame([], $invoice(60));
+        $this->assertSame([], $pdf($document));
+        $this->upload($this->letterhead(name: 'neu.pdf'));
+        $this->assertFalse(PdfFrameSettings::load()->printPageNumber, 'A new letterhead keeps the setting.');
+        $this->assertCount(1, array_filter(self::pageNumbers(app(DocumentPdf::class)->render($short->fresh()))), 'Without letterhead the own footer stays as it is.');
+    }
+
+    public function test_the_page_number_is_on_until_it_is_turned_off_and_stays_when_a_client_does_not_send_it(): void
+    {
+        DB::table('app_settings')->insert(['key' => PdfFrameSettings::KEY, 'value' => json_encode(['font' => 'dejavuserif']), 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertTrue(PdfFrameSettings::load()->printPageNumber, 'Installations from before have it on.');
+
+        $input = ['layout' => PageLayout::DEFAULTS, 'font' => 'dejavusans', 'addressWindow' => 'left'];
+        $save = fn (array $more) => $this->as('admin')->withSession(['auth.password_confirmed_at' => time()])
+            ->gql('mutation ($input: PdfFrameInput!) { updatePdfFrame(input: $input) { printPageNumber } }', ['input' => $input + $more])
+            ->assertJsonMissingPath('errors');
+
+        $save(['printPageNumber' => false])->assertJsonPath('data.updatePdfFrame.printPageNumber', false);
+        $save([])->assertJsonPath('data.updatePdfFrame.printPageNumber', false);
+        $this->as('admin')->gql('{ pdfFrame { printPageNumber } }')->assertJsonPath('data.pdfFrame.printPageNumber', false);
+        $save(['printPageNumber' => true])->assertJsonPath('data.updatePdfFrame.printPageNumber', true);
+    }
+
+    public function test_with_a_page_number_the_text_ends_above_it(): void
+    {
+        $save = fn (float $bottom, array $more = []) => $this->as('admin')->withSession(['auth.password_confirmed_at' => time()])
+            ->gql('mutation ($input: PdfFrameInput!) { updatePdfFrame(input: $input) { layout { bottom } } }', ['input' => [
+                'layout' => ['bottom' => $bottom] + PageLayout::DEFAULTS, 'font' => 'dejavusans', 'addressWindow' => 'left', ...$more,
+            ]]);
+
+        $this->assertSame(14.0, PageLayout::minBottom(true), 'The height of the area and its distance from the edge.');
+        $this->as('admin')->gql('{ pdfFrame { minBottomWithPageNumber } }')->assertJsonPath('data.pdfFrame.minBottomWithPageNumber', 14);
+
+        $this->assertSame(['input.layout.bottom' => [__('pdf.bottom_page_number', ['min' => 14])]], $save(13.5, ['printPageNumber' => true])->json('errors.0.extensions.validation'));
+        $save(13.5)->assertJsonPath('data.updatePdfFrame', null);
+        $save(14)->assertJsonPath('data.updatePdfFrame.layout.bottom', 14);
+
+        $save(5, ['printPageNumber' => false])->assertJsonPath('data.updatePdfFrame.layout.bottom', 5);
+        $save(6)->assertJsonPath('data.updatePdfFrame.layout.bottom', 6);
+        $save(4.5)->assertJsonPath('data.updatePdfFrame', null);
+        $save(6, ['printPageNumber' => true])->assertJsonPath('data.updatePdfFrame', null);
+        $this->assertFalse(PdfFrameSettings::load()->printPageNumber, 'Turning it on needs the margin too.');
+    }
+
+    public function test_a_smaller_margin_saved_before_stays_until_someone_changes_it(): void
+    {
+        PdfFrameSettings::load()->with(layout: PageLayout::fromArray(['bottom' => 8]))->save();
+
+        $this->as('admin')->gql('{ pdfFrame { printPageNumber layout { bottom } } }')
+            ->assertJsonPath('data.pdfFrame', ['printPageNumber' => true, 'layout' => ['bottom' => 8]]);
+        $this->assertNotSame([], array_filter(self::pageNumbers(app(InvoicePdf::class)->renderSheet(InvoiceSheet::sample('de', 60, 1)))), 'Invoices are still made.');
+        $this->assertSame(8.0, PdfFrameSettings::load()->layout->bottom);
     }
 
     public function test_the_sample_invoice_and_the_defaults(): void

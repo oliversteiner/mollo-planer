@@ -4,8 +4,8 @@ namespace App\Core\Pdf;
 
 /**
  * Layout of a letter in mm (Auftrag 39 F): margins of page 1 and of the following pages, and the address field in the
- * window of a C5 envelope. The defaults are the ones of the guide docs/briefpapier/ (values.json there; a test keeps
- * both the same).
+ * window of a C5 envelope. The defaults and the area of the page number are the ones of the guide docs/briefpapier/
+ * (values.json there; a test keeps both the same).
  */
 final readonly class PageLayout
 {
@@ -20,6 +20,23 @@ final readonly class PageLayout
         'addressWidth' => 75,
         'addressHeight' => 30,
     ];
+
+    /**
+     * The area at the bottom right that a letterhead leaves free for the page number (Auftrag 88), in mm: its size and
+     * the distance of its lower edge from the edge of the page. Its right edge is the right margin of the text. Fixed, so
+     * that the guide can promise it; wide enough for «Seite 99 von 99» in every font of PdfFonts.
+     */
+    public const PAGE_NUMBER = [
+        'pageNumberWidth' => 30,
+        'pageNumberHeight' => 6,
+        'pageNumberBottom' => 8,
+    ];
+
+    /** The least bottom margin: what a printer needs; with a page number the text ends above its area. */
+    public static function minBottom(bool $withPageNumber): float
+    {
+        return $withPageNumber ? self::PAGE_NUMBER['pageNumberBottom'] + self::PAGE_NUMBER['pageNumberHeight'] : 5;
+    }
 
     public function __construct(
         public float $topFirst = self::DEFAULTS['topFirst'],

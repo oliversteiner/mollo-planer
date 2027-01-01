@@ -27,7 +27,7 @@ final class DocumentPdf
 
     /**
      * The PDF as bytes. With the letterhead (Auftrag 39 F, only if one is uploaded): the layout of letters, no own
-     * header and footer (the letterhead has them).
+     * header and footer (the letterhead has them), the page number in the area the letterhead keeps free (Auftrag 88).
      */
     public function render(Document $document, bool $withLetterhead = false): string
     {
@@ -52,6 +52,7 @@ final class DocumentPdf
                 firstPageTop: $frame->layout->topFirst,
                 font: $frame->font,
                 letterhead: $letterhead,
+                letterPageNumber: $frame->printPageNumber ? $texts('page', ['current' => '{current}', 'total' => '{total}']) : null,
             ));
         }
 

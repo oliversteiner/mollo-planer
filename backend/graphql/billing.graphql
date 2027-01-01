@@ -259,6 +259,10 @@ type PdfFrame {
   fonts: [PdfFont!]!
   "Fenster des Couverts: left oder right"
   addressWindow: String!
+  "Seitenzahl unten rechts auf Rechnungen und Dokumenten mit Briefpapier, ab zwei Seiten (Vorgabe: ein)"
+  printPageNumber: Boolean!
+  "Kleinster unterer Rand in mm, solange die Seitenzahl gedruckt wird: Der Text endet über ihrem Bereich."
+  minBottomWithPageNumber: Float!
   "Vorgaben des Satzspiegels (Anleitung docs/briefpapier/)"
   defaults: PdfLayout!
 }
@@ -279,6 +283,8 @@ input PdfFrameInput @validator {
   layout: PdfLayoutInput!
   font: String!
   addressWindow: String!
+  "Fehlt die Angabe, bleibt die Einstellung."
+  printPageNumber: Boolean
 }
 
 extend type Project {

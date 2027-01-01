@@ -65,7 +65,7 @@ final class InvoicePdf implements InvoicePdfRenderer
             firstPageTop: $layout->topFirst,
             font: $frame->font,
             letterhead: $frame->usableLetterhead(),
-            pageLabel: $texts('page', ['current' => '{current}', 'total' => '{total}']),
+            letterPageNumber: $frame->printPageNumber ? $texts('page', ['current' => '{current}', 'total' => '{total}']) : null,
             watermark: $sheet->draft ? $texts('draft') : null,
             appendPages: [$this->paymentPage($sheet, $locale)],
         ));
