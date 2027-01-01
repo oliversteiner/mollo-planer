@@ -1027,6 +1027,20 @@
       "removeAvatar": "Remove avatar",
       "avatarTitle": "Remove the avatar of {name}?",
       "avatarDescription": "For example an unsuitable picture. They can upload a new one afterwards.",
+      "deactivated": "Deactivated",
+      "deactivatedSince": "since {date}",
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "description": "Login and access end at once. Data, assigned tasks and memberships stay. You can reactivate the person later.",
+        "confirm": "Deactivate",
+        "done": "{name} is deactivated."
+      },
+      "reactivate": {
+        "title": "Reactivate {name}?",
+        "description": "The person can log in again, with their password and their second factor. They set up revoked access again, for example for Claude.",
+        "confirm": "Reactivate",
+        "done": "{name} is reactivated."
+      },
       "deleteTitle": "Delete {name}?",
       "deleteDescription": "The account is deleted. Comments stay without a name, assigned tasks are then assigned to nobody.",
       "deleted": "{name} deleted.",
@@ -1610,7 +1624,7 @@
         },
         "deactivated_at": {
           "label": "Deactivated at",
-          "description": "When the account was deactivated (today only agents): accesses revoked, no access until it is reactivated. Empty for active accounts."
+          "description": "When the account was deactivated (person or agent): accesses revoked, no access until it is reactivated. Empty for active accounts."
         },
         "is_agent": {
           "label": "Agent account",

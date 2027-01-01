@@ -7,7 +7,7 @@ import { installElementInternals } from './support/element-internals'
 
 const { reset, users } = vi.hoisted(() => ({
   reset: vi.fn(),
-  users: [{ id: '2', name: 'Ben Müller', email: 'ben@example.ch', approved: true, createdAt: '2026-11-01T10:00:00Z', avatarUrl: null, twoFactorConfirmed: true, hasPasskey: false, role: { id: '3', key: 'mitglied', names: { de: 'Mitglied', en: 'Member' } } }]
+  users: [{ id: '2', name: 'Ben Müller', email: 'ben@example.ch', approved: true, isActive: true, createdAt: '2026-11-01T10:00:00Z', avatarUrl: null, twoFactorConfirmed: true, hasPasskey: false, role: { id: '3', key: 'mitglied', names: { de: 'Mitglied', en: 'Member' } } }]
 }))
 
 vi.mock('@vue/apollo-composable', () => ({

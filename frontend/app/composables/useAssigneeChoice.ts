@@ -7,6 +7,8 @@ interface Member {
   name: string
   avatarUrl?: string | null
   isAgent?: boolean
+  /** false: deactivated, gets no new task. */
+  isActive?: boolean
 }
 
 /**
@@ -14,9 +16,10 @@ interface Member {
  * members first and, for people who may manage the members, everybody else
  * below; choosing one of them takes the person into the project. Who may
  * only assign themselves (task.assignSelf without task.assign) sees only
- * themselves (docs/fix-m1-abnahme.md F3.9).
+ * themselves (docs/fix-m1-abnahme.md F3.9). A deactivated member is not offered (Auftrag 111), except on the task they
+ * have already (`current`).
  */
-export function useAssigneeChoice(members: () => readonly Member[], mayAssignOthers?: () => boolean) {
+export function useAssigneeChoice(members: () => readonly Member[], mayAssignOthers?: () => boolean, current?: () => string | null) {
   const { t } = useI18n()
   const toast = useToast()
   const { projectId, can } = useProject()
@@ -33,7 +36,7 @@ export function useAssigneeChoice(members: () => readonly Member[], mayAssignOth
   const groups = computed<PersonGroup[]>(() => {
     const people = onlySelf.value
       ? members().filter(member => member.id === viewer.value?.id)
-      : members()
+      : members().filter(member => member.isActive !== false || member.id === current?.())
     const own: PersonGroup = { label: t('task.assigneeGroups.members'), people: people.map(member => ({ ...member })) }
 
     if (onlySelf.value) {

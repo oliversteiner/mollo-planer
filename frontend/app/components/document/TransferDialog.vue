@@ -6,7 +6,7 @@ import { projectMembersQuery } from '~/graphql/task'
 
 /**
  * Hands a document to another member of the project (transferDocument). Only members can be chosen; the current
- * owner is not offered. The server checks the right.
+ * owner and deactivated members are not offered. The server checks the right.
  */
 const props = defineProps<{ open: boolean, projectId: string, documentId: string, ownerId: string | null }>()
 const emit = defineEmits<{ close: [] }>()
@@ -38,7 +38,7 @@ watch(() => props.open, (open) => {
 const groups = computed<PersonGroup[]>(() => [{
   people: (members.value?.project?.members ?? [])
     .map(member => member.user)
-    .filter(user => user.id !== props.ownerId)
+    .filter(user => user.id !== props.ownerId && user.isActive !== false)
     .sort((a, b) => a.name.localeCompare(b.name))
 }])
 
