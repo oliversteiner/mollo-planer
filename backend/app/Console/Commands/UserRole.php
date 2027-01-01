@@ -7,6 +7,7 @@ use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AccountChange;
 use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Illuminate\Console\Attributes\Description;
@@ -59,8 +60,16 @@ class UserRole extends Command implements PromptsForMissingInput
             return self::FAILURE;
         }
 
-        $user->role = $role;
-        $user->save();
+        // Checked again under the lock: the question may have been open for a while.
+        $changed = AccountChange::run(function () use ($user, $role): bool {
+            $user->refresh();
+
+            return $this->keepsTheRules($user, $role) && $user->fill(['role' => $role])->save();
+        });
+
+        if (! $changed) {
+            return self::FAILURE;
+        }
 
         $this->logIntervention($user, 'role', ['from' => $old->key, 'to' => $role->key]);
         $this->components->info(__('console.user_role.done', ['name' => $user->name, 'old' => $old->key, 'new' => $role->key]));

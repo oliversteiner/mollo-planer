@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Core\Identity\OAuthTokens;
 use App\Models\User;
 use App\Notifications\SecurityChange;
 use App\Support\McpTokens;
@@ -124,7 +125,7 @@ class UserSecurity
 
     /**
      * Ends what keeps the user signed in: the access tokens for Claude, the
-     * "remember me" logins (a new remember token, also on a lost device) and
+     * logins of applications (OAuth, counted as tokens too), the "remember me" logins (a new remember token, also on a lost device) and
      * the sessions. Sessions can only be ended when they are in the database;
      * otherwise `sessions` is null.
      *
@@ -133,7 +134,7 @@ class UserSecurity
     public function revokeAccess(User $user): array
     {
         $user->forceFill(['remember_token' => Str::random(60)])->save();
-        $tokens = McpTokens::revokeAll($user);
+        $tokens = McpTokens::revokeAll($user) + OAuthTokens::revokeAll($user->getKey());
         $sessions = null;
 
         if (config('session.driver') === 'database') {

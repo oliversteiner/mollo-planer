@@ -12,7 +12,7 @@ type Mutation @guard {
   updateUser(id: ID!, input: UpdateUserInput! @spread): User!
     @can(ability: "update", find: "id", injectArgs: true)
     @validator
-    @update
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateUser")
   "Entfernt 2FA-Gerät und Passkeys (zum Beispiel bei verlorenem Gerät). Beim nächsten Login wird ein neuer zweiter Faktor eingerichtet."
   resetUserTwoFactor(id: ID!): User!
     @can(ability: "update", find: "id")
@@ -25,10 +25,10 @@ type Mutation @guard {
   rejectUser(id: ID!): User!
     @can(ability: "reject", find: "id", model: "App\\Models\\User")
     @field(resolver: "App\\GraphQL\\Mutations\\RejectUser")
-  deleteUser(id: ID! @whereKey): User!
+  deleteUser(id: ID!): User!
     @can(ability: "delete", find: "id")
     @validator
-    @delete
+    @field(resolver: "App\\GraphQL\\Mutations\\DeleteUser")
   "Deaktiviert eine Person: Sitzungen, Zugänge und Reset-Links enden sofort, sie kommt nirgends mehr hinein. Daten, Mitgliedschaften, Passkeys und 2FA bleiben. Recht users.manage und frische Passwortbestätigung; nicht das eigene Konto (OWN_ACCOUNT), nicht die letzte aktive Person mit users.manage oder roles.manage (LAST_ADMIN), kein Agent (AGENT_ACCOUNT, dafür deactivateAgent)."
   deactivateUser(userId: ID!): User!
     @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")

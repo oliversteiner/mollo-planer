@@ -52,7 +52,13 @@ class UserDelete extends Command implements PromptsForMissingInput
             return self::FAILURE;
         }
 
-        $deletion->delete($user);
+        $refusal = $deletion->delete($user);
+
+        if ($refusal !== null) {
+            $this->components->error($refusal);
+
+            return self::FAILURE;
+        }
 
         $this->logIntervention($user, 'delete');
         $this->components->info(__('console.user_delete.done', ['name' => $user->name]));

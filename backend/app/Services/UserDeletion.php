@@ -6,13 +6,11 @@ use App\Core\Accounts\AccountHoldings;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Support\Rights;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\Tag;
-use Illuminate\Support\Facades\DB;
 
 /**
- * The rules for deleting an account, for the server console (app:user-delete). They are the ones of the mutation
- * deleteUser (UserPolicy::delete and the validator KeepsProjectHolders) minus "not yourself", because nobody acts here:
- * the last person with users.manage or roles.manage stays, and the app may keep an account through AccountHoldings.
+ * Deletes an account, for the mutation deleteUser and the server console (app:user-delete): the last person with users.manage or roles.manage stays, and the app may keep an account through AccountHoldings.
  * An agent account goes another way, so it is refused here.
  */
 class UserDeletion
@@ -65,11 +63,25 @@ class UserDeletion
     }
 
     /**
-     * Deletes the account like deleteUser does, in one transaction (database cascades and nulls; the observer removes
-     * the avatar and the tokens). The caller has asked refusal() before.
+     * Deletes the account in one transaction (database cascades and nulls; the observer removes the avatar and the
+     * tokens). The rules are checked again under the lock of AccountChange, whoever asked refusal() before.
+     *
+     * @param  User|null  $actor  null: the server console
+     * @return string|null why the account stays; null once it is gone
+     *
+     * @throws AuthorizationException the acting person lost the right meanwhile
      */
-    public function delete(User $user): void
+    public function delete(User $user, ?User $actor = null): ?string
     {
-        DB::transaction(fn () => $user->delete());
+        return AccountChange::run(function () use ($user): ?string {
+            $current = $user->fresh();
+            $refusal = $current === null ? null : $this->refusal($current);
+
+            if ($refusal === null) {
+                $current?->delete();
+            }
+
+            return $refusal;
+        }, $actor);
     }
 }

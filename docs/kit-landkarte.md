@@ -311,6 +311,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `GraphQL\Mutations\AiContextMutations` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\ApplyTemplateLabels` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\ApproveUser` | identity | approval and 2FA of accounts | `identity` module | `Models\User` | K6 |
+| `GraphQL\Mutations\UpdateUser` | core | changes an account; a new role under the lock of `AccountChange` (Auftrag 173) | `core` package | `Models\User`, `Rules\KeepsProjectHolders` | K6 |
 | `GraphQL\Mutations\UserDeactivationMutations` | core | deactivates and reactivates a person (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `GraphQL\Mutations\ArchiveProject` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\AssignTask` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -327,6 +328,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `GraphQL\Mutations\DeleteTask` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\DeleteTemplate` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\DeleteTodo` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
+| `GraphQL\Mutations\DeleteUser` | core | deletes an account through `Services\UserDeletion` (Auftrag 173) | `core` package | `Models\User` | K6 |
 | `GraphQL\Mutations\DeleteUserAvatar` | core | accounts, tokens, roles, settings | `core` package | `Models\User` | K6 |
 | `GraphQL\Mutations\DocumentMutations` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\DraftPlan` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
@@ -525,6 +527,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Rules\PostalCode` | app | billing (optional module) | billing module (later) | – | – |
 | `Rules\RichTextRule` | app | rule for domain content | – (stays in the planner) | – | – |
 | `Rules\SwissIban` | app | billing (optional module) | billing module (later) | – | – |
+| `Services\AccountChange` | core | the lock for changes that can cost the last active admin (Auftrag 173) | `core` package | `Models\User` | K6 |
 | `Services\AgentAccess` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
 | `Services\AiContexts` | app | domain service | – (stays in the planner) | – | – |
 | `Services\Billing\InvoicePdf` | app | billing (optional module) | billing module (later) | – | – |

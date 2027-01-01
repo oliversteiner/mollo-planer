@@ -17,6 +17,7 @@ use App\Services\UserDeactivation;
 use App\Support\McpTokens;
 use App\Support\Rights;
 use App\Support\StrongAuthentication;
+use Closure;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -285,34 +286,35 @@ class UserDeactivationTest extends GraphQLTestCase
     /** A token that a request at the moment of the deactivation left behind (the date is set, nothing is revoked). */
     public function test_an_oauth_token_that_is_left_opens_nothing_and_does_not_come_back(): void
     {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $private);
-        config(['passport.private_key' => $private, 'passport.public_key' => openssl_pkey_get_details($key)['key'], 'app.frontend_url' => 'https://planer.test']);
         $user = $this->person();
-        $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('App', ['https://app.example/callback'], false);
-        $verifier = str_repeat('a-verifier-', 5);
-        $session = [StrongAuthentication::SESSION_KEY => (string) $user->id];
-        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
-        $this->withSession($session)->actingAs($user)->get('/oauth/authorize?'.http_build_query(['client_id' => $client->getKey(), 'redirect_uri' => 'https://app.example/callback', 'response_type' => 'code', 'scope' => 'openid profile', 'state' => 'xyz', 'code_challenge' => $challenge, 'code_challenge_method' => 'S256']))->assertRedirect();
-        $token = $this->getJson('/oauth/consent')->json('authToken');
-        parse_str((string) parse_url($this->postJson('/oauth/consent/approve', ['auth_token' => $token])->json('redirect'), PHP_URL_QUERY), $query);
-        $tokens = $this->postJson('/oauth/token', ['grant_type' => 'authorization_code', 'client_id' => $client->getKey(), 'redirect_uri' => 'https://app.example/callback', 'code' => $query['code'], 'code_verifier' => $verifier])->assertOk();
-        $refresh = ['grant_type' => 'refresh_token', 'client_id' => $client->getKey(), 'refresh_token' => $tokens->json('refresh_token')];
-        $info = function () use ($tokens): TestResponse {
-            Auth::forgetGuards();
-
-            return $this->withToken($tokens->json('access_token'))->getJson('/oauth/userinfo');
-        };
+        [$info, $refresh] = $this->signedInToAnApplication($user);
 
         $info()->assertOk()->assertJsonPath('sub', (string) $user->id);
 
         $user->forceFill(['deactivated_at' => now()])->save();
         $info()->assertUnauthorized();
-        $this->postJson('/oauth/token', $refresh)->assertStatus(400)->assertJsonMissingPath('access_token');
+        $refresh()->assertStatus(400)->assertJsonMissingPath('access_token');
 
         app(UserDeactivation::class)->reactivate($user->fresh());
         $info()->assertUnauthorized();
-        $this->postJson('/oauth/token', $refresh)->assertStatus(400);
+        $refresh()->assertStatus(400);
+    }
+
+    /** Auftrag 173 C: whoever holds a lost device is out of the applications too. */
+    public function test_an_admin_who_resets_the_second_factor_ends_the_oauth_logins_of_this_person(): void
+    {
+        $user = $this->person();
+        [$info, $refresh] = $this->signedInToAnApplication($user);
+        $info()->assertOk()->assertJsonPath('sub', (string) $user->id);
+
+        // The request of the application made its guard the default.
+        Auth::forgetGuards();
+        Auth::shouldUse('web');
+        $this->withoutToken()->confirmed('admin')->gql('mutation ($id: ID!) { resetUserTwoFactor(id: $id) { id } }', ['id' => $user->id])
+            ->assertJsonPath('data.resetUserTwoFactor.id', (string) $user->id);
+
+        $info()->assertUnauthorized();
+        $refresh()->assertStatus(400)->assertJsonMissingPath('access_token');
     }
 
     public function test_a_deactivated_person_gets_no_new_project_and_the_refusal_names_no_stranger(): void
@@ -475,6 +477,34 @@ class UserDeactivationTest extends GraphQLTestCase
         $this->assertFalse($find('owner')['isActive']);
         $this->assertNull($find('owner')['deactivatedAt']);
         $this->assertNotNull($find('admin')['deactivatedAt']);
+    }
+
+    /**
+     * Signs the person in to an application through the OAuth server.
+     *
+     * @return array{Closure(): TestResponse, Closure(): TestResponse} asks who it is with the access token; uses the refresh token
+     */
+    private function signedInToAnApplication(User $user): array
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $private);
+        config(['passport.private_key' => $private, 'passport.public_key' => openssl_pkey_get_details($key)['key'], 'app.frontend_url' => 'https://planer.test']);
+        $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('App', ['https://app.example/callback'], false);
+        $verifier = str_repeat('a-verifier-', 5);
+        $session = [StrongAuthentication::SESSION_KEY => (string) $user->id];
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+        $this->withSession($session)->actingAs($user)->get('/oauth/authorize?'.http_build_query(['client_id' => $client->getKey(), 'redirect_uri' => 'https://app.example/callback', 'response_type' => 'code', 'scope' => 'openid profile', 'state' => 'xyz', 'code_challenge' => $challenge, 'code_challenge_method' => 'S256']))->assertRedirect();
+        $token = $this->getJson('/oauth/consent')->json('authToken');
+        parse_str((string) parse_url($this->postJson('/oauth/consent/approve', ['auth_token' => $token])->json('redirect'), PHP_URL_QUERY), $query);
+        $tokens = $this->postJson('/oauth/token', ['grant_type' => 'authorization_code', 'client_id' => $client->getKey(), 'redirect_uri' => 'https://app.example/callback', 'code' => $query['code'], 'code_verifier' => $verifier])->assertOk();
+        $info = function () use ($tokens): TestResponse {
+            Auth::forgetGuards();
+
+            return $this->withToken($tokens->json('access_token'))->getJson('/oauth/userinfo');
+        };
+        $refresh = fn (): TestResponse => $this->postJson('/oauth/token', ['grant_type' => 'refresh_token', 'client_id' => $client->getKey(), 'refresh_token' => $tokens->json('refresh_token')]);
+
+        return [$info, $refresh];
     }
 
     /** @return array{User, string} */

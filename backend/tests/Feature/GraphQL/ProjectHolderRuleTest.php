@@ -5,6 +5,7 @@ namespace Tests\Feature\GraphQL;
 use App\Enums\ProjectRole;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\ProjectHolders;
 
 /**
  * Every project keeps a member who may delete it, also when an admin acts
@@ -78,5 +79,39 @@ class ProjectHolderRuleTest extends GraphQLTestCase
             ->assertJsonMissingPath('errors');
 
         $this->assertNull(User::find($this->users['manager']->id));
+    }
+
+    /** Auftrag 173 B: a deactivated owner can look after nothing, so the active one is the last. */
+    public function test_a_deactivated_owner_does_not_count_as_the_one_who_is_left(): void
+    {
+        [$owner, $manager] = [$this->users['owner'], $this->users['manager']];
+        $role = ['role_id' => $this->projectRole(ProjectRole::OWNER)->id];
+        $this->project->members()->updateExistingPivot($manager->id, $role);
+        $this->second->members()->attach($manager->id, $role);
+        $manager->forceFill(['deactivated_at' => now()])->save();
+
+        $this->assertSame(1, ProjectHolders::count($this->project));
+        $this->as('admin')->gql('mutation ($p: ID!, $u: ID!) { setProjectMember(projectId: $p, userId: $u, role: "member") { id } }', ['p' => $this->project->id, 'u' => $owner->id])
+            ->assertGraphQLValidationKeys(['role']);
+        $this->as('admin')->gql(self::UPDATE_USER, ['id' => $owner->id, 'role' => 'lesend'])->assertGraphQLValidationKeys(['input.role']);
+        $this->as('admin')->gql(self::DELETE_USER, ['id' => $owner->id])->assertGraphQLValidationKeys(['id']);
+
+        // Reactivated, the other one counts again.
+        $manager->forceFill(['deactivated_at' => null])->save();
+        $this->as('admin')->gql(self::DELETE_USER, ['id' => $owner->id])->assertJsonMissingPath('errors');
+        $this->assertSame(1, ProjectHolders::count($this->project));
+    }
+
+    public function test_a_project_with_only_a_deactivated_owner_has_no_holder_and_does_not_lose_the_person(): void
+    {
+        $owner = $this->users['owner'];
+        $this->assertContains($this->second->id, ProjectHolders::heldProjectIds());
+
+        $owner->forceFill(['deactivated_at' => now()])->save();
+
+        $this->assertNotContains($this->second->id, ProjectHolders::heldProjectIds());
+        $this->assertSame(0, ProjectHolders::count($this->second));
+        // Whoever is left alone in a project is not deleted unnoticed: an active person takes over first.
+        $this->as('admin')->gql(self::DELETE_USER, ['id' => $owner->id])->assertGraphQLValidationKeys(['id']);
     }
 }

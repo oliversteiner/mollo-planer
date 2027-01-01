@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Core\Identity\OAuthTokens;
 use App\GraphQL\Errors\AccountRefusal;
-use App\Models\Role;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Support\Rights;
@@ -32,22 +31,19 @@ class UserDeactivation
      */
     public function deactivate(User $user, ?User $actor = null): array
     {
-        return DB::transaction(function () use ($user, $actor): array {
-            // One at a time: two admins who deactivate each other at the same moment must not both succeed.
-            Role::query()->where('scope', Role::SCOPE_SYSTEM)->orderBy('id')->lockForUpdate()->pluck('id');
+        return AccountChange::run(function () use ($user, $actor): array {
             $user->refresh();
             $this->assertAllowed($user, $actor);
 
             $user->forceFill(['deactivated_at' => $user->deactivated_at ?? now()])->save();
             $ended = $this->security->revokeAccess($user);
-            $ended['tokens'] += OAuthTokens::revokeAll($user->getKey());
             // Reset links and invitations share one table.
             Password::deleteToken($user);
 
             $this->log('Person deactivated.', $user, $actor, ['revoked_accesses' => $ended['tokens'], 'ended_sessions' => $ended['sessions']]);
 
             return $ended;
-        });
+        }, $actor);
     }
 
     /**

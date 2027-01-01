@@ -106,6 +106,7 @@ use App\Policies\UserPolicy;
 use App\Providers\FortifyServiceProvider;
 use App\Rules\FontAwesomeIconRule;
 use App\Rules\NoAgentIdentifier;
+use App\Services\AccountChange;
 use App\Services\AgentAccess;
 use App\Services\RoleAdministration;
 use App\Services\UserAvatar;
@@ -260,6 +261,7 @@ return [
     FortifyServiceProvider::class,
     FontAwesomeIconRule::class,
     NoAgentIdentifier::class,
+    AccountChange::class,
     AgentAccess::class,
     RoleAdministration::class,
     UserAvatar::class,
