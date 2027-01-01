@@ -9,7 +9,7 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
 /**
  * Idea.viewerCanUpdate: only the author changes an idea. viewerCanAdopt, viewerCanDiscard: proposals (Auftrag 83).
- * viewerCanArchive: archive and bring back; viewerCanMarkImplemented: an open proposal only its recipient (Auftrag 110).
+ * viewerCanArchive: archive and bring back; viewerCanMarkImplemented: an open or discarded proposal only its recipient (Auftrag 110).
  */
 class IdeaViewerCan
 {

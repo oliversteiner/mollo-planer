@@ -118,7 +118,7 @@ class UpdateIdeaToolsTest extends McpTestCase
         $this->assertSame(['PR #13', '2026-12-14', []], [$read['implemented_ref'], $read['implemented_at'], $read['todos']]);
     }
 
-    public function test_the_author_does_not_mark_an_open_proposal_as_implemented(): void
+    public function test_the_author_does_not_mark_a_proposal_as_implemented_before_it_is_adopted(): void
     {
         $recipient = User::factory()->create();
         $idea = $this->idea(['title' => 'Alt', 'addressed_to_user_id' => $recipient->id, 'kind' => 'project']);
@@ -129,6 +129,12 @@ class UpdateIdeaToolsTest extends McpTestCase
             $this->assertStringContainsString(__('ideas.implemented_by_recipient'), $result['content'][0]['text']);
         }
         $this->assertSame(['Alt', 'open', null], [$idea->fresh()->title, $idea->fresh()->status->value, $idea->fresh()->implemented_ref]);
+
+        // Discarding it first is no way around the recipient.
+        $idea->forceFill(['status' => 'discarded', 'discarded_at' => now()])->save();
+        $result = $this->callTool('update_idea', ['id' => (string) $idea->id, 'implemented_by' => 'PR #12']);
+        $this->assertStringContainsString(__('ideas.implemented_by_recipient'), $result['content'][0]['text']);
+        $this->assertSame(['discarded', null], [$idea->fresh()->status->value, $idea->fresh()->implemented_ref]);
 
         $idea->forceFill(['status' => 'adopted', 'adopted_at' => now()])->save();
         $this->assertSame('PR #12', $this->data($this->callTool('update_idea', ['id' => (string) $idea->id, 'implemented_by' => 'PR #12']))['idea']['implemented_ref']);

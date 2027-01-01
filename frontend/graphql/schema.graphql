@@ -531,7 +531,7 @@ type Idea {
  viewerCanArchive: Boolean!
  "Darf die angemeldete Person den Vorschlag verwerfen (Empfänger oder Autorin, solange er offen ist)?"
  viewerCanDiscard: Boolean!
- "Darf die angemeldete Person die Idee als umgesetzt markieren? Einen offenen Vorschlag nur, wer ihn erhalten hat."
+ "Darf die angemeldete Person die Idee als umgesetzt markieren? Einen offenen oder verworfenen Vorschlag nur, wer ihn erhalten hat."
  viewerCanMarkImplemented: Boolean!
  "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
  viewerCanUpdate: Boolean!
@@ -1085,7 +1085,7 @@ type Mutation {
  ): ImportResult!
  "Stellt aus: Nummer, Einfrieren, PDF speichern. Endgültig. Ohne issueDate gilt heute. Fehlercodes: SENDER_INCOMPLETE (missingFields), MILESTONE_NOT_BILLABLE, INVOICE_WRONG_STATUS."
  issueInvoice(id: ID!, issueDate: Date): Invoice!
- "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee. Einen offenen Vorschlag markiert nur, wer ihn erhalten hat."
+ "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee. Einen offenen oder verworfenen Vorschlag markiert nur, wer ihn erhalten hat."
  markIdeaImplemented(
  id: ID!
  implementedAt: Date

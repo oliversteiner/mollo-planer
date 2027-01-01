@@ -11,6 +11,7 @@ use App\Services\IdeaProposals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Feature\GraphQL\GraphQLTestCase;
 
 /**
@@ -199,9 +200,11 @@ class IdeaArchiveTest extends GraphQLTestCase
             ->assertJsonPath('data.markIdeaImplemented', ['implementedRef' => 'Auftrag 90', 'implementedAt' => '2026-12-15']);
     }
 
-    public function test_an_open_proposal_is_marked_as_implemented_only_by_its_recipient(): void
+    #[TestWith([IdeaState::OPEN])]
+    #[TestWith([IdeaState::DISCARDED])]
+    public function test_until_it_is_adopted_only_its_recipient_marks_a_proposal_as_implemented(IdeaState $status): void
     {
-        $proposal = $this->idea('member', ['addressed_to_user_id' => $this->users['manager']->id, 'kind' => 'project', 'project_id' => $this->project->id, 'visible_to_project' => true]);
+        $proposal = $this->idea('member', ['addressed_to_user_id' => $this->users['manager']->id, 'kind' => 'project', 'project_id' => $this->project->id, 'visible_to_project' => true, 'status' => $status]);
         $mark = fn (string $as) => $this->as($as)->gql(self::MARK, ['id' => $proposal->id, 'ref' => 'Auftrag 90']);
         $may = fn (string $as) => $this->as($as)->gql('query ($id: ID!) { idea(id: $id) { viewerCanMarkImplemented } }', ['id' => $proposal->id])->json('data.idea.viewerCanMarkImplemented');
 
@@ -213,9 +216,9 @@ class IdeaArchiveTest extends GraphQLTestCase
         $this->assertFalse($may('owner'));
         $this->assertUnauthorized($mark('owner'));
         $this->assertUnauthorized($mark('stranger'));
-        $this->assertSame([IdeaState::OPEN, null, null], [$proposal->fresh()->status, $proposal->fresh()->archived_at, $proposal->fresh()->implemented_ref]);
+        $this->assertSame([$status, null, null], [$proposal->fresh()->status, $proposal->fresh()->archived_at, $proposal->fresh()->implemented_ref]);
 
-        // In the archive it is still open.
+        // The archive changes nothing about it.
         $this->archive('member', $proposal)->assertJsonMissingPath('errors');
         $mark('member')->assertJsonPath('data.markIdeaImplemented', null);
 

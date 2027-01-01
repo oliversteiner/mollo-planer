@@ -57,8 +57,8 @@ class IdeaPolicy
     }
 
     /**
-     * markIdeaImplemented (Auftrag 110): as archive. It also adopts the idea, so an open proposal is marked only by the
-     * person it is addressed to; the author and admins see its state.
+     * markIdeaImplemented (Auftrag 110): as archive. It also adopts the idea, so until a proposal is adopted, only the
+     * person it is addressed to marks it, a discarded one too; the author and admins see its state.
      */
     public function markImplemented(User $user, Idea $idea): Response
     {
@@ -66,7 +66,7 @@ class IdeaPolicy
             return Response::deny();
         }
 
-        return ! $idea->isProposal() || ! $idea->isOpen() || $this->isRecipient($user, $idea)
+        return ! $idea->isProposal() || $idea->status === IdeaState::ADOPTED || $this->isRecipient($user, $idea)
             ? Response::allow()
             : Response::deny(__('ideas.implemented_by_recipient'));
     }

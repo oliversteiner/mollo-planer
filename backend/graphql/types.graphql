@@ -687,7 +687,7 @@ type Idea {
   implementedAt: Date @rename(attribute: "implemented_at")
   "Darf die angemeldete Person die Idee archivieren und wiederherstellen?"
   viewerCanArchive: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@archive")
-  "Darf die angemeldete Person die Idee als umgesetzt markieren? Einen offenen Vorschlag nur, wer ihn erhalten hat."
+  "Darf die angemeldete Person die Idee als umgesetzt markieren? Einen offenen oder verworfenen Vorschlag nur, wer ihn erhalten hat."
   viewerCanMarkImplemented: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@markImplemented")
   "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
   viewerCanUpdate: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@update")

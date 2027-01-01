@@ -255,7 +255,7 @@ type Mutation @guard {
   unarchiveIdea(id: ID!): Idea!
     @can(ability: "archive", find: "id", model: "App\\Models\\Idea")
     @field(resolver: "App\\GraphQL\\Mutations\\IdeaMutations@unarchive")
-  "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee. Einen offenen Vorschlag markiert nur, wer ihn erhalten hat."
+  "Eine Idee, die ausserhalb des Planers umgesetzt wurde: angenommen und archiviert. Es braucht einen Verweis oder ein ToDo der Idee. Einen offenen oder verworfenen Vorschlag markiert nur, wer ihn erhalten hat."
   markIdeaImplemented(
     id: ID!
     "Womit: freier Verweis oder Adresse. Fehlt die Angabe, bleibt der bisherige."
