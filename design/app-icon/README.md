@@ -1,6 +1,6 @@
 # App-Icon Mollo Planer (Auftrag 104)
 
-> **Replaced on 2026-12-28 (task 168, approved by Oliver):** the icon now shows a timeline on the clipboard instead of the kanban board. The files in `web/` and `apple/` come from the App Icon Generator (`src/icons.rs`, ramp `v2-slate-violet`, symbol from `mollo-icons`, `planer/originals/`). The text below describes the first version; do **not** run `build_final.py`, it would overwrite the new files with the old drawing.
+> **Replaced on 2026-12-28 (task 168, approved by Oliver):** the icon now shows a timeline on the clipboard instead of the kanban board. The files in `web/` and `apple/` come from the App Icon Generator (`src/icons.rs`, ramp `v2-slate-violet`, symbol from `mollo-icons`, `planer/originals/`). The text below describes the first version. `build_final.py` no longer writes these files, it only builds the preview sheet from them.
 
 **Historisch (erste Fassung, ersetzt am 28.12.2026):** gewählte Gestaltung, Entscheid Oliver 14.12.2026:
 
@@ -70,7 +70,7 @@ Die Dateien in `design/app-icon/apple/` sind Quellen für spätere native Apps (
 
 | Datei (`design/app-icon/apple/`) | Grösse / Format | Hinweis |
 |---|---|---|
-| `symbol-plantafel-1024.svg` | SVG 1024 × 1024 (transparent) | Reine Vektorquelle ohne Masken (`#12141A`), direkt verwendbar in Apple Icon Composer (`.icon`) für künftige macOS-/iOS-Liquid-Glass-Ebenen |
+| `symbol-own-1024.svg` | SVG 1024 × 1024 (transparent) | Reine Vektorquelle ohne Masken (`#12141A`), direkt verwendbar in Apple Icon Composer (`.icon`) für künftige macOS-/iOS-Liquid-Glass-Ebenen |
 | `AppIcon-macOS-1024.png` | PNG 1024 × 1024 RGBA | macOS-Superellipse (`n = 5`, 824 px auf 1024, Rand 100 px, Schatten 35 %, Unschärfe 12 px, +10 px nach unten — wie Glyph Atelier). Kleinere Grössen (16–512 px) bei Bedarf aus dieser Datei per Lanczos verkleinern |
 | `AppIcon-iOS-1024-light.png` | PNG 1024 × 1024 RGB (ohne Alpha) | iOS 18+ Standard (Hell), Plantafel `#12141A` auf V2 Schiefer-Violett |
 | `AppIcon-iOS-1024-dark.png` | PNG 1024 × 1024 RGB (ohne Alpha) | iOS 18+ Dunkel, helle Plantafel `#ECEAF6` auf tiefem Nacht-Schiefer-Violett |
@@ -95,7 +95,7 @@ PYTHONDONTWRITEBYTECODE=1 ~/.venvs/app-icon/bin/python design/app-icon/render_pr
   --banderole "/pfad/zu/Banderole/AppIcon-macOS-512.png" \
   --glyph "/pfad/zu/GlyphAtelier/AppIcon-macOS-512.png"
 
-# 4. Finalen Web- und Apple-Dateisatz (Teil B) sowie Abschluss-Vorschau erzeugen
+# 4. Abschluss-Vorschau aus den vorhandenen Web- und Apple-Dateien erzeugen
 PYTHONDONTWRITEBYTECODE=1 ~/.venvs/app-icon/bin/python design/app-icon/build_final.py \
   --banderole "/pfad/zu/Banderole/AppIcon-macOS-512.png" \
   --glyph "/pfad/zu/GlyphAtelier/AppIcon-macOS-512.png"
