@@ -162,7 +162,7 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
 - **Warum:** Ein Cache gehört dem Repository und kann von anderen Branches und von Pull Requests gelesen werden, die auf diesen Branch zielen; ein
   Artefakt lässt sich herunterladen. So käme lizenziertes Material an Stellen, die das Secret `PRO_ASSETS_TOKEN` nie hätten.
 - **Wie stattdessen:** Die Symbole von Font Awesome Pro gehören gar nicht in den Build. Sie liegen nur auf dem Server (nächster Abschnitt).
-  `npm run icons:check-build` prüft nach dem Build, dass keine Pro-Datei darin ist.
+  `npm run icons:check-build` prüft nach dem Build, dass keine Pro-Datei darin ist, in der CI und im Deploy (dort bricht er vor dem Hochladen ab).
 - **Der Wächter** (`npm run icons:check`, Test `no-pro-assets`) prüft das Repository, nicht den Cache: Beim Ändern eines Workflows darauf achten, dass
   `frontend/vendor/` in keinem Cache-Pfad und in keinem Artefakt vorkommt. Auch `setup-node` mit `cache: npm` speichert `~/.npm` und damit das Tarball von
   Web Awesome Pro (`npm run webawesome:fetch` legt es dort ab): in den Frontend-Jobs darum **kein** `cache: npm`.
@@ -170,7 +170,7 @@ im Actions-Cache (`actions/cache`) und **nie** in einem Artefakt (`actions/uploa
 
 ### Font Awesome Pro
 
-Jeder Build zeigt Font Awesome Free. Wer eine Lizenz für Font Awesome Pro hat, legt die Symbole **einmal je Umgebung** auf den Server und wählt sie dann in der App. Der Deploy fasst den Ordner nicht an (`deploy.sh` nimmt `/icons-pro/` von `rsync --delete` aus), er bleibt also bei jedem Deploy liegen.
+Jeder Build zeigt Font Awesome Free. Wer eine Lizenz für Font Awesome Pro hat, kopiert den Ordner mit den Symbolen **einmal je Umgebung von Hand** auf den Server und wählt Pro dann als Admin in den App-Einstellungen; bis dahin zeigt die App die freien Symbole. Einen Schritt im Deploy gibt es dafür nicht. Der Deploy fasst den Ordner nicht an (`deploy.sh` nimmt `/icons-pro/` von `rsync --delete` aus), er bleibt also bei jedem Deploy liegen.
 
 1. **Lokal**, im Ordner `frontend/`, die Symbole holen (mit deiner Anmeldung bei GitHub, das Skript prüft Commit und Version):
    ```bash
