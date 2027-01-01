@@ -2,7 +2,6 @@
 
 namespace App\Assistant;
 
-use App\Core\LocaleCode;
 use App\Core\Rights\CoreRight;
 use App\Enums\Right;
 use App\Models\Template;
@@ -159,7 +158,7 @@ class DraftProcessor
     {
         $viewer = $request->viewer;
         $project = $request->project;
-        $locale = $project !== null ? $project->locale : (PlanLocales::has((string) ($plan['project']['locale'] ?? '')) ? $plan['project']['locale'] : LocaleCode::default()->value);
+        $locale = $project !== null ? $project->locale : (PlanLocales::has((string) ($plan['project']['locale'] ?? '')) ? $plan['project']['locale'] : $this->interfaceLocale($request));
 
         $existing = $project !== null ? $this->export->document($project) : null;
         $this->labelLocale = $locale;
@@ -235,6 +234,15 @@ class DraftProcessor
             'project' => $projectBlock,
             'milestones' => $milestones,
         ];
+    }
+
+    /**
+     * A new project whose draft names no language gets that of the interface (Auftrag 170); planer-v2 knows fewer
+     * languages than the interface, the others get English.
+     */
+    private function interfaceLocale(AssistantRequest $request): string
+    {
+        return PlanLocales::has($request->locale) ? $request->locale : 'en';
     }
 
     /**

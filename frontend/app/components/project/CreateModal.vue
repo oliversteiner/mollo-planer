@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { isEmptyDocument } from '~/utils/rich-text'
 import { useMutation, useQuery } from '@vue/apollo-composable'
-import type { PlanLocale } from '~/utils/plan-locale'
+import { type PlanLocale, suggestPlanLocale } from '~/utils/plan-locale'
 import { appSettingsQuery } from '~/graphql/admin'
 import { templatesQuery } from '~/graphql/labels'
 import { createProjectMutation } from '~/graphql/projects'
@@ -15,7 +15,7 @@ import { nameFallbacks, outlineSize } from '~/utils/labels'
  */
 const open = defineModel<boolean>('open', { default: false })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const { errors, pending, run } = useGraphqlForm()
 
@@ -27,7 +27,7 @@ function startFromFile(): void {
   fromFile.value = true
 }
 
-const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: PlanLocale, templateId: string }>({ name: '', description: null, icon: null, locale: 'DE', templateId: 'none' })
+const state = reactive<{ name: string, description: Record<string, unknown> | null, icon: string | null, locale: PlanLocale, templateId: string }>({ name: '', description: null, icon: null, locale: suggestPlanLocale(locale.value), templateId: 'none' })
 
 interface NewMember {
   userId: string
@@ -136,7 +136,7 @@ async function onFileImported(projectId: string): Promise<void> {
 
 watch(open, (isOpen) => {
   if (isOpen) {
-    Object.assign(state, { name: '', description: null, icon: null, locale: 'DE', templateId: 'none' })
+    Object.assign(state, { name: '', description: null, icon: null, locale: suggestPlanLocale(locale.value), templateId: 'none' })
     members.value = []
     resetPerson()
     errors.value = {}
