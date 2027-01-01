@@ -2,10 +2,30 @@ import { computed } from 'vue'
 
 export type ViewMode = 'full' | 'calm' | 'focus'
 
-/** What "focus" shows: a kind (task, todo, later documents) and its id. */
+/** What "focus" shows: a kind the app knows (in the planner task, todo, document) and its id. */
 export interface FocusTarget {
   kind: string
   id: string
+}
+
+/** How the address names an element in focus. A kind without this is a page of its own: `?focus=1` is enough. */
+export interface FocusQuery {
+  /** The parameter with the id. */
+  query: string
+  /** The parameter stays when the focus is left, because the element is open in the normal view too. */
+  stays: boolean
+}
+
+/** The kinds of this app instance with their parameter. */
+function focusQueries(): Record<string, FocusQuery> {
+  const holder = useNuxtApp() as unknown as { $focusQueries?: Record<string, FocusQuery> }
+
+  return holder.$focusQueries ??= {}
+}
+
+/** Registers the parameter of a kind, in a plugin of the app. */
+export function registerFocusTarget(kind: string, query: FocusQuery): void {
+  focusQueries()[kind] = query
 }
 
 /** The calm mode survives the page: a cookie for a year (docs/zen-modus.md §4.1). */
@@ -21,6 +41,7 @@ export function parseStoredMode(value: unknown): 'full' | 'calm' {
 export function useViewMode() {
   const route = useRoute()
   const router = useRouter()
+  const targets = focusQueries()
   const stored = useCookie<string>('view_mode', { default: () => 'full', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', path: '/' })
 
   const calm = computed(() => parseStoredMode(stored.value) === 'calm')
@@ -40,10 +61,10 @@ export function useViewMode() {
   async function enterFocus(target?: FocusTarget): Promise<void> {
     const query: Record<string, string> = { ...(route.query as Record<string, string>), focus: '1' }
 
-    if (target?.kind === 'task') {
-      query.task = target.id
-    } else if (target?.kind === 'todo') {
-      query.todo = target.id
+    const parameter = target && targets[target.kind]?.query
+
+    if (target && parameter) {
+      query[parameter] = target.id
     }
 
     await router.push({ path: route.path, query })
@@ -51,7 +72,8 @@ export function useViewMode() {
 
   /** Back to the stored mode: removes `?focus=1` (the history entry of the focus is replaced, not piled up). */
   async function leaveFocus(): Promise<void> {
-    const { focus: _focus, todo: _todo, ...query } = route.query
+    const gone = ['focus', ...Object.values(targets).filter(target => !target.stays).map(target => target.query)]
+    const query = Object.fromEntries(Object.entries(route.query).filter(([name]) => !gone.includes(name)))
 
     await router.replace({ path: route.path, query })
   }

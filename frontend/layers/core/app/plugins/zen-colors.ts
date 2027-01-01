@@ -1,4 +1,4 @@
-import { paletteVariables } from '~/utils/steingarten'
+import { paletteVariables } from '../utils/steingarten'
 
 /**
  * Puts the colours of "Steingarten" on <html> as `--zen-*` (inline style) while a zen view is on, and takes them off

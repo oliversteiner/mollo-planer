@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MOODS, conformance, contrastRatio, ramp, toneKey } from '~/utils/steingarten'
+import { MOODS, conformance, contrastRatio, ramp, toneKey } from '../../utils/steingarten'
 
 /**
  * "Stimmung" (docs/zen-modus.md §4.6): a panel from the right (from below on the phone) with sliders for brightness

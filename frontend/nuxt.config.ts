@@ -59,7 +59,7 @@ export default defineNuxtConfig({
   },
 
   // Web Awesome (theme, native styles, utilities), then the own styles.
-  css: ['~/assets/css/webawesome.css', '~/assets/css/base.css', '~/assets/css/rich-text.css', '~/assets/css/animations.css', '~/assets/css/status.css', '~/assets/css/zen.css'],
+  css: ['~/assets/css/webawesome.css', '~/assets/css/base.css', '~/assets/css/rich-text.css', '~/assets/css/animations.css', '~/assets/css/status.css', '#layers/core/app/assets/css/zen.css', '~/assets/css/zen-planner.css'],
 
   // Web Awesome components are custom elements (wa-*), not Vue components.
   vue: {

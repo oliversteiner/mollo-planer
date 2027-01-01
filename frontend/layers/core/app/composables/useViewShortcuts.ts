@@ -1,4 +1,4 @@
-import { isChord, shortcutBlocked } from '~/utils/shortcuts'
+import { isChord, shortcutBlocked } from '../utils/shortcuts'
 
 /**
  * The shortcuts of the views (docs/zen-modus.md §4.4): Ctrl/Cmd+K opens the search, Esc leaves the focus. There is no shortcut for Zen (it starts from the search or the button).

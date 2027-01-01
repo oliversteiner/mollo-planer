@@ -56,19 +56,6 @@ html[data-view='focus'] .app-shell {
 }
 
 /*
- * Focus (docs/zen-modus.md §4.5): the task is the same detail panel, now across the whole screen with its content in
- * a reading width in the middle. The close button of the panel is the way back (Esc does the same).
- */
-/* !important: the panel sets its own width with a more specific rule. */
-[data-view='focus'] wa-drawer.task-drawer {
-  --size: 100vw !important;
-}
-
-[data-view='focus'] .task-drawer::part(body) {
-  padding-inline: max(var(--wa-space-l), calc((100vw - 44rem) / 2));
-}
-
-/*
  * Steingarten (docs/zen-modus.md §4.6): the plugin zen-colors puts --zen-* on <html> in the zen views; here they
  * become the tokens of Web Awesome, so no component has colours of its own. Specificity above `.wa-dark`.
  * Danger (delete, errors) keeps its red.
@@ -132,44 +119,10 @@ html[data-view='focus'] {
   display: none !important;
 }
 
-/*
- * Status (badges, heads of the board; status.css has the colours of the normal view): in the zen views done is moss,
- * in progress and review are ochre, the rest is neutral. !important beats status.css with `.wa-dark` and StatusBadge.
- */
-html[data-view='calm'] .status-colors,
-html[data-view='focus'] .status-colors {
-  --status-fill: color-mix(in srgb, var(--zen-text) 12%, var(--zen-bg)) !important;
-  --status-text: var(--zen-text) !important;
-}
-
-html[data-view='calm'] .status-colors[data-status='DONE'],
-html[data-view='focus'] .status-colors[data-status='DONE'] {
-  --status-fill: color-mix(in srgb, var(--zen-accent) 22%, var(--zen-bg)) !important;
-  --status-text: color-mix(in srgb, var(--zen-accent) 65%, var(--zen-text)) !important;
-}
-
-html[data-view='calm'] .status-colors:is([data-status='IN_PROGRESS'], [data-status='REVIEW']),
-html[data-view='focus'] .status-colors:is([data-status='IN_PROGRESS'], [data-status='REVIEW']) {
-  --status-fill: color-mix(in srgb, var(--zen-warn) 22%, var(--zen-bg)) !important;
-  --status-text: color-mix(in srgb, var(--zen-warn) 65%, var(--zen-text)) !important;
-}
-
 /* Scroll bars in the zen views (search, panels, pages) in the colours of the mood. */
 html[data-view='calm'],
 html[data-view='calm'] *,
 html[data-view='focus'],
 html[data-view='focus'] * {
   scrollbar-color: var(--zen-border) var(--zen-surface);
-}
-
-/* The heads of the board stick below the frame of the zen view, not below the header bar of the app. */
-[data-view='calm'] .kanban {
-  --kanban-sticky-top: calc(2.75rem + 2 * var(--wa-space-xs));
-}
-
-@media (min-width: 64rem) {
-  /* The leaf is beside the column there, the frame is one line of text high. */
-  [data-view='calm'] .kanban {
-    --kanban-sticky-top: calc(1.5 * var(--wa-font-size-s) + 2 * var(--wa-space-xs));
-  }
 }
