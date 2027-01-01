@@ -301,6 +301,22 @@ test.describe('Konto absichern', () => {
     await page.getByRole('button', { name: 'Authenticator-App einrichten' }).last().click()
     await confirmPasswordIfAsked(page)
     const secret = (await page.locator('.two-factor-key').innerText()).trim()
+
+    // The key can be copied, also with the keyboard, and the form is not sent by it (Auftrag 133).
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    const confirmations: string[] = []
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().endsWith('/user/confirmed-two-factor-authentication')) {
+        confirmations.push(request.url())
+      }
+    })
+    const copyKey = page.getByRole('button', { name: 'Schlüssel kopieren' })
+    await copyKey.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Kopiert.').first()).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(secret)
+    expect(confirmations).toEqual([])
+
     await enterCode(page, await freshTotp(secret))
     await page.getByRole('button', { name: 'Bestätigen' }).click()
 
