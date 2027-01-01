@@ -23,6 +23,14 @@ abstract class TestCase extends BaseTestCase
         return Role::resolve(Role::SCOPE_SYSTEM, $role);
     }
 
+    /** Right after the start of the application, before the database traits migrate anything. */
+    protected function refreshApplication(): void
+    {
+        parent::refreshApplication();
+
+        DatabaseGuard::check(config('database'));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
