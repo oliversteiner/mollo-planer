@@ -678,7 +678,17 @@ type Idea {
   createdAt: DateTime! @rename(attribute: "created_at")
   adoptedAt: DateTime @rename(attribute: "adopted_at")
   "Die ToDos, die aus dieser Idee entstanden sind"
-  todos: [Todo!]! @hasMany
+  todos: [Todo!]! @hasMany(scopes: ["visibleToViewer"])
+  "Seit wann die Idee im Archiv ist, oder null. Unabhängig vom Status; angenommene Ideen kommen von selbst dorthin."
+  archivedAt: DateTime @rename(attribute: "archived_at")
+  "Womit die Idee umgesetzt wurde, wenn es kein ToDo ist: freier Verweis oder Adresse"
+  implementedRef: String @rename(attribute: "implemented_ref")
+  "Wann die Idee umgesetzt wurde, wenn jemand es angab; sonst gilt adoptedAt"
+  implementedAt: Date @rename(attribute: "implemented_at")
+  "Darf die angemeldete Person die Idee archivieren und wiederherstellen?"
+  viewerCanArchive: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@archive")
+  "Darf die angemeldete Person die Idee als umgesetzt markieren? Einen offenen oder verworfenen Vorschlag nur, wer ihn erhalten hat."
+  viewerCanMarkImplemented: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@markImplemented")
   "Darf die angemeldete Person die Idee ändern (nur die Autorin; einen Vorschlag nur, solange er offen ist)?"
   viewerCanUpdate: Boolean! @field(resolver: "App\\GraphQL\\Resolvers\\IdeaViewerCan@update")
   "Vorschlag: die Person, an die er geht; null bei einer privaten Idee"

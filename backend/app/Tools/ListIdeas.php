@@ -3,6 +3,7 @@
 namespace App\Tools;
 
 use App\Models\Idea;
+use App\Models\Todo;
 use App\Models\User;
 use App\Planer\RichText\TiptapToMarkdown;
 use App\Support\Rights;
@@ -19,7 +20,7 @@ class ListIdeas extends Tool
 
     public function description(): string
     {
-        return 'Lists your ideas and proposals to you, newest first; a proposal shows kind, for, discard_reason, adopted_project.';
+        return 'Lists your ideas and proposals to you, newest first.';
     }
 
     public function readOnly(): bool
@@ -34,6 +35,7 @@ class ListIdeas extends Tool
             'project_id' => Schema::string('Filter by project.'),
             'idea_id' => Schema::string('One idea.'),
             'mine' => Schema::boolean('Only ideas you wrote.'),
+            'archived' => Schema::boolean('Only the archive.'),
             'limit' => Schema::integer('1-50, default 15.'),
             'max_chars' => Schema::integer('Chunk size (0 = none), default 400.'),
             'cursor' => Schema::string('next_cursor.'),
@@ -50,6 +52,7 @@ class ListIdeas extends Tool
                 'project_id' => ['sometimes', 'nullable'],
                 'idea_id' => ['sometimes', 'nullable'],
                 'mine' => ['sometimes', 'boolean'],
+                'archived' => ['sometimes', 'boolean'],
                 'limit' => ['sometimes', 'integer', 'min:1', 'max:50'],
                 'max_chars' => ['sometimes', 'integer', 'min:0', 'max:5000'],
                 'cursor' => ['sometimes', 'nullable', 'string', 'max:256'],
@@ -68,11 +71,14 @@ class ListIdeas extends Tool
         }
 
         $ideas = Idea::query()
-            ->with(['project:id,name', 'adoptedProject:id,name', 'addressedTo:id,email'])
+            ->with(['project:id,name', 'adoptedProject:id,name', 'addressedTo:id,email', 'todos' => fn ($todos) => $todos->visibleTo($actor)->select('todos.id', 'todos.idea_id')])
             ->visibleTo($actor)
             ->when((bool) ($validated['mine'] ?? false), fn (Builder $query) => $query->where('user_id', $actor->getKey()))
+            // Adopted ideas are archived by themselves: asking for them alone means the archive too.
+            ->when(! isset($validated['idea_id']) && (isset($validated['archived']) || ($validated['status'] ?? null) !== 'adopted'), fn (Builder $query) => $query->archived((bool) ($validated['archived'] ?? false)))
             ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', $validated['status']))
-            ->when(! isset($validated['status']) && ! isset($validated['idea_id']), fn (Builder $query) => $query->where('status', 'open'))
+            // The archive has all statuses unless one is asked for: most of it is adopted.
+            ->when(! isset($validated['status']) && ! isset($validated['idea_id']) && ! ($validated['archived'] ?? false), fn (Builder $query) => $query->where('status', 'open'))
             ->when(isset($validated['project_id']), fn (Builder $query) => $query->where('project_id', $validated['project_id']))
             ->when(isset($validated['idea_id']), fn (Builder $query) => $query->whereKey($validated['idea_id']))
             ->when($cursor !== null && ! isset($validated['idea_id']), fn (Builder $query) => $query->where(function (Builder $after) use ($cursor): void {
@@ -108,7 +114,12 @@ class ListIdeas extends Tool
                 'has_draft' => $idea->draft !== null,
                 'project' => $idea->project === null ? null : ['id' => (string) $idea->project->getKey(), 'name' => $idea->project->name],
                 'created_at' => $idea->created_at?->toISOString(),
-            ] + ($idea->isProposal() ? [
+            ] + array_filter([
+                'archived_at' => $idea->archived_at?->toISOString(),
+                'implemented_ref' => $idea->implemented_ref,
+                'implemented_at' => $idea->implemented_at?->toDateString(),
+                'todos' => $idea->todos->map(fn (Todo $todo): string => 't-'.$todo->getKey())->all(),
+            ]) + ($idea->isProposal() ? [
                 'kind' => $idea->kind?->value,
                 'for' => $idea->addressedTo?->email,
                 'discard_reason' => $idea->discard_reason,

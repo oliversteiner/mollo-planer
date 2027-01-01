@@ -8,6 +8,7 @@ use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\Idea;
 use App\Models\Project;
 use App\Models\Template;
+use App\Models\Todo;
 use App\Models\User;
 use App\Planer\IdeaDraft;
 use App\Services\Deletion;
@@ -16,6 +17,7 @@ use App\Services\IdeaProposals;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 
@@ -143,6 +145,15 @@ class IdeaMutations
         $idea->status = $state;
         $idea->adopted_at = $state === IdeaState::ADOPTED ? ($idea->adopted_at ?? now()) : null;
 
+        // Adopted goes to the archive; no longer adopted, it is not implemented either. Bringing it back from the archive
+        // is up to the person (Auftrag 110).
+        if ($state === IdeaState::ADOPTED && $idea->isDirty('status')) {
+            $idea->archived_at = now();
+        } elseif ($state !== IdeaState::ADOPTED) {
+            $idea->implemented_ref = null;
+            $idea->implemented_at = null;
+        }
+
         // The reason belongs to the discarding; reopening takes it away (Auftrag 121 D8).
         if ($state === IdeaState::DISCARDED) {
             $reason = trim((string) ($args['reason'] ?? ''));
@@ -197,6 +208,107 @@ class IdeaMutations
     public function discard(mixed $root, array $args, GraphQLContext $context): Idea
     {
         return $this->proposals->discard(Idea::query()->findOrFail($args['id']), $this->viewer($context), $args['reason'] ?? null);
+    }
+
+    /**
+     * @param  array{id: int|string}  $args
+     */
+    public function archive(mixed $root, array $args, GraphQLContext $context): Idea
+    {
+        $idea = Idea::query()->findOrFail($args['id']);
+
+        // Archived already: the first time stays.
+        return $this->saveArchive($idea, $idea->archived_at ?? now(), $context);
+    }
+
+    /**
+     * The status stays as it is.
+     *
+     * @param  array{id: int|string}  $args
+     */
+    public function unarchive(mixed $root, array $args, GraphQLContext $context): Idea
+    {
+        return $this->saveArchive(Idea::query()->findOrFail($args['id']), null, $context);
+    }
+
+    /**
+     * markIdeaImplemented (Auftrag 110): the idea was done without adopting it here. It needs a reference or a todo that
+     * belongs to it, so that the archive can say with what. Fields that are not given stay as they are.
+     *
+     * @param  array{id: int|string, implementedRef?: string|null, implementedAt?: Carbon|null, todoId?: int|string|null}  $args
+     *
+     * @throws ValidationException
+     */
+    public function markImplemented(mixed $root, array $args, GraphQLContext $context): Idea
+    {
+        $viewer = $this->viewer($context);
+
+        return DB::transaction(function () use ($args, $viewer): Idea {
+            $idea = Idea::query()->lockForUpdate()->findOrFail($args['id']);
+
+            if (isset($args['todoId'])) {
+                $this->linkTodo($idea, $args['todoId'], $viewer);
+            }
+
+            if (array_key_exists('implementedRef', $args)) {
+                $ref = trim((string) $args['implementedRef']);
+                $idea->implemented_ref = $ref === '' ? null : $ref;
+            }
+
+            if ($idea->implemented_ref === null && ! $idea->todos()->exists()) {
+                throw ValidationException::withMessages(['implementedRef' => __('ideas.implemented_with_required')]);
+            }
+
+            if (isset($args['implementedAt'])) {
+                $idea->implemented_at = $args['implementedAt'];
+            }
+
+            if ($idea->status !== IdeaState::ADOPTED) {
+                $idea->status = IdeaState::ADOPTED;
+                $idea->discard_reason = null;
+                $idea->discarded_at = null;
+                $idea->discarded_by_user_id = null;
+            }
+
+            $idea->adopted_at ??= now();
+            $idea->archived_at ??= now();
+            $fields = array_keys($idea->getDirty());
+            $idea->save();
+            IdeaChangeLog::record($idea, $viewer, isset($args['todoId']) ? [...$fields, 'todos'] : $fields);
+
+            return $idea;
+        });
+    }
+
+    private function saveArchive(Idea $idea, ?Carbon $at, GraphQLContext $context): Idea
+    {
+        $idea->archived_at = $at;
+        $fields = array_keys($idea->getDirty());
+        $idea->save();
+        IdeaChangeLog::record($idea, $this->viewer($context), $fields);
+
+        return $idea;
+    }
+
+    /**
+     * The todo belongs to the idea from now on. Only a todo the person may change, and none that came from another idea:
+     * that link would be lost. Like the import it is no change of the plan.
+     *
+     * @throws ValidationException
+     */
+    private function linkTodo(Idea $idea, int|string $todoId, User $viewer): void
+    {
+        $todo = Todo::query()->lockForUpdate()->find($todoId);
+
+        if ($todo === null || ! Gate::forUser($viewer)->allows('update', $todo)) {
+            throw ValidationException::withMessages(['todoId' => __('ideas.todo_unknown')]);
+        }
+
+        if ($todo->idea_id !== null && (int) $todo->idea_id !== (int) $idea->getKey()) {
+            throw ValidationException::withMessages(['todoId' => __('ideas.todo_of_other_idea')]);
+        }
+
+        Todo::query()->whereKey($todo->getKey())->update(['idea_id' => $idea->getKey()]);
     }
 
     /**

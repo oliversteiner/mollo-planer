@@ -2355,6 +2355,18 @@
         "visible_to_project": {
           "label": "Visible to the project",
           "description": "Whether all members of the project see the idea. Only with a project, otherwise it stays private."
+        },
+        "archived_at": {
+          "label": "Archived at",
+          "description": "Since when the idea is in the archive; apart from the status."
+        },
+        "implemented_ref": {
+          "label": "Implemented with",
+          "description": "Free reference to what implemented the idea, for example an order or an address."
+        },
+        "implemented_at": {
+          "label": "Implemented on",
+          "description": "Day of the implementation; if empty, the time of adoption counts."
         }
       }
     }
@@ -2737,7 +2749,8 @@
       "ALL": "All",
       "OPEN": "Open",
       "ADOPTED": "Adopted",
-      "DISCARDED": "Discarded"
+      "DISCARDED": "Discarded",
+      "ARCHIVE": "Archive"
     },
     "empty": "No ideas",
     "emptyDescription": "Create an idea or keep a draft of the assistant here.",
@@ -2829,6 +2842,29 @@
       "OPEN": "No open ideas",
       "ADOPTED": "No adopted ideas",
       "DISCARDED": "No discarded ideas"
+    },
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "markImplemented": "Mark as implemented",
+    "actions": "Actions for “{title}”",
+    "archiveIntro": "Adopted ideas come here automatically. Restore brings an idea back.",
+    "archiveEmpty": "No ideas in the archive",
+    "adoptedInArchive": "Adopted ideas go to the archive automatically.",
+    "showArchive": "Show archive",
+    "archived": "Idea “{title}” archived.",
+    "unarchived": "Idea “{title}” restored.",
+    "adoptedArchived": "Idea “{title}” adopted and archived.",
+    "implementedArchived": "Idea “{title}” marked as implemented and archived.",
+    "implementedIn": "Implemented on {date} in todo | Implemented on {date} in the todos",
+    "implementedWith": "Implemented on {date} with",
+    "implemented": {
+      "todo": "Implemented with todo",
+      "todoHint": "Choose the todo, or enter a reference below.",
+      "todoNoProject": "Choose the project first, or enter a reference below.",
+      "reference": "Reference",
+      "referenceHint": "For example “Order 90” or the address of a pull request.",
+      "day": "Implemented on",
+      "effect": "The idea is adopted and archived."
     }
   },
   "aiContext": {

@@ -209,7 +209,7 @@
     },
     {
         "name": "get_idea",
-        "description": "One idea in full (Markdown); updated_at goes to update_idea as if_updated_at.",
+        "description": "One idea in full (Markdown).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -439,7 +439,7 @@
     },
     {
         "name": "list_ideas",
-        "description": "Lists your ideas and proposals to you, newest first; a proposal shows kind, for, discard_reason, adopted_project.",
+        "description": "Lists your ideas and proposals to you, newest first.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -479,6 +479,10 @@
                 "description_offset": {
                     "type": "integer",
                     "description": "next_description_offset (with idea_id)."
+                },
+                "archived": {
+                    "type": "boolean",
+                    "description": "Only the archive."
                 }
             }
         },
@@ -760,7 +764,7 @@
     },
     {
         "name": "update_idea",
-        "description": "Changes title and/or description of an idea; append adds to the description. Not an adopted idea.",
+        "description": "Changes an idea (an adopted one: only the last three fields).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -770,7 +774,7 @@
                 },
                 "title": {
                     "type": "string",
-                    "description": "New title, 2-200 characters."
+                    "description": "2-200 characters."
                 },
                 "description": {
                     "type": "string",
@@ -782,11 +786,23 @@
                         "replace",
                         "append"
                     ],
-                    "description": "replace (default) or append."
+                    "description": "Default replace."
                 },
                 "if_updated_at": {
                     "type": "string",
-                    "description": "updated_at from get_idea; saves nothing if changed since."
+                    "description": "updated_at from get_idea."
+                },
+                "implemented_by": {
+                    "type": "string",
+                    "description": "Order or PR; adopts and archives."
+                },
+                "implemented_at": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD."
+                },
+                "archived": {
+                    "type": "boolean",
+                    "description": "Archive or bring back."
                 }
             },
             "required": [

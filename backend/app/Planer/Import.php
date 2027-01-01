@@ -1391,7 +1391,8 @@ final class Import
      * it and where are kept. The author of a proposal that became a new project joins it (Auftrag 83): an agent with
      * the role Agent, a person with the default role (ProjectMembership::roleFor). Same transaction as the import.
      * The draft becomes what was put in (Auftrag 121 C5a): the card of the adopted idea then counts what is there, not
-     * what was planned before the person struck something out or added to it.
+     * what was planned before the person struck something out or added to it. An adopted idea goes to the archive
+     * (Auftrag 110).
      *
      * @param  array<string, mixed>  $document  The file as imported
      */
@@ -1403,6 +1404,7 @@ final class Import
 
         $idea->status = IdeaState::ADOPTED;
         $idea->adopted_at = now();
+        $idea->archived_at = now();
         $idea->project_id ??= $this->project->getKey();
         $idea->adopted_project_id = $this->project->getKey();
         $idea->adopted_by_user_id = $this->actor->getKey();

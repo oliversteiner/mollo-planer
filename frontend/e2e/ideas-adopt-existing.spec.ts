@@ -54,8 +54,11 @@ test('a proposal for a new project goes into an existing project chosen in the d
 
   await dialog.getByRole('button', { name: 'Übernehmen' }).click()
   await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
+  await expect(page.getByText(`Vorschlag in ${project} übernommen.`, { exact: true })).toBeVisible()
+  // Adopted ideas go to the archive (Auftrag 110).
+  await expect(card).toHaveCount(0)
+  await page.goto('/ideas?filter=archive')
   await expect(card).toContainText('Angenommen')
   await expect(card.getByRole('link', { name: project })).toBeVisible()
-  await expect(page.getByText(`Vorschlag in ${project} übernommen.`, { exact: true })).toBeVisible()
   await screenshot(page, 'de-angenommen-bestehendes-projekt')
 })

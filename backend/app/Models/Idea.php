@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,10 +26,16 @@ use Illuminate\Support\Facades\DB;
  * A proposal (Auftrag 83) is an idea addressed to a person (addressed_to_user_id) with a kind: that person adopts it
  * (a new project, or an addition to the idea's project) or discards it. Once adopted or discarded, it no longer changes.
  *
+ * The archive (Auftrag 110) is apart from the status: any idea goes there and comes back. An adopted idea goes there by
+ * itself; implemented_ref and implemented_at say with what and when it was done outside the planner.
+ *
  * @property array<string, mixed>|null $description
  * @property IdeaState $status
  * @property IdeaKind|null $kind
  * @property bool $visible_to_project
+ * @property Carbon|null $archived_at
+ * @property string|null $implemented_ref
+ * @property Carbon|null $implemented_at
  */
 #[Fillable(['title', 'description', 'draft'])]
 class Idea extends Model
@@ -65,6 +72,8 @@ class Idea extends Model
             'visible_to_project' => 'boolean',
             'adopted_at' => 'datetime',
             'discarded_at' => 'datetime',
+            'archived_at' => 'datetime',
+            'implemented_at' => 'date',
         ];
     }
 
@@ -130,6 +139,16 @@ class Idea extends Model
             ->orWhere(fn (Builder $shared) => $shared
                 ->where('ideas.visible_to_project', true)
                 ->whereIn('ideas.project_id', $this->memberProjectIds($viewer))));
+    }
+
+    /**
+     * Archived ideas, or (false) the others.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeArchived(Builder $query, bool $archived = true): void
+    {
+        $archived ? $query->whereNotNull('ideas.archived_at') : $query->whereNull('ideas.archived_at');
     }
 
     /** @return \Illuminate\Database\Query\Builder */

@@ -84,6 +84,8 @@ test('a proposal without labels takes those of a template into the new project',
 
   await dialog.getByRole('button', { name: 'Projekt anlegen' }).click()
   await expect(dialog).toHaveCount(0)
+  // Adopted ideas go to the archive (Auftrag 110).
+  await page.goto('/ideas?filter=archive')
   await page.locator('wa-card', { hasText: title }).getByRole('link', { name: title }).click()
   await expect(page).toHaveURL(/\/projects\/\d+/)
   await page.goto(`${new URL(page.url()).pathname}/settings`)

@@ -12,7 +12,7 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
  * Query.ideaFilterOptions (Auftrag 90): the projects in which the viewer has ideas they may read, with the count, and
  * the count of ideas without a project. One grouped query: no N+1, and no empty filter.
  *
- * The counts follow the chosen status filter of the list (status, forMe), so a project pill counts what the list shows
+ * The counts follow the chosen status filter of the list (status, forMe, archived), so a project pill counts what the list shows
  * once it is chosen (Auftrag 121 D1, C1).
  */
 class IdeaFilterOptions
@@ -20,7 +20,7 @@ class IdeaFilterOptions
     use ResolvesViewer;
 
     /**
-     * @param  array{status?: string|null, forMe?: bool|null}  $args
+     * @param  array{status?: string|null, forMe?: bool|null, archived?: bool|null}  $args
      * @return array{projects: list<array{project: Project, count: int}>, withoutProjectCount: int}
      */
     public function __invoke(mixed $root, array $args, GraphQLContext $context): array
@@ -28,6 +28,7 @@ class IdeaFilterOptions
         $viewer = $this->viewer($context);
         $counts = Idea::query()
             ->visibleTo($viewer)
+            ->archived((bool) ($args['archived'] ?? false))
             ->when($args['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($args['forMe'] ?? false, fn (Builder $query) => $query->where('addressed_to_user_id', $viewer->getKey()))
             ->selectRaw('project_id, count(*) as aggregate')

@@ -66,6 +66,9 @@ test.describe('proposals on the page Ideen', () => {
 
     await dialog.getByRole('button', { name: 'Projekt anlegen' }).click()
     await expect(page.locator('wa-dialog[open]')).toHaveCount(0)
+    // Adopted ideas go to the archive (Auftrag 110).
+    await expect(card).toHaveCount(0)
+    await page.goto('/ideas?filter=archive')
     await expect(card).toContainText('Angenommen')
     await expect(card.getByRole('link', { name: title })).toBeVisible()
     await screenshot(page, 'de-angenommen')
