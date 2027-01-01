@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\Deletion;
+use App\Services\ProjectFolders;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -100,6 +101,8 @@ class OutsiderAccessTest extends GraphQLTestCase
 
         return [
             'updateProject' => ['stranger', 'mutation ($id: ID!) { updateProject(id: $id, input: {name: "Hack"}) { id } }', $project],
+            'assignProjectToFolder' => ['stranger', 'mutation ($id: ID!) { assignProjectToFolder(projectId: $id) { id } }', $project],
+            'deleteProjectFolder' => ['stranger', 'mutation ($id: ID!) { deleteProjectFolder(id: $id) { id } }', fn (self $test) => ['id' => app(ProjectFolders::class)->create($test->users['member'], 'Kunden', null, null)->id]],
             'deleteProject' => ['stranger', 'mutation ($id: ID!) { deleteProject(id: $id) { id } }', $project],
             'restoreFromTrash' => ['stranger', 'mutation ($id: ID!) { restoreFromTrash(deletionId: $id) { id } }', fn (self $test) => ['id' => $test->deletionId]],
             'purgeFromTrash (manager, without trash.purge)' => ['manager', 'mutation ($id: ID!) { purgeFromTrash(deletionId: $id) }', fn (self $test) => ['id' => $test->deletionId]],

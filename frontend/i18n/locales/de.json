@@ -259,6 +259,52 @@
     },
     "counts": "{milestones} Milestones · {todos} ToDo · {tasks} Tasks"
   },
+  "folders": {
+    "move": "In Ordner verschieben …",
+    "new": "Neuer Ordner …",
+    "manage": "Ordner verwalten …",
+    "edit": "Ordner bearbeiten …",
+    "deleteMenu": "Ordner löschen …",
+    "actions": "Aktionen für Ordner",
+    "projectActions": "Aktionen für {name}",
+    "folderActions": "Aktionen für Ordner {name}",
+    "moveTitle": "In Ordner verschieben",
+    "folder": "Ordner",
+    "none": "Kein Ordner",
+    "name": "Name des Ordners",
+    "nameHint": "Nur du siehst deine Ordner.",
+    "icon": "Symbol (optional)",
+    "nameShort": "Gib einen Namen mit mindestens 2 Zeichen ein.",
+    "nameTaken": "Diesen Ordner gibt es schon. Gib einen anderen Namen ein.",
+    "createAndMove": "Anlegen und verschieben",
+    "moveSubmit": "Verschieben",
+    "moved": "«{project}» ist jetzt im Ordner «{folder}».",
+    "movedOut": "«{project}» ist jetzt in keinem Ordner.",
+    "undo": "Rückgängig",
+    "manageTitle": "Ordner verwalten",
+    "manageHint": "Nur du siehst deine Ordner. Die Reihenfolge gilt für die Seitenleiste und die Seite «Projekte».",
+    "willDelete": "«{name}» wird beim Speichern gelöscht. | «{name}» wird beim Speichern gelöscht. Das Projekt darin bleibt, ohne Ordner. | «{name}» wird beim Speichern gelöscht. Die {count} Projekte darin bleiben, ohne Ordner.",
+    "keep": "Behalten",
+    "up": "{name} nach oben",
+    "down": "{name} nach unten",
+    "remove": "Ordner {name} löschen",
+    "add": "Ordner anlegen",
+    "maxReached": "Höchstens {max} Ordner.",
+    "close": "Schliessen",
+    "deleteTitle": "Ordner «{name}» löschen?",
+    "deleteText": "Der Ordner ist leer. | Das Projekt darin bleibt und steht danach ohne Ordner. | Die {count} Projekte darin bleiben und stehen danach ohne Ordner.",
+    "delete": "Ordner löschen",
+    "count": "leer | 1 Projekt | {count} Projekte",
+    "holdsCurrent": "enthält das aktuelle Projekt",
+    "empty": "Noch keine Projekte",
+    "all": "Alle Ordner",
+    "filter": "Ordner",
+    "without": "Ohne Ordner",
+    "emptyPage": "Noch keine Projekte. Wähle bei einem Projekt «In Ordner verschieben …».",
+    "iconFor": "Symbol für {name}",
+    "nameFor": "Name des Ordners {name}",
+    "unnamed": "neuer Ordner"
+  },
   "status": {
     "IDEA": "Idee",
     "PLANNED": "Geplant",
@@ -475,14 +521,14 @@
     "tableDelete": "Tabelle löschen"
   },
   "icons": {
-    "choose": "Icon wählen",
+    "choose": "Symbol wählen",
     "default": "Standard",
-    "remove": "Icon entfernen",
-    "title": "Icon wählen",
+    "remove": "Symbol entfernen",
+    "title": "Symbol wählen",
     "search": "Suchen (englische Begriffe, z. B. rocket, calendar)",
     "results": "{count} Treffer (höchstens 120)",
     "suggestions": "Vorschläge – oder oben suchen",
-    "noResults": "Kein Icon gefunden.",
+    "noResults": "Kein Symbol gefunden.",
     "close": "Schliessen"
   },
   "kanban": {
@@ -1540,6 +1586,14 @@
       "ideas": {
         "title": "Ideen",
         "description": "Private Ideen einer Person, mit optionalem Entwurf des Assistenten. Gelöschte kommen in den Papierkorb."
+      },
+      "project_folders": {
+        "title": "Projekt-Ordner",
+        "description": "Persönliche Ordner für die Projekte in der Seitenleiste. Nur die Person selbst sieht sie."
+      },
+      "project_folder_items": {
+        "title": "Projekte in Ordnern",
+        "description": "In welchem Ordner eine Person ein Projekt hat; höchstens einer je Person und Projekt."
       }
     },
     "columns": {
@@ -2355,6 +2409,66 @@
         "visible_to_project": {
           "label": "Fürs Projekt sichtbar",
           "description": "Ob alle Mitglieder des Projekts die Idee sehen. Nur mit Projekt, sonst bleibt sie privat."
+        }
+      },
+      "project_folders": {
+        "id": {
+          "label": "ID",
+          "description": "Eindeutige Nummer des Datensatzes."
+        },
+        "user_id": {
+          "label": "Person",
+          "description": "Wem der Ordner gehört."
+        },
+        "name": {
+          "label": "Name",
+          "description": "2 bis 60 Zeichen, je Person eindeutig."
+        },
+        "icon": {
+          "label": "Symbol",
+          "description": "Name eines Font-Awesome-Icons, oder leer."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Platz in der Reihenfolge der Ordner."
+        },
+        "created_at": {
+          "label": "Angelegt am",
+          "description": "Zeitpunkt der Anlage, von Laravel gesetzt."
+        },
+        "updated_at": {
+          "label": "Geändert am",
+          "description": "Zeitpunkt der letzten Änderung, von Laravel gesetzt."
+        }
+      },
+      "project_folder_items": {
+        "id": {
+          "label": "ID",
+          "description": "Eindeutige Nummer des Datensatzes."
+        },
+        "user_id": {
+          "label": "Person",
+          "description": "Wessen Ordner es ist."
+        },
+        "project_id": {
+          "label": "Projekt",
+          "description": "Das Projekt im Ordner."
+        },
+        "project_folder_id": {
+          "label": "Ordner",
+          "description": "Der Ordner, in dem das Projekt liegt."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Platz im Ordner; noch nicht verwendet (die Reihenfolge ist alphabetisch)."
+        },
+        "created_at": {
+          "label": "Angelegt am",
+          "description": "Zeitpunkt der Anlage, von Laravel gesetzt."
+        },
+        "updated_at": {
+          "label": "Geändert am",
+          "description": "Zeitpunkt der letzten Änderung, von Laravel gesetzt."
         }
       }
     }

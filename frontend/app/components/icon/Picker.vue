@@ -14,6 +14,10 @@ import { searchIcons } from '~/utils/icon-search'
 defineProps<{
   /** Icon shown when none is chosen (the default of the level). */
   fallback: string
+  /** Only the icon on the button, without its name and without «remove» (rows of a list). */
+  compact?: boolean
+  /** Name of the button for screen readers, when «Symbol wählen» is not enough (several pickers in one form). */
+  label?: string
 }>()
 
 const model = defineModel<string | null>({ default: null })
@@ -157,20 +161,22 @@ function pointerLeft(): void {
       ref="opener"
       appearance="outlined"
       variant="neutral"
-      :aria-label="t('icons.choose')"
+      :aria-label="label ?? t('icons.choose')"
       :aria-expanded="open"
       @click="open = !open"
     >
       <ItemIcon
-        slot="start"
+        :slot="compact ? undefined : 'start'"
         :name="model"
         :fallback="fallback"
         class="icon-picker-current"
       />
-      {{ model ?? t('icons.default') }}
+      <template v-if="!compact">
+        {{ model ?? t('icons.default') }}
+      </template>
     </wa-button>
     <wa-button
-      v-if="model"
+      v-if="model && !compact"
       appearance="plain"
       variant="neutral"
       size="s"
@@ -225,6 +231,17 @@ function pointerLeft(): void {
           {{ effectiveQuery ? t('icons.results', { count: results.length }) : t('icons.suggestions') }}
         </p>
 
+        <wa-button
+          v-if="compact && model"
+          appearance="outlined"
+          variant="neutral"
+          size="s"
+          class="icon-picker-remove"
+          @click="choose(null)"
+        >
+          {{ t('icons.remove') }}
+        </wa-button>
+
         <ul
           ref="grid"
           class="icon-picker-grid wa-list-plain"
@@ -236,14 +253,14 @@ function pointerLeft(): void {
           @scroll.passive="scrolled"
         >
           <li
-            v-for="[name, label] in results"
+            v-for="[name, iconLabel] in results"
             :key="name"
             :ref="element => track(element, name)"
           >
             <wa-button
               :id="`${gridId}-${name}`"
               :data-icon="name"
-              :data-label="label"
+              :data-label="iconLabel"
               :appearance="model === name ? 'filled' : 'plain'"
               variant="neutral"
               :aria-pressed="model === name"
@@ -254,14 +271,14 @@ function pointerLeft(): void {
                 v-if="isSeen(name)"
                 :name="name"
                 :fallback="fallback"
-                :label="label"
+                :label="iconLabel"
                 class="icon-picker-icon"
               />
               <span
                 v-else
                 class="icon-picker-icon icon-picker-pending"
                 role="img"
-                :aria-label="label"
+                :aria-label="iconLabel"
               />
             </wa-button>
           </li>
@@ -307,6 +324,10 @@ function pointerLeft(): void {
   border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-m);
   background-color: var(--wa-color-surface-default);
+}
+
+.icon-picker-remove {
+  align-self: start;
 }
 
 .icon-picker-head {

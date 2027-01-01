@@ -36,6 +36,8 @@ export const DB_TABLE_NAMES = [
   'users',
   'projects',
   'project_user',
+  'project_folders',
+  'project_folder_items',
   'milestones',
   'todos',
   'tasks',
@@ -126,6 +128,36 @@ const TABLES: Record<DbTableName, DbTable> = {
     indexes: [
       { kind: 'unique', columns: ['project_id', 'user_id'] },
       { kind: 'index', columns: ['user_id'] }
+    ]
+  },
+  project_folders: {
+    name: 'project_folders',
+    columns: [
+      { name: 'id', type: 'bigint', primary: true },
+      { name: 'user_id', type: 'bigint', references: 'users' },
+      { name: 'name', type: 'varchar' },
+      { name: 'icon', type: 'varchar', nullable: true },
+      { name: 'position', type: 'int', default: '0' },
+      { name: 'created_at', type: 'timestamp', nullable: true },
+      { name: 'updated_at', type: 'timestamp', nullable: true }
+    ],
+    indexes: [
+      { kind: 'index', columns: ['user_id', 'position'] }
+    ]
+  },
+  project_folder_items: {
+    name: 'project_folder_items',
+    columns: [
+      { name: 'id', type: 'bigint', primary: true },
+      { name: 'user_id', type: 'bigint', references: 'users' },
+      { name: 'project_id', type: 'bigint', references: 'projects' },
+      { name: 'project_folder_id', type: 'bigint', references: 'project_folders' },
+      { name: 'position', type: 'int', nullable: true },
+      { name: 'created_at', type: 'timestamp', nullable: true },
+      { name: 'updated_at', type: 'timestamp', nullable: true }
+    ],
+    indexes: [
+      { kind: 'unique', columns: ['user_id', 'project_id'] }
     ]
   },
   milestones: {

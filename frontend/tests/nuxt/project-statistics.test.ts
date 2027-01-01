@@ -110,7 +110,7 @@ describe('project statistics page', () => {
 
 describe('project card', () => {
   it('shows the counts of milestones, todos and tasks', async () => {
-    const projects = [{ id: '7', name: 'Podcast', description: null, viewerRole: null, progress: progress(1, 2, 50), counts: { milestones: 3, todos: 12, tasks: 40 }, members: [] }]
+    const projects = [{ id: '7', name: 'Podcast', description: null, folderId: null, viewerRole: null, progress: progress(1, 2, 50), counts: { milestones: 3, todos: 12, tasks: 40 }, members: [] }]
     const grid = await mountSuspended(ProjectGrid, { props: { projects } })
 
     expect(grid.text()).toContain('3 Milestones · 12 ToDo · 40 Tasks')

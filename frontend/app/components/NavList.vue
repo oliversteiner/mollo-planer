@@ -51,7 +51,7 @@ function isCurrent(item: NavItem): boolean {
             :fallback="item.fallbackIcon ?? item.icon ?? 'circle'"
             class="nav-icon"
           />
-          <span>{{ item.label }}</span>
+          <span class="nav-name">{{ item.label }}</span>
           <wa-badge
             v-if="item.count"
             pill
@@ -77,6 +77,11 @@ ul {
   list-style: none;
 }
 
+/* Web Awesome indents list items; here it pushed the links out of the sidebar. */
+li {
+  margin: 0;
+}
+
 .nav-link {
   display: flex;
   align-items: center;
@@ -93,7 +98,19 @@ ul {
   color: var(--wa-color-text-normal);
 }
 
+/* A long name takes two lines and never scrolls sideways (Auftrag 117). */
+.nav-name {
+  display: -webkit-box;
+  overflow: hidden;
+  min-inline-size: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .nav-count {
+  flex: none;
   margin-inline-start: auto;
 }
 
@@ -102,7 +119,7 @@ ul {
   inline-size: 1.25em;
 }
 
-/* Inside the link: the list of the projects scrolls and would cut the ring of its first and last entry. */
+/* Inside the link: the navigation scrolls and would cut the ring of its first and last entry. */
 .nav-link:focus-visible {
   outline: var(--wa-focus-ring);
   outline-offset: calc(-1 * var(--wa-focus-ring-width));

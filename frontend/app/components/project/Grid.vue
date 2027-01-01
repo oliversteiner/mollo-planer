@@ -1,17 +1,33 @@
 <script setup lang="ts">
 import type { ProjectsQuery } from '~/graphql/generated/graphql'
+import { MAX_FOLDERS } from '~/utils/project-folders'
 import { documentText } from '~/utils/rich-text'
 
 /**
  * The projects as cards (name, role, description, progress, members): the
- * list of the projects and its section „Archiv“.
+ * list of the projects and its section „Archiv“ (`fixed`: without the menu to
+ * move a project into a folder, Auftrag 117).
  */
 defineProps<{
   projects: ProjectsQuery['projects']
+  fixed?: boolean
 }>()
 
 const { t } = useI18n()
 const roleName = useRoleName()
+const { move } = useFolderDialogs()
+const { folders } = useFolderData()
+
+function menu({ id, name }: { id: string, name: string }) {
+  const open = (createNew: boolean) => {
+    move.value = { project: { id, name }, createNew, from: 'page' }
+  }
+
+  return [
+    { label: t('folders.move'), icon: 'folder-open', onSelect: () => open(false) },
+    { label: t('folders.new'), icon: 'folder-plus', disabled: folders.value.length >= MAX_FOLDERS, onSelect: () => open(true) }
+  ]
+}
 </script>
 
 <template>
@@ -19,8 +35,11 @@ const roleName = useRoleName()
     <li
       v-for="project in projects"
       :key="project.id"
+      class="projects-item"
+      :class="{ 'projects-item-menu': !fixed }"
     >
       <NuxtLink
+        :id="`project-card-${project.id}`"
         :to="`/projects/${project.id}`"
         class="projects-card"
       >
@@ -55,6 +74,17 @@ const roleName = useRoleName()
           <span class="projects-progress">{{ t('projects.counts', project.counts) }}</span>
         </span>
       </NuxtLink>
+      <!-- Beside the link, not in it: a button in a link is not allowed. -->
+      <span
+        v-if="!fixed"
+        class="projects-menu"
+        data-zen="hide"
+      >
+        <ActionMenu
+          :items="menu(project)"
+          :label="t('folders.projectActions', { name: project.name })"
+        />
+      </span>
     </li>
   </ul>
 </template>
@@ -66,6 +96,21 @@ const roleName = useRoleName()
   gap: var(--wa-space-m);
   margin: 0;
   padding: 0;
+}
+
+.projects-item {
+  position: relative;
+  margin: 0;
+}
+
+.projects-menu {
+  position: absolute;
+  inset-block-start: var(--wa-space-xs);
+  inset-inline-end: var(--wa-space-xs);
+}
+
+.projects-item-menu .projects-card > .wa-split {
+  padding-inline-end: var(--wa-space-2xl);
 }
 
 .projects-card {

@@ -52,6 +52,8 @@ final class AccountTables
         'oauth_device_codes' => 'one login of an application',
         'oauth_refresh_tokens' => 'one login of an application',
         'project_ai_contexts' => 'content',
+        'project_folder_items' => 'content (personal order of the projects)',
+        'project_folders' => 'content (personal order of the projects)',
         'project_user' => 'membership in a project is content, not account (Auftrag 45 A)',
         'project_webhooks' => 'content (settings of a project)',
         'projects' => 'content',

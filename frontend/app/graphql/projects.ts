@@ -6,6 +6,7 @@ export const projectsQuery = graphql(`
       id
       name
       description
+      folderId
       viewerRole { key names { de en } }
       progress { done total percent }
       counts { milestones todos tasks }
@@ -54,9 +55,11 @@ export const createProjectMutation = graphql(`
   }
 `)
 
-/** Projects listed in the sidebar. */
+/** The sidebar: the projects, the archive and the own folders (Auftrag 117) in one request. */
 export const sidebarProjectsQuery = graphql(`
   query SidebarProjects {
-    projects { id name icon }
+    projects { id name icon folderId }
+    archivedProjects: projects(archived: true) { id name icon }
+    projectFolders { id name icon }
   }
 `)

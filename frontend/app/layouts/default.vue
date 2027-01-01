@@ -45,6 +45,14 @@ watch(projectCreate.open, (isOpen) => {
   projectCreateBuilt.value ||= isOpen
 }, { immediate: true })
 
+/** The dialogs about folders (Auftrag 117), likewise. */
+const folderDialogs = useFolderDialogs()
+const folderDialogsBuilt = ref(false)
+
+watch([folderDialogs.move, folderDialogs.manage, folderDialogs.removing], (requests) => {
+  folderDialogsBuilt.value ||= requests.some(Boolean)
+}, { immediate: true })
+
 useCommands(() => [{
   id: 'projects-create',
   label: t('projects.create.open'),
@@ -370,6 +378,7 @@ function closeNavigationOnLink(event: MouseEvent): void {
       v-if="projectCreateBuilt"
       v-model:open="projectCreate.open.value"
     />
+    <LazyProjectFolderDialogs v-if="folderDialogsBuilt" />
     <CommandPalette />
     <ZenMoodDrawer />
   </wa-page>

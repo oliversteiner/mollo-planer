@@ -50,7 +50,7 @@ const FINDINGS: Finding[] = []
  * meets something else that changes with the focus. They are named, so nothing is left out silently.
  */
 const MEASURE_LIMITS: { id: string, reason: string, matches: RegExp }[] = [
-  { id: 'M1', reason: 'Taste mit Tooltip: der Tooltip erscheint mit dem Fokus unter der Taste', matches: /^A3 .*· button · (Agenten ansehen|Ausblenden|Anleitung herunterladen|Icon wählen|Labels bearbeiten|Aus Vorlage übernehmen|Datei eintragen …|Aktionen für «[^»]+»|Alle Projekte) \(/ },
+  { id: 'M1', reason: 'Taste mit Tooltip: der Tooltip erscheint mit dem Fokus unter der Taste', matches: /^A3 .*· button · (Agenten ansehen|Ausblenden|Anleitung herunterladen|Symbol wählen|Labels bearbeiten|Aus Vorlage übernehmen|Datei eintragen …|Aktionen für «[^»]+»|Alle Projekte) \(/ },
   { id: 'M2', reason: 'Feld oder Auswahl mit der Beschriftung in der oberen Kante (die Beschriftung färbt sich mit)', matches: /^A3 .*· (textbox|combobox) · [^(]+\((wa-input|wa-select)[^)]*\) · .*Seiten [01]\/([2-9]|\d\d+)\/([2-9]|\d\d+)\/([2-9]|\d\d+)$/ },
   { id: 'M3', reason: 'Schalter: der Ring umgibt die Bahn, das Element umfasst auch Beschriftung und Hinweis', matches: /^A3 .*· switch · / },
   { id: 'M4', reason: 'Trennlinie des Assistenten (4 px breit, höher als das Fenster)', matches: /^A3 .*· separator · Größe ändern / },
