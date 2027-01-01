@@ -115,9 +115,10 @@ class UpdateIdea extends Tool
         }
 
         $idea = DB::transaction(function () use ($actor, $id, $input, $edits, $implemented, $validated): array {
-            // Without a title or a description the mutation does not check it.
+            // Without a title or a description the mutation does not check it. Only an idea the person sees: the message
+            // names its time. For any other the mutation below refuses.
             if (! $edits && isset($input['ifUpdatedAt'])) {
-                $at = Idea::query()->whereKey($id)->lockForUpdate()->first()?->updated_at;
+                $at = Idea::query()->visibleTo($actor)->whereKey($id)->lockForUpdate()->first()?->updated_at;
 
                 if ($at !== null && ! $at->equalTo(Carbon::parse($input['ifUpdatedAt']))) {
                     throw ValidationException::withMessages(['if_updated_at' => __('ideas.conflict', ['at' => $at->toIso8601String()])]);

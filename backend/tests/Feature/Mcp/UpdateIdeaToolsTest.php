@@ -150,6 +150,16 @@ class UpdateIdeaToolsTest extends McpTestCase
         $this->assertNull($idea->fresh()->archived_at);
     }
 
+    public function test_if_updated_at_says_nothing_about_an_idea_the_person_does_not_see(): void
+    {
+        $foreign = Idea::factory()->create(['updated_at' => '2026-12-14 09:30:00']);
+        $ask = fn (array $more): array => $this->callTool('update_idea', ['id' => (string) $foreign->id, 'archived' => true, ...$more]);
+
+        $this->assertTrue($ask(['if_updated_at' => '2020-01-01T00:00:00Z'])['isError'] ?? false);
+        $this->assertSame($ask([])['content'], $ask(['if_updated_at' => '2020-01-01T00:00:00Z'])['content'], 'The same refusal as without it.');
+        $this->assertNull($foreign->fresh()->archived_at);
+    }
+
     public function test_archived_moves_to_the_archive_and_back_only_for_those_who_may(): void
     {
         $idea = $this->idea();
