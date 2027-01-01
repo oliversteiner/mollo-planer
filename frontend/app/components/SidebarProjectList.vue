@@ -302,6 +302,11 @@ function hideTip(): void {
   padding-inline: var(--wa-space-2xs);
 }
 
+/* Inside the button, as with the links: the navigation would cut the ring. */
+.sidebar-menu :deep(wa-button)::part(base):focus-visible {
+  outline-offset: calc(-1 * var(--wa-focus-ring-width));
+}
+
 .sidebar-project-list {
   display: flex;
   flex-direction: column;

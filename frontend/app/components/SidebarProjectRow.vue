@@ -131,6 +131,11 @@ const to = computed(() => `/projects/${props.project.id}`)
   padding-inline: var(--wa-space-2xs);
 }
 
+/* Inside the button, as with the links: the navigation would cut the ring. */
+.project-row-menu :deep(wa-button)::part(base):focus-visible {
+  outline-offset: calc(-1 * var(--wa-focus-ring-width));
+}
+
 @media (hover: hover) {
   .project-row:not(.project-row-current, :hover, :focus-within) .project-row-menu {
     opacity: 0;

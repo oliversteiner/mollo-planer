@@ -223,6 +223,11 @@ const spoken = computed(() => [
   padding-inline: var(--wa-space-2xs);
 }
 
+/* Inside the button, as with the links: the navigation would cut the ring. */
+.folder-menu :deep(wa-button)::part(base):focus-visible {
+  outline-offset: calc(-1 * var(--wa-focus-ring-width));
+}
+
 @media (hover: hover) {
   .folder-head:not(:hover, :focus-within) .folder-menu {
     opacity: 0;

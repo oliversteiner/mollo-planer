@@ -110,7 +110,7 @@ function menu({ id, name }: { id: string, name: string }) {
 }
 
 .projects-item-menu .projects-card > .wa-split {
-  padding-inline-end: var(--wa-space-xl);
+  padding-inline-end: var(--wa-space-2xl);
 }
 
 .projects-card {
