@@ -4,11 +4,11 @@ import type { ActionMenuItem } from '~/components/ActionMenu.vue'
 import type { AdminUsersQuery } from '~/graphql/generated/graphql'
 import { adminUsersQuery, approveUserMutation, deleteUserMutation, rejectUserMutation, resetUserTwoFactorMutation } from '~/graphql/admin'
 import { deleteUserAvatarMutation } from '~/graphql/profile'
+import { HELP_DEACTIVATE_USER, HELP_REACTIVATE_USER } from '~/composables/useUserActivation'
 
 type User = AdminUsersQuery['users'][number]
 
 const { t } = useI18n()
-const roleName = useRoleName()
 const toast = useToast()
 const { viewer, can } = useViewer()
 
@@ -36,6 +36,8 @@ const users = computed(() => {
 
 const editing = ref<{ user?: User } | null>(null)
 const confirming = ref<{ kind: ConfirmKind, user: User } | null>(null)
+/** The target stays while the dialog closes: its text must not change on the way out. */
+const confirmOpen = ref(false)
 
 const options = { refetchQueries: 'active' as const, awaitRefetchQueries: true }
 const { mutate: resetTwoFactor } = useMutation(resetUserTwoFactorMutation, options)
@@ -43,16 +45,19 @@ const { mutate: deleteUser } = useMutation(deleteUserMutation, options)
 const { mutate: deleteAvatar } = useMutation(deleteUserAvatarMutation, options)
 const { mutate: approveUser } = useMutation(approveUserMutation, options)
 const { mutate: rejectUser } = useMutation(rejectUserMutation, options)
+const activation = useUserActivation()
 
 /**
  * Self-registered accounts waiting for approval, newest first. The search does
  * not hide them: the approval queue always shows everyone who waits.
  */
 const pendingUsers = computed(() => allUsers.value
-  .filter(user => !user.approved)
+  .filter(user => !user.approved && user.isActive)
   .sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
-const people = computed(() => users.value.filter(user => user.approved && !user.isAgent))
-const peopleTotal = computed(() => allUsers.value.filter(user => user.approved && !user.isAgent).length)
+const people = computed(() => users.value.filter(user => user.approved && !user.isAgent && user.isActive))
+const peopleTotal = computed(() => allUsers.value.filter(user => user.approved && !user.isAgent && user.isActive).length)
+/** Folded below the others, as with the agents (Auftrag 111). */
+const deactivated = computed(() => users.value.filter(user => !user.isAgent && !user.isActive))
 
 /** Agents have their own page (Auftrag 78): here only the number and the way there (docs/ux-agenten.md 6.7). */
 const agentCount = computed(() => allUsers.value.filter(user => user.approved && user.isAgent).length)
@@ -78,6 +83,7 @@ function startEditing(user?: User): void {
 
 function ask(kind: ConfirmKind, user: User): void {
   confirming.value = { kind, user }
+  confirmOpen.value = true
 }
 
 function actions(user: User): ActionMenuItem[][] {
@@ -92,10 +98,15 @@ function actions(user: User): ActionMenuItem[][] {
     items.push({ label: t('admin.users.removeAvatar'), icon: 'image-slash', onSelect: () => ask('avatar', user) })
   }
 
-  // The backend refuses deleting one's own account; do not offer it.
-  return isSelf
-    ? [items]
-    : [items, [{ label: t('common.delete'), icon: 'trash', color: 'error', onSelect: () => ask('delete', user) }]]
+  // The backend refuses deactivating and deleting one's own account; do not offer it.
+  if (isSelf) {
+    return [items]
+  }
+  const activation: ActionMenuItem = user.isActive
+    ? { label: t('admin.users.deactivate.confirm'), icon: 'user-slash', color: 'error', onSelect: () => ask('deactivate', user) }
+    : { label: t('admin.users.reactivate.confirm'), icon: 'rotate-left', onSelect: () => ask('reactivate', user) }
+
+  return [items, [activation, { label: t('common.delete'), icon: 'trash', color: 'error', onSelect: () => ask('delete', user) }]]
 }
 
 async function confirm(): Promise<void> {
@@ -109,6 +120,10 @@ async function confirm(): Promise<void> {
   if (target.kind === 'reset') {
     await resetTwoFactor({ id })
     toast.add({ title: t('admin.users.resetDone', { name: target.user.name }), color: 'success' })
+  } else if (target.kind === 'deactivate' || target.kind === 'reactivate') {
+    // Without a recent password this throws: the dialog then asks for it in its own field.
+    await activation[target.kind](id)
+    toast.add({ title: t(`admin.users.${target.kind}.done`, { name: target.user.name }), color: 'success' })
   } else if (target.kind === 'avatar') {
     await deleteAvatar({ id })
   } else if (target.kind === 'reject') {
@@ -136,28 +151,21 @@ async function confirm(): Promise<void> {
   }
 }
 
-type ConfirmKind = 'reset' | 'delete' | 'avatar' | 'reject'
+type ConfirmKind = 'reset' | 'delete' | 'avatar' | 'reject' | 'deactivate' | 'reactivate'
 
 /** Title, text and button of each confirmation; the name of the person fills the title. */
 const confirmCopy: Record<ConfirmKind, (name: string) => { title: string, description: string, label: string }> = {
   reset: name => ({ title: t('admin.users.resetTitle', { name }), description: t('admin.users.resetDescription', { name }), label: t('admin.users.resetConfirm') }),
   avatar: name => ({ title: t('admin.users.avatarTitle', { name }), description: t('admin.users.avatarDescription'), label: t('admin.users.removeAvatar') }),
   reject: name => ({ title: t('admin.users.pending.rejectTitle', { name }), description: t('admin.users.pending.rejectDescription'), label: t('admin.users.pending.reject') }),
+  deactivate: name => ({ title: t('admin.users.deactivate.title', { name }), description: t('admin.users.deactivate.description'), label: t('admin.users.deactivate.confirm') }),
+  reactivate: name => ({ title: t('admin.users.reactivate.title', { name }), description: t('admin.users.reactivate.description'), label: t('admin.users.reactivate.confirm') }),
   delete: name => ({ title: t('admin.users.deleteTitle', { name }), description: t('admin.users.deleteDescription'), label: t('common.delete') })
 }
 
+const HELP: Partial<Record<ConfirmKind, string>> = { deactivate: HELP_DEACTIVATE_USER, reactivate: HELP_REACTIVATE_USER }
+
 const confirmTexts = computed(() => confirmCopy[confirming.value?.kind ?? 'delete'](confirming.value?.user.name ?? ''))
-
-function factorLabel(user: User): string {
-  if (user.twoFactorConfirmed && user.hasPasskey) {
-    return t('admin.users.factorBoth')
-  }
-  if (user.twoFactorConfirmed) {
-    return t('admin.users.factorApp')
-  }
-
-  return user.hasPasskey ? t('admin.users.factorPasskey') : t('admin.users.factorNone')
-}
 </script>
 
 <template>
@@ -216,57 +224,41 @@ function factorLabel(user: User): string {
           />
         </h2>
         <p
-          v-if="!people.length"
+          v-if="!people.length && !deactivated.length"
           class="users-empty"
         >
           {{ query.trim() && peopleTotal ? t('admin.users.sections.noMatches') : t('admin.users.sections.noUsers') }}
         </p>
         <ul
-          v-else
+          v-else-if="people.length"
           class="users-list wa-list-plain"
         >
-          <li
+          <AdminUserRow
             v-for="user in people"
             :key="user.id"
-            class="users-row"
-          >
-            <UserAvatar
-              :name="user.name"
-              :src="user.avatarUrl"
-              size="md"
-            />
-            <span class="users-text">
-              <span class="users-name">
-                <span class="users-name-text">{{ user.name }}</span>
-                <wa-badge
-                  v-if="!user.role.isDefault"
-                  :title="t('admin.users.role')"
-                  variant="brand"
-                  appearance="filled"
-                >
-                  {{ roleName(user.role) }}
-                </wa-badge>
-                <span
-                  v-if="user.id === viewer?.id"
-                  class="users-you"
-                >({{ t('settings.members.you') }})</span>
-              </span>
-              <span class="users-email">{{ user.email }}</span>
-            </span>
-            <wa-badge
-              :variant="user.twoFactorConfirmed || user.hasPasskey ? 'success' : 'warning'"
-              appearance="filled"
-            >
-              {{ factorLabel(user) }}
-            </wa-badge>
-            <ActionMenu
-              :items="actions(user)"
-              :label="t('admin.users.actions', { name: user.name })"
-              size="m"
-            />
-          </li>
+            :user="user"
+            :items="actions(user)"
+            :is-self="user.id === viewer?.id"
+          />
         </ul>
       </section>
+
+      <wa-details v-if="deactivated.length">
+        <span slot="summary">
+          <TabLabel
+            :label="t('admin.users.deactivated')"
+            :count="deactivated.length"
+          />
+        </span>
+        <ul class="users-list wa-list-plain">
+          <AdminUserRow
+            v-for="user in deactivated"
+            :key="user.id"
+            :user="user"
+            :items="actions(user)"
+          />
+        </ul>
+      </wa-details>
 
       <p
         v-if="agentCount > 0"
@@ -297,12 +289,15 @@ function factorLabel(user: User): string {
       @close="editing = null"
     />
     <ConfirmModal
-      :open="confirming !== null"
+      :open="confirmOpen"
       :title="confirmTexts.title"
       :description="confirmTexts.description"
       :confirm-label="confirmTexts.label"
       :action="confirm"
-      @close="confirming = null"
+      :confirm-variant="confirming?.kind === 'reactivate' ? 'brand' : 'danger'"
+      :requires-password="confirming?.kind === 'deactivate' || confirming?.kind === 'reactivate'"
+      :data-help="confirming ? HELP[confirming.kind] : undefined"
+      @close="confirmOpen = false"
     />
   </PageFrame>
 </template>
@@ -333,51 +328,5 @@ function factorLabel(user: User): string {
   padding: 0;
   border: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-l);
-}
-
-.users-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--wa-space-s);
-  padding: var(--wa-space-s) var(--wa-space-m);
-}
-
-.users-row + .users-row {
-  border-block-start: var(--wa-border-width-s) var(--wa-border-style) var(--wa-color-surface-border);
-}
-
-.users-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-
-.users-name {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  font-weight: var(--wa-font-weight-semibold);
-}
-
-.users-name-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.users-you {
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s);
-  font-weight: var(--wa-font-weight-normal);
-}
-
-.users-email {
-  overflow: hidden;
-  color: var(--wa-color-text-quiet);
-  font-size: var(--wa-font-size-s);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>

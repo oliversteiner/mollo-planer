@@ -191,6 +191,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Console\Commands\PruneUnverifiedUsers` | identity | account commands of the identity module | `identity` module | `Models\User` | K6 |
 | `Console\Commands\SyncTemplates` | app | command for projects, plans, templates or the assistant | – (stays in the planner) | – | – |
 | `Console\Commands\UserApprove` | identity | account commands of the identity module | `identity` module | – | K6 |
+| `Console\Commands\UserDeactivate` | core | accounts, roles, tokens on the console | `core` package | `Services\UserDeactivation` | K6 |
 | `Console\Commands\UserDelete` | core | accounts, roles, tokens on the console | `core` package | `Services\UserDeletion` | K6 |
 | `Console\Commands\UserEmail` | core | accounts, roles, tokens on the console | `core` package | `Models\User` | K6 |
 | `Console\Commands\UserPassword` | identity | account commands of the identity module | `identity` module | – | K6 |
@@ -248,6 +249,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Core\Identity\Http\Middleware\RememberAuthorizationClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\IdentityServiceProvider` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\OAuthClients` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | `Models\User` | K6 |
+| `Core\Identity\OAuthTokens` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\OAuthUser` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\AuthorizationClaims` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
 | `Core\Identity\Oidc\IdTokenResponse` | identity | sign-in service (OAuth 2.1, OIDC), already in `App\Core` | `identity` module | – | – |
@@ -302,12 +304,14 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `GraphQL\Errors\BillingRefusal` | app | billing (optional module) | billing module (later) | – | – |
 | `GraphQL\Errors\DocumentConflict` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Errors\MembershipRefusal` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
+| `GraphQL\Errors\AccountRefusal` | core | why an account is not deactivated (Auftrag 111) | `core` package | – | K6 |
 | `GraphQL\Errors\OrderRefused` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Errors\TranslatedRefusalHandler` | core | GraphQL helpers for all resolvers | `core` package | – | K6 |
 | `GraphQL\Mutations\AddComment` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\AiContextMutations` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\ApplyTemplateLabels` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\ApproveUser` | identity | approval and 2FA of accounts | `identity` module | `Models\User` | K6 |
+| `GraphQL\Mutations\UserDeactivationMutations` | core | deactivates and reactivates a person (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `GraphQL\Mutations\ArchiveProject` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\AssignTask` | app | resolver for projects, plans, tasks, documents, ideas, templates | – (stays in the planner) | – | – |
 | `GraphQL\Mutations\CreateAgentToken` | core | accounts, tokens, roles, settings | `core` package | `Models\User` | K6 |
@@ -409,6 +413,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Http\Middleware\EnsureEmailVerified` | identity | approval, verification, strong authentication | `identity` module | `Models\User` | K6 |
 | `Http\Middleware\EnsureMcpToken` | core | MCP token, agents, language | `core` package | – | K6 |
 | `Http\Middleware\EnsureNotAgent` | core | MCP token, agents, language | `core` package | `Models\User` | K6 |
+| `Http\Middleware\EndDeactivatedSession` | core | deactivated accounts (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `Http\Middleware\EnsureStrongAuthentication` | identity | approval, verification, strong authentication | `identity` module | `Models\User` | K6 |
 | `Http\Middleware\ProtectAccountSecurityRoutes` | identity | approval, verification, strong authentication | `identity` module | `Models\User` | K6 |
 | `Http\Middleware\RedirectIfStronglyAuthenticated` | identity | approval, verification, strong authentication | `identity` module | – | K6 |
@@ -420,8 +425,10 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Listeners\NotifyAdminsOfPendingUser` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\NotifyOfSecurityChange` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\RefuseAgentLogin` | core | agent accounts | `core` package | `Models\User` | K6 |
+| `Listeners\RefuseDeactivatedLogin` | core | deactivated accounts (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `Listeners\RevokeStrongSessionWithoutFactor` | identity | sign-in and security | `identity` module | `Models\User` | K6 |
 | `Listeners\SkipMailForAgents` | core | agent accounts | `core` package | `Models\User` | K6 |
+| `Listeners\SkipDeactivatedRecipients` | core | deactivated accounts (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `Mcp\ServerInstructions` | mixed | MCP server: framework plus text and tools of the planner. Split: server in the kit, the app registers name, instructions and tools | split | `Models\User` | K4 |
 | `Mcp\Servers\MolloPlanerServer` | mixed | MCP server: framework plus text and tools of the planner. Split: server in the kit, the app registers name, instructions and tools | split | `Mcp\ServerInstructions`, `Models\User`, `Tools\ToolRegistry` | K4 |
 | `Mcp\ToolAdapter` | core | MCP framework | `core` package | `Models\User` | K6 |
@@ -552,6 +559,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Services\TrashListing` | mixed | trash: flow is core, almost everything else app. Split: trash in core with registered kinds | split | `Enums\DocumentAccess`, `Models\Comment`, `Models\Document`, `Models\Idea`, `Models\Milestone`, `Models\Project`, `Models\Task`, `Models\Todo`, `Models\User`, `Support\RichTextDocument` | K6 |
 | `Services\UserAvatar` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
 | `Services\UserDeletion` | core | deletes an account; the app takes part through `Core\Accounts\AccountHoldings` (Auftrag 126, K3b) | `core` package | `Models\User` | K6 |
+| `Services\UserDeactivation` | core | deactivates and reactivates a person (Auftrag 111) | `core` package | `Models\User` | K6 |
 | `Services\UserInvitation` | core | accounts, agents, roles | `core` package | `Models\User` | K6 |
 | `Services\UserSecurity` | identity | security state of an account | `identity` module | `Models\User` | K6 |
 | `Support\AccountReadiness` | identity | sign-in, password, strong authentication | `identity` module | – | K6 |
@@ -892,6 +900,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `Mutation.updateUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
 | `Mutation.resetUserTwoFactor` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ResetUserTwoFactor` | `identity` module | – | K6 |
 | `Mutation.approveUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\ApproveUser` | `identity` module | – | K6 |
+| `Mutation.deactivateUser`, `Mutation.reactivateUser` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UserDeactivationMutations` | `core` package | – | K6 |
 | `Mutation.rejectUser` (mutations.graphql) | identity | Resolver `GraphQL\Mutations\RejectUser` | `identity` module | – | K6 |
 | `Mutation.deleteUser` (mutations.graphql) | mixed | returns `User`. Split: core fields in the kit, app fields as `extend type User` of the app | split | – | K5 |
 | `Mutation.updateMyNotifications` (mutations.graphql) | core | Resolver `GraphQL\Mutations\UpdateMyNotifications` | `core` package | – | K6 |

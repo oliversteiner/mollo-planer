@@ -2,9 +2,11 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\User;
 use App\Support\AppSettings;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Login step "ask for the 2FA code". Skipped when an admin has switched
@@ -25,5 +27,22 @@ class RedirectIfTwoFactorEnabled extends RedirectIfTwoFactorAuthenticatable
         }
 
         return parent::handle($request, $next);
+    }
+
+    /**
+     * A deactivated person gets the answer of a wrong password already here, not the question for the code.
+     *
+     * @param  Request  $request
+     * @param  mixed  $user
+     * @return Response
+     */
+    protected function twoFactorChallengeResponse($request, $user)
+    {
+        if ($user instanceof User && $user->isDeactivated()) {
+            $this->fireFailedEvent($request, $user);
+            $this->throwFailedAuthenticationException($request);
+        }
+
+        return parent::twoFactorChallengeResponse($request, $user);
     }
 }

@@ -32,16 +32,19 @@ onMounted(() => finish('opened'))
 /** One step: the browser asks for PIN or biometrics, no code needed. */
 async function submitPasskey(): Promise<void> {
   passkeyPending.value = true
-  try {
-    await loginWithPasskey()
-    await finish()
-  } catch (error) {
-    if (error instanceof Error && ['NotAllowedError', 'AbortError'].includes(error.name)) {
-      toast.add({ title: t('security.passkeys.cancelled'), color: 'warning' })
+  // A refusal (deactivated account) stands at the address, as after a password.
+  await run(async () => {
+    try {
+      await loginWithPasskey()
+      await finish()
+    } catch (error) {
+      if (error instanceof Error && ['NotAllowedError', 'AbortError'].includes(error.name)) {
+        toast.add({ title: t('security.passkeys.cancelled'), color: 'warning' })
+      }
+      throw error
     }
-  } finally {
-    passkeyPending.value = false
-  }
+  })
+  passkeyPending.value = false
 }
 
 /**

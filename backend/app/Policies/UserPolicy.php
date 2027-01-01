@@ -69,6 +69,15 @@ class UserPolicy
     }
 
     /**
+     * deactivateUser and reactivateUser. Who it must not be (oneself, the last admin, an agent) is checked by
+     * App\Services\UserDeactivation, which says why; here only the right.
+     */
+    public function deactivate(User $user): bool
+    {
+        return Rights::allows($user, CoreRight::USERS_MANAGE);
+    }
+
+    /**
      * Everyone removes their own avatar; users who manage users also remove
      * someone else's (for example an unsuitable picture). Uploading is only
      * for oneself.

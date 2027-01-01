@@ -60,6 +60,11 @@ class ProjectMembership
         }
 
         if ($current === null) {
+            // A deactivated person keeps their projects and gets no new one (Auftrag 111).
+            if ($user->isDeactivated() && ! $user->isAgent()) {
+                throw ValidationException::withMessages(['userId' => __('projects.member_unknown')]);
+            }
+
             PlanerLimits::assertMemberRoom($project);
             $project->members()->attach($user, ['role_id' => $role->id]);
         } else {
@@ -116,6 +121,7 @@ class ProjectMembership
      * Someone who may manage the members takes an approved person in with the
      * default project role first, in the same transaction
      * (docs/fix-m1-mitglieder.md §1.3); everyone else gets the refusal.
+     * A deactivated account gets no new task, member or not (Auftrag 111).
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -124,7 +130,16 @@ class ProjectMembership
     {
         $user = User::find($userId);
 
-        if ($user !== null && $project->roleIdOf($user) !== null) {
+        $isMember = $user !== null && $project->roleIdOf($user) !== null;
+
+        if ($user?->isDeactivated()) {
+            // The name only for those who see the person anyway.
+            throw ValidationException::withMessages([$field => $isMember || Rights::allows($actor, CoreRight::MEMBERS_MANAGE, $project)
+                ? __('projects.assignee_deactivated', ['name' => $user->name])
+                : __('projects.assignee_not_member')]);
+        }
+
+        if ($isMember) {
             return;
         }
 

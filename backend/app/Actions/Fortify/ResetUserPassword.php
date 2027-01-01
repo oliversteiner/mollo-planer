@@ -22,8 +22,8 @@ class ResetUserPassword implements ResetsUserPasswords
      */
     public function reset(User $user, array $input): void
     {
-        // An agent account has no password to reset (no reply other than the one of an invalid link).
-        if ($user->isAgent()) {
+        // An agent account has no password to reset, a deactivated person gets in nowhere (no reply other than the one of an invalid link).
+        if ($user->isAgent() || $user->isDeactivated()) {
             throw ValidationException::withMessages(['email' => __('passwords.token')]);
         }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\GraphQL\Errors\TranslatedRefusalHandler;
+use App\Http\Middleware\EndDeactivatedSession;
 use App\Http\Middleware\EnsureApproved;
 use App\Http\Middleware\EnsureEmailVerified;
 use App\Http\Middleware\EnsureNotAgent;
@@ -75,6 +76,9 @@ return [
             // then the admin's approval (self-registered accounts).
             // An agent account never gets in here (only the MCP connector).
             EnsureNotAgent::class,
+
+            // A deactivated person is signed out (Auftrag 111).
+            EndDeactivatedSession::class.':refuse',
 
             EnsureEmailVerified::class,
 

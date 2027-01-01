@@ -90,7 +90,7 @@ class TaskNotifier
             ->filter()
             ->unique(fn (User $user) => $user->getKey())
             ->reject(fn (User $user) => $user->is($actor))
-            ->filter(fn (User $user) => $user->notify_by_email && Rights::canView($user, $project))
+            ->filter(fn (User $user) => $user->notify_by_email && ! $user->isDeactivated() && Rights::canView($user, $project))
             ->values();
     }
 }

@@ -174,6 +174,8 @@ class OutsiderAccessTest extends GraphQLTestCase
             'sampleInvoicePdf (owner without billing)' => ['owner', 'mutation { sampleInvoicePdf { fileName } }', fn (self $test) => []],
             'revokeOAuthClient' => ['owner', 'mutation { revokeOAuthClient(id: "x") { id } }', fn (self $test) => []],
             'resetUserTwoFactor' => ['owner', 'mutation ($id: ID!) { resetUserTwoFactor(id: $id) { id } }', $member],
+            'deactivateUser' => ['owner', 'mutation ($id: ID!) { deactivateUser(userId: $id) { id } }', $member],
+            'reactivateUser' => ['owner', 'mutation ($id: ID!) { reactivateUser(userId: $id) { id } }', $member],
             'deleteUser' => ['owner', 'mutation ($id: ID!) { deleteUser(id: $id) { id } }', $member],
             'updateAppSettings (2FA off)' => ['owner', 'mutation { updateAppSettings(twoFactorEnabled: false) { twoFactorEnabled } }', fn (self $test) => []],
             'deleteUserAvatar (someone else)' => ['owner', 'mutation ($id: ID!) { deleteUserAvatar(id: $id) { id } }', $member],

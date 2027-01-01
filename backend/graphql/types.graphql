@@ -36,6 +36,10 @@ type User {
   emailVerified: Boolean!
   "Konto eines Agenten (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors (Befehl app:user-token)."
   isAgent: Boolean! @rename(attribute: "is_agent")
+  "Darf das Konto hinein? false: deaktiviert; es bekommt keine neuen Tasks, Daten und Mitgliedschaften bleiben."
+  isActive: Boolean! @rename(attribute: "active")
+  "Seit wann das Konto deaktiviert ist, null = aktiv. Nur für Admins (users.manage), sonst null."
+  deactivatedAt: DateTime @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@deactivatedAt")
 }
 
 "Ein Passkey zum Anmelden, zum Beispiel auf dem Laptop oder im Passwortmanager"

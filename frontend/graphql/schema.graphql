@@ -999,6 +999,8 @@ type Mutation {
  createUser(input: CreateUserInput!): User!
  "Widerruft alle Zugänge und sperrt das Konto; Mitgliedschaften bleiben. Frische Passwortbestätigung."
  deactivateAgent(agentId: ID!): Agent!
+ "Deaktiviert eine Person: Sitzungen, Zugänge und Reset-Links enden sofort, sie kommt nirgends mehr hinein. Daten, Mitgliedschaften, Passkeys und 2FA bleiben. Recht users.manage und frische Passwortbestätigung; nicht das eigene Konto (OWN_ACCOUNT), nicht die letzte aktive Person mit users.manage oder roles.manage (LAST_ADMIN), kein Agent (AGENT_ACCOUNT, dafür deactivateAgent)."
+ deactivateUser(userId: ID!): User!
  "Löscht eine eigene Vorlage; Agenten behalten ihre Kopie. Mitgelieferte: Fehler TEMPLATE_BUILTIN. null, wenn es sie nicht gibt."
  deleteAgentTemplate(id: ID!): AgentTemplate
  "Widerruft einen eigenen Zugang für Claude. null, wenn es ihn nicht (mehr) gibt."
@@ -1099,6 +1101,8 @@ type Mutation {
  purgeFromTrash(deletionId: ID!): Boolean!
  "Hebt die Sperre auf; die Zugänge bleiben widerrufen"
  reactivateAgent(agentId: ID!): Agent!
+ "Hebt die Sperre auf: Die Person meldet sich wieder mit Passwort und bestehendem zweitem Faktor an. Widerrufene Zugänge bleiben widerrufen. Recht users.manage und frische Passwortbestätigung."
+ reactivateUser(userId: ID!): User!
  "Lehnt ein wartendes Konto ab und löscht es. Gibt wie deleteUser die Person zurück (vor dem Löschen gelesen). Freigegebene Konten löscht deleteUser."
  rejectUser(id: ID!): User!
  "Entfernt das Briefpapier. Frische Passwortbestätigung."
@@ -2159,12 +2163,16 @@ type User {
  "Adresse des Avatarbilds (500 x 500 Pixel, WebP). null = kein Bild, das Frontend zeigt dann zum Beispiel die Initialen."
  avatarUrl: String
  createdAt: DateTime!
+ "Seit wann das Konto deaktiviert ist, null = aktiv. Nur für Admins (users.manage), sonst null."
+ deactivatedAt: DateTime
  email: String!
  "Ist die E-Mail-Adresse bestätigt? Selbst registrierte Konten bestätigen sie zuerst."
  emailVerified: Boolean!
  "Hat die Person mindestens einen Passkey? Nur für dich selbst und für Admins, sonst null."
  hasPasskey: Boolean
  id: ID!
+ "Darf das Konto hinein? false: deaktiviert; es bekommt keine neuen Tasks, Daten und Mitgliedschaften bleiben."
+ isActive: Boolean!
  "Konto eines Agenten (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors (Befehl app:user-token)."
  isAgent: Boolean!
  name: String!

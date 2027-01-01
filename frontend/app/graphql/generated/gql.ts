@@ -14,12 +14,14 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n    }\n  }\n": typeof types.AdminUsersDocument,
+    "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n      isActive\n      deactivatedAt\n    }\n  }\n": typeof types.AdminUsersDocument,
     "\n  query AgentProjects {\n    projects {\n      id\n      name\n      viewerRights\n      members { role { key names { de en } } user { id } }\n    }\n  }\n": typeof types.AgentProjectsDocument,
     "\n  mutation ApproveUser($id: ID!) {\n    approveUser(id: $id) { id approved }\n  }\n": typeof types.ApproveUserDocument,
     "\n  mutation RejectUser($id: ID!) {\n    rejectUser(id: $id) { id }\n  }\n": typeof types.RejectUserDocument,
     "\n  mutation CreateUser($input: CreateUserInput!) {\n    createUser(input: $input) { id name }\n  }\n": typeof types.CreateUserDocument,
     "\n  mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {\n    updateUser(id: $id, input: $input) { id name email role { key isDefault names { de en } } activity }\n  }\n": typeof types.UpdateUserDocument,
+    "\n  mutation DeactivateUser($userId: ID!) {\n    deactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n": typeof types.DeactivateUserDocument,
+    "\n  mutation ReactivateUser($userId: ID!) {\n    reactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n": typeof types.ReactivateUserDocument,
     "\n  mutation ResetUserTwoFactor($id: ID!) {\n    resetUserTwoFactor(id: $id) { id twoFactorConfirmed hasPasskey }\n  }\n": typeof types.ResetUserTwoFactorDocument,
     "\n  mutation CreateAgent($input: CreateAgentInput!) {\n    createAgent(input: $input) { id name }\n  }\n": typeof types.CreateAgentDocument,
     "\n  mutation CreateAgentToken($userId: ID!, $name: String!) {\n    createAgentToken(userId: $userId, name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": typeof types.CreateAgentTokenDocument,
@@ -175,7 +177,7 @@ type Documents = {
     "\n  query ProjectStatistics($projectId: ID!) {\n    projectStatistics(projectId: $projectId) {\n      milestones { total released planned unversioned }\n      todos\n      tasks\n      progress { total done percent }\n      tasksByStatus { status count percent }\n      tasksByLabel { label { id name color position } count }\n      tasksByPerson { user { id name avatarUrl isAgent } open done }\n      due { overdue soon undated }\n      perMilestone {\n        milestone { id title status release { version status date } }\n        todos\n        tasks\n        progress { total done percent }\n      }\n      doneByWeek { weekStart count }\n      withCommit\n      comments\n    }\n  }\n": typeof types.ProjectStatisticsDocument,
     "\n  mutation MoveTaskToTodo($id: ID!, $todoId: ID!) {\n    moveTaskToTodo(id: $id, todoId: $todoId) { id }\n  }\n": typeof types.MoveTaskToTodoDocument,
     "\n  mutation MoveTaskInTodo($id: ID!, $position: Int!) {\n    moveTaskInTodo(id: $id, position: $position) { id }\n  }\n": typeof types.MoveTaskInTodoDocument,
-    "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent }\n      }\n    }\n  }\n": typeof types.ProjectMembersDocument,
+    "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent isActive }\n      }\n    }\n  }\n": typeof types.ProjectMembersDocument,
     "\n  query TaskDetail($id: ID!) {\n    task(id: $id) {\n      id\n      title\n      description\n      icon\n      status\n      boardPosition\n      dueDate\n      commit\n      commits\n      withoutCommit\n      userStory { role goal benefit }\n      assignee { id name avatarUrl isAgent }\n      labels { id name color position }\n      viewerCanUpdate\n      viewerCanAssign\n      viewerCanAssignSelf\n      viewerCanDelete\n      todo {\n        id\n        title\n        milestone {\n          id\n          title\n          project { id name repository labels { id name category color position } }\n        }\n      }\n      comments {\n        id\n        body\n        createdAt\n        editedAt\n        viewerCanEdit\n        viewerCanDelete\n        author { id name avatarUrl isAgent }\n      }\n    }\n  }\n": typeof types.TaskDetailDocument,
     "\n  mutation CreateTask($input: CreateTaskInput!) {\n    createTask(input: $input) { id }\n  }\n": typeof types.CreateTaskDocument,
     "\n  mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) {\n    updateTask(id: $id, input: $input) { id title description icon dueDate commit commits withoutCommit userStory { role goal benefit } }\n  }\n": typeof types.UpdateTaskDocument,
@@ -195,12 +197,14 @@ type Documents = {
     "\n  query ZenProject($id: ID!) {\n    project(id: $id) { id name }\n  }\n": typeof types.ZenProjectDocument,
 };
 const documents: Documents = {
-    "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n    }\n  }\n": types.AdminUsersDocument,
+    "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n      isActive\n      deactivatedAt\n    }\n  }\n": types.AdminUsersDocument,
     "\n  query AgentProjects {\n    projects {\n      id\n      name\n      viewerRights\n      members { role { key names { de en } } user { id } }\n    }\n  }\n": types.AgentProjectsDocument,
     "\n  mutation ApproveUser($id: ID!) {\n    approveUser(id: $id) { id approved }\n  }\n": types.ApproveUserDocument,
     "\n  mutation RejectUser($id: ID!) {\n    rejectUser(id: $id) { id }\n  }\n": types.RejectUserDocument,
     "\n  mutation CreateUser($input: CreateUserInput!) {\n    createUser(input: $input) { id name }\n  }\n": types.CreateUserDocument,
     "\n  mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {\n    updateUser(id: $id, input: $input) { id name email role { key isDefault names { de en } } activity }\n  }\n": types.UpdateUserDocument,
+    "\n  mutation DeactivateUser($userId: ID!) {\n    deactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n": types.DeactivateUserDocument,
+    "\n  mutation ReactivateUser($userId: ID!) {\n    reactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n": types.ReactivateUserDocument,
     "\n  mutation ResetUserTwoFactor($id: ID!) {\n    resetUserTwoFactor(id: $id) { id twoFactorConfirmed hasPasskey }\n  }\n": types.ResetUserTwoFactorDocument,
     "\n  mutation CreateAgent($input: CreateAgentInput!) {\n    createAgent(input: $input) { id name }\n  }\n": types.CreateAgentDocument,
     "\n  mutation CreateAgentToken($userId: ID!, $name: String!) {\n    createAgentToken(userId: $userId, name: $name) {\n      plainTextToken\n      token { id name }\n    }\n  }\n": types.CreateAgentTokenDocument,
@@ -356,7 +360,7 @@ const documents: Documents = {
     "\n  query ProjectStatistics($projectId: ID!) {\n    projectStatistics(projectId: $projectId) {\n      milestones { total released planned unversioned }\n      todos\n      tasks\n      progress { total done percent }\n      tasksByStatus { status count percent }\n      tasksByLabel { label { id name color position } count }\n      tasksByPerson { user { id name avatarUrl isAgent } open done }\n      due { overdue soon undated }\n      perMilestone {\n        milestone { id title status release { version status date } }\n        todos\n        tasks\n        progress { total done percent }\n      }\n      doneByWeek { weekStart count }\n      withCommit\n      comments\n    }\n  }\n": types.ProjectStatisticsDocument,
     "\n  mutation MoveTaskToTodo($id: ID!, $todoId: ID!) {\n    moveTaskToTodo(id: $id, todoId: $todoId) { id }\n  }\n": types.MoveTaskToTodoDocument,
     "\n  mutation MoveTaskInTodo($id: ID!, $position: Int!) {\n    moveTaskInTodo(id: $id, position: $position) { id }\n  }\n": types.MoveTaskInTodoDocument,
-    "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent }\n      }\n    }\n  }\n": types.ProjectMembersDocument,
+    "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent isActive }\n      }\n    }\n  }\n": types.ProjectMembersDocument,
     "\n  query TaskDetail($id: ID!) {\n    task(id: $id) {\n      id\n      title\n      description\n      icon\n      status\n      boardPosition\n      dueDate\n      commit\n      commits\n      withoutCommit\n      userStory { role goal benefit }\n      assignee { id name avatarUrl isAgent }\n      labels { id name color position }\n      viewerCanUpdate\n      viewerCanAssign\n      viewerCanAssignSelf\n      viewerCanDelete\n      todo {\n        id\n        title\n        milestone {\n          id\n          title\n          project { id name repository labels { id name category color position } }\n        }\n      }\n      comments {\n        id\n        body\n        createdAt\n        editedAt\n        viewerCanEdit\n        viewerCanDelete\n        author { id name avatarUrl isAgent }\n      }\n    }\n  }\n": types.TaskDetailDocument,
     "\n  mutation CreateTask($input: CreateTaskInput!) {\n    createTask(input: $input) { id }\n  }\n": types.CreateTaskDocument,
     "\n  mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) {\n    updateTask(id: $id, input: $input) { id title description icon dueDate commit commits withoutCommit userStory { role goal benefit } }\n  }\n": types.UpdateTaskDocument,
@@ -393,7 +397,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n    }\n  }\n"): (typeof documents)["\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n    }\n  }\n"];
+export function graphql(source: "\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n      isActive\n      deactivatedAt\n    }\n  }\n"): (typeof documents)["\n  query AdminUsers {\n    users {\n      id\n      name\n      email\n      role { key isDefault names { de en } }\n      activity\n      avatarUrl\n      isAgent\n      apiTokens { id name createdAt lastUsedAt expiresAt }\n      twoFactorConfirmed\n      hasPasskey\n      createdAt\n      approved\n      emailVerified\n      isActive\n      deactivatedAt\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -414,6 +418,14 @@ export function graphql(source: "\n  mutation CreateUser($input: CreateUserInput
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {\n    updateUser(id: $id, input: $input) { id name email role { key isDefault names { de en } } activity }\n  }\n"): (typeof documents)["\n  mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {\n    updateUser(id: $id, input: $input) { id name email role { key isDefault names { de en } } activity }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeactivateUser($userId: ID!) {\n    deactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n"): (typeof documents)["\n  mutation DeactivateUser($userId: ID!) {\n    deactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReactivateUser($userId: ID!) {\n    reactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n"): (typeof documents)["\n  mutation ReactivateUser($userId: ID!) {\n    reactivateUser(userId: $userId) { id isActive deactivatedAt }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1037,7 +1049,7 @@ export function graphql(source: "\n  mutation MoveTaskInTodo($id: ID!, $position
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent }\n      }\n    }\n  }\n"): (typeof documents)["\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent }\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent isActive }\n      }\n    }\n  }\n"): (typeof documents)["\n  query ProjectMembers($id: ID!) {\n    project(id: $id) {\n      id\n      members {\n        role { key }\n        user { id name avatarUrl isAgent isActive }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
