@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
@@ -81,17 +82,23 @@ class UserPasswordCommandTest extends TestCase
         $other->createToken('other', ['mcp']);
         DB::table('sessions')->insert(['id' => 's1', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
         DB::table('sessions')->insert(['id' => 's2', 'user_id' => $other->id, 'payload' => '', 'last_activity' => time()]);
+        $client = (string) Str::uuid();
+        DB::table('oauth_access_tokens')->insert([
+            ['id' => 'o1', 'user_id' => $user->id, 'client_id' => $client, 'revoked' => false],
+            ['id' => 'o2', 'user_id' => $other->id, 'client_id' => $client, 'revoked' => false],
+        ]);
 
         $this->change('anna@example.com')
             ->expectsQuestion(__('console.user_password.password'), self::NEW_PASSWORD)
             ->expectsQuestion(__('console.user_password.password_confirmation'), self::NEW_PASSWORD)
-            ->expectsOutputToContain(__('console.user.access_ended', ['tokens' => 1, 'sessions' => 1]))
+            ->expectsOutputToContain(__('console.user.access_ended', ['tokens' => 2, 'sessions' => 1]))
             ->assertSuccessful();
 
         $user->refresh();
         $this->assertSame(0, $user->tokens()->count());
         $this->assertSame(1, $other->tokens()->count());
         $this->assertSame(['s2'], DB::table('sessions')->pluck('id')->all());
+        $this->assertSame(['o2'], DB::table('oauth_access_tokens')->where('revoked', false)->pluck('id')->all());
         $this->assertNotSame('lost-device', $user->remember_token);
         $this->assertNotNull($user->two_factor_secret);
         $this->assertNotNull($user->two_factor_confirmed_at);

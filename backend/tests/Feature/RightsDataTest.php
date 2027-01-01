@@ -68,6 +68,28 @@ class RightsDataTest extends TestCase
         $this->assertFalse(Rights::projectRoleAllows($this->projectRole(ProjectRole::GUEST), Right::TASK_CREATE));
     }
 
+    /** Auftrag 173 D: the reset keeps somebody who reaches the settings. */
+    public function test_sync_command_changes_nothing_when_the_last_admin_would_lose_the_rights(): void
+    {
+        $member = User::factory()->create(['role' => UserRole::MITGLIED]);
+        $pair = ['role_id' => Role::idOf(Role::SCOPE_SYSTEM, UserRole::MITGLIED), 'function_id' => DB::table('functions')->where(['scope' => 'system', 'key' => 'users-and-roles'])->value('id')];
+        DB::table('role_functions')->insert($pair);
+        Rights::clearCache();
+
+        $this->artisan('permissions:sync-defaults')
+            ->expectsOutputToContain(__('roles.last_holder', ['right' => CoreRight::USERS_MANAGE->label()]))
+            ->assertFailed();
+
+        $this->assertTrue(DB::table('role_functions')->where($pair)->exists());
+        Rights::clearCache();
+        $this->assertTrue(Rights::allows($member, CoreRight::USERS_MANAGE));
+
+        // With an admin of the standard role the reset goes through.
+        User::factory()->admin()->create();
+        $this->artisan('permissions:sync-defaults')->assertSuccessful();
+        $this->assertFalse(DB::table('role_functions')->where($pair)->exists());
+    }
+
     public function test_sync_command_restores_the_standard_rows(): void
     {
         DB::table('role_functions')->delete();

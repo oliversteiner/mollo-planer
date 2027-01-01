@@ -535,7 +535,7 @@ class DraftProcessor
             $mode = 'any';
         }
 
-        $accounts = User::query()->whereNotNull('approved_at')->get(['name', 'email']);
+        $accounts = User::query()->whereNotNull('approved_at')->whereNull('deactivated_at')->get(['name', 'email']);
         $byName = [];
 
         foreach ($accounts as $account) {

@@ -232,7 +232,7 @@ class AssistantPrompt
     private function project(Project $project, User $viewer): string
     {
         $document = $this->export->document($project);
-        $people = $project->members()->get()
+        $people = $project->members()->whereNull('users.deactivated_at')->get()
             ->map(fn (User $member): string => "- {$member->name} <{$member->email}> (".(Role::cached($member->membership->role_id)?->key ?? '?').')')
             ->implode("\n");
 
@@ -260,7 +260,7 @@ class AssistantPrompt
     {
         $viewer = $request->viewer;
         $manage = Rights::allows($viewer, CoreRight::USERS_MANAGE);
-        $accounts = User::query()->whereNotNull('approved_at')->orderBy('name')->get(['name', 'email']);
+        $accounts = User::query()->whereNotNull('approved_at')->whereNull('deactivated_at')->orderBy('name')->get(['name', 'email']);
         $people = $manage
             ? $accounts->map(fn (User $user): string => "- {$user->name} <{$user->email}>")->implode("\n")
             : $accounts->map(fn (User $user): string => "- {$user->name}")->implode("\n");

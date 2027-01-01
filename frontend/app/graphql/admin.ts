@@ -16,6 +16,8 @@ export const adminUsersQuery = graphql(`
       createdAt
       approved
       emailVerified
+      isActive
+      deactivatedAt
     }
   }
 `)
@@ -53,6 +55,18 @@ export const createUserMutation = graphql(`
 export const updateUserMutation = graphql(`
   mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {
     updateUser(id: $id, input: $input) { id name email role { key isDefault names { de en } } activity }
+  }
+`)
+
+export const deactivateUserMutation = graphql(`
+  mutation DeactivateUser($userId: ID!) {
+    deactivateUser(userId: $userId) { id isActive deactivatedAt }
+  }
+`)
+
+export const reactivateUserMutation = graphql(`
+  mutation ReactivateUser($userId: ID!) {
+    reactivateUser(userId: $userId) { id isActive deactivatedAt }
   }
 `)
 

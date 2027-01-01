@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Who keeps a project alive: the members who may delete it. Every project keeps at least one
- * (docs/rollen-funktionen-rechte.md §7.3). What a role allows is answered by App\Support\Rights; this class only
+ * (docs/rollen-funktionen-rechte.md §7.3). Only active people count: a deactivated one gets in nowhere and can look
+ * after nothing (Auftrag 173). What a role allows is answered by App\Support\Rights; this class only
  * looks up the memberships.
  */
 final class ProjectHolders
@@ -24,7 +25,7 @@ final class ProjectHolders
         return $project->members()
             ->get()
             ->reject(fn (User $member): bool => $except !== null && $member->is($except))
-            ->filter(fn (User $member): bool => Rights::holdsProject($member, $member->getRelation('membership')->role))
+            ->filter(fn (User $member): bool => ! $member->isDeactivated() && Rights::holdsProject($member, $member->getRelation('membership')->role))
             ->count();
     }
 
@@ -42,6 +43,7 @@ final class ProjectHolders
             ->join('users', 'users.id', '=', 'project_user.user_id')
             ->join('projects', 'projects.id', '=', 'project_user.project_id')
             ->whereNull('projects.deleted_at')
+            ->whereNull('users.deactivated_at')
             ->whereIn('project_user.role_id', Rights::roleIdsWith(Right::PROJECT_DELETE))
             ->whereIn('users.role_id', Rights::systemRoleIdsWithinCap(Right::PROJECT_DELETE))
             ->distinct()

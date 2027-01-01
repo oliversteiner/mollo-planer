@@ -5,6 +5,7 @@ namespace App\GraphQL\Resolvers;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\Models\User;
 use App\Support\McpTokens;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Laravel\Passkeys\Passkey;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -38,6 +39,16 @@ class UserSecurity
         return $this->viewer($context)->can('viewSecurity', $user)
             ? $user->passkeys->isNotEmpty()
             : null;
+    }
+
+    /**
+     * Only for those who manage users; whether the account is active at all is User.isActive, for everyone.
+     *
+     * @param  array<string, mixed>  $args
+     */
+    public function deactivatedAt(User $user, array $args, GraphQLContext $context): ?CarbonInterface
+    {
+        return $this->viewer($context)->can('viewAny', User::class) ? $user->deactivated_at : null;
     }
 
     /**

@@ -1028,6 +1028,20 @@
       "removeAvatar": "Avatarbild entfernen",
       "avatarTitle": "Avatarbild von {name} entfernen?",
       "avatarDescription": "Zum Beispiel bei einem unpassenden Bild. Die Person kann danach ein neues hochladen.",
+      "deactivated": "Deaktiviert",
+      "deactivatedSince": "seit {date}",
+      "deactivate": {
+        "title": "{name} deaktivieren?",
+        "description": "Anmeldung und Zugänge enden sofort. Daten, zugewiesene Tasks und Mitgliedschaften bleiben. Du kannst die Person später reaktivieren.",
+        "confirm": "Deaktivieren",
+        "done": "{name} ist deaktiviert."
+      },
+      "reactivate": {
+        "title": "{name} reaktivieren?",
+        "description": "Die Person kann sich wieder anmelden, mit ihrem Passwort und ihrem zweiten Faktor. Widerrufene Zugänge, zum Beispiel für Claude, richtet sie neu ein.",
+        "confirm": "Reaktivieren",
+        "done": "{name} ist reaktiviert."
+      },
       "deleteTitle": "{name} löschen?",
       "deleteDescription": "Das Konto wird gelöscht. Kommentare bleiben ohne Namen erhalten, zugewiesene Tasks sind danach niemandem mehr zugewiesen.",
       "deleted": "{name} gelöscht.",
@@ -1611,7 +1625,7 @@
         },
         "deactivated_at": {
           "label": "Deaktiviert am",
-          "description": "Zeitpunkt, an dem das Konto deaktiviert wurde (heute nur Agenten): Zugänge widerrufen, kein Zugriff, bis es reaktiviert wird. Leer bei aktiven Konten."
+          "description": "Zeitpunkt, an dem das Konto deaktiviert wurde (Person oder Agent): Zugänge widerrufen, kein Zugriff, bis es reaktiviert wird. Leer bei aktiven Konten."
         },
         "is_agent": {
           "label": "Agent-Konto",

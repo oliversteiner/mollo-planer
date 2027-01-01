@@ -121,9 +121,9 @@ Benutzerverwaltung und Mitgliederseite wählen Rollen aus der Liste statt aus fe
 
 Diese Regeln schützen vor Aussperren und vor Missbrauch. Sie sind keine Rechte, sondern Bedingungen, die immer gelten.
 
-1. **Mindestens eine Person** hat die Systemrechte `roles.manage` und `users.manage`. Die letzte Rolle bzw. Person mit diesen Rechten kann nicht entfernt oder herabgestuft werden.
+1. **Mindestens eine aktive Person** hat die Systemrechte `roles.manage` und `users.manage`. Die letzte Rolle bzw. Person mit diesen Rechten kann nicht entfernt oder herabgestuft werden.
 2. Niemand entzieht **sich selbst** `roles.manage` oder `users.manage`.
-3. **Jedes Projekt** behält unter seinen Mitgliedern mindestens eine Person mit `project.delete` (heute „letzter Owner“), auch nach Änderungen an Systemrollen (Obergrenze) und auch wenn ein Admin handelt. Die Erstellerin wird immer Mitglied mit der Ersteller-Rolle, auch als Admin. Personen mit `projects.manageAny` dürfen in jedem Projekt handeln, aber kein Projekt ohne Owner hinterlassen (geändert 2026-11-16, `docs/fix-m1-abnahme.md` F3.5).
+3. **Jedes Projekt** behält unter seinen Mitgliedern mindestens eine aktive Person mit `project.delete` (deaktivierte zählen nicht; heute „letzter Owner“), auch nach Änderungen an Systemrollen (Obergrenze) und auch wenn ein Admin handelt. Die Erstellerin wird immer Mitglied mit der Ersteller-Rolle, auch als Admin. Personen mit `projects.manageAny` dürfen in jedem Projekt handeln, aber kein Projekt ohne Owner hinterlassen (geändert 2026-11-16, `docs/fix-m1-abnahme.md` F3.5).
 4. Eine Projektrolle mit `owner.manage`-relevanten Rechten (`project.delete`, `owner.manage`) vergibt oder entzieht nur, wer selbst `owner.manage` hat (oder `projects.manageAny`).
 5. **Fremde Kommentare** ändert niemand. Eigene Kommentare ändern und löschen darf die Autorin oder der Autor, solange sie das Projekt sieht.
 6. **Eigene Tasks** (`task.updateOwn`, `task.assignSelf`): „eigen“ heißt `created_by` = Person; `assignSelf` nur an sich selbst.
@@ -148,7 +148,7 @@ Diese Regeln schützen vor Aussperren und vor Missbrauch. Sie sind keine Rechte,
 2. **„Funktion“ freimachen:** Das heutige Feld `job_function` heißt neu **„Tätigkeit“** (`users.activity`, GraphQL `User.activity`, Enum `UserActivity`) und bleibt eine reine Anzeige ohne Rechte.
 3. **Obergrenze** über die Systemrolle, „Lesend“ ohne Sonderregel im Code.
 4. **Grundregeln §7** bleiben im Code.
-5. **Projektrolle „Gast“** (nur lesen) wird mitgeliefert, ebenso die Projektrolle „Agent“ (Auftrag 31) mit der Funktion `agent-work`. Ein Bestand holt sie beim Deployment mit `php artisan permissions:sync-defaults --add-missing` (ergänzt nur Neues, überschreibt nichts, Auftrag 40 B); `permissions:sync-defaults` ohne Option setzt die Standardbelegung zurück.
+5. **Projektrolle „Gast“** (nur lesen) wird mitgeliefert, ebenso die Projektrolle „Agent“ (Auftrag 31) mit der Funktion `agent-work`. Ein Bestand holt sie beim Deployment mit `php artisan permissions:sync-defaults --add-missing` (ergänzt nur Neues, überschreibt nichts, Auftrag 40 B); `permissions:sync-defaults` ohne Option setzt die Standardbelegung zurück, ausser danach hätte niemand mehr `users.manage` oder `roles.manage`.
 6. **Je eine Rolle:** eine Systemrolle je Person, eine Projektrolle je Mitgliedschaft.
 
 ## 10. Folgen für die laufende Umsetzung

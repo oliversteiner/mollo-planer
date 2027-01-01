@@ -56,6 +56,7 @@ return [
         'invalid' => 'Die Datei ist ungültig: :message',
         'commit_and_commits' => 'commit und commits stehen beide da. Es gilt commits, commit wird nicht gelesen.',
         'assignee_unknown_warning' => ':email ist nicht Mitglied des Projekts oder existiert nicht. Die Zuweisung wird nicht übernommen.',
+        'assignee_deactivated_warning' => ':email ist deaktiviert. Die Zuweisung wird nicht übernommen.',
         'label_not_in_project' => '«:key» ist kein Label des Projekts. Vorhanden: :labels.',
         'excerpt' => 'Die Datei ist ein Ausschnitt des Plans (excerpt). Im Modus full würde alles, was sie nicht enthält, gelöscht. Trage sie im Modus partial ein oder exportiere den ganzen Plan.',
         'revision' => 'Die Datei hat die Revision :file, das Projekt ist bei :project. Exportiere es zuerst neu.',

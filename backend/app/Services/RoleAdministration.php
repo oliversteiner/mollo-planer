@@ -13,6 +13,7 @@ use App\Support\AppSettings;
 use App\Support\ProjectHolders;
 use App\Support\Rights;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * Roles and functions as the settings change them (/admin/roles, right
  * roles.manage, docs/rollen-funktionen-rechte.md §6).
  *
- * Every change runs in a transaction and is checked against the ground
+ * Every change runs under the lock of AccountChange and is checked against the ground
  * rules afterwards (§7.1 to §7.3): somebody keeps users.manage and
  * roles.manage, nobody takes them away from themselves, and no project loses
  * its last holder. A change that breaks a rule is rolled back.
@@ -304,7 +305,8 @@ final class RoleAdministration
     }
 
     /**
-     * Write, then check the ground rules against the state before. Whatever
+     * Write, then check the ground rules against the state before, both read
+     * under the lock: nobody leaves or changes roles meanwhile. Whatever
      * happens, the rights are read anew afterwards.
      *
      * @template T of Role|RoleFunction
@@ -313,20 +315,21 @@ final class RoleAdministration
      * @return T
      *
      * @throws ValidationException
+     * @throws AuthorizationException the acting person lost the right meanwhile
      */
     private function change(User $actor, Closure $write): Role|RoleFunction
     {
-        $before = $this->protectedState($actor);
-
         try {
-            return DB::transaction(function () use ($actor, $write, $before): Role|RoleFunction {
+            return AccountChange::run(function (?User $current) use ($actor, $write): Role|RoleFunction {
+                $actor = $current ?? $actor;
+                $before = $this->protectedState($actor);
                 $model = $write();
 
                 Rights::clearCache();
                 $this->assertGroundRules($actor, $before);
 
                 return $model;
-            });
+            }, $actor, CoreRight::ROLES_MANAGE);
         } finally {
             Rights::clearCache();
         }

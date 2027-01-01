@@ -136,7 +136,7 @@ class CreateProject
             }
             $seen[$userId] = true;
 
-            $user = User::query()->whereKey($userId)->whereNotNull('approved_at')->first()
+            $user = User::query()->whereKey($userId)->whereNotNull('approved_at')->whereNull('deactivated_at')->first()
                 ?? throw ValidationException::withMessages(["input.members.{$index}.userId" => __('projects.member_unknown')]);
 
             $role = Role::resolve(Role::SCOPE_PROJECT, $entry['role'])

@@ -81,6 +81,8 @@ class ArchivedProjectMutationsTest extends GraphQLTestCase
         'deleteRole' => 'roles and functions belong to no project',
         'deleteRoleFunction' => 'roles and functions belong to no project',
         'deleteUser' => 'user administration',
+        'deactivateUser' => 'user administration',
+        'reactivateUser' => 'user administration',
         'deleteUserAvatar' => 'user profile',
         'draftPlan' => 'writes nothing',
         'duplicateTemplate' => 'templates belong to no project',

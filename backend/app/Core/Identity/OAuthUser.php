@@ -2,6 +2,7 @@
 
 namespace App\Core\Identity;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
@@ -16,6 +17,12 @@ class OAuthUser extends Authenticatable implements OAuthenticatable
     use HasApiTokens;
 
     protected $table = 'users';
+
+    /** A deactivated account is nobody here, whatever token is left (Auftrag 111). */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('active', fn (Builder $query) => $query->whereNull('deactivated_at'));
+    }
 
     /** @var list<string> */
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];

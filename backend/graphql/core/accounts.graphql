@@ -31,6 +31,10 @@ type User {
   createdAt: DateTime! @rename(attribute: "created_at")
   "Konto eines Agenten (Claude, Assistenz): keine Anmeldung im Browser, Zugang nur über ein Token des Connectors (Befehl app:user-token)."
   isAgent: Boolean! @rename(attribute: "is_agent")
+  "Darf das Konto hinein? false: deaktiviert; es bekommt keine neuen Tasks, Daten und Mitgliedschaften bleiben."
+  isActive: Boolean! @rename(attribute: "active")
+  "Seit wann das Konto deaktiviert ist, null = aktiv. Nur für Admins (users.manage), sonst null."
+  deactivatedAt: DateTime @field(resolver: "App\\GraphQL\\Resolvers\\UserSecurity@deactivatedAt")
 }
 
 "Ein persönlicher Zugang für Claude (MCP-Server unter /mcp). Er handelt mit deinen Rechten."
@@ -96,11 +100,19 @@ type Mutation @guard {
   updateUser(id: ID!, input: UpdateUserInput! @spread): User!
     @can(ability: "update", find: "id", injectArgs: true)
     @validator
-    @update
-  deleteUser(id: ID! @whereKey): User!
+    @field(resolver: "App\\GraphQL\\Mutations\\UpdateUser")
+  deleteUser(id: ID!): User!
     @can(ability: "delete", find: "id")
     @validator
-    @delete
+    @field(resolver: "App\\GraphQL\\Mutations\\DeleteUser")
+  "Deaktiviert eine Person: Sitzungen, Zugänge und Reset-Links enden sofort, sie kommt nirgends mehr hinein. Daten, Mitgliedschaften, Passkeys und 2FA bleiben. Recht users.manage und frische Passwortbestätigung; nicht das eigene Konto (OWN_ACCOUNT), nicht die letzte aktive Person mit users.manage oder roles.manage (LAST_ADMIN), kein Agent (AGENT_ACCOUNT, dafür deactivateAgent)."
+  deactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@deactivate")
+  "Hebt die Sperre auf: Die Person meldet sich wieder mit Passwort und bestehendem zweitem Faktor an. Widerrufene Zugänge bleiben widerrufen. Recht users.manage und frische Passwortbestätigung."
+  reactivateUser(userId: ID!): User!
+    @can(ability: "deactivate", find: "userId", model: "App\\Models\\User")
+    @field(resolver: "App\\GraphQL\\Mutations\\UserDeactivationMutations@reactivate")
   "Schaltet die E-Mail-Benachrichtigungen für dich selbst an oder aus"
   updateMyNotifications(notifyByEmail: Boolean!): User!
     @field(resolver: "App\\GraphQL\\Mutations\\UpdateMyNotifications")

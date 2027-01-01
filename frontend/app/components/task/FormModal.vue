@@ -37,7 +37,7 @@ export interface CreatedTask {
 const props = defineProps<{
   target: TaskFormTarget | null
   todos: { id: string, title: string, milestone: { title: string } }[]
-  members: { id: string, name: string }[]
+  members: { id: string, name: string, isActive?: boolean }[]
   /** Another message for a new task, for example where the page does not show it; null: the usual one. */
   createdMessage?: (task: CreatedTask) => ToastOptions | null
 }>()

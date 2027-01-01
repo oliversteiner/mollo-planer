@@ -14,6 +14,7 @@ use App\Console\Commands\McpUsage;
 use App\Console\Commands\PermissionsSyncDefaults;
 use App\Console\Commands\PruneUnverifiedUsers;
 use App\Console\Commands\UserApprove;
+use App\Console\Commands\UserDeactivate;
 use App\Console\Commands\UserDelete;
 use App\Console\Commands\UserEmail;
 use App\Console\Commands\UserPassword;
@@ -30,6 +31,7 @@ use App\Enums\UserRole;
 use App\GraphQL\Concerns\ConfirmsPassword;
 use App\GraphQL\Concerns\ResolvesViewer;
 use App\GraphQL\Directives\FilterDirective;
+use App\GraphQL\Errors\AccountRefusal;
 use App\GraphQL\Errors\TranslatedRefusalHandler;
 use App\GraphQL\Mutations\ApproveUser;
 use App\GraphQL\Mutations\CreateApiToken;
@@ -42,6 +44,7 @@ use App\GraphQL\Mutations\ResetUserTwoFactor;
 use App\GraphQL\Mutations\UpdateAppSettings;
 use App\GraphQL\Mutations\UpdateMyAvatar;
 use App\GraphQL\Mutations\UpdateMyNotifications;
+use App\GraphQL\Mutations\UserDeactivationMutations;
 use App\GraphQL\Queries\MemberCandidates;
 use App\GraphQL\Queries\PermissionMatrixQuery;
 use App\GraphQL\Queries\RightsOfScope;
@@ -61,6 +64,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\StatusController;
 use App\Http\Middleware\AuthenticateMcp;
+use App\Http\Middleware\EndDeactivatedSession;
 use App\Http\Middleware\EnsureApproved;
 use App\Http\Middleware\EnsureEmailVerified;
 use App\Http\Middleware\EnsureMcpToken;
@@ -75,7 +79,9 @@ use App\Listeners\MarkSessionAsStrong;
 use App\Listeners\NotifyAdminsOfPendingUser;
 use App\Listeners\NotifyOfSecurityChange;
 use App\Listeners\RefuseAgentLogin;
+use App\Listeners\RefuseDeactivatedLogin;
 use App\Listeners\RevokeStrongSessionWithoutFactor;
+use App\Listeners\SkipDeactivatedRecipients;
 use App\Listeners\SkipMailForAgents;
 use App\Mcp\ServerInstructions;
 use App\Mcp\ToolAdapter;
@@ -101,9 +107,11 @@ use App\Policies\UserPolicy;
 use App\Providers\FortifyServiceProvider;
 use App\Rules\FontAwesomeIconRule;
 use App\Rules\NoAgentIdentifier;
+use App\Services\AccountChange;
 use App\Services\AgentAccess;
 use App\Services\RoleAdministration;
 use App\Services\UserAvatar;
+use App\Services\UserDeactivation;
 use App\Services\UserDeletion;
 use App\Services\UserInvitation;
 use App\Services\UserSecurity;
@@ -210,6 +218,13 @@ return [
     Controller::class,
     StatusController::class,
     AuthenticateMcp::class,
+    UserDeactivate::class,
+    AccountRefusal::class,
+    UserDeactivationMutations::class,
+    EndDeactivatedSession::class,
+    RefuseDeactivatedLogin::class,
+    SkipDeactivatedRecipients::class,
+    UserDeactivation::class,
     EnsureApproved::class,
     EnsureEmailVerified::class,
     EnsureMcpToken::class,
@@ -249,6 +264,7 @@ return [
     FortifyServiceProvider::class,
     FontAwesomeIconRule::class,
     NoAgentIdentifier::class,
+    AccountChange::class,
     AgentAccess::class,
     RoleAdministration::class,
     UserAvatar::class,

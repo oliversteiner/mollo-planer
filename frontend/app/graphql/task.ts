@@ -18,7 +18,7 @@ export const projectMembersQuery = graphql(`
       id
       members {
         role { key }
-        user { id name avatarUrl isAgent }
+        user { id name avatarUrl isAgent isActive }
       }
     }
   }

@@ -2,6 +2,7 @@
 
 namespace App\Core\Identity\Oidc;
 
+use App\Core\Identity\OAuthUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -19,7 +20,7 @@ class RotatingRefreshTokenGrant extends RefreshTokenGrant
     protected function validateOldRefreshToken(ServerRequestInterface $request, string $clientId): array
     {
         try {
-            return parent::validateOldRefreshToken($request, $clientId);
+            $token = parent::validateOldRefreshToken($request, $clientId);
         } catch (OAuthServerException $exception) {
             if ($exception->getHint() === 'Token has been revoked') {
                 $this->revokeAllOfThePerson($request);
@@ -27,6 +28,13 @@ class RotatingRefreshTokenGrant extends RefreshTokenGrant
 
             throw $exception;
         }
+
+        // A refresh that runs while the account is deactivated can leave a new pair behind: it ends here.
+        if (! OAuthUser::query()->whereKey($token['user_id'] ?? null)->exists()) {
+            throw OAuthServerException::invalidRefreshToken('Token has been revoked');
+        }
+
+        return $token;
     }
 
     private function revokeAllOfThePerson(ServerRequestInterface $request): void

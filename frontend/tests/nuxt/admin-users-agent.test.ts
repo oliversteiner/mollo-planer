@@ -13,9 +13,9 @@ import { installElementInternals } from './support/element-internals'
  */
 const { users, canAgents, backend } = vi.hoisted(() => ({
   users: [
-    { id: '2', name: 'Ben Müller', email: 'ben@example.ch', approved: true, createdAt: '2026-11-01T10:00:00Z', avatarUrl: null, isAgent: false, apiTokens: null, twoFactorConfirmed: true, hasPasskey: false, role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } } },
-    { id: '3', name: 'Claude', email: 'claude@example.ch', approved: true, createdAt: '2026-11-02T10:00:00Z', avatarUrl: null, isAgent: true, twoFactorConfirmed: false, hasPasskey: false, role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } }, apiTokens: [] },
-    { id: '4', name: 'Neu Agent', email: 'neu@example.ch', approved: true, createdAt: '2026-11-04T10:00:00Z', avatarUrl: null, isAgent: true, twoFactorConfirmed: false, hasPasskey: false, apiTokens: [], role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } } }
+    { id: '2', name: 'Ben Müller', email: 'ben@example.ch', approved: true, isActive: true, createdAt: '2026-11-01T10:00:00Z', avatarUrl: null, isAgent: false, apiTokens: null, twoFactorConfirmed: true, hasPasskey: false, role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } } },
+    { id: '3', name: 'Claude', email: 'claude@example.ch', approved: true, isActive: true, createdAt: '2026-11-02T10:00:00Z', avatarUrl: null, isAgent: true, twoFactorConfirmed: false, hasPasskey: false, role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } }, apiTokens: [] },
+    { id: '4', name: 'Neu Agent', email: 'neu@example.ch', approved: true, isActive: true, createdAt: '2026-11-04T10:00:00Z', avatarUrl: null, isAgent: true, twoFactorConfirmed: false, hasPasskey: false, apiTokens: [], role: { id: '3', key: 'mitglied', isDefault: true, names: { de: 'Mitglied', en: 'Member' } } }
   ],
   canAgents: { value: true },
   backend: vi.fn()

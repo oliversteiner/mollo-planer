@@ -12,7 +12,7 @@ import { addTaskCommitMutation, assignTaskMutation, removeTaskCommitMutation, de
  */
 const props = defineProps<{
   taskId: string | null
-  members: { id: string, name: string }[]
+  members: { id: string, name: string, isActive?: boolean }[]
   can: {
     move: boolean
     comment: boolean
@@ -77,7 +77,7 @@ const may = computed(() => ({
 
 const statusItems = computed(() => TASK_STATUSES.map(status => ({ label: t(`status.${status}`), value: status })))
 /** Members first; people who may manage members can also take somebody in. */
-const assignee = useAssigneeChoice(() => props.members, () => task.value?.viewerCanAssign ?? false)
+const assignee = useAssigneeChoice(() => props.members, () => task.value?.viewerCanAssign ?? false, () => task.value?.assignee?.id ?? null)
 
 const { mutate: moveTask } = useProjectMutation(moveTaskMutation)
 const { mutate: assignTask } = useProjectMutation(assignTaskMutation)
