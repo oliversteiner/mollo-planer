@@ -46,9 +46,9 @@ type Mutation @guard {
     @can(ability: "create", model: "App\\Models\\ProjectFolder")
     @field(resolver: "App\\GraphQL\\Mutations\\ProjectFolderMutations@save")
   "Löscht einen eigenen Ordner. Die Projekte darin bleiben, ohne Ordner."
-  deleteProjectFolder(id: ID! @whereKey): ProjectFolder
+  deleteProjectFolder(id: ID!): ProjectFolder
     @can(ability: "delete", find: "id", model: "App\\Models\\ProjectFolder")
-    @delete
+    @field(resolver: "App\\GraphQL\\Mutations\\ProjectFolderMutations@delete")
   "Legt ein Projekt, das du siehst, in einen deiner Ordner; folderId null: in keinen"
   assignProjectToFolder(projectId: ID!, folderId: ID): Project!
     @can(ability: "create", model: "App\\Models\\ProjectFolder")

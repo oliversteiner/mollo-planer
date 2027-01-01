@@ -104,7 +104,7 @@ const PLACES: { place: string, open: (page: Page, id: string) => Promise<void> }
 
 /** Opens the picker of the form that is open now. */
 async function openPicker(page: Page): Promise<void> {
-  await page.locator('wa-button[aria-label="Icon wählen"]').first().click()
+  await page.locator('wa-button[aria-label="Symbol wählen"]').first().click()
   await expect(page.locator('.icon-picker-grid').first()).toBeVisible()
   await expectAtMostOneDialog(page)
 }
@@ -274,7 +274,7 @@ test.describe('picker in the dialog of a form', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.icon-picker-panel')).toBeHidden()
     await expect(dialog).toHaveCount(1)
-    await expect(page.locator('wa-button[aria-label="Icon wählen"]').first()).toBeFocused()
+    await expect(page.locator('wa-button[aria-label="Symbol wählen"]').first()).toBeFocused()
 
     // A choice: the button of the form shows it, the panel is gone, still one dialog.
     await openPicker(page)
@@ -282,7 +282,7 @@ test.describe('picker in the dialog of a form', () => {
     await expect(page.locator('.icon-picker-count').first()).toContainText('Treffer')
     await page.locator('.icon-picker-choice').first().click()
     await expect(page.locator('.icon-picker-panel')).toBeHidden()
-    await expect(page.locator('wa-button:has(wa-icon[aria-label="Icon entfernen"])')).toBeVisible()
+    await expect(page.locator('wa-button:has(wa-icon[aria-label="Symbol entfernen"])')).toBeVisible()
     await expectAtMostOneDialog(page)
     await screenshot(page, 'task-form-with-picker-choice')
 

@@ -259,6 +259,52 @@
     },
     "counts": "{milestones} milestones · {todos} todos · {tasks} tasks"
   },
+  "folders": {
+    "move": "Move to folder …",
+    "new": "New folder …",
+    "manage": "Manage folders …",
+    "edit": "Edit folder …",
+    "deleteMenu": "Delete folder …",
+    "actions": "Folder actions",
+    "projectActions": "Actions for {name}",
+    "folderActions": "Actions for folder {name}",
+    "moveTitle": "Move to folder",
+    "folder": "Folder",
+    "none": "No folder",
+    "name": "Folder name",
+    "nameHint": "Only you see your folders.",
+    "icon": "Icon (optional)",
+    "nameShort": "Enter a name with at least 2 characters.",
+    "nameTaken": "This folder exists already. Enter another name.",
+    "createAndMove": "Create and move",
+    "moveSubmit": "Move",
+    "moved": "“{project}” is now in the folder “{folder}”.",
+    "movedOut": "“{project}” is no longer in a folder.",
+    "undo": "Undo",
+    "manageTitle": "Manage folders",
+    "manageHint": "Only you see your folders. The order applies to the sidebar and the page “Projects”.",
+    "willDelete": "“{name}” is deleted when you save. | “{name}” is deleted when you save. The project in it stays, without a folder. | “{name}” is deleted when you save. The {count} projects in it stay, without a folder.",
+    "keep": "Keep",
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "remove": "Delete folder {name}",
+    "add": "Create folder",
+    "maxReached": "At most {max} folders.",
+    "close": "Close",
+    "deleteTitle": "Delete folder “{name}”?",
+    "deleteText": "The folder is empty. | The project in it stays, without a folder. | The {count} projects in it stay, without a folder.",
+    "delete": "Delete folder",
+    "count": "empty | 1 project | {count} projects",
+    "holdsCurrent": "contains the current project",
+    "empty": "No projects yet",
+    "all": "All folders",
+    "filter": "Folder",
+    "without": "Without a folder",
+    "emptyPage": "No projects yet. Select “Move to folder …” at a project.",
+    "iconFor": "Icon for {name}",
+    "nameFor": "Name of folder {name}",
+    "unnamed": "new folder"
+  },
   "status": {
     "IDEA": "Idea",
     "PLANNED": "Planned",
@@ -1540,6 +1586,14 @@
       "ideas": {
         "title": "Ideas",
         "description": "Private ideas of a person, with an optional draft of the assistant. Deleted ones go to the trash."
+      },
+      "project_folders": {
+        "title": "Project folders",
+        "description": "Personal folders for the projects in the sidebar. Only the person sees them."
+      },
+      "project_folder_items": {
+        "title": "Projects in folders",
+        "description": "In which folder a person keeps a project; at most one per person and project."
       }
     },
     "columns": {
@@ -2355,6 +2409,66 @@
         "visible_to_project": {
           "label": "Visible to the project",
           "description": "Whether all members of the project see the idea. Only with a project, otherwise it stays private."
+        }
+      },
+      "project_folders": {
+        "id": {
+          "label": "ID",
+          "description": "Unique number of the record."
+        },
+        "user_id": {
+          "label": "Person",
+          "description": "To whom the folder belongs."
+        },
+        "name": {
+          "label": "Name",
+          "description": "2 to 60 characters, unique per person."
+        },
+        "icon": {
+          "label": "Icon",
+          "description": "Name of a Font Awesome icon, or empty."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Place in the order of the folders."
+        },
+        "created_at": {
+          "label": "Created at",
+          "description": "When the record was created, set by Laravel."
+        },
+        "updated_at": {
+          "label": "Updated at",
+          "description": "When the record last changed, set by Laravel."
+        }
+      },
+      "project_folder_items": {
+        "id": {
+          "label": "ID",
+          "description": "Unique number of the record."
+        },
+        "user_id": {
+          "label": "Person",
+          "description": "Whose folder it is."
+        },
+        "project_id": {
+          "label": "Project",
+          "description": "The project in the folder."
+        },
+        "project_folder_id": {
+          "label": "Folder",
+          "description": "The folder the project is in."
+        },
+        "position": {
+          "label": "Position",
+          "description": "Place in the folder; not used yet (the order is alphabetical)."
+        },
+        "created_at": {
+          "label": "Created at",
+          "description": "When the record was created, set by Laravel."
+        },
+        "updated_at": {
+          "label": "Updated at",
+          "description": "When the record last changed, set by Laravel."
         }
       }
     }

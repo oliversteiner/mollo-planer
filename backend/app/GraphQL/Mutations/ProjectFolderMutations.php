@@ -45,6 +45,14 @@ class ProjectFolderMutations
     }
 
     /**
+     * @param  array{id: int|string}  $args
+     */
+    public function delete(mixed $root, array $args, GraphQLContext $context): ?ProjectFolder
+    {
+        return $this->folders->delete($this->viewer($context), $args['id']);
+    }
+
+    /**
      * @param  array{projectId: int|string, folderId?: int|string|null}  $args
      *
      * @throws AuthorizationException

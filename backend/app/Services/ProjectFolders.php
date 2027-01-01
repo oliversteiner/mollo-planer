@@ -105,6 +105,17 @@ class ProjectFolders
         });
     }
 
+    /** Deletes a folder; its projects stay, without one. Null: it is gone already. */
+    public function delete(User $user, int|string $id): ?ProjectFolder
+    {
+        return $this->locked($user, function () use ($user, $id): ?ProjectFolder {
+            $folder = ProjectFolder::query()->where('user_id', $user->getKey())->find($id);
+            $folder?->delete();
+
+            return $folder;
+        });
+    }
+
     /**
      * Puts a project into a folder, or (null) into none.
      *
