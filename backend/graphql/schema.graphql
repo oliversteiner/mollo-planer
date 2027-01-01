@@ -55,6 +55,7 @@
 #               scalars, accounts (type Query und type Mutation), rights,
 #               settings, agents, search, pdf
 #             identity/          Anmeldung und Anmeldedienst, ergänzt User
+#             addressbook/       Adressbuch, Modul des Kits
 #             account.graphql    Was der Planer zu Konto und Agent ergänzt
 #             scalars.graphql    RichText
 #             enums.graphql      Enums des Planers, seine Rechte (extend enum Right)
@@ -75,6 +76,7 @@
 #import core/search.graphql
 #import core/pdf.graphql
 #import identity/identity.graphql
+#import addressbook/addressbook.graphql
 #import account.graphql
 #import scalars.graphql
 #import enums.graphql

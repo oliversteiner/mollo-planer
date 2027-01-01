@@ -61,7 +61,7 @@ final class AccountReferences
             'deleted_by' => self::FOREIGN,
             'user_id' => self::FOREIGN,
         ],
-        'customers' => [
+        'addressbook_contacts' => [
             'created_by' => self::FOREIGN,
         ],
         'document_shares' => [

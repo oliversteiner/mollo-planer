@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\GraphQL;
 
+use App\Core\Addressbook\Contact;
 use App\Core\Agents\AgentTemplate;
 use App\Core\Agents\ShippedAgentTemplates;
 use App\Models\Comment;
@@ -157,6 +158,9 @@ class OutsiderAccessTest extends GraphQLTestCase
             'createCustomer (owner without billing)' => ['owner', 'mutation { createCustomer(input: {name: "Kunde", street: "Weg", postalCode: "3000", city: "Bern", country: "CH", locale: DE}) { id } }', fn (self $test) => []],
             'updateCustomer (owner without billing)' => ['owner', 'mutation ($id: ID!) { updateCustomer(id: $id, input: {name: "Kunde", street: "Weg", postalCode: "3000", city: "Bern", country: "CH", locale: DE}) { id } }', fn (self $test) => ['id' => Customer::factory()->create()->id]],
             'archiveCustomer (owner without billing)' => ['owner', 'mutation ($id: ID!) { archiveCustomer(id: $id, archived: true) { id } }', fn (self $test) => ['id' => Customer::factory()->create()->id]],
+            'createContact (owner without billing)' => ['owner', 'mutation { createContact(input: {name: "Kontakt", street: "Weg", postalCode: "3000", city: "Bern", country: "CH", locale: DE}) { id } }', fn (self $test) => []],
+            'updateContact (owner without billing)' => ['owner', 'mutation ($id: ID!) { updateContact(id: $id, input: {name: "Kontakt", street: "Weg", postalCode: "3000", city: "Bern", country: "CH", locale: DE}) { id } }', fn (self $test) => ['id' => Contact::factory()->create()->id]],
+            'archiveContact (owner without billing)' => ['owner', 'mutation ($id: ID!) { archiveContact(id: $id, archived: true) { id } }', fn (self $test) => ['id' => Contact::factory()->create()->id]],
             'setProjectShowPrices (owner without billing)' => ['owner', 'mutation ($p: ID!) { setProjectShowPrices(projectId: $p, showPrices: true) { id } }', fn (self $test) => ['p' => $test->project->id]],
             'setProjectCustomer (owner without billing)' => ['owner', 'mutation ($p: ID!, $c: ID) { setProjectCustomer(projectId: $p, customerId: $c) { id } }', fn (self $test) => ['p' => $test->project->id, 'c' => Customer::factory()->create()->id]],
             'setMilestonePrice (owner without billing)' => ['owner', 'mutation ($id: ID!) { setMilestonePrice(milestoneId: $id, priceCents: 100) { id } }', $milestone],

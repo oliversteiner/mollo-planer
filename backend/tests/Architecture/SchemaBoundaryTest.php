@@ -9,8 +9,8 @@ use GraphQL\Language\Visitor;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The border between the kit and the planner in the GraphQL schema (Auftrag 156): the files in graphql/core and
- * graphql/identity move into the kit as they are, so they name no type of the app. The app adds its part with
+ * The border between the kit and the planner in the GraphQL schema (Auftrag 156): the files in graphql/core,
+ * graphql/identity and graphql/addressbook move into the kit as they are, so they name no type of the app. The app adds its part with
  * `extend type`, `extend enum`. The base does not know the identity module either.
  */
 class SchemaBoundaryTest extends TestCase
@@ -21,7 +21,7 @@ class SchemaBoundaryTest extends TestCase
         $this->assertContains('Project', $app);
         $this->assertNotContains('User', $app);
 
-        $found = [...$this->uses('core/*.graphql', $app), ...$this->uses('identity/*.graphql', $app)];
+        $found = [...$this->uses('core/*.graphql', $app), ...$this->uses('identity/*.graphql', $app), ...$this->uses('addressbook/*.graphql', $app)];
         $known = array_keys(require __DIR__.'/core-schema-exceptions.php');
 
         $this->assertSame([], array_values(array_diff($found, $known)), 'The base names a type of the planner. Add the field with `extend type` in a file of the app.');
@@ -36,10 +36,18 @@ class SchemaBoundaryTest extends TestCase
         $this->assertSame([], $this->uses('core/*.graphql', $identity));
     }
 
+    public function test_the_base_names_no_type_of_the_address_book(): void
+    {
+        $addressbook = $this->defined($this->files('addressbook/*.graphql'));
+        $this->assertContains('Contact', $addressbook);
+
+        $this->assertSame([], [...$this->uses('core/*.graphql', $addressbook), ...$this->uses('identity/*.graphql', $addressbook)]);
+    }
+
     public function test_every_file_is_part_of_the_schema(): void
     {
         preg_match_all('/^#import (\S+)$/m', (string) file_get_contents($this->path('schema.graphql')), $imports);
-        $files = array_keys([...$this->files('*.graphql'), ...$this->files('core/*.graphql'), ...$this->files('identity/*.graphql')]);
+        $files = array_keys([...$this->files('*.graphql'), ...$this->files('core/*.graphql'), ...$this->files('identity/*.graphql'), ...$this->files('addressbook/*.graphql')]);
 
         $this->assertEqualsCanonicalizing($files, $imports[1]);
     }

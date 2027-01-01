@@ -19,7 +19,7 @@ class CustomerMutations
      */
     public function create(mixed $root, array $args): Customer
     {
-        return Customer::query()->create(self::attributes($args['input']));
+        return Customer::query()->create(Customer::cleaned($args['input']));
     }
 
     /**
@@ -28,7 +28,7 @@ class CustomerMutations
     public function update(mixed $root, array $args): Customer
     {
         $customer = Customer::query()->findOrFail($args['id']);
-        $customer->fill(self::attributes($args['input']))->save();
+        $customer->fill(Customer::cleaned($args['input']))->save();
 
         return $customer;
     }
@@ -38,10 +38,7 @@ class CustomerMutations
      */
     public function archive(mixed $root, array $args): Customer
     {
-        $customer = Customer::query()->findOrFail($args['id']);
-        $customer->forceFill(['archived_at' => $args['archived'] ? ($customer->archived_at ?? now()) : null])->save();
-
-        return $customer;
+        return Customer::query()->findOrFail($args['id'])->setArchived($args['archived']);
     }
 
     /**
@@ -83,16 +80,5 @@ class CustomerMutations
         $milestone->forceFill(['price_cents' => $args['priceCents'] ?? null])->save();
 
         return $milestone;
-    }
-
-    /**
-     * Empty optional texts are stored as null.
-     *
-     * @param  array<string, mixed>  $input
-     * @return array<string, mixed>
-     */
-    private static function attributes(array $input): array
-    {
-        return array_map(fn (mixed $value): mixed => is_string($value) && trim($value) === '' ? null : (is_string($value) ? trim($value) : $value), $input);
     }
 }

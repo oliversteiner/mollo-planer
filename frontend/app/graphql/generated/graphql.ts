@@ -46,6 +46,10 @@ export type BillingSettingsInput = {
   website?: string | null | undefined;
 };
 
+export type ContactKind =
+  | 'ORGANIZATION'
+  | 'PERSON';
+
 /** Ein neuer Agent. Die Kennung macht der Planer aus dem Namen (<name>@agent.invalid). Konto, Persona (Kopie der Vorlage) und Mitgliedschaften entstehen in einer Transaktion. */
 export type CreateAgentInput = {
   /** Gleich einen Zugang erzeugen (Standard: nein; normalerweise richtet der Startbefehl ihn ein) */
@@ -169,9 +173,13 @@ export type CustomerInput = {
   country: string;
   email?: string | null | undefined;
   houseNumber?: string | null | undefined;
+  /** Ohne Angabe beim Anlegen: Organisation, wenn eine Firma da ist, sonst Person. Beim Ändern bleibt die Art. */
+  kind?: ContactKind | null | undefined;
   locale: Locale;
   name: string;
   notes?: string | null | undefined;
+  /** Fehlt das Feld, bleibt die Nummer, wie sie ist. */
+  phone?: string | null | undefined;
   postalCode: string;
   street: string;
 };

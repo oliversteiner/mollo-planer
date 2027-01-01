@@ -97,7 +97,7 @@ const TABLES: Record<DbTableName, DbTable> = {
       { name: 'icon', type: 'varchar', nullable: true },
       { name: 'template_id', type: 'bigint', nullable: true, references: 'templates' },
       { name: 'locale', type: 'varchar', default: 'de' },
-      { name: 'customer_id', type: 'bigint', nullable: true, references: 'customers' },
+      { name: 'customer_id', type: 'bigint', nullable: true, references: 'addressbook_contacts' },
       { name: 'planer_revision', type: 'int', default: '0' },
       { name: 'show_prices', type: 'boolean', default: 'false' },
       { name: 'repository', type: 'varchar', nullable: true },
