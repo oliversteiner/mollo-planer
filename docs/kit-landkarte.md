@@ -14,6 +14,8 @@ K3b (Auftrag 126, 2026-12-27): deleting an account is core (`Services\UserDeleti
 
 K4a (Auftrag 154 A, 2026-12-27): the MCP framework is neutral. The app registers name, version, instructions and tools of its server in `Core\Mcp\McpRegistry` (in the planner: `Mcp\PlannerMcp`, the text is `Mcp\PlannerInstructions`); `Mcp\ServerInstructions` and `Tools\ToolRegistry` only read it.
 
+K4b (Auftrag 154 B, 2026-12-27): the layer `frontend/layers/core` exists. The shell (`AppShell`, `MenuNavigation`, `NavList`) draws the registered menus (`registerMenu`, `useMenu`); the planner registers its entries, the list of the projects and the user menu in `plugins/menu.ts` and fills the slots of the shell in `layouts/default.vue`. The texts of the shell (`nav.main`, `nav.skipToContent`, `auth.userMenu`) are still in the language files of the app and move with K6; palette and zen are the next step.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -35,15 +37,15 @@ Units per kind. To measure progress, count again after each step: core and ident
 | GraphQL: types | 36 | 3 | 110 | 11 | 160 |
 | GraphQL: Query and Mutation | 44 | 6 | 109 | 8 | 167 |
 | Frontend: pages | 13 | 11 | 26 | 3 | 53 |
-| Frontend: components | 52 | 9 | 55 | 8 | 124 |
-| Frontend: composables | 21 | 3 | 10 | 5 | 39 |
-| Frontend: utils | 22 | 1 | 14 | 3 | 40 |
+| Frontend: components | 55 | 9 | 53 | 8 | 125 |
+| Frontend: composables | 22 | 3 | 10 | 5 | 40 |
+| Frontend: utils | 25 | 1 | 14 | 3 | 43 |
 | Frontend: queries (graphql/*.ts) | 8 | 0 | 14 | 0 | 22 |
-| Frontend: layouts, plugins, middleware, CSS | 10 | 1 | 1 | 4 | 16 |
+| Frontend: layouts, plugins, middleware, CSS | 10 | 1 | 3 | 3 | 17 |
 | Frontend: language keys (de.json, en.json) | 23 | 3 | 22 | 4 | 52 |
 | Manual: couplings | 0 | 0 | 0 | 4 | 4 |
 | Zen and command palette | 0 | 0 | 0 | 2 | 2 |
-| **All** | **402** | **108** | **610** | **65** | **1185** |
+| **All** | **409** | **108** | **610** | **64** | **1191** |
 
 `App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -56,7 +58,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 * Known exceptions: `backend/tests/Architecture/core-exceptions.php`, one entry per class and imported class, with the step that removes it. The test fails on every new import of the planner and on every entry that is no longer needed: the list can only shrink.
 * `App\Core\Search`, `App\Core\Push`, `App\Core\Activity`, `App\Core\Admin` and `App\Core\Mcp` start clean: no exceptions there. The test skips a namespace that does not exist yet.
 * The classes `App\Core` must not use are, in short: `App\Models\User` (until K6: it holds only the account since K3a, but its imports count as core only when the class is in `App\Core`), `App\Enums\Right` (the rights of the planner; the base has `App\Core\Rights\CoreRight`), `App\Models\Project` and the project membership (agents: through `Core\Agents\AgentAreas`; finding an area and its members: through `Core\Rights\AreaDirectory`), all of `App\Planer`, `App\Assistant`, `App\Observers`, `App\Webhooks`, the domain models (`Milestone`, `Todo`, `Task`, `Idea`, `Document`, `Label`, `Comment`, `Template`, …), the domain services, policies, rules and resolvers. The exact list is every unit rated app or mixed below.
-* Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer does not exist yet; the test is skipped until K4 creates it.
+* Frontend: `frontend/tests/unit/kit-boundary.test.ts` checks that files under `frontend/layers/core` import nothing of the app (`~/…`, `@/…`, or a relative path out of the layer). The layer exists since Auftrag 154 B.
 
 ## Work list: mixed units by step
 
@@ -76,7 +78,7 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 * H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly (Manual: couplings): mechanism (anchor, event, tips) in the kit, ids and tips per part
 
-#### K4 · Menu as data (shell, palette, zen, registrations) (18)
+#### K4 · Menu as data (shell, palette, zen, registrations) (17)
 
 * `assets/css/zen.css` (Frontend: layouts, plugins, middleware, CSS): with zen
 * `components/command/CommandPalette.vue` (Frontend: components): palette in the kit, the app registers its commands
@@ -87,7 +89,6 @@ Units per kind. To measure progress, count again after each step: core and ident
 * `composables/useViewShortcuts.ts` (Frontend: composables): flow in the kit, the app registers its entries
 * `composables/useZen.ts` (Frontend: composables): flow in the kit, the app registers its entries
 * `composables/useZenMood.ts` (Frontend: composables): flow in the kit, the app registers its entries
-* `layouts/default.vue` (Frontend: layouts, plugins, middleware, CSS): shell in the kit renders menu data, the app registers entries and the project list
 * `plugins/view-mode.ts` (Frontend: layouts, plugins, middleware, CSS): split with zen and view mode
 * `plugins/zen-colors.ts` (Frontend: layouts, plugins, middleware, CSS): split with zen and view mode
 * `utils/commands.ts` (Frontend: utils): registration in the kit, entries from the app
@@ -1079,23 +1080,24 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `components/AppDialog.vue` | core | UI building block | layers/core | – | K6 |
 | `components/AppDrawer.vue` | core | UI building block | layers/core | – | K6 |
 | `components/AppLogo.vue` | core | UI building block | layers/core | – | K6 |
+| `components/AppShell.vue` | core | the shell: draws the registered menus, slots for the app | in `layers/core` | – | – |
 | `components/ColorModeSelect.vue` | core | UI building block | layers/core | – | K6 |
 | `components/ColorModeSwitch.vue` | core | UI building block | layers/core | – | K6 |
 | `components/ConfirmModal.vue` | core | UI building block | layers/core | – | K6 |
 | `components/DueDate.vue` | app | building block of the planner | – (stays in the planner) | – | – |
-| `components/EmptyState.vue` | core | UI building block | layers/core | `components/ItemIcon.vue` | K6 |
-| `components/ItemIcon.vue` | app | building block of the planner | – (stays in the planner) | – | – |
+| `components/EmptyState.vue` | core | UI building block | layers/core | – | K6 |
+| `components/ItemIcon.vue` | core | UI building block | in `layers/core` | – | – |
 | `components/LabelPicker.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/LoadingState.vue` | core | UI building block | layers/core | – | K6 |
 | `components/LocaleSwitch.vue` | core | UI building block | layers/core | – | K6 |
 | `components/MilestoneNumber.vue` | app | building block of the planner | – (stays in the planner) | – | – |
-| `components/NavList.vue` | core | UI building block | layers/core | `components/ItemIcon.vue` | K6 |
+| `components/MenuNavigation.vue` | core | the sections of the sidebar | in `layers/core` | – | – |
+| `components/NavList.vue` | core | UI building block | in `layers/core` | – | – |
 | `components/PageFrame.vue` | core | UI building block | layers/core | – | K6 |
 | `components/PasswordConfirmField.vue` | core | UI building block | layers/core | – | K6 |
 | `components/PasswordPromptModal.vue` | core | UI building block | layers/core | – | K6 |
 | `components/ProjectFilter.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/ProjectTabs.vue` | app | building block of the planner | – (stays in the planner) | – | – |
-| `components/SidebarProjectList.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/StatusBadge.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/StepTimeline.vue` | core | UI building block | layers/core | – | K6 |
 | `components/TabLabel.vue` | core | UI building block | layers/core | – | K6 |
@@ -1141,7 +1143,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `components/form/Textarea.vue` | core | form building block | layers/core | – | K6 |
 | `components/help/ChapterNav.vue` | mixed | help: chapter navigation. Split: navigation in the kit, chapters from the app | split | `components/help/Toc.vue`, `utils/manual.ts` | H1 |
 | `components/help/Toc.vue` | mixed | help: chapter navigation. Split: navigation in the kit, chapters from the app | split | `utils/manual.ts` | H1 |
-| `components/icon/Picker.vue` | core | icon picker | layers/core | `components/ItemIcon.vue` | K6 |
+| `components/icon/Picker.vue` | core | icon picker | layers/core | – | K6 |
 | `components/idea/AdoptDialog.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/idea/List.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/item/FormModal.vue` | app | building block of the planner | – (stays in the planner) | – | – |
@@ -1194,7 +1196,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `components/task/ShareSection.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/template/FormModal.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/todo/Focus.vue` | app | building block of the planner | – (stays in the planner) | – | – |
-| `components/trash/List.vue` | mixed | trash list. Split: list with registered kinds | split | `components/ItemIcon.vue`, `utils/trash.ts` | K6 |
+| `components/trash/List.vue` | mixed | trash list. Split: list with registered kinds | split | `utils/trash.ts` | K6 |
 | `components/zen/MoodDrawer.vue` | mixed | zen view: frame is core, contents are app. Split: zen frame into the kit part (after K4) | split | `composables/useCommands.ts`, `composables/useZenMood.ts` | K4 |
 | `components/zen/ZenShell.vue` | mixed | zen view: frame is core, contents are app. Split: zen frame into the kit part (after K4) | split | `composables/useCommands.ts`, `graphql/zen.ts` | K4 |
 
@@ -1215,6 +1217,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `composables/useDocumentExport.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/useGraphqlForm.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useLocalDraft.ts` | core | general helper | layers/core | – | K6 |
+| `composables/useMenu.ts` | core | registration of the menus | in `layers/core` | – | – |
 | `composables/useMemberChoice.ts` | core | general helper | layers/core | – | K6 |
 | `composables/useOpenMilestones.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `composables/usePasswordPrompt.ts` | core | general helper | layers/core | – | K6 |
@@ -1263,11 +1266,13 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `utils/device-name.ts` | core | general helper | layers/core | – | K6 |
 | `utils/document-diff.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/focus.ts` | core | general helper | layers/core | – | K6 |
+| `utils/icon-name.ts` | core | general helper | in `layers/core` | – | – |
 | `utils/icon-search.ts` | core | general helper | layers/core | – | K6 |
 | `utils/kanban.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/labels.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/letterhead-guide.ts` | core | general helper | layers/core | – | K6 |
 | `utils/manual.ts` | mixed | manual data in the app. Split: loader in the kit, data from the app | split | – | H1 |
+| `utils/menu.ts` | core | the menu as data: types, order, rights | in `layers/core` | – | – |
 | `utils/milestone-price.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/money.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/names.ts` | core | general helper | layers/core | – | K6 |
@@ -1284,6 +1289,7 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `utils/text-search.ts` | core | general helper | layers/core | – | K6 |
 | `utils/trash.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/versions.ts` | core | general helper | layers/core | – | K6 |
+| `utils/skip-link.ts` | core | general helper | in `layers/core` | – | – |
 | `utils/wa-icons.ts` | core | general helper | layers/core | – | K6 |
 | `utils/zen-area.ts` | mixed | commands or zen areas of the planner. Split: registration in the kit, entries from the app | split | – | K4 |
 
@@ -1326,11 +1332,12 @@ The cut through `type User` (Auftrag 126, K3a; the schema is unchanged until K5)
 | `assets/css/zen.css` | mixed | zen style. Split: with zen | split | – | K4 |
 | `error.vue` | core | root of the app | layers/core | – | K6 |
 | `layouts/auth.vue` | identity | frame of the sign-in pages | layers/identity | – | K6 |
-| `layouts/default.vue` | mixed | shell with a hard-wired menu and project list. Split: shell in the kit renders menu data, the app registers entries and the project list | split | `components/SidebarProjectList.vue`, `components/project/CreateModal.vue`, `components/zen/MoodDrawer.vue`, `composables/useCommands.ts`, `composables/useProjectCreate.ts`, `composables/useViewMode.ts`, `composables/useViewShortcuts.ts`, `composables/useZen.ts`, `graphql/ideas.ts`, `graphql/trash.ts` | K4 |
+| `layouts/default.vue` | app | fills the slots of the shell: search, zen, logo, version, dialogs | – (stays in the planner) | – | – |
 | `middleware/auth.global.ts` | core | sign-in and rights per route | layers/core | – | K6 |
 | `middleware/rights.global.ts` | core | sign-in and rights per route | layers/core | – | K6 |
 | `plugins/api-errors.ts` | core | API, errors, Web Awesome | layers/core | – | K6 |
 | `plugins/api.ts` | core | API, errors, Web Awesome | layers/core | `utils/trash.ts` | K6 |
+| `plugins/menu.ts` | app | registers the menus of the planner | – (stays in the planner) | – | – |
 | `plugins/view-mode.ts` | mixed | view mode or zen colours. Split: split with zen and view mode | split | `composables/useViewMode.ts` | K4 |
 | `plugins/webawesome.client.ts` | core | API, errors, Web Awesome | layers/core | – | K6 |
 | `plugins/zen-colors.ts` | mixed | view mode or zen colours. Split: split with zen and view mode | split | `composables/useViewMode.ts`, `composables/useZenMood.ts` | K4 |

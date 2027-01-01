@@ -13,9 +13,9 @@ export function packagesIn(source) {
     .filter(name => !/^(?:[.~#/]|@\/|node:|vue$|vue-router$|nuxt)/.test(name) && !/\.(?:css|svg|json)$/.test(name))
 }
 
-/** All packages of the .vue and .ts files below a folder, each once. */
-export function appPackages(folder) {
-  const files = readdirSync(folder, { recursive: true, withFileTypes: true })
+/** All packages of the .vue and .ts files below the folders, each once. */
+export function appPackages(...folders) {
+  const files = folders.flatMap(folder => readdirSync(folder, { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile() && /\.(?:vue|ts)$/.test(entry.name))
     .map(entry => join(entry.parentPath, entry.name))
 

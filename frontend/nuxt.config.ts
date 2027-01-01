@@ -17,6 +17,9 @@ export default defineNuxtConfig({
   // folder, so the two do not overwrite each other. Not set otherwise.
   ...(process.env.NUXT_BUILD_DIR ? { buildDir: process.env.NUXT_BUILD_DIR } : {}),
 
+  // The base layer of the kit: shell, registered menus (docs/kit-landkarte.md).
+  extends: ['./layers/core'],
+
   modules: [
     '@nuxt/eslint',
     '@nuxt/fonts',
@@ -102,7 +105,7 @@ export default defineNuxtConfig({
       allowedHosts: true
     },
     // All packages at the start, not on the first visit of a page (see scripts/app-packages.mjs).
-    optimizeDeps: { include: appPackages(fileURLToPath(new URL('./app', import.meta.url))) }
+    optimizeDeps: { include: appPackages(fileURLToPath(new URL('./app', import.meta.url)), fileURLToPath(new URL('./layers', import.meta.url))) }
   },
 
   hooks: {
