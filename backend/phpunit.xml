@@ -33,9 +33,10 @@
         <env name="PASSWORD_UNCOMPROMISED_CHECK" value="false"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
+        <!-- Only DB_URL is forced: "force" does not reach $_SERVER, which Laravel reads first, and it would send the parallel MariaDB run to SQLite unnoticed. Tests\DatabaseGuard stops a wrong connection or database. -->
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
+        <env name="DB_URL" value="" force="true"/>
         <env name="LIGHTHOUSE_SCHEMA_CACHE_ENABLE" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

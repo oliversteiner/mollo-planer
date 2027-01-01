@@ -9,6 +9,7 @@ import { classifyRestError } from '~/utils/api'
 const emit = defineEmits<{ done: [], step: [step: 'start' | 'scan' | 'codes'] }>()
 
 const { t } = useI18n()
+const toast = useToast()
 const { startTwoFactor, confirmTwoFactor, recoveryCodes } = useSecurity()
 
 const step = ref<'start' | 'scan' | 'codes'>('start')
@@ -22,6 +23,15 @@ const codes = ref<string[]>([])
 const saved = ref(false)
 
 watch(step, value => emit('step', value))
+
+async function copyKey(): Promise<void> {
+  try {
+    await copyToClipboard(secretKey.value)
+    toast.add({ title: t('claude.copied'), color: 'success' })
+  } catch {
+    toast.add({ title: t('help.copyFailed'), color: 'error' })
+  }
+}
 
 async function start(): Promise<void> {
   pending.value = true
@@ -93,8 +103,20 @@ async function confirm(): Promise<void> {
       >
       <p class="wa-body-s wa-color-text-quiet">
         {{ t('security.twoFactor.manual') }}
-        <code class="two-factor-key">{{ secretKey }}</code>
       </p>
+      <div class="two-factor-copy">
+        <code class="two-factor-key">{{ secretKey }}</code>
+        <wa-button
+          appearance="outlined"
+          variant="neutral"
+          @click="copyKey"
+        >
+          <wa-icon
+            name="copy"
+            :label="t('security.twoFactor.copyKey')"
+          ></wa-icon>
+        </wa-button>
+      </div>
       <FormOtp
         v-model="code"
         name="code"
@@ -146,9 +168,19 @@ async function confirm(): Promise<void> {
   background-color: white;
 }
 
+.two-factor-copy {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-s);
+}
+
 .two-factor-key {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--wa-space-xs) var(--wa-space-s);
+  border-radius: var(--wa-border-radius-m);
+  background-color: var(--wa-color-surface-lowered);
   overflow-wrap: anywhere;
   font-family: var(--wa-font-family-code);
-  color: var(--wa-color-text-normal);
 }
 </style>
