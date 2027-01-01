@@ -125,8 +125,23 @@ async function submitLayout(): Promise<void> {
   })
 }
 
+/**
+ * With a page number the text ends above its area (Auftrag 88). A saved margin from before that is too small is not
+ * changed, the field says so; while a new value is entered only the hint shows, the API checks when saving.
+ */
+const savedBottomTooSmall = computed(() => printPageNumber.value && frame.value !== null
+  && Number(layout.bottom) === frame.value.layout.bottom && frame.value.layout.bottom < frame.value.minBottomWithPageNumber)
+
 function layoutError(key: LayoutKey): string | undefined {
-  return errors.value[`layout.${key}`]
+  const error = errors.value[`layout.${key}`]
+
+  return error || key !== 'bottom' || !savedBottomTooSmall.value
+    ? error
+    : t('billing.letterhead.bottomTooSmall', { min: frame.value?.minBottomWithPageNumber })
+}
+
+function layoutHint(key: LayoutKey): string | undefined {
+  return key === 'bottom' && printPageNumber.value ? t('billing.letterhead.bottomHint', { min: frame.value?.minBottomWithPageNumber }) : undefined
 }
 
 function downloadSample(): void {
@@ -259,6 +274,7 @@ function downloadSample(): void {
             min="0"
             :name="key"
             :label="t(`billing.letterhead.fields.${key}`)"
+            :hint="layoutHint(key)"
             :error="layoutError(key)"
             required
           />

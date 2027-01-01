@@ -111,6 +111,7 @@ class PdfFrameMutations
             'fonts' => array_map(fn (string $key, string $name): array => ['key' => $key, 'name' => $name], array_keys(PdfFonts::ALL), PdfFonts::ALL),
             'addressWindow' => $settings->addressWindow,
             'printPageNumber' => $settings->printPageNumber,
+            'minBottomWithPageNumber' => PageLayout::minBottom(true),
             'defaults' => (new PageLayout)->toArray(),
         ];
     }

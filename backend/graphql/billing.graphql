@@ -261,6 +261,8 @@ type PdfFrame {
   addressWindow: String!
   "Seitenzahl unten rechts auf Rechnungen und Dokumenten mit Briefpapier, ab zwei Seiten (Vorgabe: ein)"
   printPageNumber: Boolean!
+  "Kleinster unterer Rand in mm, solange die Seitenzahl gedruckt wird: Der Text endet über ihrem Bereich."
+  minBottomWithPageNumber: Float!
   "Vorgaben des Satzspiegels (Anleitung docs/briefpapier/)"
   defaults: PdfLayout!
 }

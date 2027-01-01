@@ -304,7 +304,7 @@ s += [P('Masse auf einen Blick (Vorschläge)', h2),
           ['Fusszeile', f'unterste {V["foot"]} mm', 'Adresse, Telefon, E-Mail, Web, IBAN.'],
           ['Reserviert: Seitenzahl', f'{PN["w"]} × {PN["h"]} mm, unten rechts: {PN["x"]}–{PN["x"] + PN["w"]} mm von links, {PN["y"]}–{PN["y"] + PN["h"]} mm von oben',
            'Hier nichts gestalten: Ab zwei Seiten druckt der Planer «Seite x von y». Der Bereich endet am rechten Rand; änderst du diesen im Planer, wandert er mit.'],
-          ['Textende unten', f'{V["bottom"]} mm über dem unteren Rand', 'Muss über deiner Fusszeile liegen.'],
+          ['Textende unten', f'{V["bottom"]} mm über dem unteren Rand', f'Muss über deiner Fusszeile liegen. Im Planer mindestens {PN["bottom"] + PN["h"]} mm, solange die Seitenzahl gedruckt wird.'],
           ['Druckfreier Rand', f'{V["safe"]} mm rundum', 'Bürodrucker drucken dort oft nicht. Nichts Wichtiges hineinlegen.'],
           ['Falzmarke (optional)', '148,5 mm von oben, links, 4 mm lang', 'A4 einmal gefaltet in ein C5-Couvert.'],
       ], [38 * mm, 50 * mm, 82 * mm])]

@@ -417,6 +417,37 @@ class BillingLetterheadTest extends GraphQLTestCase
         $save(['printPageNumber' => true])->assertJsonPath('data.updatePdfFrame.printPageNumber', true);
     }
 
+    public function test_with_a_page_number_the_text_ends_above_it(): void
+    {
+        $save = fn (float $bottom, array $more = []) => $this->as('admin')->withSession(['auth.password_confirmed_at' => time()])
+            ->gql('mutation ($input: PdfFrameInput!) { updatePdfFrame(input: $input) { layout { bottom } } }', ['input' => [
+                'layout' => ['bottom' => $bottom] + PageLayout::DEFAULTS, 'font' => 'dejavusans', 'addressWindow' => 'left', ...$more,
+            ]]);
+
+        $this->assertSame(14.0, PageLayout::minBottom(true), 'The height of the area and its distance from the edge.');
+        $this->as('admin')->gql('{ pdfFrame { minBottomWithPageNumber } }')->assertJsonPath('data.pdfFrame.minBottomWithPageNumber', 14);
+
+        $this->assertSame(['input.layout.bottom' => [__('pdf.bottom_page_number', ['min' => 14])]], $save(13.5, ['printPageNumber' => true])->json('errors.0.extensions.validation'));
+        $save(13.5)->assertJsonPath('data.updatePdfFrame', null);
+        $save(14)->assertJsonPath('data.updatePdfFrame.layout.bottom', 14);
+
+        $save(5, ['printPageNumber' => false])->assertJsonPath('data.updatePdfFrame.layout.bottom', 5);
+        $save(6)->assertJsonPath('data.updatePdfFrame.layout.bottom', 6);
+        $save(4.5)->assertJsonPath('data.updatePdfFrame', null);
+        $save(6, ['printPageNumber' => true])->assertJsonPath('data.updatePdfFrame', null);
+        $this->assertFalse(PdfFrameSettings::load()->printPageNumber, 'Turning it on needs the margin too.');
+    }
+
+    public function test_a_smaller_margin_saved_before_stays_until_someone_changes_it(): void
+    {
+        PdfFrameSettings::load()->with(layout: PageLayout::fromArray(['bottom' => 8]))->save();
+
+        $this->as('admin')->gql('{ pdfFrame { printPageNumber layout { bottom } } }')
+            ->assertJsonPath('data.pdfFrame', ['printPageNumber' => true, 'layout' => ['bottom' => 8]]);
+        $this->assertNotSame([], array_filter(self::pageNumbers(app(InvoicePdf::class)->renderSheet(InvoiceSheet::sample('de', 60, 1)))), 'Invoices are still made.');
+        $this->assertSame(8.0, PdfFrameSettings::load()->layout->bottom);
+    }
+
     public function test_the_sample_invoice_and_the_defaults(): void
     {
         $file = $this->as('admin')->gql('mutation { sampleInvoicePdf(locale: EN) { fileName contentBase64 } }')

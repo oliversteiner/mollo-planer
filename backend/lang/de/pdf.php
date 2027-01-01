@@ -3,6 +3,7 @@
 return [
     'address_outside' => 'Das Adressfeld ragt über den Rand der Seite.',
     'address_below_text' => 'Das Adressfeld muss über dem Textbeginn von Seite 1 enden.',
+    'bottom_page_number' => 'Der untere Rand beträgt mindestens :min mm, solange die Seitenzahl gedruckt wird.',
     'letterhead' => [
         'LETTERHEAD_NOT_PDF' => 'Das ist keine PDF-Datei.',
         'LETTERHEAD_TOO_LARGE' => 'Die Datei ist grösser als 5 MB.',

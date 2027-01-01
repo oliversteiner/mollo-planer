@@ -3270,6 +3270,8 @@
       "windowLeft": "Links",
       "windowRight": "Rechts",
       "font": "Schrift",
+      "bottomHint": "Mindestens {min} mm, solange die Seitenzahl gedruckt wird.",
+      "bottomTooSmall": "Gib mindestens {min} mm ein oder schalte «Seitenzahl drucken» aus. Sonst kann Text in die Seitenzahl laufen.",
       "printPageNumber": "Seitenzahl drucken",
       "printPageNumberHint": "«Seite 1 von 2» unten rechts auf Rechnungen und auf Dokumenten mit Briefpapier, ab zwei Seiten (ohne Zahlteil). Schalte sie aus, wenn dein Briefpapier dort eine eigene Fusszeile hat. Lage und Masse stehen in der Anleitung.",
       "defaults": "Vorgaben einsetzen",

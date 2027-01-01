@@ -153,6 +153,7 @@ export const pdfFrameQuery = graphql(`
       fonts { key name }
       addressWindow
       printPageNumber
+      minBottomWithPageNumber
     }
   }
 `)

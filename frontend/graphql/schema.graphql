@@ -1327,6 +1327,8 @@ type PdfFrame {
  fonts: [PdfFont!]!
  layout: PdfLayout!
  letterhead: Letterhead
+ "Kleinster unterer Rand in mm, solange die Seitenzahl gedruckt wird: Der Text endet über ihrem Bereich."
+ minBottomWithPageNumber: Float!
  "Seitenzahl unten rechts auf Rechnungen und Dokumenten mit Briefpapier, ab zwei Seiten (Vorgabe: ein)"
  printPageNumber: Boolean!
 }

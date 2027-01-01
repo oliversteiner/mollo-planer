@@ -3,6 +3,7 @@
 return [
     'address_outside' => 'The address field reaches past the edge of the page.',
     'address_below_text' => 'The address field must end above the start of the text on page 1.',
+    'bottom_page_number' => 'The bottom margin is at least :min mm while the page number is printed.',
     'letterhead' => [
         'LETTERHEAD_NOT_PDF' => 'This is not a PDF file.',
         'LETTERHEAD_TOO_LARGE' => 'The file is larger than 5 MB.',

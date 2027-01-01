@@ -32,6 +32,12 @@ final readonly class PageLayout
         'pageNumberBottom' => 8,
     ];
 
+    /** The least bottom margin: what a printer needs; with a page number the text ends above its area. */
+    public static function minBottom(bool $withPageNumber): float
+    {
+        return $withPageNumber ? self::PAGE_NUMBER['pageNumberBottom'] + self::PAGE_NUMBER['pageNumberHeight'] : 5;
+    }
+
     public function __construct(
         public float $topFirst = self::DEFAULTS['topFirst'],
         public float $topFollowing = self::DEFAULTS['topFollowing'],
