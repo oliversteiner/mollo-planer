@@ -5,7 +5,9 @@ import TwoFactorSetup from '~/components/security/TwoFactorSetup.vue'
 import SetupSecurityPage from '~/pages/setup-security.vue'
 import LoginPage from '~/pages/login.vue'
 
-const { security, backend } = vi.hoisted(() => ({
+const { security, backend, copy, addToast } = vi.hoisted(() => ({
+  copy: vi.fn(),
+  addToast: vi.fn(),
   security: { startTwoFactor: vi.fn(), confirmTwoFactor: vi.fn(), recoveryCodes: vi.fn(), addPasskey: vi.fn() },
   backend: vi.fn()
 }))
@@ -17,6 +19,8 @@ mockNuxtImport('useNuxtApp', original => () => {
 
   return new Proxy(nuxtApp, { get: (target, key) => (key === '$backend' ? backend : Reflect.get(target, key)) })
 })
+mockNuxtImport('useToast', () => () => ({ add: addToast }))
+vi.mock('~/utils/share', async importOriginal => ({ ...(await importOriginal<object>()), copyToClipboard: copy }))
 vi.mock('@simplewebauthn/browser', () => ({ browserSupportsWebAuthn: () => true }))
 
 beforeAll(async () => {
@@ -31,6 +35,40 @@ beforeEach(() => {
 
 type Page = Awaited<ReturnType<typeof mountSuspended>>
 const button = (page: Page, label: string) => page.findAll('wa-button').find((candidate: { text: () => string }) => candidate.text() === label)!
+
+describe('key to type in', () => {
+  async function pressCopy() {
+    const page = await mountSuspended(TwoFactorSetup)
+    await page.find('wa-button').trigger('click')
+    await vi.waitFor(() => expect(page.find('.two-factor-key').text()).toBe('ABCDEF'))
+    const icon = page.find('.two-factor-copy wa-icon').element as unknown as { label: string }
+    expect(icon.label).toBe('Schlüssel kopieren')
+    await page.find('.two-factor-copy wa-button').trigger('click')
+
+    return page
+  }
+
+  beforeEach(() => {
+    copy.mockReset().mockResolvedValue(undefined)
+    addToast.mockReset()
+  })
+
+  it('copies the key, says so without showing it, and stays in the step', async () => {
+    const page = await pressCopy()
+
+    await vi.waitFor(() => expect(addToast).toHaveBeenCalledWith({ title: 'Kopiert.', color: 'success' }))
+    expect(copy).toHaveBeenCalledExactlyOnceWith('ABCDEF')
+    expect(security.confirmTwoFactor).not.toHaveBeenCalled()
+    expect(page.find('form').exists()).toBe(true)
+  })
+
+  it('says how to go on when copying fails', async () => {
+    copy.mockRejectedValue(new Error('denied'))
+    await pressCopy()
+
+    await vi.waitFor(() => expect(addToast).toHaveBeenCalledWith({ title: 'Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn von Hand.', color: 'error' }))
+  })
+})
 
 describe('recovery codes step', () => {
   async function reachCodes() {
