@@ -1,24 +1,8 @@
 """
-Builds the final Mollo Planer app icon set (Teil B, Entscheid Oliver 14.12.):
-  - Direction: Richtung 1 · Plantafel (Kanban-Klemmbrett)
-  - Ramp:      V2 · Schiefer-Violett
+Builds the preview sheet of the Mollo Planer app icon set. It only reads the icon files: those in web/ and apple/ come
+from the App Icon Generator (README.md), with a symbol of its own on dark backgrounds.
 
-Outputs:
-  design/app-icon/web/
-    - favicon.svg           (maintained source, light #564a7e / dark #7b6ea8)
-    - favicon.ico           (multi-size 16 / 32 / 48 px)
-    - apple-touch-icon.png  (180x180 RGB, full bleed, no alpha)
-    - icon-192.png          (192x192 RGB, Web Manifest any)
-    - icon-512.png          (512x512 RGB, Web Manifest any)
-    - icon-512-maskable.png (512x512 RGB, Web Manifest maskable, 80% safe zone)
-
-  design/app-icon/apple/
-    - symbol-plantafel-1024.svg  (vector source for future macOS/iOS builds)
-    - AppIcon-macOS-1024.png     (1024x1024 RGBA, Glyph Atelier superellipse n=5 + shadow)
-    - AppIcon-iOS-1024-light.png (1024x1024 RGB, no alpha)
-    - AppIcon-iOS-1024-dark.png  (1024x1024 RGB, no alpha, iOS 18+ dark appearance)
-    - AppIcon-iOS-1024-tinted.png (1024x1024 RGB, no alpha, iOS 18+ tinted grayscale)
-
+Output:
   design/app-icon/vorschau/
     - final-satz-vorschau.png    (visual verification sheet of the complete set)
 
@@ -33,7 +17,6 @@ Usage:
 import argparse
 import io
 import re
-import struct
 import sys
 from pathlib import Path
 
@@ -43,35 +26,13 @@ import cairosvg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from draw_icons import BG_DIR, HERE, INK, S, check_maskable_safe_zone, compose_ios, mac, render_svg_alpha
+from draw_icons import HERE
 
 WEB_DIR = HERE / 'web'
 APPLE_DIR = HERE / 'apple'
 PREVIEW_DIR = HERE / 'vorschau'
 
-BG_V2 = BG_DIR / 'hintergrund-v2-schiefer-violett.png'
-SYMBOL_SVG = APPLE_DIR / 'symbol-plantafel-1024.svg'
 FAVICON_SVG = WEB_DIR / 'favicon.svg'
-
-# Luminance ramps for iOS 18+ Dark and Tinted backgrounds derived from V2 luminance
-DARK_BG_STOPS = [
-    (0.00, (18, 16, 28)),
-    (0.35, (32, 28, 50)),
-    (0.68, (54, 48, 80)),
-    (0.90, (82, 75, 114)),
-    (1.00, (108, 100, 142)),
-]
-DARK_INK = (236, 234, 246)  # #ECEAF6 crisp soft lavender-white
-
-# Pure grayscale for iOS 18+ Tinted Mode (Apple HIG)
-TINTED_BG_STOPS = [
-    (0.00, (24, 24, 24)),
-    (0.35, (42, 42, 42)),
-    (0.68, (68, 68, 68)),
-    (0.90, (96, 96, 96)),
-    (1.00, (118, 118, 118)),
-]
-TINTED_INK = (236, 236, 236)  # #ECECEC crisp neutral light gray
 
 FONT_PATH = '/System/Library/Fonts/SFNS.ttf'
 FONT_FALLBACK = '/System/Library/Fonts/Helvetica.ttc'
@@ -87,56 +48,12 @@ def get_font(size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def regrade_background(src_path: Path, stops: list[tuple[float, tuple[int, int, int]]]) -> Image.Image:
-    """Re-grades a studio background into a target luminance ramp (same method as color_grade.py)."""
-    src = Image.open(src_path).convert('RGB').resize((S, S), Image.LANCZOS)
-    a = np.asarray(src, dtype=np.float32) / 255.0
-    lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
-    lo, hi = np.percentile(lum, 0.5), np.percentile(lum, 99.5)
-    t = np.clip((lum - lo) / (hi - lo), 0.0, 1.0)
-    xs = np.array([s[0] for s in stops], dtype=np.float32)
-    cols = np.array([s[1] for s in stops], dtype=np.float32) / 255.0
-    out = np.zeros(t.shape + (3,), dtype=np.float32)
-    for c in range(3):
-        out[..., c] = np.interp(t, xs, cols[:, c])
-    return Image.fromarray((np.clip(out, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8), 'RGB')
-
-
-def compose_with_ink(bg_img: Image.Image, alpha_mask: np.ndarray, ink_rgb: tuple[int, int, int]) -> Image.Image:
-    bg = np.asarray(bg_img.convert('RGB').resize((S, S), Image.LANCZOS), dtype=np.float32)
-    out = bg * (1.0 - alpha_mask[..., None]) + np.array(ink_rgb, dtype=np.float32) * alpha_mask[..., None]
-    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), 'RGB')
-
-
 def render_favicon_png(svg_path: Path, size: int, dark: bool = False) -> Image.Image:
     text = svg_path.read_text(encoding='utf-8')
     if dark:
         text = re.sub(r'\.bg\s*\{\s*fill:\s*#[0-9a-fA-F]+;\s*\}', '.bg { fill: #7b6ea8; }', text)
     png = cairosvg.svg2png(bytestring=text.encode('utf-8'), output_width=size, output_height=size)
     return Image.open(io.BytesIO(png)).convert('RGBA')
-
-
-def write_multi_ico(svg_path: Path, out_path: Path, sizes: tuple[int, ...] = (16, 32, 48)) -> None:
-    """Writes a standard PNG-compressed multi-resolution ICO file with exact crisp renders per size."""
-    frames: list[tuple[int, bytes]] = []
-    for sz in sizes:
-        im = render_favicon_png(svg_path, sz, dark=False)
-        buf = io.BytesIO()
-        im.save(buf, format='PNG', optimize=True)
-        frames.append((sz, buf.getvalue()))
-
-    # ICONDIR header: reserved=0, type=1 (ICO), count=len(frames)
-    header = struct.pack('<HHH', 0, 1, len(frames))
-    offset = 6 + 16 * len(frames)
-    entries = bytearray()
-    payload = bytearray()
-    for sz, data in frames:
-        w = 0 if sz >= 256 else sz
-        h = 0 if sz >= 256 else sz
-        entries += struct.pack('<BBBBHHII', w, h, 0, 0, 1, 32, len(data), offset)
-        payload += data
-        offset += len(data)
-    out_path.write_bytes(header + bytes(entries) + bytes(payload))
 
 
 def ios_squircle(img: Image.Image, size: int) -> Image.Image:
@@ -163,7 +80,7 @@ def build_final_preview(
     canvas = Image.new('RGBA', (W, H), (246, 245, 249, 255))
     draw = ImageDraw.Draw(canvas)
 
-    draw.text((40, 28), 'Mollo Planer · Finaler Dateisatz (Teil B · Richtung 1 Plantafel auf V2 Schiefer-Violett)', fill=(24, 22, 32), font=get_font(24))
+    draw.text((40, 28), 'Mollo Planer · Finaler Dateisatz (Klemmbrett mit Timeline auf V2 Schiefer-Violett)', fill=(24, 22, 32), font=get_font(24))
     draw.text((40, 60), 'Web-Satz (favicon.svg, favicon.ico 16/32/48, apple-touch-icon 180, Manifest 192/512/maskable) & Apple-Quellen (macOS, iOS Hell/Dunkel/Eingefärbt)', fill=(94, 90, 108), font=get_font(14))
 
     # Row 1: Web set (left) + Apple iOS 3 appearances & macOS (right)
@@ -250,10 +167,10 @@ def build_final_preview(
         draw.text((bx + (148 - tw) / 2, 346), lbl, fill=fg_c, font=get_font(12))
 
     draw.text((788, 428), 'Hinweise: Alle iOS-1024-Quellen sind randlos RGB (ohne Alpha). Die Tinted-Fassung ist reines', fill=(94, 90, 108), font=get_font(13))
-    draw.text((788, 448), 'Graustufenbild (Apple HIG). Die Vektorquelle symbol-plantafel-1024.svg erlaubt später den', fill=(94, 90, 108), font=get_font(13))
+    draw.text((788, 448), 'Graustufenbild (Apple HIG). Die Vektorquelle symbol-own-1024.svg erlaubt später den', fill=(94, 90, 108), font=get_font(13))
     draw.text((788, 468), 'Aufbau als .icon (Icon Composer) für macOS/iOS ohne Qualitätsverlust.', fill=(94, 90, 108), font=get_font(13))
 
-    # Bottom panel: Family Dock (Light & Dark) with final chosen V2 Plantafel
+    # Bottom panel: Family Dock (Light & Dark) with the final icon
     draw.rounded_rectangle([40, 584, 1480, 944], radius=18, fill=(255, 255, 255, 255), outline=(224, 220, 234, 255))
     draw.text((64, 602), 'Familien-Probe im macOS-Dock (Banderole · Glyph Atelier · Mollo Planer final auf V2 Schiefer-Violett)', fill=(32, 30, 42), font=get_font(16))
 
@@ -331,39 +248,13 @@ def main() -> None:
     parser.add_argument('--glyph', default=None, help='Optional path to GlyphAtelier AppIcon-macOS-512.png')
     args = parser.parse_args()
 
-    WEB_DIR.mkdir(parents=True, exist_ok=True)
-    APPLE_DIR.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-    alpha_mask = render_svg_alpha(SYMBOL_SVG)
-    check_maskable_safe_zone('plantafel-final', alpha_mask)
+    ios_light, ios_dark, ios_tinted = (
+        Image.open(APPLE_DIR / f'AppIcon-iOS-1024-{look}.png').convert('RGB') for look in ('light', 'dark', 'tinted')
+    )
+    mac_1024 = Image.open(APPLE_DIR / 'AppIcon-macOS-1024.png').convert('RGBA')
 
-    # 1. Master 1024 iOS Light (Richtung 1 on V2 Schiefer-Violett)
-    ios_light = compose_ios(BG_V2, alpha_mask)
-
-    # 2. Web set
-    write_multi_ico(FAVICON_SVG, WEB_DIR / 'favicon.ico', sizes=(16, 32, 48))
-    ios_light.resize((180, 180), Image.LANCZOS).save(WEB_DIR / 'apple-touch-icon.png', optimize=True)
-    ios_light.resize((192, 192), Image.LANCZOS).save(WEB_DIR / 'icon-192.png', optimize=True)
-    ios_light.resize((512, 512), Image.LANCZOS).save(WEB_DIR / 'icon-512.png', optimize=True)
-    ios_light.resize((512, 512), Image.LANCZOS).save(WEB_DIR / 'icon-512-maskable.png', optimize=True)
-    print('Wrote web/: favicon.ico (16/32/48), apple-touch-icon.png (180), icon-192.png, icon-512.png, icon-512-maskable.png')
-
-    # 3. Apple sources (macOS 1024 + iOS 1024 Light / Dark / Tinted)
-    mac_1024 = mac(ios_light)
-    mac_1024.save(APPLE_DIR / 'AppIcon-macOS-1024.png', optimize=True)
-    ios_light.save(APPLE_DIR / 'AppIcon-iOS-1024-light.png', optimize=True)
-
-    dark_bg = regrade_background(BG_V2, DARK_BG_STOPS)
-    ios_dark = compose_with_ink(dark_bg, alpha_mask, DARK_INK)
-    ios_dark.save(APPLE_DIR / 'AppIcon-iOS-1024-dark.png', optimize=True)
-
-    tinted_bg = regrade_background(BG_V2, TINTED_BG_STOPS)
-    ios_tinted = compose_with_ink(tinted_bg, alpha_mask, TINTED_INK)
-    ios_tinted.save(APPLE_DIR / 'AppIcon-iOS-1024-tinted.png', optimize=True)
-    print('Wrote apple/: AppIcon-macOS-1024.png, AppIcon-iOS-1024-{light,dark,tinted}.png')
-
-    # 4. Final inspection montage
     build_final_preview(ios_light, ios_dark, ios_tinted, mac_1024, args.banderole, args.glyph)
 
 

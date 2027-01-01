@@ -15,7 +15,7 @@ ignore_pr_target_branches = ["^main$"]
 cache_control_injection_points = [{location = "message", role = "system"}]
 
 [pr_description]
-# Post the summary as a comment instead of overwriting the author's PR description.
+# No automatic description. A manual /describe posts a comment instead of overwriting the author's text.
 publish_description_as_comment = true
 
 [pr_reviewer]
@@ -40,6 +40,8 @@ Focus on correctness, security, data loss and missing tests. Skip pure style nit
 '''
 
 [pr_code_suggestions]
+# Drop weak suggestions: in the first runs most of them scored 4 or lower.
+suggestions_score_threshold = 5
 extra_instructions = '''
 Laravel 13 / PHP 8.5 backend with GraphQL (Lighthouse) and Nuxt 4 / Vue 3 frontend with Web Awesome. Follow the existing patterns of the repo. Never suggest a role check outside App\Support\Rights, v-html for user content, or a REST endpoint in place of GraphQL. Call out migration and data-loss risks. Code in English.
 '''
