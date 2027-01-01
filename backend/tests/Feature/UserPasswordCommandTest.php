@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Tests\TestCase;
 
@@ -81,9 +82,10 @@ class UserPasswordCommandTest extends TestCase
         $other->createToken('other', ['mcp']);
         DB::table('sessions')->insert(['id' => 's1', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
         DB::table('sessions')->insert(['id' => 's2', 'user_id' => $other->id, 'payload' => '', 'last_activity' => time()]);
+        $client = (string) Str::uuid();
         DB::table('oauth_access_tokens')->insert([
-            ['id' => 'o1', 'user_id' => $user->id, 'client_id' => 'app', 'revoked' => false],
-            ['id' => 'o2', 'user_id' => $other->id, 'client_id' => 'app', 'revoked' => false],
+            ['id' => 'o1', 'user_id' => $user->id, 'client_id' => $client, 'revoked' => false],
+            ['id' => 'o2', 'user_id' => $other->id, 'client_id' => $client, 'revoked' => false],
         ]);
 
         $this->change('anna@example.com')
