@@ -1,5 +1,6 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import ChapterPage from '~/pages/help/[id].vue'
 
 /**
@@ -7,6 +8,13 @@ import ChapterPage from '~/pages/help/[id].vue'
  * with pictures, clearer section titles, and an appendix with its free text.
  */
 const route = { params: { id: 'agenten' } as Record<string, string>, query: {}, hash: '' }
+
+/** What the backend has registered as rights of the whole app (null: the answer is not there yet). */
+const registered = vi.hoisted(() => ({ rights: null as string[] | null }))
+
+vi.mock('@vue/apollo-composable', () => ({
+  useQuery: () => ({ result: ref(registered.rights === null ? undefined : { rights: registered.rights }) })
+}))
 
 mockNuxtImport('useRoute', () => () => route)
 
@@ -16,6 +24,9 @@ beforeAll(async () => {
 
 beforeEach(() => {
   localStorage.clear()
+  registered.rights = ['USERS_MANAGE', 'AGENTS_MANAGE']
+  // Somebody is signed in, so no page asks the (missing) backend who it is; that answer would clear the rights again.
+  useState<unknown>('viewer').value = { id: '1', name: 'Anna' }
   useState<string[]>('systemRights').value = []
 })
 
@@ -39,6 +50,14 @@ describe('right of a chapter', () => {
     const page = await open('agenten')
 
     expect(page.find('.help-right').exists()).toBe(false)
+  })
+
+  it('takes from the registration which rights are of the whole app, and says nothing before it knows', async () => {
+    registered.rights = []
+    expect((await open('agenten')).find('.help-right').text()).toContain('Projekt')
+
+    registered.rights = null
+    expect((await open('agenten')).find('.help-right').exists()).toBe(false)
   })
 })
 

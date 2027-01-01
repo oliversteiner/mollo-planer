@@ -20,6 +20,8 @@ K4b (Auftrag 155, 2026-12-27): command palette and zen view are in the layer. Th
 
 K5 (Auftrag 156, 2026-12-27): the schema is split into files. `backend/graphql/core/` (scalars, accounts, rights, settings, agents, search, pdf) and `backend/graphql/identity/` belong to the kit, the files beside them to the planner. The planner adds its part with `extend type User` and `extend type Agent` (`account.graphql`) and `extend enum Right` (`enums.graphql`). The printed schema is unchanged. `tests/Architecture/SchemaBoundaryTest.php` keeps the line; the one known exception (`RichText` in the agents) is in `core-schema-exceptions.php`. The names with «project» in the types of the agents (`AgentProjectResult`, `AgentLaunchProject`, `projectIds`) stay, because the clients use them; renaming them to areas is a question for K6. The trash stays with the planner until K6.
 
+H1 (Auftrag 157, 2026-12-27): the manual is detached. `frontend/scripts/manual/` (build, inventory, Markdown parser) knows no area, path or right of the planner; they come from `handbuch/config.mjs`. The help asks the registration which rights are of the whole app (`rights(scope: SYSTEM)`). `frontend/tests/unit/manual-detached.test.ts` builds a second app with its own configuration. What is left moves the files or needs the split language files, so it is K6.
+
 The map rates every unit of the planner as one of four kinds, so the later steps K2 to K6 (and H1, H2) know what to move, what to split and what stays:
 
 * **core**: belongs in the base package of the kit (`core` package, Nuxt layer `layers/core`): shell, accounts, rights and roles, agents and tokens, MCP framework, settings, mails, languages, PDF frame.
@@ -40,16 +42,16 @@ Units per kind. To measure progress, count again after each step: core and ident
 | Backend: language files | 7 | 4 | 12 | 3 | 26 |
 | GraphQL: types | 45 | 3 | 110 | 3 | 161 |
 | GraphQL: Query and Mutation | 48 | 6 | 109 | 4 | 167 |
-| Frontend: pages | 13 | 11 | 26 | 3 | 53 |
-| Frontend: components | 58 | 9 | 53 | 5 | 125 |
+| Frontend: pages | 15 | 11 | 26 | 1 | 53 |
+| Frontend: components | 60 | 9 | 53 | 3 | 125 |
 | Frontend: composables | 27 | 3 | 12 | 0 | 42 |
-| Frontend: utils | 27 | 1 | 16 | 1 | 45 |
+| Frontend: utils | 28 | 1 | 16 | 0 | 45 |
 | Frontend: queries (graphql/*.ts) | 8 | 0 | 14 | 0 | 22 |
 | Frontend: layouts, plugins, middleware, CSS | 13 | 1 | 6 | 0 | 20 |
 | Frontend: language keys (de.json, en.json) | 25 | 3 | 22 | 2 | 52 |
-| Manual: couplings | 0 | 0 | 0 | 4 | 4 |
+| Manual: couplings | 1 | 0 | 0 | 3 | 4 |
 | Zen and command palette | 2 | 0 | 0 | 0 | 2 |
-| **All** | **441** | **108** | **617** | **33** | **1199** |
+| **All** | **448** | **108** | **617** | **27** | **1200** |
 
 `App\Core` today: 81 classes (Accounts 14, Agents 19, Identity 23, Mcp 2, Pdf 8, Rights 8, Search 7). 24 of them import something outside `App\Core`; 17 of those import something the test counts as the planner (21 imports, all listed in `backend/tests/Architecture/core-exceptions.php`).
 
@@ -66,17 +68,9 @@ Units per kind. To measure progress, count again after each step: core and ident
 
 ## Work list: mixed units by step
 
-#### H1 · Detach the manual from the planner (9)
+#### H1 · Detach the manual from the planner (0)
 
-* `components/help/ChapterNav.vue` (Frontend: components): navigation in the kit, chapters from the app
-* `components/help/Toc.vue` (Frontend: components): navigation in the kit, chapters from the app
-* `pages/help/[id].vue` (Frontend: pages): help pages in the kit, chapters from the app
-* `pages/help/index.vue` (Frontend: pages): help pages in the kit, chapters from the app
-* `utils/manual.ts` (Frontend: utils): loader in the kit, data from the app
-* `help.*` (40) (Frontend: language keys (de.json, en.json)): flow in the kit, chapter texts of the app
-* H-1 · One source for all chapters: `handbuch/de`, `handbuch/en` (header `scope: core` or `app`), built by `frontend/scripts/manual.mjs` into `app/data/manual/*.json` and `public/manual/` (Manual: couplings): build script and core chapters in the kit (neutral with `{{app:name}}`, H4), app chapters in its repo; the script reads both sources
-* H-2 · `manual.mjs` reads the labels from `frontend/i18n/locales/<lang>.json` (Manual: couplings): kit chapters only with keys of `layers/core`; after the language files are split (K6)
-* H-3 · Chapters name pages, rights (`Right`), MCP tools and commands; `pages/help/[id].vue` resolves them with `rightEnum` and shows the text with `RichTextView` (Manual: couplings): rights through the registration (K2), the text view as a kit building block
+Done (Auftrag 157). Left for K6: the chapters of the base in the kit (H-1) and labels only from the language files of the layer (H-2).
 
 #### H2 · Help anchors into the kit part (1)
 
@@ -1009,8 +1003,8 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `pages/billing/invoices/index.vue` | app | billing (optional module) | billing module (later) | – | – |
 | `pages/billing/settings.vue` | app | billing (optional module) | billing module (later) | – | – |
 | `pages/forgot-password.vue` | identity | sign-in, registration, setup | layers/identity | – | K6 |
-| `pages/help/[id].vue` | mixed | help: flow is core, chapters are the planner’s. Split: help pages in the kit, chapters from the app | split | `components/help/ChapterNav.vue`, `components/help/Toc.vue`, `components/rich-text/View.vue`, `utils/manual.ts`, `utils/share.ts` | H1 |
-| `pages/help/index.vue` | mixed | help: flow is core, chapters are the planner’s. Split: help pages in the kit, chapters from the app | split | `utils/manual.ts` | H1 |
+| `pages/help/[id].vue` | core | help: flow; chapters and areas come from the build | layers/core | `components/help/ChapterNav.vue`, `components/help/Toc.vue`, `components/rich-text/View.vue`, `utils/manual.ts`, `utils/share.ts` | K6 |
+| `pages/help/index.vue` | core | help: flow; chapters and areas come from the build | layers/core | `utils/manual.ts` | K6 |
 | `pages/ideas.vue` | app | page of the planner | – (stays in the planner) | – | – |
 | `pages/index.vue` | app | page of the planner | – (stays in the planner) | – | – |
 | `pages/invitation.vue` | identity | sign-in, registration, setup | layers/identity | – | K6 |
@@ -1117,8 +1111,8 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `components/form/Select.vue` | core | form building block | layers/core | – | K6 |
 | `components/form/Switch.vue` | core | form building block | layers/core | – | K6 |
 | `components/form/Textarea.vue` | core | form building block | layers/core | – | K6 |
-| `components/help/ChapterNav.vue` | mixed | help: chapter navigation. Split: navigation in the kit, chapters from the app | split | `components/help/Toc.vue`, `utils/manual.ts` | H1 |
-| `components/help/Toc.vue` | mixed | help: chapter navigation. Split: navigation in the kit, chapters from the app | split | `utils/manual.ts` | H1 |
+| `components/help/ChapterNav.vue` | core | help: flow; chapters and areas come from the build | layers/core | `components/help/Toc.vue`, `utils/manual.ts` | K6 |
+| `components/help/Toc.vue` | core | help: flow; chapters and areas come from the build | layers/core | `utils/manual.ts` | K6 |
 | `components/icon/Picker.vue` | core | icon picker | layers/core | – | K6 |
 | `components/idea/AdoptDialog.vue` | app | building block of the planner | – (stays in the planner) | – | – |
 | `components/idea/List.vue` | app | building block of the planner | – (stays in the planner) | – | – |
@@ -1250,7 +1244,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `utils/kanban.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/labels.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/letterhead-guide.ts` | core | general helper | layers/core | – | K6 |
-| `utils/manual.ts` | mixed | manual data in the app. Split: loader in the kit, data from the app | split | – | H1 |
+| `utils/manual.ts` | core | loader of the help; the data is made by the build from the chapters of the app | layers/core | – | K6 |
 | `utils/menu.ts` | core | the menu as data: types, order, rights | in `layers/core` | – | – |
 | `utils/milestone-price.ts` | app | helper of the planner | – (stays in the planner) | – | – |
 | `utils/money.ts` | app | helper of the planner | – (stays in the planner) | – | – |
@@ -1378,7 +1372,7 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 | `command.*` (8) | core | command palette (`group.project`, `notFound`, `inTrash`, `archived` are the planner’s) | layers/core | – | K6 |
 | `documents.*` (92) | app | text of the planner | – (stays in the planner) | – | – |
 | `oauth.*` (16) | identity | sign-in, security | layers/identity | – | K6 |
-| `help.*` (40) | mixed | help. Split: flow in the kit, chapter texts of the app | split | – | H1 |
+| `help.*` (40) | mixed | help. Split: flow in the kit, chapter texts of the app | split | – | K6 |
 | `billing.*` (176) | app | billing (optional module) | – (stays in the planner) | – | – |
 | `build.*` (7) | core | core text | layers/core | – | K6 |
 
@@ -1386,9 +1380,9 @@ The cut through `type User` (Auftrag 126, K3a; made in Auftrag 156):
 
 | Unit | Kind | Reason | Target in the kit | Coupling | Step |
 |---|---|---|---|---|---|
-| H-1 · One source for all chapters: `handbuch/de`, `handbuch/en` (header `scope: core` or `app`), built by `frontend/scripts/manual.mjs` into `app/data/manual/*.json` and `public/manual/` | mixed | core chapters (sign in, create an agent …) and planner chapters sit together and are built together. Split: build script and core chapters in the kit (neutral with `{{app:name}}`, H4), app chapters in its repo; the script reads both sources | split | – | H1 |
-| H-2 · `manual.mjs` reads the labels from `frontend/i18n/locales/<lang>.json` | mixed | one language file for core and app: a kit chapter depends on keys of the planner. Split: kit chapters only with keys of `layers/core`; after the language files are split (K6) | split | – | H1 |
-| H-3 · Chapters name pages, rights (`Right`), MCP tools and commands; `pages/help/[id].vue` resolves them with `rightEnum` and shows the text with `RichTextView` | mixed | the help page (core) knows the rights enum with app rights and the RichText of the planner. Split: rights through the registration (K2), the text view as a kit building block | split | – | H1 |
+| H-1 · One source for all chapters: `handbuch/de`, `handbuch/en` (header `scope: core` or `app`), built by `frontend/scripts/manual.mjs` into `app/data/manual/*.json` and `public/manual/` | mixed | the build is in the kit part (`frontend/scripts/manual/`), the chapters of both are still in one folder. Split: core chapters neutral with `{{app:name}}` (H4), app chapters in its repo; the script reads both sources | split | – | K6 |
+| H-2 · `manual.mjs` reads the labels from `frontend/i18n/locales/<lang>.json` | mixed | one language file for core and app: a kit chapter depends on keys of the planner. Split: kit chapters only with keys of `layers/core`; after the language files are split (K6) | split | – | K6 |
+| H-3 · Chapters name pages, rights (`Right`), MCP tools and commands; `pages/help/[id].vue` resolves them with `rightEnum` and shows the text with `RichTextView` | core | the rights come from the registration; the text view (`RichTextView`) is still in the app | layers/core | `components/RichTextView.vue` | K6 |
 | H-4 · Help anchors `data-help` and the event `help:done` in app components (BillingCard, Idea List, CommitList, Kanban) and in core (Version); `agent/LaunchSteps.vue` reads chapters directly | mixed | anchors are a core pattern, the ids belong to each part. Split: mechanism (anchor, event, tips) in the kit, ids and tips per part | split | – | H2 |
 
 ### Zen and command palette

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useQuery } from '@vue/apollo-composable'
+import { systemRightsQuery } from '~/graphql/rights'
 import { copyToClipboard } from '~/utils/share'
-import { isSystemRight, isUserRight, manualChapters, rightEnum } from '~/utils/manual'
+import { isUserRight, manualChapters, rightEnum } from '~/utils/manual'
 
 /**
  * One chapter of the manual (Auftrag 54): purpose, steps (with pictures, which a switch hides for all chapters and the
@@ -19,18 +21,20 @@ const hasImages = computed(() => chapter.value?.steps.some(step => step.images.l
 
 useHead({ title: () => chapter.value?.title ?? t('help.title') })
 
+const right = computed(() => (chapter.value?.type === 'appendix' ? '' : chapter.value?.right ?? ''))
+/** Which rights are of the whole app comes from the registration in the backend, not from a list here. */
+const { result: registered } = useQuery(systemRightsQuery, null, () => ({ enabled: right.value !== '', fetchPolicy: 'cache-first' }))
+
 /** The right the chapter needs, said only when the person lacks it (a system right) or it depends on the project role. */
 const rightNote = computed(() => {
-  const right = chapter.value?.type === 'appendix' ? '' : chapter.value?.right
-
-  if (!right) {
+  if (!right.value || !registered.value) {
     return null
   }
 
-  const name = t(`rights.names.${rightEnum(right)}`)
+  const name = t(`rights.names.${rightEnum(right.value)}`)
 
-  if (isSystemRight(right)) {
-    return can(rightEnum(right)) ? null : t('help.needsRight', { right: name, next: t(isUserRight(right) ? 'help.askUsers' : 'help.askAdmin') })
+  if (registered.value.rights.some(name => name === rightEnum(right.value))) {
+    return can(rightEnum(right.value)) ? null : t('help.needsRight', { right: name, next: t(isUserRight(right.value) ? 'help.askUsers' : 'help.askAdmin') })
   }
 
   return t('help.needsProjectRight', { right: name })
