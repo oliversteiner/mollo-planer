@@ -42,7 +42,7 @@ class UserDeactivation
             $ended = $this->security->revokeAccess($user);
             $ended['tokens'] += OAuthTokens::revokeAll($user->getKey());
             // Reset links and invitations share one table.
-            Password::broker()->deleteToken($user);
+            Password::deleteToken($user);
 
             $this->log('Person deactivated.', $user, $actor, ['revoked_accesses' => $ended['tokens'], 'ended_sessions' => $ended['sessions']]);
 
